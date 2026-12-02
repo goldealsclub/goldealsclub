@@ -376,8 +376,14 @@ function isCacheFresh(c: CachedPayload): boolean {
   return Date.now() - c.ts < CACHE_FRESH_MS;
 }
 
+const CATALOGUE_STATIQUE = true;
+
 /** Fetch the live edge function (deals-json). Slow (2-5s) but always fresh. */
 async function fetchLive(): Promise<any[] | null> {
+  // Désactivé (déc. 2026) : le catalogue est fabriqué chaque nuit par GitHub
+  // (workflow « Catalogue quotidien ») et servi par Vercel dans /deals.json.
+  // Le servir depuis Supabase a épuisé le quota de transfert de l'offre gratuite.
+  if (CATALOGUE_STATIQUE) return null;
   if (!SUPABASE_URL || !PUBLISHABLE_KEY) return null;
   try {
     const r = await fetch(`${SUPABASE_URL}/functions/v1/deals-json`, {
@@ -393,6 +399,7 @@ const SNAPSHOT_MAX_AGE_MS = 30 * 60 * 60 * 1000;
 
 /** Fetch the daily snapshot from Storage CDN. Fast (~1s, brotli + edge cached). */
 async function fetchSnapshot(): Promise<any[] | null> {
+  if (CATALOGUE_STATIQUE) return null;
   if (!SUPABASE_URL) return null;
   try {
     const r = await fetch(
@@ -417,7 +424,8 @@ async function fetchSnapshot(): Promise<any[] | null> {
 /** Fetch the bundled static fallback. Always available, may be stale. */
 async function fetchBundled(): Promise<any[] | null> {
   try {
-    const r = await fetch("/deals.json");
+    const r = await fetch("/deals.json", { cache: "no-cache" });
+    if (!r.ok) return null;
     return await r.json();
   } catch { return null; }
 }

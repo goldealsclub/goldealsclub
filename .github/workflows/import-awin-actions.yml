@@ -4,8 +4,7 @@ name: Import Awin quotidien (sur GitHub)
 # coupe les gros flux (mémoire / 150 s). Même code (fonction Deno), lancé localement.
 
 on:
-  schedule:
-    - cron: "15 3 * * *"
+  # Remplacé par « Catalogue quotidien » (le projet Supabase en ligne est bloqué).
   workflow_dispatch:
     inputs:
       fids:

@@ -1,0 +1,84 @@
+name: Catalogue quotidien
+
+# Fabrique le catalogue des offres sans dépendre du projet Supabase en ligne :
+# une base Supabase locale (jetable) est montée sur la machine GitHub, les flux
+# Awin y sont importés avec la même fonction que d'habitude, puis la même
+# fonction deals-json produit public/deals.json, publié sur le site par Vercel.
+
+on:
+  schedule:
+    - cron: "10 2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: catalogue
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      AWIN_API_KEY: ${{ secrets.AWIN_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Base locale jetable
+        run: |
+          supabase start -x studio,imgproxy,mailpit,realtime,edge-runtime,logflare,vector,supavisor,postgres-meta
+          supabase status -o env | sed -n 's/^\(API_URL\|SERVICE_ROLE_KEY\|ANON_KEY\)=/\1=/p' | tr -d '"' > /tmp/local.env
+          . /tmp/local.env
+          echo "::add-mask::$SERVICE_ROLE_KEY"
+          { echo "SUPABASE_URL=$API_URL"; echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"; echo "SUPABASE_ANON_KEY=$ANON_KEY"; echo "CRON_SECRET=local"; } >> "$GITHUB_ENV"
+
+      - name: Import des flux Awin
+        run: |
+          deno run -A supabase/functions/import-awin-feed/index.ts > /tmp/import.log 2>&1 &
+          PID=$!
+          for i in $(seq 1 60); do curl -s -o /dev/null localhost:8000 && break; sleep 2; done
+          OKS=0
+          for FID in 48225 87190 87833 90621 111256 112989; do
+            for TRY in 1 2 3; do
+              OUT=$(curl -sS -m 1800 -X POST "http://localhost:8000/?fid=$FID" -H "Content-Type: application/json" \
+                -d "{\"fid\":\"$FID\"}" | jq -c '{fid, imported, total_rows, reached_end, error}' 2>&1)
+              echo "::notice::FID $FID (essai $TRY) → $OUT"
+              if echo "$OUT" | grep -q '"imported":[1-9]'; then OKS=$((OKS+1)); break; fi
+              sleep 30
+            done
+          done
+          kill $PID || true
+          tail -n 15 /tmp/import.log
+          echo "Marchands importés : $OKS/6"
+          [ "$OKS" -ge 4 ] || { echo "::error::Trop peu de marchands importés ($OKS/6) : catalogue non publié"; exit 1; }
+
+      - name: Fabrication du catalogue
+        run: |
+          deno run -A supabase/functions/deals-json/index.ts > /tmp/dj.log 2>&1 &
+          PID=$!
+          for i in $(seq 1 60); do curl -s -o /dev/null localhost:8000 && break; sleep 2; done
+          curl -sS -m 600 -f localhost:8000 -o /tmp/deals.json
+          kill $PID || true
+          N=$(jq 'length' /tmp/deals.json)
+          M=$(jq -r '[.[].merchant] | group_by(.) | map("\(.[0]) \(length)") | join(", ")' /tmp/deals.json)
+          echo "::notice::Catalogue : $N offres ($M)"
+          [ "$N" -ge 3000 ] || { echo "::error::Catalogue trop petit ($N offres) : non publié"; exit 1; }
+          cp /tmp/deals.json public/deals.json
+
+      - name: Publication sur le site
+        run: |
+          git config user.name "goldeals-bot"
+          git config user.email "bot@goldealsclub.com"
+          git add public/deals.json
+          git diff --cached --quiet && { echo "Catalogue inchangé"; exit 0; }
+          git commit -m "Catalogue du $(date -u +%d/%m/%Y) : $(jq length public/deals.json) offres"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && exit 0; sleep 10; done
+          exit 1

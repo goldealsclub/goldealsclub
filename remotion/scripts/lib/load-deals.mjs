@@ -27,6 +27,19 @@ async function tryFetch(label, url, headers = {}) {
 }
 
 export async function loadDeals({ supabaseUrl, supabaseKey, localPath }) {
+  // Depuis déc. 2026, public/deals.json EST le catalogue du jour : il est fabriqué
+  // chaque nuit par le workflow « Catalogue quotidien » puis publié dans le dépôt.
+  if (localPath && fs.existsSync(localPath)) {
+    const list = asList(JSON.parse(fs.readFileSync(localPath, "utf-8")));
+    let newest = 0;
+    for (const d of list) { const t = Date.parse(d?.detected_at || ""); if (t > newest) newest = t; }
+    const ageH = newest ? (Date.now() - newest) / 3600000 : Infinity;
+    if (list.length > 0 && ageH < 60) {
+      console.log(`📂 ${list.length} deals chargés depuis le catalogue du jour (${Math.round(ageH)} h)`);
+      return list;
+    }
+    console.warn(`   ⚠️  catalogue local trop ancien (${Math.round(ageH)} h) : essai des sources en ligne`);
+  }
   if (supabaseUrl) {
     // 1. Fonction live (toujours à jour). Le snapshot quotidien peut être figé :
     //    le 07/10/2026 il datait du 02/10 (job snapshot en échec, deals-json HTTP 500

@@ -120,7 +120,12 @@ if (!layout.length) {
 const deals = readJson(`${base}.deals.json`, []);
 if (deals.length !== 5) fail(`${deals.length} offres dans la vidéo au lieu de 5`);
 let live = [];
-if (SUPABASE_URL) {
+// Catalogue du jour publié sur le site (fabriqué chaque nuit par GitHub).
+{
+  const local = new URL("../../public/deals.json", import.meta.url);
+  try { live = JSON.parse(fs.readFileSync(local, "utf-8")); } catch { live = []; }
+}
+if (!live.length && SUPABASE_URL) {
   try {
     const r = await fetch(`${SUPABASE_URL}/functions/v1/deals-json`);
     live = r.ok ? await r.json() : [];
