@@ -1,0 +1,21 @@
+name: Annonceurs Awin à démarcher
+
+# Liste les annonceurs Awin avec un flux produits en France et le statut d'adhésion
+# de Goldeals Club, pour choisir les partenariats à demander.
+on:
+  workflow_dispatch:
+
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Annonceurs avec flux produits FR
+        env:
+          AWIN_API_KEY: ${{ secrets.AWIN_API_KEY }}
+        run: node scripts/diag/awin-programmes.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: awin-programmes
+          path: awin-programmes.csv
