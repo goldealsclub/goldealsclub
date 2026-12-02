@@ -109,6 +109,14 @@ jobs:
           echo "STYLE=$STYLE" >> $GITHUB_ENV
           echo "Thème ${{ matrix.theme }} → style $STYLE"
 
+      - name: Pas de vidéos après une reconstruction manuelle du catalogue
+        # Seul le catalogue programmé de la nuit déclenche les 4 vidéos du jour :
+        # relancer le catalogue à la main (ex. nouveau partenaire) ne republie pas.
+        if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.event != 'schedule' }}
+        run: |
+          echo "skip=true" >> $GITHUB_ENV
+          echo "::notice::Catalogue relancé à la main : vidéos du jour non republiées."
+
       - name: Skip non-selected theme
         if: ${{ github.event.inputs.theme != '' && github.event.inputs.theme != matrix.theme }}
         run: echo "skip=true" >> $GITHUB_ENV
