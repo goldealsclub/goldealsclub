@@ -185,12 +185,13 @@ function voiceLines({ offers, maxPct, shops, piper }) {
     ];
   }
   const offersTxt = k >= 1 ? `Plus de ${(k * 1000).toLocaleString("fr-FR")} offres` : "Des milliers d'offres";
+  // « Gold Deals » en deux mots : la voix détache bien le « D » (sinon on entend « Gold Hills »).
   return [
     { id: "s1", text: "Tu cherches les meilleures promos sneakers et streetwear ?" },
-    { id: "s2", text: `Goldeals Club regroupe sur un seul site les promos de boutiques en ligne fiables${list ? ", comme " + list : ""}.` },
+    { id: "s2", text: `Gold Deals Club regroupe sur un seul site les promos de boutiques en ligne fiables${list ? ", comme " + list : ""}.` },
     { id: "s3", text: `Chaque jour, on sélectionne les meilleures réductions : sneakers, vêtements, accessoires, et même pour les enfants. ${p >= 30 ? `Jusqu'à moins ${p} % !` : ""}` },
     { id: "s4", text: `${offersTxt}, mises à jour chaque nuit. Tu choisis, et tu commandes directement chez le vendeur.` },
-    { id: "s5", text: "Goldeals Club point com : toutes les promos au même endroit. Le lien est en bio !" },
+    { id: "s5", text: "Gold Deals Club point com : toutes les promos au même endroit. Le lien est en bio !" },
   ];
 }
 
@@ -417,7 +418,7 @@ if (arg("video")) {
   const per = (s3.end - s3.start) / Math.max(1, deals.length);
   const cuts = [...scenes.slice(1).map((x) => x.start), ...deals.slice(1).map((_, i) => s3.start + (i + 1) * per)].sort((a, b) => a - b);
   const inputs = ["-i", silent, "-i", music.file];
-  const musicVol = voiceWav ? 0.24 : 0.6;
+  const musicVol = voiceWav ? 0.19 : 0.6;
   const parts = [`[1:a]aformat=channel_layouts=stereo,atrim=${music.start}:${(music.start + total).toFixed(2)},asetpts=PTS-STARTPTS,volume=${musicVol},afade=t=in:st=0:d=0.4,afade=t=out:st=${(total - 2.2).toFixed(2)}:d=2.2[m]`];
   cuts.forEach((c, i) => {
     inputs.push("-i", path.join(audio, "whoosh.mp3"));
