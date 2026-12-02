@@ -1,0 +1,69 @@
+name: Vidéo de présentation en Reel
+
+# Publie la dernière vidéo de présentation (branche « video-presentation ») en Reel sur
+# Facebook et Instagram, et en vidéo sur TikTok (via Zernio). Lancement manuel uniquement.
+on:
+  workflow_dispatch:
+    inputs:
+      reseaux:
+        description: "Réseaux (facebook, instagram, tiktok — séparés par des virgules)"
+        default: facebook,instagram,tiktok
+
+permissions:
+  contents: read
+
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Vidéo et légende
+        run: |
+          git fetch -q --depth 1 origin video-presentation
+          mkdir -p reel
+          git show origin/video-presentation:goldeals-club-presentation.mp4 > reel/goldeals-club-presentation.mp4
+          git show origin/video-presentation:promo-data.json > reel/promo-data.json
+          node -e '
+            const fs = require("fs");
+            const d = JSON.parse(fs.readFileSync("reel/promo-data.json", "utf8"));
+            const shops = (d.shops || []).join(", ");
+            const offers = (d.offers || 0) >= 1000 ? `Plus de ${d.offers.toLocaleString("fr-FR")} offres` : "Des milliers d’offres";
+            const caption = [
+              "Toutes les promos sneakers & streetwear au même endroit 🔥",
+              "",
+              `Goldeals Club réunit chaque jour les bons plans de boutiques en ligne fiables${shops ? " : " + shops + "…" : "."}`,
+              `${offers} mises à jour chaque nuit. Tu choisis, et tu commandes directement chez le vendeur.`,
+              "",
+              "👉 https://www.goldealsclub.com",
+              "",
+              `Prix relevés le ${d.dateLabel}, susceptibles d’évoluer. Liens affiliés : Goldeals Club peut toucher une commission, sans surcoût pour toi.`,
+              "",
+              "#sneakers #streetwear #bonplan #promo #nike #adidas #jordan #goldealsclub",
+            ].join("\n");
+            fs.writeFileSync("reel/goldeals-club-presentation.txt", caption);
+            console.log(caption);
+          '
+          ffprobe -v error -show_entries format=duration -of csv=p=0 reel/goldeals-club-presentation.mp4
+      - name: Facebook + Instagram (Reels)
+        if: ${{ contains(inputs.reseaux, 'facebook') || contains(inputs.reseaux, 'instagram') }}
+        continue-on-error: true
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: |
+          ONLY=$(echo "${{ inputs.reseaux }}" | tr -d ' ' | tr ',' '\n' | grep -E '^(facebook|instagram)$' | paste -sd, -)
+          node remotion/scripts/publish-social.mjs reel/goldeals-club-presentation.mp4 --style=presentation --only=$ONLY
+      - name: TikTok (Zernio)
+        if: ${{ contains(inputs.reseaux, 'tiktok') }}
+        continue-on-error: true
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ZERNIO_TIKTOK_ACCOUNT_ID: ${{ secrets.ZERNIO_TIKTOK_ACCOUNT_ID }}
+        run: node remotion/scripts/publish-tiktok.mjs reel/goldeals-club-presentation.mp4 --style=presentation
