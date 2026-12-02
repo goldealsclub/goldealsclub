@@ -174,11 +174,11 @@ function voiceLines({ offers, maxPct }) {
   const p = Math.min(90, Math.floor(maxPct / 5) * 5);
   const pctTxt = p >= 30 ? `jusqu'à moins ${PCT[p]} pour cent sur les grandes marques` : "des prix cassés sur les grandes marques";
   return [
-    { id: "s1", text: "Les meilleures promos sniqueurz et stritwèr, ça te dit ?" },
+    { id: "s1", text: "Les meilleures promos stritwèr et sniqueurz, ça te dit ?" },
     { id: "s2", text: "Golde Dilz Kleub rassemble chaque jour les bons plans de boutiques fiables, au même endroit." },
-    { id: "s3", text: `Sniqueurz, vestes, accessoires, et même pour les enfants : ${pctTxt}.` },
+    { id: "s3", text: `Des sniqueurz, des vestes, des accessoires, et même pour les enfants : ${pctTxt}.` },
     { id: "s4", text: `${offersTxt}, mises à jour chaque nuit.` },
-    { id: "s5", text: "Rendez-vous sur Golde Dilz Kleub point com. Le lien est dans la bio !" },
+    { id: "s5", text: "Rendez-vous sur Golde Dilz Kleub point com, lien en bio !" },
   ];
 }
 
