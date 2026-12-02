@@ -1,0 +1,30 @@
+name: Vidéo de présentation
+
+# Fabrique la vidéo de présentation de Goldeals Club (9:16, ~25 s) à partir du vrai
+# site (capture mobile) et des offres du jour. Résultat : artefact « promo-video ».
+on:
+  workflow_dispatch:
+
+jobs:
+  promo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Outils
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          cd scripts/promo && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Images de contrôle et vidéo
+        run: node scripts/promo/build.mjs --site --stills=1.8,7,10.5,12.4,19.8,23.5 --video --out=promo-out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: promo-video
+          path: |
+            promo-out/goldeals-club-presentation.mp4
+            promo-out/still-*.png
+            promo-out/site-mobile.jpg
+            promo-out/promo-data.json

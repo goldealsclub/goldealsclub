@@ -1,0 +1,11 @@
+{
+  "name": "goldeals-promo-video",
+  "private": true,
+  "type": "module",
+  "description": "Vidéo de présentation de Goldeals Club (build.mjs)",
+  "dependencies": {
+    "@fontsource/sora": "^5.1.0",
+    "@fontsource/syne": "^5.1.0",
+    "playwright": "^1.49.0"
+  }
+}
