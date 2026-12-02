@@ -73,9 +73,10 @@ async function publishFacebook() {
 }
 
 async function publishInstagram() {
+  // URL publique (hébergement du site) si disponible ; sinon envoi direct du fichier
+  // à Instagram (upload « resumable »), sans hébergement intermédiaire.
   const urlFile = `${video}.url`;
-  if (!fs.existsSync(urlFile)) throw new Error("URL publique de la vidéo introuvable (publication site échouée ?)");
-  const videoUrl = fs.readFileSync(urlFile, "utf8").trim();
+  const videoUrl = fs.existsSync(urlFile) ? fs.readFileSync(urlFile, "utf8").trim() : null;
 
   let igId = process.env.IG_USER_ID;
   if (!igId) {
@@ -89,9 +90,26 @@ async function publishInstagram() {
 const igCaption = caption
   .replace(/https?:\/\/www\.goldealsclub\.com\/deal\//g, "goldealsclub.com/deal/")
   .replace(/https?:\/\/www\.goldealsclub\.com(?![\w/])/g, "goldealsclub.com (lien en bio)");
-  const { id: creationId } = await api("POST", `${igId}/media`, {
-    media_type: "REELS", video_url: videoUrl, caption: igCaption, share_to_feed: true,
-  });
+  let creationId;
+  if (videoUrl) {
+    ({ id: creationId } = await api("POST", `${igId}/media`, {
+      media_type: "REELS", video_url: videoUrl, caption: igCaption, share_to_feed: true,
+    }));
+  } else {
+    const created = await api("POST", `${igId}/media`, {
+      media_type: "REELS", upload_type: "resumable", caption: igCaption, share_to_feed: true,
+    });
+    creationId = created.id;
+    const buf = fs.readFileSync(video);
+    const up = await fetch(created.uri || `https://rupload.facebook.com/ig-api-upload/${GRAPH}/${creationId}`, {
+      method: "POST",
+      headers: { Authorization: `OAuth ${TOKEN}`, offset: "0", file_size: String(buf.length) },
+      body: buf,
+    });
+    const upData = await up.json().catch(() => ({}));
+    if (!up.ok || upData.success === false || upData.error) throw new Error(`envoi direct Instagram → ${JSON.stringify(upData)}`);
+    console.log("   📤 Instagram : vidéo envoyée directement (sans URL publique)");
+  }
 
   // Instagram télécharge et encode la vidéo : on attend qu'elle soit prête (max ~6 min).
   for (let i = 0; i < 36; i++) {
