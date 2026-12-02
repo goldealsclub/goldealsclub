@@ -88,8 +88,14 @@ async function captureSite(browser, frames = 150) {
     viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "fr-FR",
     userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
   });
-  // Pas de fenêtre « Personnalisez votre feed » : elle masquerait le site.
-  await ctx.addInitScript(() => { try { localStorage.setItem("goldeals_onboarding_done", "true"); } catch {} });
+  // Ni fenêtre « Personnalisez votre feed », ni bandeau cookies (refusés : aucune mesure d'audience
+  // pendant le tournage) : ils masqueraient le site.
+  await ctx.addInitScript(() => {
+    try {
+      localStorage.setItem("goldeals_onboarding_done", "true");
+      localStorage.setItem("goldealsclub.cookie-consent.v1", JSON.stringify({ analytics: "rejected", decidedAt: new Date().toISOString() }));
+    } catch {}
+  });
   const page = await ctx.newPage();
   await page.goto("https://www.goldealsclub.com/", { waitUntil: "networkidle", timeout: 90000 });
   await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
