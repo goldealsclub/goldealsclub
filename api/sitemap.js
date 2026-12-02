@@ -1,7 +1,6 @@
 // Sitemap dynamique : pages fixes + catégories + marques + offres du jour.
 // Servi sur /sitemap.xml (voir vercel.json), mis en cache 6 h par le CDN Vercel.
 const SITE = "https://www.goldealsclub.com";
-const SUPABASE_URL = "https://wyfqswrhlupauvwutlla.supabase.co";
 
 const STATIC = ["/", "/codes-promo", "/trends", "/sellers", "/coupe-du-monde-2026", "/about", "/contact", "/privacy", "/terms"];
 const CATEGORIES = ["sneakers", "vestes", "hoodies", "t-shirts", "pantalons", "accessoires"];
@@ -18,7 +17,8 @@ export default async function handler(req, res) {
   ];
 
   try {
-    const r = await fetch(`${SUPABASE_URL}/functions/v1/deals-json`);
+    // Catalogue du jour fabriqué sur GitHub (Supabase en ligne n'est plus utilisé).
+    const r = await fetch(`${SITE}/deals.json`);
     const deals = r.ok ? await r.json() : [];
     if (Array.isArray(deals)) {
       const brandCounts = new Map();

@@ -18,7 +18,7 @@ on:
         required: false
         default: true
       networks:
-        description: "Réseaux : all, facebook, instagram ou none (site seulement)"
+        description: "Réseaux : all, facebook, instagram, tiktok, telegram ou none (site seulement)"
         required: false
         default: "all"
       theme:
@@ -244,6 +244,28 @@ jobs:
           NETWORKS="${{ github.event.inputs.networks }}"
           ONLY=""; if [ -n "$NETWORKS" ] && [ "$NETWORKS" != "all" ]; then ONLY="--only=$NETWORKS"; fi
           node remotion/scripts/publish-social.mjs "$VIDEO" --style=${{ env.STYLE }} $ONLY
+
+      - name: Publish to TikTok (Zernio)
+        # Ne fait rien tant que le secret ZERNIO_API_KEY n'existe pas ; un échec n'arrête pas les autres réseaux.
+        if: ${{ env.skip != 'true' && env.dryrun != 'true' && (github.event.inputs.networks == '' || github.event.inputs.networks == null || github.event.inputs.networks == 'all' || github.event.inputs.networks == 'tiktok') }}
+        continue-on-error: true
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ZERNIO_TIKTOK_ACCOUNT_ID: ${{ secrets.ZERNIO_TIKTOK_ACCOUNT_ID }}
+        run: |
+          VIDEO=$(ls -t /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.mp4 | head -n1)
+          node remotion/scripts/publish-tiktok.mjs "$VIDEO" --style=${{ env.STYLE }}
+
+      - name: Publish to Telegram
+        # Ne fait rien tant que TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID n'existent pas.
+        if: ${{ env.skip != 'true' && env.dryrun != 'true' && (github.event.inputs.networks == '' || github.event.inputs.networks == null || github.event.inputs.networks == 'all' || github.event.inputs.networks == 'telegram') }}
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          VIDEO=$(ls -t /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.mp4 | head -n1)
+          node remotion/scripts/publish-telegram.mjs "$VIDEO" --style=${{ env.STYLE }}
 
       - name: Upload as workflow artifact (backup)
         if: ${{ always() && env.skip != 'true' }}
