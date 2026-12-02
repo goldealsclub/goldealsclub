@@ -49,7 +49,7 @@ jobs:
             fs.writeFileSync("reel/goldeals-club-presentation.txt", caption);
             console.log(caption);
           '
-          ffprobe -v error -show_entries format=duration -of csv=p=0 reel/goldeals-club-presentation.mp4
+          ls -l reel/
       - name: Facebook + Instagram (Reels)
         if: ${{ contains(inputs.reseaux, 'facebook') || contains(inputs.reseaux, 'instagram') }}
         continue-on-error: true
