@@ -97,6 +97,22 @@ async function captureSite(browser, frames = 150) {
       localStorage.setItem("goldealsclub.cookie-consent.v1", JSON.stringify({ analytics: "rejected", decidedAt: new Date().toISOString() }));
     } catch {}
   });
+  // Version figée : pas de bandeau « Mise à jour disponible » si le site est redéployé pendant le tournage.
+  await ctx.route("**/build-meta.json", (route) => route.fulfill({ status: 200, contentType: "application/json", body: '{"version":"tournage"}' }));
+  // Les images produits passent par le proxy wsrv.nl, qui refuse parfois les machines GitHub :
+  // dans ce cas on sert l'image d'origine, sinon la carte disparaîtrait du site filmé.
+  let proxied = 0, rescued = 0;
+  await ctx.route(/wsrv\.nl/, async (route) => {
+    proxied++;
+    try { const r = await route.fetch(); if (r.ok()) return route.fulfill({ response: r }); } catch {}
+    try {
+      const raw = new URL(route.request().url()).searchParams.get("url") || "";
+      const orig = /^https?:/.test(raw) ? raw : raw.startsWith("ssl:") ? "https://" + raw.slice(4) : "https://" + raw;
+      const r2 = await route.fetch({ url: orig });
+      rescued++;
+      return route.fulfill({ response: r2 });
+    } catch { return route.abort(); }
+  });
   const page = await ctx.newPage();
   await page.goto("https://www.goldealsclub.com/", { waitUntil: "networkidle", timeout: 90000 });
   await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
@@ -115,6 +131,7 @@ async function captureSite(browser, frames = 150) {
     if (i === 0 || i === Math.floor(frames / 2) || i === frames - 1) fs.writeFileSync(path.join(OUT, `site-${String(i).padStart(3, "0")}.jpg`), buf);
     shots.push(dataUrl(buf, "image/jpeg"));
   }
+  console.log(`Site filmé : ${shots.length} images · images produits via proxy ${proxied}, servies en direct ${rescued}`);
   await ctx.close();
   return shots;
 }
