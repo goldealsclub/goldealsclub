@@ -71,9 +71,11 @@ for (const r of rows) {
   if (!prev || (cand.fr && !prev.fr) || (cand.fr === prev.fr && cand.products > prev.products)) best.set(adv, cand);
 }
 
+// Annonceurs déjà importés via un flux connu (ex. Sport Is Good a plusieurs flux) : on ne les double pas.
+const knownAdvertisers = new Set(rows.filter((r) => known.has((r[I.fid] || "").trim())).map((r) => (r[I.adv] || "").trim()));
 const fresh = [];
 for (const [adv, f] of best) {
-  if (known.has(f.fid)) continue;
+  if (known.has(f.fid) || knownAdvertisers.has(adv)) continue;
   if (!f.fid || f.products === 0) continue;
   fresh.push(f.fid);
   log(`Nouveau partenaire à importer : ${f.name} (annonceur ${adv}, flux ${f.fid}, ${f.products} produits)`);
