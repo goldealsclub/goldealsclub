@@ -1,11 +1,18 @@
 name: Vidéo de présentation
 
-# Fabrique la vidéo de présentation de Goldeals Club (9:16, ~26 s) à partir du vrai
+# Fabrique la vidéo de présentation de Goldeals Club (9:16, ~30 s) à partir du vrai
 # site (filmé en mobile) et des offres du jour, avec voix off française et produits
 # détourés par IA. Résultat : branche « video-presentation » + artefact « promo-video ».
+# Chaque jour (fin d'après-midi, heure de Paris) : vidéo refaite avec les offres du jour
+# et publiée en STORY sur Facebook et Instagram (une story dure 24 h).
 on:
+  schedule:
+    - cron: "23 16 * * *"
   workflow_dispatch:
     inputs:
+      publier:
+        description: "Publier en story sur Facebook et Instagram ? (non / stories)"
+        default: non
       voix:
         description: "Voix off : gemini (naturelle, clé GEMINI_API_KEY requise) ou piper (de secours)"
         default: gemini
@@ -18,6 +25,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: promo-video
+  cancel-in-progress: false
 
 jobs:
   promo:
@@ -79,6 +90,7 @@ jobs:
           esac
           node scripts/promo/build.mjs $OPTS
       - name: Contrôle de la voix (transcription automatique)
+        if: ${{ github.event_name != 'schedule' }}
         continue-on-error: true
         run: |
           pip install --quiet faster-whisper
@@ -97,6 +109,13 @@ jobs:
           git -c user.name="goldeals-bot" -c user.email="bot@goldealsclub.com" add -A
           git -c user.name="goldeals-bot" -c user.email="bot@goldealsclub.com" commit -q -m "Vidéo de présentation — run ${{ github.run_id }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:video-presentation
+      - name: Story Facebook et Instagram
+        if: ${{ github.event_name == 'schedule' || inputs.publier == 'stories' }}
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: node scripts/promo/publish-story.mjs promo-out/goldeals-club-presentation.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: promo-video
