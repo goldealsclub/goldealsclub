@@ -25,6 +25,7 @@ import SEOHead from "@/components/SEOHead";
 const heroImages = [hero1, hero2, hero3, hero4];
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import { vitrine, familyOf } from "@/lib/trending";
 
 
 function sortByDate(a: Deal, b: Deal): number {
@@ -68,16 +69,36 @@ const Index = () => {
   const { t } = useI18n();
   const { filteredDeals: deals, loading } = useGender();
 
-  const hotDeals = deals.filter(d => d.deal_level === "hot-deal").sort(sortPartnersFirst);
-  const bonDeals = deals.filter(d => d.deal_level === "bon-deal").sort(sortPartnersFirst);
-  const promoNormales = deals.filter(d => d.deal_level === "promo-normale").sort(sortPartnersFirst);
-  const popularDeals = [...deals].sort((a, b) => {
-    const ba = priorityBucket(a);
-    const bb = priorityBucket(b);
-    if (ba !== bb) return bb - ba;
-    return b.popularity - a.popularity;
-  });
-  const newDeals = [...deals].sort(sortPartnersFirst);
+  // Vitrine : articles tendance (modèles et marques recherchés), partenaires mélangés
+  // (Snipes ≈ 2 sur 5), sans répéter un article d'une section à l'autre.
+  const counts = useMemo(() => ({
+    hot: deals.filter((d) => d.deal_level === "hot-deal").length,
+    bon: deals.filter((d) => d.deal_level === "bon-deal").length,
+    promo: deals.filter((d) => d.deal_level === "promo-normale").length,
+  }), [deals]);
+  const { hotDeals, bonDeals, promoNormales, popularDeals, newDeals } = useMemo(() => {
+    const vus = new Set<string>();
+    const famillesVues = new Set<string>();
+    const section = (list: Deal[], limit = PREVIEW_LIMIT) => {
+      const choix = vitrine(list.filter((d) => !vus.has(d.id) && !famillesVues.has(familyOf(d))), { limit: limit * 3 });
+      const res = choix.slice(0, limit);
+      // Repli si la sélection tendance est trop courte : partenaires mélangés, par date.
+      if (res.length < limit) {
+        for (const d of [...list].sort(sortPartnersFirst)) {
+          if (res.length >= limit) break;
+          if (!vus.has(d.id) && !res.includes(d)) res.push(d);
+        }
+      }
+      res.forEach((d) => { vus.add(d.id); famillesVues.add(familyOf(d)); });
+      return res;
+    };
+    const hot = section(deals.filter((d) => d.deal_level === "hot-deal"));
+    const popular = section(deals);
+    const bon = section(deals.filter((d) => d.deal_level === "bon-deal"));
+    const promo = section(deals.filter((d) => d.deal_level === "promo-normale"), 3);
+    const recent = section(deals);
+    return { hotDeals: hot, bonDeals: bon, promoNormales: promo, popularDeals: popular, newDeals: recent };
+  }, [deals]);
 
   // Batch-load votes for all visible deals
   const nikeDeals = useMemo(() => deals.filter(d => d.brand.toLowerCase() === "nike" || d.source?.toLowerCase() === "nike").sort(sortByDate), [deals]);
@@ -145,7 +166,7 @@ const Index = () => {
               <p className="font-body text-xs text-foreground/50 mt-2">{t.premiumSub}</p>
             </div>
             <Link to="/trends" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
-              {t.allDeals} ({hotDeals.length}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
+              {t.allDeals} ({counts.hot}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
@@ -231,7 +252,7 @@ const Index = () => {
           <div className="flex items-end justify-between mb-12">
             <h2 className="font-display text-2xl md:text-3xl tracking-wider">{t.goodDeals}</h2>
             <Link to="/trends" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
-              {t.allDeals} ({bonDeals.length}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
+              {t.allDeals} ({counts.bon}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
@@ -264,7 +285,7 @@ const Index = () => {
             <div className="flex items-end justify-between mb-8">
               <h2 className="font-display text-2xl md:text-3xl tracking-wider">{t.normalPromos}</h2>
               <Link to="/trends" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
-                {t.allDeals} ({promoNormales.length}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
+                {t.allDeals} ({counts.promo}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
               </Link>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-foreground/8">

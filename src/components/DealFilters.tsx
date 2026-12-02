@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { vitrine } from "@/lib/trending";
 import { X, SlidersHorizontal, ChevronDown } from "lucide-react";
 import { Deal, DealLevel, Category, deals as allDealsGlobal } from "@/lib/data";
 import { useI18n } from "@/lib/i18n";
@@ -176,7 +177,7 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance" }: DealF
       // Partner boost (Snipes only) + top sneakers boost
       const src = d.source?.toLowerCase() || "";
       const merchant = d.merchant?.toLowerCase() || "";
-      if (src === "snipes" || merchant.includes("snipes")) score += 20;
+      if (src === "snipes" || merchant.includes("snipes")) score += 6;
       if (d.category === "sneakers" && (d.discount_percent ?? 0) >= 30) score += 12;
       // Recency bonus (last 7 days = up to 10 points)
       const ageMs = Date.now() - new Date(d.detected_at || d.promo_start_date).getTime();
@@ -198,6 +199,13 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance" }: DealF
       if (dateB !== dateA) return dateB - dateA;
       return new Date(b.detected_at).getTime() - new Date(a.detected_at).getTime();
     });
+
+    // « Top deals » : d'abord les articles tendance, partenaires mélangés (Snipes ≈ 2 sur 5).
+    if (sort === "relevance") {
+      const top = vitrine(result, { limit: 96 });
+      const ids = new Set(top.map((d) => d.id));
+      result = [...top, ...result.filter((d) => !ids.has(d.id))];
+    }
 
     return result;
   }, [sourceDeals, filters, sort]);

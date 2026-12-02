@@ -248,7 +248,7 @@ export function isNonFashion(title: string, category: string): boolean {
  *  Dedupe strategy: collapse SKU/size variants but PRESERVE color variants.
  *  → primary key = merchant + image_url (different colors = different images)
  *  → fallback   = merchant + brand + normalized title (when image is missing) */
-function normalizeDeals(raw: any[]): Deal[] {
+export function normalizeDeals(raw: any[]): Deal[] {
   const uniqueDeals = new Map<string, any>();
 
   for (const d of raw) {
