@@ -88,11 +88,12 @@ async function captureSite(browser, frames = 150) {
     viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "fr-FR",
     userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
   });
-  // Ni fenêtre « Personnalisez votre feed », ni bandeau cookies (refusés : aucune mesure d'audience
+  // Ni fenêtre « Personnalisez votre feed », ni « Installer l'app », ni bandeau cookies (refusés : aucune mesure d'audience
   // pendant le tournage) : ils masqueraient le site.
   await ctx.addInitScript(() => {
     try {
       localStorage.setItem("goldeals_onboarding_done", "true");
+      sessionStorage.setItem("pwa-banner-dismissed", "1"); // pas d'invitation « Installer l'app »
       localStorage.setItem("goldealsclub.cookie-consent.v1", JSON.stringify({ analytics: "rejected", decidedAt: new Date().toISOString() }));
     } catch {}
   });
