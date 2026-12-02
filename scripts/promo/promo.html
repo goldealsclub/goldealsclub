@@ -37,7 +37,7 @@
   #s2 .phone { left: 230px; top: 500px; width: 620px; height: 1250px; border-radius: 64px; background: var(--ink);
                padding: 18px; box-shadow: 0 40px 90px rgba(17,17,17,.22); }
   #s2 .screen { width: 100%; height: 100%; border-radius: 48px; overflow: hidden; background: #fff; position: relative; }
-  #s2 .screen img { position: absolute; left: 0; top: 0; width: 100%; }
+  #s2 .screen img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
   #s2 .notch { left: 50%; top: 34px; width: 150px; height: 34px; border-radius: 20px; background: var(--ink); transform: translateX(-50%); z-index: 2; }
 
   /* 3. Offres */
@@ -125,7 +125,7 @@ const $ = (id) => document.getElementById(id);
 const fr = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 
 window.setup = (P) => {
-  $("s1logo").src = P.logo; $("s5logo").src = P.logo; $("s2shot").src = P.siteShot;
+  $("s1logo").src = P.logo; $("s5logo").src = P.logo; $("s2shot").src = P.siteFrames[0]; window.__shotIdx = 0;
   const box = $("s3cards");
   box.innerHTML = P.deals.map((d, i) => `
     <div class="abs card" id="card${i}">
@@ -163,6 +163,13 @@ window.setup = (P) => {
   window.__P = P;
 };
 
+// Image du site à afficher à l'instant t (défilement filmé, 1,1 s → 6,1 s de la scène 2).
+window.prepare = async (t) => {
+  const P = window.__P, n = P.siteFrames.length;
+  const idx = Math.round(clamp((t - 3.2 - 1.1) / 5.0) * (n - 1));
+  if (idx !== window.__shotIdx) { const img = $("s2shot"); img.src = P.siteFrames[idx]; window.__shotIdx = idx; await img.decode().catch(() => {}); }
+};
+
 window.render = (t) => {
   for (const s of SCENES) $(s.id).style.display = t >= s.start && t < s.end ? "block" : "none";
   const P = window.__P;
@@ -188,10 +195,7 @@ window.render = (t) => {
     $("s2pill").style.opacity = easeOut(prog(lt, 0.25, 0.75));
     const ph = easeOut(prog(lt, 0.1, 0.8));
     $("s2phone").style.transform = `translateY(${(1 - ph) * 500}px)`;
-    const img = $("s2shot");
-    const screenH = 1250 - 36;
-    const maxScroll = Math.max(0, img.offsetHeight - screenH);
-    img.style.transform = `translateY(${-easeInOut(prog(lt, 1.1, 6.1)) * maxScroll}px)`;
+    // L'image du site est choisie par window.prepare(t) (défilement filmé).
   }
 
   // 3. Offres : une carte toutes les 1,9 s

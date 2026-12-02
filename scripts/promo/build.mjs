@@ -81,23 +81,35 @@ async function fetchImage(url) {
   return dataUrl(Buffer.from(await r.arrayBuffer()), r.headers.get("content-type") || "image/jpeg");
 }
 
-async function captureSite(browser) {
+// Filme le vrai site en version mobile : une capture d'écran par image pendant un défilement
+// régulier (les animations d'apparition du site se jouent comme pour un vrai visiteur).
+async function captureSite(browser, frames = 150) {
   const ctx = await browser.newContext({
-    viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: "fr-FR",
+    viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "fr-FR",
     userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
   });
+  // Pas de fenêtre « Personnalisez votre feed » : elle masquerait le site.
+  await ctx.addInitScript(() => { try { localStorage.setItem("goldeals_onboarding_done", "true"); } catch {} });
   const page = await ctx.newPage();
   await page.goto("https://www.goldealsclub.com/", { waitUntil: "networkidle", timeout: 90000 });
+  await page.addStyleTag({ content: "html{scroll-behavior:auto!important}" });
   await page.waitForTimeout(2500);
-  // Fait défiler pour charger les images paresseuses, puis remonte.
-  for (let y = 0; y < 3600; y += 400) { await page.evaluate((v) => window.scrollTo(0, v), y); await page.waitForTimeout(350); }
+  // Premier passage pour charger les images paresseuses, puis retour en haut.
+  for (let y = 0; y < 3000; y += 300) { await page.evaluate((v) => window.scrollTo(0, v), y); await page.waitForTimeout(250); }
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForTimeout(1500);
-  const height = Math.min(3600, await page.evaluate(() => document.documentElement.scrollHeight));
-  const buf = await page.screenshot({ type: "jpeg", quality: 92, fullPage: true, clip: { x: 0, y: 0, width: 390, height } });
-  fs.writeFileSync(path.join(OUT, "site-mobile.jpg"), buf);
+  await page.waitForTimeout(2000);
+  const max = Math.min(2400, await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight));
+  const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const shots = [];
+  for (let i = 0; i < frames; i++) {
+    await page.evaluate((v) => window.scrollTo(0, v), Math.round(ease(i / (frames - 1)) * max));
+    await page.waitForTimeout(70);
+    const buf = await page.screenshot({ type: "jpeg", quality: 85 });
+    if (i === 0 || i === Math.floor(frames / 2) || i === frames - 1) fs.writeFileSync(path.join(OUT, `site-${String(i).padStart(3, "0")}.jpg`), buf);
+    shots.push(dataUrl(buf, "image/jpeg"));
+  }
   await ctx.close();
-  return dataUrl(buf, "image/jpeg");
+  return shots;
 }
 
 // ---------- Polices ----------
@@ -122,7 +134,7 @@ const merchants = new Set(all.map((d) => (d.merchant || "").replace(/\s+(FR|EU|F
 const offers = Math.floor(all.length / 100) * 100;
 
 const browser = await chromium.launch({ executablePath: CHROME || undefined, args: ["--disable-web-security"] });
-const siteShot = arg("site") && !OFFLINE ? await captureSite(browser) : placeholder("site", 1170, 6000);
+const siteFrames = arg("site") && !OFFLINE ? await captureSite(browser) : [placeholder("site", 780, 1688)];
 const deals = [];
 const usedBrands = new Set();
 for (const list of slots) {
@@ -141,11 +153,11 @@ if (deals.length < 4) console.warn(`⚠️  ${deals.length} offres seulement pou
 const now = new Date();
 const P = {
   logo: dataUrl(fs.readFileSync(path.join(root, "remotion/public/logo.png")), "image/png"),
-  siteShot, deals, merchants, offers,
+  siteFrames, deals, merchants, offers,
   offersLabel: offers.toLocaleString("fr-FR") + "+",
   dateLabel: now.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }),
 };
-fs.writeFileSync(path.join(OUT, "promo-data.json"), JSON.stringify({ ...P, logo: "(png)", siteShot: "(jpg)", deals: deals.map(({ img, ...d }) => d) }, null, 2));
+fs.writeFileSync(path.join(OUT, "promo-data.json"), JSON.stringify({ ...P, logo: "(png)", siteFrames: `(${siteFrames.length} images)`, deals: deals.map(({ img, ...d }) => d) }, null, 2));
 console.log(`Offres : ${offers} · boutiques : ${merchants} · cartes : ${deals.map((d) => d.brand).join(", ")}`);
 
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
@@ -160,7 +172,7 @@ const scenes = await page.evaluate(() => window.SCENES);
 const stills = arg("stills");
 if (stills) {
   for (const t of String(stills).split(",").map(Number)) {
-    await page.evaluate((x) => window.render(x), t);
+    await page.evaluate(async (x) => { await window.prepare(x); window.render(x); }, t);
     await page.screenshot({ path: path.join(OUT, `still-${t.toFixed(1)}.png`) });
   }
   console.log(`Images de contrôle : ${OUT}`);
@@ -177,7 +189,7 @@ if (arg("video")) {
       { stdio: ["pipe", "inherit", "inherit"] });
     const done = new Promise((res, rej) => ff.on("exit", (c) => (c === 0 ? res() : rej(new Error(`ffmpeg ${s.id} → ${c}`)))));
     for (let i = 0; i < frames; i++) {
-      await page.evaluate((x) => window.render(x), s.start + i / FPS);
+      await page.evaluate(async (x) => { await window.prepare(x); window.render(x); }, s.start + i / FPS);
       const buf = await page.screenshot({ type: "jpeg", quality: 92 });
       if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once("drain", r));
     }
