@@ -51,23 +51,22 @@ const cleanTitle = (d) => {
   return t.length > 70 ? t.slice(0, 67).trim() + "…" : t;
 };
 
-function pickDeals(all) {
+// Pour chaque emplacement (sneakers, vêtements, accessoires, enfant), une liste de candidats :
+// si l'image d'une offre ne se télécharge pas, on prend la suivante.
+function pickSlots(all) {
   const ok = all.filter((d) => d.image_url && d.sale_price > 0 && d.original_price > d.sale_price && brandRank(d.brand) < 99);
   const score = (d) => (d.discount_percent || 0) - brandRank(d.brand) * 3 + (/productserve/.test(d.image_url) ? 5 : 0);
-  const best = (f) => ok.filter(f).sort((a, b) => score(b) - score(a));
-  const used = new Set();
-  const key = (b) => (b || "").toLowerCase();
-  const take = (list) => { const d = list.find((x) => !used.has(key(x.brand))); if (d) used.add(key(d.brand)); return d; };
-  const chosen = [
-    take(best((d) => d.category === "sneakers" && d.gender !== "enfant" && d.discount_percent >= 40 && d.sale_price <= 130)),
-    take(best((d) => ["vestes", "hoodies"].includes(d.category) && d.gender !== "enfant" && d.discount_percent >= 35)),
-    take(best((d) => d.category === "accessoires" && d.discount_percent >= 30)),
-    take(best((d) => d.gender === "enfant" && d.category === "sneakers" && d.discount_percent >= 30)),
-  ].filter(Boolean);
-  return chosen.map((d) => ({
+  const best = (f) => ok.filter(f).sort((a, b) => score(b) - score(a)).slice(0, 12);
+  const toCard = (d) => ({
     brand: d.brand, title: cleanTitle(d), price: d.sale_price, was: d.original_price,
     pct: Math.round(d.discount_percent || (100 * (1 - d.sale_price / d.original_price))), image_url: d.image_url,
-  }));
+  });
+  return [
+    best((d) => d.category === "sneakers" && d.gender !== "enfant" && d.discount_percent >= 40 && d.sale_price <= 130),
+    best((d) => ["vestes", "hoodies"].includes(d.category) && d.gender !== "enfant" && d.discount_percent >= 35),
+    best((d) => d.category === "accessoires" && d.discount_percent >= 30),
+    best((d) => d.gender === "enfant" && d.category === "sneakers" && d.discount_percent >= 30),
+  ].map((list) => list.map(toCard));
 }
 
 // ---------- Images ----------
@@ -118,20 +117,27 @@ function fontsCss() {
 
 // ---------- Rendu ----------
 const all = await loadDeals();
-const picked = pickDeals(all);
-if (picked.length < 4) console.warn(`⚠️  ${picked.length} offres seulement trouvées pour la vidéo`);
+const slots = pickSlots(all);
 const merchants = new Set(all.map((d) => (d.merchant || "").replace(/\s+(FR|EU|France)$/i, "").trim()).filter(Boolean)).size;
 const offers = Math.floor(all.length / 100) * 100;
 
 const browser = await chromium.launch({ executablePath: CHROME || undefined, args: ["--disable-web-security"] });
 const siteShot = arg("site") && !OFFLINE ? await captureSite(browser) : placeholder("site", 1170, 6000);
 const deals = [];
-for (const d of picked) {
-  let img;
-  try { img = OFFLINE ? placeholder(d.brand) : await fetchImage(d.image_url); }
-  catch (e) { console.warn(`⚠️  image ${d.brand} : ${e.message}`); continue; }
-  deals.push({ ...d, img });
+const usedBrands = new Set();
+for (const list of slots) {
+  // D'abord une marque pas encore montrée ; sinon, n'importe quelle offre du thème.
+  const ordered = [...list.filter((d) => !usedBrands.has(d.brand.toLowerCase())), ...list.filter((d) => usedBrands.has(d.brand.toLowerCase()))];
+  for (const d of ordered) {
+    let img;
+    try { img = OFFLINE ? placeholder(d.brand) : await fetchImage(d.image_url); }
+    catch (e) { console.warn(`⚠️  image ${d.brand} indisponible (${e.message}) : offre suivante`); continue; }
+    deals.push({ ...d, img });
+    usedBrands.add(d.brand.toLowerCase());
+    break;
+  }
 }
+if (deals.length < 4) console.warn(`⚠️  ${deals.length} offres seulement pour la vidéo`);
 const now = new Date();
 const P = {
   logo: dataUrl(fs.readFileSync(path.join(root, "remotion/public/logo.png")), "image/png"),

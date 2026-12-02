@@ -5,6 +5,9 @@ name: Vidéo de présentation
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   promo:
     runs-on: ubuntu-latest
@@ -20,6 +23,14 @@ jobs:
           cd scripts/promo && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
       - name: Images de contrôle et vidéo
         run: node scripts/promo/build.mjs --site --stills=1.8,7,10.5,12.4,19.8,23.5 --video --out=promo-out
+      - name: Résultat sur la branche « video-presentation » (pour le récupérer facilement)
+        run: |
+          D=$(mktemp -d)
+          cp promo-out/goldeals-club-presentation.mp4 promo-out/still-*.png promo-out/site-mobile.jpg promo-out/promo-data.json "$D"/
+          cd "$D" && git init -q -b video-presentation
+          git -c user.name="goldeals-bot" -c user.email="bot@goldealsclub.com" add -A
+          git -c user.name="goldeals-bot" -c user.email="bot@goldealsclub.com" commit -q -m "Vidéo de présentation — run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:video-presentation
       - uses: actions/upload-artifact@v4
         with:
           name: promo-video
