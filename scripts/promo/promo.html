@@ -5,7 +5,9 @@
 <!-- Vidéo de présentation Goldeals Club (1080×1920, 9:16).
      build.mjs injecte les polices (@font-face) et window.PROMO, puis appelle
      window.render(t) pour chaque image (t en secondes) : tout est calculé à partir
-     de t, sans animation CSS, pour un rendu image par image reproductible. -->
+     de t, sans animation CSS, pour un rendu image par image reproductible.
+     Zones sûres TikTok / Reels : rien d'important au-dessus de 180 px, sous 1560 px
+     ni à droite de 960 px. -->
 <style id="fonts"></style>
 <style>
   :root {
@@ -19,65 +21,68 @@
   html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ivory); }
   body { font-family: "Sora", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
   .scene { position: absolute; inset: 0; display: none; overflow: hidden; }
-  .display { font-family: "Syne", sans-serif; font-weight: 800; letter-spacing: -0.01em; }
+  .display { font-family: "Syne", sans-serif; font-weight: 800; letter-spacing: 0.005em; }
   .abs { position: absolute; }
   .mask { overflow: hidden; }
   .mask > span { display: inline-block; will-change: transform; }
+  .kicker { font-size: 28px; letter-spacing: .28em; text-transform: uppercase; color: var(--taupe); font-weight: 600; }
 
   /* 1. Accroche */
-  #s1 .logo { left: 50%; top: 250px; width: 600px; transform: translateX(-50%); }
-  #s1 .rule { left: 90px; top: 600px; height: 6px; background: var(--ink); }
-  #s1 .head { left: 90px; top: 640px; font-size: 104px; line-height: 1.08; white-space: nowrap; }
-  #s1 .head .mask { height: 116px; }
-  #s1 .sub { left: 90px; top: 1180px; width: 820px; font-size: 42px; line-height: 1.35; color: var(--taupe); }
+  #s1 .logo { left: 50%; top: 420px; width: 520px; transform: translateX(-50%); }
+  #s1 .rule { left: 100px; top: 680px; height: 6px; background: var(--ink); }
+  #s1 .head { left: 100px; top: 730px; font-size: 128px; line-height: 1.14; white-space: nowrap; }
+  #s1 .sub { left: 100px; width: 800px; font-size: 44px; line-height: 1.4; color: var(--taupe); }
 
   /* 2. Le site */
-  #s2 .title { left: 90px; top: 200px; font-size: 62px; line-height: 1.08; white-space: nowrap; }
-  #s2 .pill { left: 90px; top: 360px; font-size: 32px; padding: 14px 30px; border: 2px solid var(--ink); border-radius: 999px; font-weight: 600; }
-  #s2 .phone { left: 230px; top: 500px; width: 620px; height: 1250px; border-radius: 64px; background: var(--ink);
-               padding: 18px; box-shadow: 0 40px 90px rgba(17,17,17,.22); }
-  #s2 .screen { width: 100%; height: 100%; border-radius: 48px; overflow: hidden; background: #fff; position: relative; }
-  #s2 .screen img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-  #s2 .notch { left: 50%; top: 34px; width: 150px; height: 34px; border-radius: 20px; background: var(--ink); transform: translateX(-50%); z-index: 2; }
+  #s2 .kicker { left: 100px; top: 200px; }
+  #s2 .title { left: 100px; top: 250px; font-size: 70px; line-height: 1.15; white-space: nowrap; }
+  #s2 .phone { left: 170px; top: 470px; width: 740px; height: 1560px; border-radius: 76px; background: var(--ink);
+               padding: 20px; box-shadow: 0 50px 110px rgba(17,17,17,.25); }
+  #s2 .screen { width: 100%; height: 100%; border-radius: 58px; overflow: hidden; background: #fff; position: relative; }
+  #s2 .screen img { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
+  #s2 .notch { left: 50%; top: 40px; width: 170px; height: 40px; border-radius: 22px; background: var(--ink); transform: translateX(-50%); z-index: 2; }
 
   /* 3. Offres */
-  #s3 .title { left: 90px; top: 200px; font-size: 62px; line-height: 1.08; white-space: nowrap; }
-  #s3 .count { left: 90px; top: 352px; font-size: 30px; color: var(--taupe); letter-spacing: .2em; }
-  #s3 .card { left: 110px; top: 430px; width: 860px; height: 1130px; background: #fff; border: 2px solid var(--line);
-              border-radius: 28px; overflow: hidden; }
-  #s3 .card .img { position: absolute; left: 0; top: 0; width: 860px; height: 720px; display: flex; align-items: center; justify-content: center; background: #fff; }
-  #s3 .card .img img { max-width: 760px; max-height: 640px; object-fit: contain; }
-  #s3 .card .badge { position: absolute; right: 36px; top: 36px; background: var(--ink); color: var(--ivory); font-family: "Syne"; font-weight: 800;
-                     font-size: 44px; padding: 10px 26px; border-radius: 999px; }
-  #s3 .card .info { position: absolute; left: 56px; right: 56px; top: 760px; }
-  #s3 .card .brand { font-family: "Syne"; font-weight: 800; font-size: 42px; text-transform: uppercase; letter-spacing: .04em; }
-  #s3 .card .name { margin-top: 10px; font-size: 32px; line-height: 1.3; color: var(--taupe); height: 84px; overflow: hidden; }
-  #s3 .card .prices { margin-top: 26px; display: flex; align-items: baseline; gap: 26px; }
-  #s3 .card .now { font-family: "Syne"; font-weight: 800; font-size: 84px; line-height: 1; white-space: nowrap; }
-  #s3 .card .was { font-size: 40px; color: var(--taupe); text-decoration: line-through; white-space: nowrap; }
-  #s3 .note { left: 90px; width: 900px; top: 1600px; font-size: 24px; color: var(--taupe); }
+  #s3 .kicker { left: 100px; top: 200px; }
+  #s3 .title { left: 100px; top: 250px; font-size: 70px; line-height: 1.15; white-space: nowrap; }
+  #s3 .count { right: 120px; top: 205px; font-size: 28px; color: var(--taupe); letter-spacing: .2em; font-weight: 600; }
+  #s3 .card { left: 100px; top: 400px; width: 880px; height: 1120px; background: #fff; border: 2px solid var(--line);
+              border-radius: 32px; overflow: hidden; }
+  #s3 .card .img { position: absolute; left: 0; top: 0; width: 880px; height: 700px; display: flex; align-items: center; justify-content: center;
+                   background: radial-gradient(ellipse at 50% 45%, #ffffff 0%, hsl(36 33% 96%) 60%, hsl(32 22% 90%) 100%); }
+  #s3 .card .img img { max-width: 720px; max-height: 560px; object-fit: contain; filter: drop-shadow(0 34px 34px rgba(17,17,17,.16)); }
+  #s3 .card .badge { position: absolute; left: 44px; top: 44px; background: var(--ink); color: var(--ivory); font-family: "Syne"; font-weight: 800;
+                     font-size: 46px; padding: 12px 30px; border-radius: 999px; }
+  #s3 .card .info { position: absolute; left: 60px; right: 60px; top: 750px; }
+  #s3 .card .brand { font-family: "Syne"; font-weight: 800; font-size: 46px; text-transform: uppercase; letter-spacing: .06em; }
+  #s3 .card .name { margin-top: 12px; font-size: 34px; line-height: 1.35; color: var(--taupe); height: 92px; overflow: hidden; }
+  #s3 .card .prices { margin-top: 34px; display: flex; align-items: baseline; gap: 28px; }
+  #s3 .card .now { font-family: "Syne"; font-weight: 800; font-size: 92px; line-height: 1; white-space: nowrap; }
+  #s3 .card .was { font-size: 42px; color: var(--taupe); text-decoration: line-through; white-space: nowrap; }
+  #s3 .note { left: 100px; width: 860px; top: 1560px; font-size: 25px; line-height: 1.4; color: var(--taupe); }
 
   /* 4. Chiffres */
-  #s4 .row { left: 90px; width: 900px; }
-  #s4 .big { font-family: "Syne"; font-weight: 800; font-size: 140px; line-height: 1; white-space: nowrap; }
-  #s4 .big.txt { font-size: 92px; }
-  #s4 .lbl { margin-top: 6px; font-size: 40px; color: var(--taupe); }
-  #s4 .sep { left: 90px; height: 3px; background: var(--ink); }
+  #s4 .kicker { left: 100px; top: 260px; }
+  #s4 .row { left: 100px; width: 860px; }
+  #s4 .big { font-family: "Syne"; font-weight: 800; font-size: 150px; line-height: 1; white-space: nowrap; }
+  #s4 .big.txt { font-size: 104px; }
+  #s4 .lbl { margin-top: 16px; font-size: 42px; line-height: 1.3; color: var(--taupe); }
+  #s4 .sep { left: 100px; height: 3px; background: var(--ink); }
 
   /* 5. Fin */
   #s5 { background: var(--ink); color: var(--ivory); }
-  #s5 .logo { left: 50%; top: 520px; width: 760px; transform: translateX(-50%); filter: invert(1); }
-  #s5 .url { left: 0; right: 0; top: 930px; text-align: center; font-size: 66px; white-space: nowrap; }
-  #s5 .cta { left: 50%; top: 1080px; transform: translateX(-50%); background: var(--ivory); color: var(--ink); font-family: "Syne";
-             font-weight: 800; font-size: 52px; padding: 22px 56px; border-radius: 999px; white-space: nowrap; }
-  #s5 .sub { left: 0; right: 0; top: 1250px; text-align: center; font-size: 40px; color: var(--sand); }
+  #s5 .logo { left: 50%; top: 560px; width: 720px; transform: translateX(-50%); filter: invert(1); }
+  #s5 .url { left: 0; right: 0; top: 920px; text-align: center; font-size: 68px; white-space: nowrap; }
+  #s5 .cta { left: 50%; top: 1090px; transform: translateX(-50%); background: var(--ivory); color: var(--ink); font-family: "Syne";
+             font-weight: 800; font-size: 56px; padding: 26px 64px; border-radius: 999px; white-space: nowrap; }
+  #s5 .sub { left: 0; right: 0; top: 1300px; text-align: center; font-size: 42px; color: var(--sand); }
 </style>
 </head>
 <body>
   <section class="scene" id="s1">
     <img class="abs logo" id="s1logo" alt="">
     <div class="abs rule" id="s1rule"></div>
-    <div class="abs head display">
+    <div class="abs head display" id="s1head">
       <div class="mask"><span>Les meilleures</span></div>
       <div class="mask"><span>promos</span></div>
       <div class="mask"><span>sneakers &amp;</span></div>
@@ -87,14 +92,15 @@
   </section>
 
   <section class="scene" id="s2">
+    <div class="abs kicker" id="s2kick">goldealsclub.com</div>
     <div class="abs title display" id="s2title">Toutes les promos<br>au même endroit</div>
-    <div class="abs pill" id="s2pill">goldealsclub.com</div>
     <div class="abs phone" id="s2phone"><div class="abs notch"></div><div class="screen"><img id="s2shot" alt=""></div></div>
   </section>
 
   <section class="scene" id="s3">
-    <div class="abs title display" id="s3title">Les bons plans<br>du jour</div>
+    <div class="abs kicker" id="s3kick">Sélection du jour</div>
     <div class="abs count" id="s3count"></div>
+    <div class="abs title display" id="s3title">Les bons plans</div>
     <div id="s3cards"></div>
     <div class="abs note" id="s3note"></div>
   </section>
@@ -109,25 +115,28 @@
   </section>
 
 <script>
-// Découpage (secondes). build.mjs lit window.SCENES pour rendre une vidéo par scène.
+// Découpage (secondes). build.mjs lit window.SCENES pour rendre une vidéo par scène
+// et caler la voix off (une phrase par scène).
 window.SCENES = [
-  { id: "s1", start: 0, end: 3.2 },
-  { id: "s2", start: 3.2, end: 9.6 },
-  { id: "s3", start: 9.6, end: 17.2 },
-  { id: "s4", start: 17.2, end: 21.4 },
-  { id: "s5", start: 21.4, end: 25.0 },
+  { id: "s1", start: 0, end: 3.6 },
+  { id: "s2", start: 3.6, end: 10.0 },
+  { id: "s3", start: 10.0, end: 17.6 },
+  { id: "s4", start: 17.6, end: 22.0 },
+  { id: "s5", start: 22.0, end: 26.0 },
 ];
+const S = Object.fromEntries(SCENES.map((s) => [s.id, s]));
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const prog = (t, a, b) => clamp((t - a) / (b - a));
 const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const $ = (id) => document.getElementById(id);
 const fr = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+const SCROLL = { from: 1.0, to: 6.0 }; // défilement du site dans la scène 2 (secondes de scène)
 
 window.setup = (P) => {
+  window.__P = P;
   $("s1logo").src = P.logo; $("s5logo").src = P.logo; $("s2shot").src = P.siteFrames[0]; window.__shotIdx = 0;
-  const box = $("s3cards");
-  box.innerHTML = P.deals.map((d, i) => `
+  $("s3cards").innerHTML = P.deals.map((d, i) => `
     <div class="abs card" id="card${i}">
       <div class="img"><img src="${d.img}" alt=""></div>
       <div class="badge">-${d.pct} %</div>
@@ -137,36 +146,39 @@ window.setup = (P) => {
         <div class="prices"><div class="now">${fr(d.price)}</div><div class="was">${fr(d.was)}</div></div>
       </div>
     </div>`).join("");
-  $("s3note").textContent = `Exemples d'offres relevées le ${P.dateLabel} — les prix peuvent évoluer.`;
+  $("s3note").textContent = `Exemples d'offres relevées le ${P.dateLabel}. Les prix peuvent évoluer.`;
   const rows = [
-    { big: P.offersLabel, lbl: "offres en promo, en ce moment", count: P.offers },
+    { big: P.offersLabel, lbl: "offres en promo en ce moment", count: P.offers },
     { big: String(P.merchants), lbl: "boutiques partenaires", count: P.merchants },
-    { big: "4", lbl: "univers : sneakers, vêtements, accessoires, enfant", count: 4 },
+    { big: "4", lbl: "univers : sneakers, vêtements,<br>accessoires, enfant", count: 4 },
     { big: "Chaque nuit", lbl: "le catalogue est mis à jour", count: null },
   ];
-  $("s4").innerHTML = rows.map((r, i) => `
-    <div class="abs row" id="row${i}" style="top:${300 + i * 330}px">
-      <div class="big display${r.count == null ? ' txt' : ''}" id="big${i}">${r.big}</div><div class="lbl">${r.lbl}</div>
-    </div>`).join("") + rows.slice(0, -1).map((_, i) => `<div class="abs sep" id="sep${i}" style="top:${300 + (i + 1) * 330 - 40}px"></div>`).join("");
+  const top0 = 330, step = 330;
+  $("s4").innerHTML = `<div class="abs kicker">Goldeals Club en chiffres</div>` + rows.map((r, i) => `
+    <div class="abs row" id="row${i}" style="top:${top0 + i * step}px">
+      <div class="big display${r.count == null ? " txt" : ""}" id="big${i}">${r.big}</div><div class="lbl">${r.lbl}</div>
+    </div>`).join("") + rows.slice(0, -1).map((_, i) => `<div class="abs sep" id="sep${i}" style="top:${top0 + (i + 1) * step - 36}px"></div>`).join("");
   window.__rows = rows;
-  // Ajuste la taille des textes larges (la police Syne est très étendue) : rien ne dépasse 880 px.
+
+  // Ajuste la taille des textes larges (la police Syne est très étendue) : rien ne dépasse la zone sûre.
   for (const sc of SCENES) $(sc.id).style.display = "block"; // mesurable seulement si affiché
   const textW = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
-  const fit = (el, max) => { let f = parseFloat(getComputedStyle(el).fontSize); while (textW(el) > max && f > 20) { f -= 2; el.style.fontSize = f + "px"; } };
-  document.querySelectorAll("#s1 .head .mask > span").forEach((el) => fit(el, 880));
+  const fit = (el, max) => { let f = parseFloat(getComputedStyle(el).fontSize); while (textW(el) > max && f > 20) { f -= 2; el.style.fontSize = f + "px"; } return f; };
   const heads = [...document.querySelectorAll("#s1 .head .mask > span")];
-  const minF = Math.min(...heads.map((el) => parseFloat(el.style.fontSize || getComputedStyle(el).fontSize)));
-  heads.forEach((el) => (el.style.fontSize = minF + "px"));
-  fit($("s2title"), 900); fit($("s3title"), 900); fit($("s5url"), 940);
-  document.querySelectorAll("#s4 .big").forEach((el) => fit(el, 880));
+  const f1 = Math.min(...heads.map((el) => fit(el, 860)));
+  heads.forEach((el) => (el.style.fontSize = f1 + "px"));
+  $("s1head").style.fontSize = f1 + "px"; $("s1head").style.lineHeight = "1.16";
+  document.querySelectorAll("#s1 .head .mask").forEach((m) => (m.style.height = Math.round(f1 * 1.16) + "px"));
+  $("s1sub").style.top = (730 + heads.length * Math.round(f1 * 1.16) + 60) + "px";
+  fit($("s2title"), 860); fit($("s3title"), 620); fit($("s5url"), 900);
+  document.querySelectorAll("#s4 .big").forEach((el) => fit(el, 860));
   for (const sc of SCENES) $(sc.id).style.display = "none";
-  window.__P = P;
 };
 
-// Image du site à afficher à l'instant t (défilement filmé, 1,1 s → 6,1 s de la scène 2).
+// Image du site à afficher à l'instant t (défilement filmé).
 window.prepare = async (t) => {
   const P = window.__P, n = P.siteFrames.length;
-  const idx = Math.round(clamp((t - 3.2 - 1.1) / 5.0) * (n - 1));
+  const idx = Math.round(clamp((t - S.s2.start - SCROLL.from) / (SCROLL.to - SCROLL.from)) * (n - 1));
   if (idx !== window.__shotIdx) { const img = $("s2shot"); img.src = P.siteFrames[idx]; window.__shotIdx = idx; await img.decode().catch(() => {}); }
 };
 
@@ -175,56 +187,57 @@ window.render = (t) => {
   const P = window.__P;
 
   // 1. Accroche
-  if (t < 3.2) {
-    const a = easeOut(prog(t, 0, 0.6));
+  if (t < S.s1.end) {
+    const lt = t - S.s1.start;
+    const a = easeOut(prog(lt, 0, 0.6));
     $("s1logo").style.opacity = a; $("s1logo").style.transform = `translateX(-50%) translateY(${(1 - a) * -30}px)`;
-    $("s1rule").style.width = `${easeOut(prog(t, 0.2, 0.8)) * 140}px`;
+    $("s1rule").style.width = `${easeOut(prog(lt, 0.2, 0.8)) * 150}px`;
     document.querySelectorAll("#s1 .mask > span").forEach((el, i) => {
-      const p = easeOut(prog(t, 0.3 + i * 0.16, 0.95 + i * 0.16));
-      el.style.transform = `translateY(${(1 - p) * 125}px)`;
+      const p = easeOut(prog(lt, 0.25 + i * 0.14, 0.9 + i * 0.14));
+      el.style.transform = `translateY(${(1 - p) * 110}%)`;
     });
-    const s = easeOut(prog(t, 1.2, 1.8));
+    const s = easeOut(prog(lt, 1.1, 1.7));
     $("s1sub").style.opacity = s; $("s1sub").style.transform = `translateY(${(1 - s) * 30}px)`;
   }
 
-  // 2. Le site, dans un téléphone qui défile
-  if (t >= 3.2 && t < 9.6) {
-    const lt = t - 3.2;
+  // 2. Le site, dans un téléphone qui monte puis défile
+  if (t >= S.s2.start && t < S.s2.end) {
+    const lt = t - S.s2.start;
     const a = easeOut(prog(lt, 0, 0.5));
     $("s2title").style.opacity = a; $("s2title").style.transform = `translateY(${(1 - a) * 40}px)`;
-    $("s2pill").style.opacity = easeOut(prog(lt, 0.25, 0.75));
-    const ph = easeOut(prog(lt, 0.1, 0.8));
-    $("s2phone").style.transform = `translateY(${(1 - ph) * 500}px)`;
-    // L'image du site est choisie par window.prepare(t) (défilement filmé).
+    $("s2kick").style.opacity = easeOut(prog(lt, 0.15, 0.6));
+    const ph = easeOut(prog(lt, 0.1, 0.9));
+    $("s2phone").style.transform = `translateY(${(1 - ph) * 700}px)`;
   }
 
-  // 3. Offres : une carte toutes les 1,9 s
-  if (t >= 9.6 && t < 17.2) {
-    const lt = t - 9.6, per = 1.9, n = P.deals.length;
+  // 3. Offres : une carte par créneau égal
+  if (t >= S.s3.start && t < S.s3.end) {
+    const lt = t - S.s3.start, n = P.deals.length, per = (S.s3.end - S.s3.start) / n;
     const a = easeOut(prog(lt, 0, 0.4));
-    $("s3title").style.opacity = a;
-    $("s3note").style.opacity = a;
+    $("s3title").style.opacity = a; $("s3kick").style.opacity = a; $("s3count").style.opacity = a; $("s3note").style.opacity = a;
     const cur = Math.min(n - 1, Math.floor(lt / per));
     $("s3count").textContent = `${String(cur + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
     for (let i = 0; i < n; i++) {
       const el = $("card" + i);
       const k = lt - i * per;
-      const inP = easeOut(prog(k, 0, 0.45));
-      const outP = i === n - 1 ? 0 : easeInOut(prog(k, per - 0.3, per));
+      const inP = easeOut(prog(k, 0, 0.5));
+      const outP = i === n - 1 ? 0 : easeInOut(prog(k, per - 0.32, per));
       el.style.display = k > -0.01 && (i === n - 1 || k < per) ? "block" : "none";
       el.style.transform = `translateX(${(1 - inP) * 1000 - outP * 1100}px) rotate(${(1 - inP) * 4}deg)`;
       el.style.opacity = 1 - outP * 0.6;
+      const im = el.querySelector(".img img");
+      im.style.transform = `scale(${0.9 + 0.1 * easeOut(prog(k, 0.1, 0.9)) + 0.03 * prog(k, 0.9, per)})`;
       const pr = el.querySelector(".prices"), bd = el.querySelector(".badge");
-      const p2 = easeOut(prog(k, 0.35, 0.7));
+      const p2 = easeOut(prog(k, 0.4, 0.75));
       pr.style.opacity = p2; pr.style.transform = `translateY(${(1 - p2) * 24}px)`;
-      bd.style.transform = `scale(${0.6 + 0.4 * easeOut(prog(k, 0.45, 0.8))})`;
-      bd.style.opacity = prog(k, 0.45, 0.6);
+      bd.style.transform = `scale(${0.6 + 0.4 * easeOut(prog(k, 0.5, 0.85))})`;
+      bd.style.opacity = prog(k, 0.5, 0.65);
     }
   }
 
   // 4. Chiffres
-  if (t >= 17.2 && t < 21.4) {
-    const lt = t - 17.2;
+  if (t >= S.s4.start && t < S.s4.end) {
+    const lt = t - S.s4.start;
     window.__rows.forEach((r, i) => {
       const p = easeOut(prog(lt, 0.15 + i * 0.45, 0.75 + i * 0.45));
       const row = $("row" + i);
@@ -234,13 +247,13 @@ window.render = (t) => {
         $("big" + i).textContent = i === 0 ? `${c.toLocaleString("fr-FR")}${c >= r.count ? "+" : ""}` : String(c);
       }
       const sep = $("sep" + i);
-      if (sep) sep.style.width = `${easeOut(prog(lt, 0.4 + i * 0.45, 1.0 + i * 0.45)) * 900}px`;
+      if (sep) sep.style.width = `${easeOut(prog(lt, 0.4 + i * 0.45, 1.0 + i * 0.45)) * 860}px`;
     });
   }
 
   // 5. Fin
-  if (t >= 21.4) {
-    const lt = t - 21.4;
+  if (t >= S.s5.start) {
+    const lt = t - S.s5.start;
     const a = easeOut(prog(lt, 0, 0.6));
     $("s5logo").style.opacity = a; $("s5logo").style.transform = `translateX(-50%) scale(${0.92 + 0.08 * a})`;
     const u = easeOut(prog(lt, 0.3, 0.9));

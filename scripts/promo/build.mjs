@@ -78,7 +78,19 @@ function placeholder(label, w = 800, h = 800) {
 async function fetchImage(url) {
   const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 GoldealsClubPromo" } });
   if (!r.ok) throw new Error(`image → HTTP ${r.status}`);
-  return dataUrl(Buffer.from(await r.arrayBuffer()), r.headers.get("content-type") || "image/jpeg");
+  const buf = Buffer.from(await r.arrayBuffer());
+  if (!arg("cutout")) return dataUrl(buf, r.headers.get("content-type") || "image/jpeg");
+  // Détourage IA (même outil que les vidéos du jour) : plus de fond gris ou beige autour du produit.
+  let png;
+  try {
+    png = execFileSync("python3", [path.join(root, "remotion/scripts/lib/ai_cutout.py")], { input: buf, maxBuffer: 64 << 20, stdio: ["pipe", "pipe", "pipe"] });
+  } catch (e) { throw new Error(`détourage impossible (${String(e.stderr || e.message).trim().slice(0, 80)})`); }
+  // Contrôle : le produit doit occuper une part raisonnable de l'image détourée.
+  const cover = Number(execFileSync("python3", ["-c",
+    "import sys,io;from PIL import Image;im=Image.open(io.BytesIO(sys.stdin.buffer.read())).getchannel('A');h=im.histogram();print(sum(h[32:])/(im.width*im.height))"],
+    { input: png }).toString().trim());
+  if (!(cover > 0.18 && cover < 0.95)) throw new Error(`détourage douteux (produit = ${(cover * 100).toFixed(0)} % de l'image)`);
+  return dataUrl(png, "image/png");
 }
 
 // Filme le vrai site en version mobile : une capture d'écran par image pendant un défilement
@@ -149,6 +161,50 @@ function fontsCss() {
     const b = fs.readFileSync(nm(p));
     return `@font-face{font-family:"${f}";font-weight:${w};font-style:normal;font-display:block;src:url(data:font/woff2;base64,${b.toString("base64")}) format("woff2");}`;
   }).join("\n");
+}
+
+// ---------- Voix off ----------
+// Écrite « à la française » pour la synthèse vocale : sinon les mots anglais sont lus avec des sons
+// anglais que la voix française prononce mal (Goldeals → « Golde Dilz », streetwear → « stritwèr »).
+const UNITS = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf", "vingt"];
+const PCT = { 30: "trente", 35: "trente-cinq", 40: "quarante", 45: "quarante-cinq", 50: "cinquante", 55: "cinquante-cinq", 60: "soixante", 65: "soixante-cinq", 70: "soixante-dix", 75: "soixante-quinze", 80: "quatre-vingts", 85: "quatre-vingt-cinq", 90: "quatre-vingt-dix" };
+function voiceLines({ offers, maxPct }) {
+  const k = Math.floor(offers / 1000);
+  const offersTxt = k >= 1 && k <= 20 ? `Plus de ${k === 1 ? "mille" : UNITS[k] + " mille"} offres` : "Des milliers d'offres";
+  const p = Math.min(90, Math.floor(maxPct / 5) * 5);
+  const pctTxt = p >= 30 ? `jusqu'à moins ${PCT[p]} pour cent sur les grandes marques` : "des prix cassés sur les grandes marques";
+  return [
+    { id: "s1", text: "Les meilleures promos sniqueurz et stritwèr, ça te dit ?" },
+    { id: "s2", text: "Golde Dilz Kleub rassemble chaque jour les bons plans de boutiques fiables, au même endroit." },
+    { id: "s3", text: `Sniqueurz, vestes, accessoires, et même pour les enfants : ${pctTxt}.` },
+    { id: "s4", text: `${offersTxt}, mises à jour chaque nuit.` },
+    { id: "s5", text: "Rendez-vous sur Golde Dilz Kleub point com. Le lien est dans la bio !" },
+  ];
+}
+
+async function buildVoice(scenes) {
+  const model = arg("voice");
+  if (!model) return null;
+  const dir = path.join(OUT, "voix");
+  const lines = voiceLines({ offers, maxPct: Math.max(...deals.map((d) => d.pct)) });
+  const durs = JSON.parse(execFileSync("python3", [path.join(here, "tts.py"), model, dir, "0.95"], { input: JSON.stringify(lines) }).toString());
+  const parts = [], inputs = [];
+  lines.forEach((l, i) => {
+    const sc = scenes.find((x) => x.id === l.id);
+    const slot = sc.end - sc.start - 0.55;
+    const d = durs[l.id];
+    const tempo = d > slot ? Math.min(1.25, d / slot) : 1;
+    if (d / tempo > slot + 0.05) console.warn(`⚠️  voix ${l.id} trop longue (${d.toFixed(2)} s pour ${slot.toFixed(2)} s)`);
+    console.log(`Voix ${l.id} : ${d.toFixed(2)} s${tempo > 1 ? ` (accélérée ×${tempo.toFixed(2)})` : ""} — « ${l.text} »`);
+    inputs.push("-i", path.join(dir, `${l.id}.wav`));
+    parts.push(`[${i}:a]aresample=44100,${tempo > 1 ? `atempo=${tempo.toFixed(3)},` : ""}adelay=${Math.round((sc.start + 0.25) * 1000)}:all=1[l${i}]`);
+  });
+  const total = scenes[scenes.length - 1].end;
+  parts.push(`${lines.map((_, i) => `[l${i}]`).join("")}amix=inputs=${lines.length}:normalize=0,apad=whole_dur=${total},atrim=0:${total},loudnorm=I=-15:TP=-1.5:LRA=7,aformat=channel_layouts=stereo[v]`);
+  const out = path.join(OUT, "voix-off.wav");
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...inputs, "-filter_complex", parts.join(";"), "-map", "[v]", "-ar", "44100", out]);
+  fs.writeFileSync(path.join(OUT, "voix-off.txt"), lines.map((l) => `${l.id} : ${l.text}`).join("\n"));
+  return out;
 }
 
 // ---------- Rendu ----------
@@ -228,19 +284,27 @@ if (arg("video")) {
   const silent = path.join(OUT, "promo-muette.mp4");
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list, "-c", "copy", silent]);
 
-  // Musique (passage rythmé de lofi-bg.mp3) + « whoosh » à chaque changement de scène ou de carte.
+  // Voix off (une phrase par scène) + musique en fond + « whoosh » aux changements.
   const audio = path.join(root, "remotion/public/audio");
   const total = scenes[scenes.length - 1].end;
-  const cuts = [3.2, 9.6, 11.5, 13.4, 15.3, 17.2, 21.4];
+  const voice = await buildVoice(scenes);
+  const s3 = scenes.find((x) => x.id === "s3");
+  const per = (s3.end - s3.start) / Math.max(1, deals.length);
+  const cuts = [...scenes.slice(1).map((x) => x.start), ...deals.slice(1).map((_, i) => s3.start + (i + 1) * per)].sort((a, b) => a - b);
   const inputs = ["-i", silent, "-i", path.join(audio, "lofi-bg.mp3")];
-  const parts = [`[1:a]atrim=9.3:${(9.3 + total).toFixed(2)},asetpts=PTS-STARTPTS,volume=0.6,afade=t=in:st=0:d=0.4,afade=t=out:st=${(total - 2.2).toFixed(2)}:d=2.2[m]`];
+  const musicVol = voice ? 0.22 : 0.6;
+  const parts = [`[1:a]atrim=9.3:${(9.3 + total).toFixed(2)},asetpts=PTS-STARTPTS,volume=${musicVol},afade=t=in:st=0:d=0.4,afade=t=out:st=${(total - 2.2).toFixed(2)}:d=2.2[m]`];
   cuts.forEach((c, i) => {
     inputs.push("-i", path.join(audio, "whoosh.mp3"));
-    parts.push(`[${i + 2}:a]volume=0.45,adelay=${Math.round((c - 0.12) * 1000)}:all=1[w${i}]`);
+    parts.push(`[${i + 2}:a]volume=${voice ? 0.25 : 0.45},adelay=${Math.round((c - 0.12) * 1000)}:all=1[w${i}]`);
   });
-  inputs.push("-i", path.join(audio, "ding.mp3"));
-  parts.push(`[${cuts.length + 2}:a]volume=0.5,adelay=${Math.round(22.1 * 1000)}:all=1[d]`);
-  parts.push(`[m]${cuts.map((_, i) => `[w${i}]`).join("")}[d]amix=inputs=${cuts.length + 2}:normalize=0:duration=first,alimiter=limit=0.95[a]`);
+  const labels = ["[m]", ...cuts.map((_, i) => `[w${i}]`)];
+  if (voice) {
+    inputs.push("-i", voice);
+    parts.push(`[${cuts.length + 2}:a]volume=1.0[v]`);
+    labels.push("[v]");
+  }
+  parts.push(`${labels.join("")}amix=inputs=${labels.length}:normalize=0:duration=first,alimiter=limit=0.95[a]`);
   const final = path.join(OUT, "goldeals-club-presentation.mp4");
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...inputs, "-filter_complex", parts.join(";"),
     "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", final]);

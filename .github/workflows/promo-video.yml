@@ -1,7 +1,8 @@
 name: Vidéo de présentation
 
-# Fabrique la vidéo de présentation de Goldeals Club (9:16, ~25 s) à partir du vrai
-# site (capture mobile) et des offres du jour. Résultat : artefact « promo-video ».
+# Fabrique la vidéo de présentation de Goldeals Club (9:16, ~26 s) à partir du vrai
+# site (filmé en mobile) et des offres du jour, avec voix off française et produits
+# détourés par IA. Résultat : branche « video-presentation » + artefact « promo-video ».
 on:
   workflow_dispatch:
 
@@ -11,22 +12,49 @@ permissions:
 jobs:
   promo:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Cache des modèles (détourage, voix)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.rembg
+            ~/voix
+          key: promo-models-v1
       - name: Outils
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
-          cd scripts/promo && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+          pip install --quiet "rembg[cpu]==2.0.85" "piper-tts==1.8.0" pillow
+          python3 -c "from rembg import new_session; new_session('u2net')"
+          mkdir -p ~/voix && cd ~/voix
+          # Voix française « siwis » (Piper, licence CC BY 4.0)
+          for f in fr_FR-siwis-medium.onnx fr_FR-siwis-medium.onnx.json; do
+            [ -s "$f" ] || curl -sSfL -o "$f" "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/$f"
+          done
+          cd "$GITHUB_WORKSPACE/scripts/promo" && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
       - name: Images de contrôle et vidéo
-        run: node scripts/promo/build.mjs --site --stills=1.8,4.6,6.5,8.5,12.4,16,19.8,23.5 --video --out=promo-out
-      - name: Résultat sur la branche « video-presentation » (pour le récupérer facilement)
+        run: node scripts/promo/build.mjs --site --cutout --voice=$HOME/voix/fr_FR-siwis-medium.onnx --stills=2.4,5.5,8.5,10.8,12.7,14.6,16.5,20.4,24.5 --video --out=promo-out
+      - name: Contrôle de la voix (transcription automatique)
+        continue-on-error: true
+        run: |
+          pip install --quiet faster-whisper
+          python3 -c "
+          from faster_whisper import WhisperModel
+          m = WhisperModel('small', device='cpu', compute_type='int8')
+          segs, _ = m.transcribe('promo-out/voix-off.wav', language='fr')
+          for s in segs: print(f'::notice::{s.start:5.1f}s  {s.text.strip()}')
+          "
+      - name: Résultat sur la branche « video-presentation »
         run: |
           D=$(mktemp -d)
-          cp promo-out/goldeals-club-presentation.mp4 promo-out/still-*.png promo-out/site-*.jpg promo-out/promo-data.json "$D"/
+          cp promo-out/goldeals-club-presentation.mp4 promo-out/voix-off.wav promo-out/voix-off.txt promo-out/still-*.png promo-out/site-*.jpg promo-out/promo-data.json "$D"/
           cd "$D" && git init -q -b video-presentation
           git -c user.name="goldeals-bot" -c user.email="bot@goldealsclub.com" add -A
           git -c user.name="goldeals-bot" -c user.email="bot@goldealsclub.com" commit -q -m "Vidéo de présentation — run ${{ github.run_id }}"
@@ -36,6 +64,5 @@ jobs:
           name: promo-video
           path: |
             promo-out/goldeals-club-presentation.mp4
+            promo-out/voix-off.wav
             promo-out/still-*.png
-            promo-out/site-*.jpg
-            promo-out/promo-data.json
