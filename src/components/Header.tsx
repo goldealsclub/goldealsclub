@@ -60,8 +60,11 @@ const Header = () => {
         ticking = true;
         requestAnimationFrame(() => {
           setScrolled((prev) => {
-            if (prev && window.scrollY < 30) return false;
-            if (!prev && window.scrollY > 80) return true;
+            // L'en-tête réduit fait varier la page d'environ 120 px : l'écart entre
+            // les deux seuils doit être plus grand, sinon l'en-tête s'ouvre et se
+            // referme en boucle (saccades en remontant vers le haut de la page).
+            if (prev && window.scrollY < 8) return false;
+            if (!prev && window.scrollY > 240) return true;
             return prev;
           });
           ticking = false;
