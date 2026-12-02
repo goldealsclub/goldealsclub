@@ -303,7 +303,9 @@ Deno.serve(async (req) => {
     const limit = Math.max(0, parseInt(param("limit") || "0", 10) || 0); // 0 = illimité
     const runStartedAt = param("run_started_at") || new Date().toISOString();
     const doCleanup = (param("cleanup") ?? "1") !== "0";
-    const ALL_FIDS = ["48225", "87190", "87833", "90621", "111256", "112989"];
+    // Flux historiques + nouveaux partenaires acceptés trouvés automatiquement (EXTRA_FIDS).
+    const ALL_FIDS = ["48225", "87190", "87833", "90621", "111256", "112989",
+      ...(Deno.env.get("EXTRA_FIDS") || "").split(",").map((s) => s.trim()).filter((s) => /^\d+$/.test(s))];
     if (!fidParam || !ALL_FIDS.includes(fidParam)) {
       return new Response(
         JSON.stringify({

@@ -4,7 +4,7 @@ import { Search, Heart, Menu, X, RefreshCw, User, TrendingUp, Download } from "l
 import { useAuth } from "@/lib/auth-context";
 import { useI18n, Lang } from "@/lib/i18n";
 import { useFavorites } from "@/lib/favorites";
-import { useGender } from "@/lib/gender-context";
+import { useGender, matchesMerchant } from "@/lib/gender-context";
 import type { Gender } from "@/lib/data";
 import { getLastUpdatedDate } from "@/lib/data";
 import logo from "@/assets/logo.png";
@@ -31,7 +31,7 @@ const languages: { code: Lang; label: string }[] = [
 const Header = () => {
   const { t, lang, setLang } = useI18n();
   const { favorites } = useFavorites();
-  const { gender, setGender, merchant, setMerchant, filteredDeals } = useGender();
+  const { gender, setGender, merchant, setMerchant, filteredDeals, allDeals } = useGender();
   const { user, signOut } = useAuth();
   const { isAdmin } = useAdmin();
   const { canInstall, isIos, isMobile, isStandalone, install } = useInstallPrompt();
@@ -139,6 +139,21 @@ const Header = () => {
                   { key: "sport is good", render: (a) => <img src={partnerSportIsGood} alt="Sport Is Good" className={`h-5 md:h-8 w-auto object-contain shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
                   { key: "training fit", render: (a) => <span className={`font-display text-[11px] md:text-[15px] tracking-[0.16em] md:tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors ${a ? "text-foreground" : "text-foreground/50 hover:text-foreground"}`}>TRAINING FIT</span> },
                 ];
+                // Nouveaux partenaires (ajoutés au catalogue automatiquement) : affichés en texte,
+                // sans devoir modifier le code à chaque nouvelle acceptation.
+                const counts = new Map<string, number>();
+                for (const d of allDeals) {
+                  const name = (d.merchant || "").replace(/\s+(FR|EU|France)$/i, "").trim();
+                  if (name) counts.set(name, (counts.get(name) || 0) + 1);
+                }
+                const extras = [...counts.entries()]
+                  .filter(([name, n]) => n >= 20 && !partners.some((p) => matchesMerchant({ source: "", merchant: name }, p.key)))
+                  .sort((a, b) => b[1] - a[1])
+                  .map(([name]) => ({
+                    key: name.toLowerCase(),
+                    render: (a: boolean) => <span className={`font-display text-[11px] md:text-[15px] tracking-[0.16em] md:tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors ${a ? "text-foreground" : "text-foreground/50 hover:text-foreground"}`}>{name.toUpperCase()}</span>,
+                  }));
+                partners.push(...extras);
                 return partners.map((p, i) => {
                   const active = merchant === p.key;
                   return (

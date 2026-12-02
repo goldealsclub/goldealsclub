@@ -12,6 +12,8 @@ interface GenderContextType {
   merchant: MerchantFilter;
   setMerchant: (m: MerchantFilter) => void;
   filteredDeals: Deal[];
+  /** Toutes les offres, sans filtre (ex. pour lister les partenaires). */
+  allDeals: Deal[];
   loading: boolean;
 }
 
@@ -21,6 +23,7 @@ const GenderContext = createContext<GenderContextType>({
   merchant: null,
   setMerchant: () => {},
   filteredDeals: [],
+  allDeals: [],
   loading: true,
 });
 
@@ -70,7 +73,7 @@ export const GenderProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   );
 
   return (
-    <GenderContext.Provider value={{ gender, setGender, merchant, setMerchant, filteredDeals, loading }}>
+    <GenderContext.Provider value={{ gender, setGender, merchant, setMerchant, filteredDeals, allDeals, loading }}>
       {children}
     </GenderContext.Provider>
   );

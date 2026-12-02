@@ -40,13 +40,24 @@ jobs:
           echo "::add-mask::$SERVICE_ROLE_KEY"
           { echo "SUPABASE_URL=$API_URL"; echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"; echo "SUPABASE_ANON_KEY=$ANON_KEY"; echo "CRON_SECRET=local"; } >> "$GITHUB_ENV"
 
+      - name: Nouveaux partenaires acceptés
+        # Chaque annonceur Awin qui accepte Goldeals Club (flux FR « active ») entre tout seul dans le catalogue.
+        # Padel Market (24562) reste exclu : matériel de padel, hors sujet pour le site.
+        env:
+          KNOWN_FIDS: "48225,87190,87833,90621,111256,112989"
+          EXCLUDED_ADVERTISERS: "24562"
+        run: |
+          EXTRA=$(node scripts/awin-active-feeds.mjs)
+          echo "EXTRA_FIDS=$EXTRA" >> "$GITHUB_ENV"
+          [ -n "$EXTRA" ] && echo "::notice::Nouveaux flux partenaires : $EXTRA" || true
+
       - name: Import des flux Awin
         run: |
           deno run -A supabase/functions/import-awin-feed/index.ts > /tmp/import.log 2>&1 &
           PID=$!
           for i in $(seq 1 60); do curl -s -o /dev/null localhost:8000 && break; sleep 2; done
           OKS=0
-          for FID in 48225 87190 87833 90621 111256 112989; do
+          for FID in 48225 87190 87833 90621 111256 112989 ${EXTRA_FIDS//,/ }; do
             for TRY in 1 2 3; do
               OUT=$(curl -sS -m 1800 -X POST "http://localhost:8000/?fid=$FID" -H "Content-Type: application/json" \
                 -d "{\"fid\":\"$FID\"}" | jq -c '{fid, imported, total_rows, reached_end, error}' 2>&1)
