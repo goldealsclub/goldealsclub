@@ -59,7 +59,7 @@ function pickSlots(all) {
   const best = (f) => ok.filter(f).sort((a, b) => score(b) - score(a)).slice(0, 12);
   const toCard = (d) => ({
     brand: d.brand, title: cleanTitle(d), price: d.sale_price, was: d.original_price,
-    pct: Math.round(d.discount_percent || (100 * (1 - d.sale_price / d.original_price))), image_url: d.image_url,
+    pct: Math.round(d.discount_percent || (100 * (1 - d.sale_price / d.original_price))), image_url: d.image_url, merchant: d.merchant,
   });
   return [
     best((d) => d.category === "sneakers" && d.gender !== "enfant" && d.discount_percent >= 40 && d.sale_price <= 130),
@@ -164,53 +164,161 @@ function fontsCss() {
 }
 
 // ---------- Voix off ----------
-// Écrite « à la française » pour la synthèse vocale : sinon les mots anglais sont lus avec des sons
-// anglais que la voix française prononce mal (Goldeals → « Golde Dilz », streetwear → « stritwèr »).
+// Une phrase par scène. Gemini (voix naturelle) lit l'orthographe normale ; la voix de secours
+// Piper a besoin d'une écriture « à la française » des mots anglais.
 const UNITS = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf", "vingt"];
 const PCT = { 30: "trente", 35: "trente-cinq", 40: "quarante", 45: "quarante-cinq", 50: "cinquante", 55: "cinquante-cinq", 60: "soixante", 65: "soixante-cinq", 70: "soixante-dix", 75: "soixante-quinze", 80: "quatre-vingts", 85: "quatre-vingt-cinq", 90: "quatre-vingt-dix" };
-function voiceLines({ offers, maxPct }) {
+const KNOWN_SHOPS = ["Snipes", "Kappa", "Sneakin", "Sport Outlet", "Sport Is Good", "PlanetFoot", "JD Sports", "Foot Store", "Training Fit"];
+
+function voiceLines({ offers, maxPct, shops, piper }) {
   const k = Math.floor(offers / 1000);
-  const offersTxt = k >= 1 && k <= 20 ? `Plus de ${k === 1 ? "mille" : UNITS[k] + " mille"} offres` : "Des milliers d'offres";
   const p = Math.min(90, Math.floor(maxPct / 5) * 5);
-  const pctTxt = p >= 30 ? `jusqu'à moins ${PCT[p]} pour cent sur les grandes marques` : "des prix cassés sur les grandes marques";
+  const list = shops.length >= 2 ? `${shops.slice(0, -1).join(", ")} ou ${shops[shops.length - 1]}` : "";
+  if (piper) {
+    const offersTxt = k >= 1 && k <= 20 ? `Plus de ${k === 1 ? "mille" : UNITS[k] + " mille"} offres` : "Des milliers d'offres";
+    return [
+      { id: "s1", text: "Tu cherches les meilleures promos stritwèr et sniqueurz ?" },
+      { id: "s2", text: `Golde Dilz Kleub regroupe sur un seul site les promos de boutiques en ligne fiables${list ? ", comme " + list : ""}.` },
+      { id: "s3", text: `Chaque jour, les meilleures réductions : sniqueurz, vêtements, accessoires et même pour les enfants. ${p >= 30 ? `Jusqu'à moins ${PCT[p]} pour cent !` : ""}` },
+      { id: "s4", text: `${offersTxt}, mises à jour chaque nuit. Tu choisis, et tu commandes directement chez le vendeur.` },
+      { id: "s5", text: "Golde Dilz Kleub point com : toutes les promos au même endroit. Le lien est en bio !" },
+    ];
+  }
+  const offersTxt = k >= 1 ? `Plus de ${(k * 1000).toLocaleString("fr-FR")} offres` : "Des milliers d'offres";
   return [
-    { id: "s1", text: "Les meilleures promos stritwèr et sniqueurz, ça te dit ?" },
-    { id: "s2", text: "Golde Dilz Kleub rassemble chaque jour les bons plans de boutiques fiables, au même endroit." },
-    { id: "s3", text: `Des sniqueurz, des vestes, des accessoires, et même pour les enfants : ${pctTxt}.` },
-    { id: "s4", text: `${offersTxt}, mises à jour chaque nuit.` },
-    { id: "s5", text: "Rendez-vous sur Golde Dilz Kleub point com, lien en bio !" },
+    { id: "s1", text: "Tu cherches les meilleures promos sneakers et streetwear ?" },
+    { id: "s2", text: `Goldeals Club regroupe sur un seul site les promos de boutiques en ligne fiables${list ? ", comme " + list : ""}.` },
+    { id: "s3", text: `Chaque jour, on sélectionne les meilleures réductions : sneakers, vêtements, accessoires, et même pour les enfants. ${p >= 30 ? `Jusqu'à moins ${p} % !` : ""}` },
+    { id: "s4", text: `${offersTxt}, mises à jour chaque nuit. Tu choisis, et tu commandes directement chez le vendeur.` },
+    { id: "s5", text: "Goldeals Club point com : toutes les promos au même endroit. Le lien est en bio !" },
   ];
 }
 
-async function buildVoice(scenes) {
-  const model = arg("voice");
-  if (!model) return null;
+const ffDuration = (f) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString().trim());
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Gemini : renvoie du PCM 16 bits mono (24 kHz). On enlève les silences de début et de fin.
+const GEMINI_MODELS = (process.env.GEMINI_TTS_MODEL || "gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts").split(",");
+async function geminiSpeak(text, wav) {
+  const KEY = process.env.GEMINI_API_KEY;
+  const voiceName = process.env.GEMINI_VOICE || "Puck";
+  const body = {
+    contents: [{ parts: [{ text: "Voix off d'une publicité TikTok en français. Ton naturel, souriant et dynamique, "
+      + "comme un jeune créateur de contenu qui recommande un bon plan à ses amis. Lis uniquement la phrase suivante :\n" + text }] }],
+    generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } } },
+  };
+  let last = "";
+  for (const model of GEMINI_MODELS) {
+    for (let attempt = 1; attempt <= 6; attempt++) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST", headers: { "x-goog-api-key": KEY, "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      const j = await r.json().catch(() => ({}));
+      last = `${model} → ${r.status} ${(j.error && j.error.message || "").slice(0, 160)}`;
+      if (r.status === 404 || r.status === 400) break;               // modèle inconnu : modèle suivant
+      if (r.status === 401 || r.status === 403) throw new Error(last); // clé refusée
+      if (r.status === 429 || r.status >= 500) { await sleep(Math.min(60, 15 * attempt) * 1000); continue; }
+      const part = (j.candidates?.[0]?.content?.parts || []).find((x) => x.inlineData);
+      if (!part) { last = `${model} : pas d'audio`; await sleep(3000); continue; }
+      const rate = Number((part.inlineData.mimeType.match(/rate=(\d+)/) || [])[1] || 24000);
+      const raw = wav.replace(/\.wav$/, ".pcm");
+      fs.writeFileSync(raw, Buffer.from(part.inlineData.data, "base64"));
+      execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "s16le", "-ar", String(rate), "-ac", "1", "-i", raw,
+        "-af", "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse", wav]);
+      const d = ffDuration(wav);
+      if (d < 0.8 || d > 14) { last = `${model} : durée anormale (${d.toFixed(1)} s)`; continue; }
+      return d;
+    }
+  }
+  throw new Error(last || "Gemini : échec");
+}
+
+// Durées de base des scènes (s) ; chaque scène s'allonge si sa phrase est plus longue.
+const MIN = { s1: 3.2, s2: 6.0, s3: 7.2, s4: 4.4, s5: 4.0 };
+const LEAD = 0.3, TAIL = 0.55;
+
+async function buildVoice() {
   const dir = path.join(OUT, "voix");
-  const lines = voiceLines({ offers, maxPct: Math.max(...deals.map((d) => d.pct)) });
-  const durs = JSON.parse(execFileSync("python3", [path.join(here, "tts.py"), model, dir, "0.95"], { input: JSON.stringify(lines) }).toString());
-  const parts = [], inputs = [];
+  fs.mkdirSync(dir, { recursive: true });
+  const ids = Object.keys(MIN);
+  const maxPct = Math.max(...deals.map((d) => d.pct));
+  let engine = null, durs = {}, lines = null;
+  if (process.env.GEMINI_API_KEY && !arg("no-gemini")) {
+    try {
+      lines = voiceLines({ offers, maxPct, shops, piper: false });
+      for (const l of lines) durs[l.id] = await geminiSpeak(l.text, path.join(dir, `${l.id}.wav`));
+      engine = `Gemini (${process.env.GEMINI_VOICE || "Puck"})`;
+    } catch (e) {
+      if (arg("require-gemini")) throw new Error(`voix Gemini indisponible : ${e.message}`);
+      console.warn(`⚠️  voix Gemini indisponible (${e.message}) : voix de secours`);
+    }
+  } else if (arg("require-gemini")) throw new Error("GEMINI_API_KEY manquant : ajoute la clé Gemini dans les secrets GitHub");
+  if (!engine && arg("voice")) {
+    lines = voiceLines({ offers, maxPct, shops, piper: true });
+    durs = JSON.parse(execFileSync("python3", [path.join(here, "tts.py"), arg("voice"), dir, "0.95"], { input: JSON.stringify(lines) }).toString());
+    engine = "Piper (siwis)";
+  }
+  // Découpage des scènes calé sur la voix.
+  let t = 0;
+  const scenes = ids.map((id) => {
+    const d = Math.max(MIN[id], engine ? LEAD + durs[id] + TAIL : 0);
+    const sc = { id, start: +t.toFixed(3), end: +(t + d).toFixed(3) }; t += d; return sc;
+  });
+  if (!engine) return { scenes, wav: null };
+  lines.forEach((l) => console.log(`Voix ${l.id} : ${durs[l.id].toFixed(2)} s — « ${l.text} »`));
+  const total = scenes[scenes.length - 1].end;
+  const inputs = [], parts = [];
   lines.forEach((l, i) => {
     const sc = scenes.find((x) => x.id === l.id);
-    const slot = sc.end - sc.start - 0.55;
-    const d = durs[l.id];
-    const tempo = d > slot ? Math.min(1.25, d / slot) : 1;
-    if (d / tempo > slot + 0.05) console.warn(`⚠️  voix ${l.id} trop longue (${d.toFixed(2)} s pour ${slot.toFixed(2)} s)`);
-    console.log(`Voix ${l.id} : ${d.toFixed(2)} s${tempo > 1 ? ` (accélérée ×${tempo.toFixed(2)})` : ""} — « ${l.text} »`);
     inputs.push("-i", path.join(dir, `${l.id}.wav`));
-    parts.push(`[${i}:a]aresample=44100,${tempo > 1 ? `atempo=${tempo.toFixed(3)},` : ""}adelay=${Math.round((sc.start + 0.25) * 1000)}:all=1[l${i}]`);
+    parts.push(`[${i}:a]aresample=44100,adelay=${Math.round((sc.start + LEAD) * 1000)}:all=1[l${i}]`);
   });
-  const total = scenes[scenes.length - 1].end;
   parts.push(`${lines.map((_, i) => `[l${i}]`).join("")}amix=inputs=${lines.length}:normalize=0,apad=whole_dur=${total},atrim=0:${total},loudnorm=I=-15:TP=-1.5:LRA=7,aformat=channel_layouts=stereo[v]`);
-  const out = path.join(OUT, "voix-off.wav");
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...inputs, "-filter_complex", parts.join(";"), "-map", "[v]", "-ar", "44100", out]);
-  fs.writeFileSync(path.join(OUT, "voix-off.txt"), lines.map((l) => `${l.id} : ${l.text}`).join("\n"));
-  return out;
+  const wav = path.join(OUT, "voix-off.wav");
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...inputs, "-filter_complex", parts.join(";"), "-map", "[v]", "-ar", "44100", wav]);
+  fs.writeFileSync(path.join(OUT, "voix-off.txt"), `Voix : ${engine}\n` + lines.map((l) => `${l.id} : ${l.text}`).join("\n"));
+  console.log(`Voix off : ${engine}`);
+  return { scenes, wav };
+}
+
+// ---------- Musique ----------
+// --music=lyria : musique originale générée par Lyria (Gemini API, facturation requise) ;
+// --music=<fichier> : fichier fourni ; sinon la musique habituelle du projet.
+async function buildMusic(total) {
+  const choice = arg("music", "");
+  const fallback = { file: path.join(root, "remotion/public/audio/lofi-bg.mp3"), start: 9.3, name: "lofi du projet" };
+  if (choice === "lyria" && process.env.GEMINI_API_KEY) {
+    try {
+      const prompt = "Instrumental only, no vocals. Modern upbeat urban beat for a stylish streetwear and sneakers advert: "
+        + "around 100 BPM, punchy hip-hop drums, deep warm bass, catchy minimal synth hook, confident, fresh and premium mood, "
+        + "clean mix that leaves room for a voice-over, energetic from the first second, 30 seconds.";
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.LYRIA_MODEL || "lyria-3-clip-preview"}:generateContent`, {
+        method: "POST", headers: { "x-goog-api-key": process.env.GEMINI_API_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(`Lyria ${r.status} : ${(j.error && j.error.message || "").slice(0, 160)}`);
+      const part = (j.candidates?.[0]?.content?.parts || []).find((x) => x.inlineData && /audio/.test(x.inlineData.mimeType || ""));
+      if (!part) throw new Error("Lyria : pas d'audio dans la réponse");
+      const ext = /wav/.test(part.inlineData.mimeType) ? "wav" : "mp3";
+      const file = path.join(OUT, `musique-lyria.${ext}`);
+      fs.writeFileSync(file, Buffer.from(part.inlineData.data, "base64"));
+      if (ffDuration(file) < total - 4) throw new Error("Lyria : morceau trop court");
+      return { file, start: 0, name: "Lyria (originale)" };
+    } catch (e) { console.warn(`⚠️  musique Lyria indisponible (${e.message}) : musique habituelle`); }
+  } else if (choice && choice !== "lyria" && fs.existsSync(choice)) {
+    return { file: path.resolve(choice), start: Number(arg("music-start", 0)), name: path.basename(choice) };
+  }
+  return fallback;
 }
 
 // ---------- Rendu ----------
 const all = await loadDeals();
 const slots = pickSlots(all);
-const merchants = new Set(all.map((d) => (d.merchant || "").replace(/\s+(FR|EU|France)$/i, "").trim()).filter(Boolean)).size;
+const shortName = (m) => (m || "").replace(/\s+(FR|EU|France)$/i, "").trim();
+const merchantSet = new Set(all.map((d) => shortName(d.merchant)).filter(Boolean));
+const merchants = merchantSet.size;
+const shops = KNOWN_SHOPS.filter((n) => [...merchantSet].some((m) => m.toLowerCase() === n.toLowerCase())).slice(0, 4);
 const offers = Math.floor(all.length / 100) * 100;
 
 const browser = await chromium.launch({ executablePath: CHROME || undefined, args: ["--disable-web-security"] });
@@ -230,26 +338,42 @@ for (const list of slots) {
   }
 }
 if (deals.length < 4) console.warn(`⚠️  ${deals.length} offres seulement pour la vidéo`);
+
+const { scenes: plannedScenes, wav: voiceWav } = arg("video") ? await buildVoice() : await (async () => {
+  let t = 0; return { scenes: Object.entries(MIN).map(([id, d]) => { const s = { id, start: t, end: t + d }; t += d; return s; }), wav: null };
+})();
+
 const now = new Date();
 const P = {
   logo: dataUrl(fs.readFileSync(path.join(root, "remotion/public/logo.png")), "image/png"),
-  siteFrames, deals, merchants, offers,
+  siteFrames, deals, merchants, offers, shops,
   offersLabel: offers.toLocaleString("fr-FR") + "+",
   dateLabel: now.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }),
 };
-fs.writeFileSync(path.join(OUT, "promo-data.json"), JSON.stringify({ ...P, logo: "(png)", siteFrames: `(${siteFrames.length} images)`, deals: deals.map(({ img, ...d }) => d) }, null, 2));
-console.log(`Offres : ${offers} · boutiques : ${merchants} · cartes : ${deals.map((d) => d.brand).join(", ")}`);
+fs.writeFileSync(path.join(OUT, "promo-data.json"), JSON.stringify({ ...P, logo: "(png)", siteFrames: `(${siteFrames.length} images)`, deals: deals.map(({ img, ...d }) => d), scenes: plannedScenes }, null, 2));
+console.log(`Offres : ${offers} · boutiques : ${merchants} (${shops.join(", ")}) · cartes : ${deals.map((d) => d.brand).join(", ")}`);
 
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
 await page.goto("file://" + path.join(here, "promo.html"));
 await page.evaluate((css) => { document.getElementById("fonts").textContent = css; }, fontsCss());
 // Polices chargées AVANT la mise en place : les textes larges sont ajustés avec la vraie police.
 await page.evaluate(async () => { await Promise.all(["700 100px Syne", "800 100px Syne", "400 40px Sora", "600 40px Sora"].map((f) => document.fonts.load(f))); });
+await page.evaluate((sc) => window.setScenes(sc), plannedScenes);
 await page.evaluate((p) => window.setup(p), P);
 await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode().catch(() => {}))); });
 const scenes = await page.evaluate(() => window.SCENES);
 
-const stills = arg("stills");
+let stills = arg("stills");
+if (stills === "auto") {
+  // Deux images par scène, et une par carte dans la scène des offres.
+  const ts = [];
+  for (const sc of scenes) {
+    const d = sc.end - sc.start;
+    if (sc.id === "s3") P.deals.forEach((_, i) => ts.push(sc.start + (i + 0.6) * d / Math.max(1, P.deals.length)));
+    else ts.push(sc.start + d * 0.45, sc.end - 0.15);
+  }
+  stills = ts.map((t) => t.toFixed(1)).join(",");
+}
 if (stills) {
   for (const t of String(stills).split(",").map(Number)) {
     await page.evaluate(async (x) => { await window.prepare(x); window.render(x); }, t);
@@ -284,23 +408,24 @@ if (arg("video")) {
   const silent = path.join(OUT, "promo-muette.mp4");
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list, "-c", "copy", silent]);
 
-  // Voix off (une phrase par scène) + musique en fond + « whoosh » aux changements.
+  // Voix off + musique en fond + « whoosh » aux changements de scène et de carte.
   const audio = path.join(root, "remotion/public/audio");
   const total = scenes[scenes.length - 1].end;
-  const voice = await buildVoice(scenes);
+  const music = await buildMusic(total);
+  console.log(`Musique : ${music.name}`);
   const s3 = scenes.find((x) => x.id === "s3");
   const per = (s3.end - s3.start) / Math.max(1, deals.length);
   const cuts = [...scenes.slice(1).map((x) => x.start), ...deals.slice(1).map((_, i) => s3.start + (i + 1) * per)].sort((a, b) => a - b);
-  const inputs = ["-i", silent, "-i", path.join(audio, "lofi-bg.mp3")];
-  const musicVol = voice ? 0.22 : 0.6;
-  const parts = [`[1:a]atrim=9.3:${(9.3 + total).toFixed(2)},asetpts=PTS-STARTPTS,volume=${musicVol},afade=t=in:st=0:d=0.4,afade=t=out:st=${(total - 2.2).toFixed(2)}:d=2.2[m]`];
+  const inputs = ["-i", silent, "-i", music.file];
+  const musicVol = voiceWav ? 0.24 : 0.6;
+  const parts = [`[1:a]aformat=channel_layouts=stereo,atrim=${music.start}:${(music.start + total).toFixed(2)},asetpts=PTS-STARTPTS,volume=${musicVol},afade=t=in:st=0:d=0.4,afade=t=out:st=${(total - 2.2).toFixed(2)}:d=2.2[m]`];
   cuts.forEach((c, i) => {
     inputs.push("-i", path.join(audio, "whoosh.mp3"));
-    parts.push(`[${i + 2}:a]volume=${voice ? 0.25 : 0.45},adelay=${Math.round((c - 0.12) * 1000)}:all=1[w${i}]`);
+    parts.push(`[${i + 2}:a]volume=${voiceWav ? 0.22 : 0.45},adelay=${Math.round((c - 0.12) * 1000)}:all=1[w${i}]`);
   });
   const labels = ["[m]", ...cuts.map((_, i) => `[w${i}]`)];
-  if (voice) {
-    inputs.push("-i", voice);
+  if (voiceWav) {
+    inputs.push("-i", voiceWav);
     parts.push(`[${cuts.length + 2}:a]volume=1.0[v]`);
     labels.push("[v]");
   }
@@ -308,6 +433,6 @@ if (arg("video")) {
   const final = path.join(OUT, "goldeals-club-presentation.mp4");
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...inputs, "-filter_complex", parts.join(";"),
     "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", final]);
-  console.log(`Vidéo : ${final}`);
+  console.log(`Vidéo : ${final} (${total.toFixed(1)} s)`);
 }
 await browser.close();

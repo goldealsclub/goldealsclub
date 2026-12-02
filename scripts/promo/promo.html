@@ -36,8 +36,10 @@
   /* 2. Le site */
   #s2 .kicker { left: 100px; top: 200px; }
   #s2 .title { left: 100px; top: 250px; font-size: 70px; line-height: 1.15; white-space: nowrap; }
-  #s2 .phone { left: 170px; top: 470px; width: 740px; height: 1560px; border-radius: 76px; background: var(--ink);
+  #s2 .phone { left: 170px; top: 540px; width: 740px; height: 1560px; border-radius: 76px; background: var(--ink);
                padding: 20px; box-shadow: 0 50px 110px rgba(17,17,17,.25); }
+  #s2 .chips { left: 100px; top: 440px; width: 880px; display: flex; flex-wrap: nowrap; gap: 12px; }
+  #s2 .chip { font-size: 25px; font-weight: 600; padding: 9px 20px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; white-space: nowrap; }
   #s2 .screen { width: 100%; height: 100%; border-radius: 58px; overflow: hidden; background: #fff; position: relative; }
   #s2 .screen img { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
   #s2 .notch { left: 50%; top: 40px; width: 170px; height: 40px; border-radius: 22px; background: var(--ink); transform: translateX(-50%); z-index: 2; }
@@ -53,6 +55,8 @@
   #s3 .card .img img { max-width: 720px; max-height: 560px; object-fit: contain; filter: drop-shadow(0 34px 34px rgba(17,17,17,.16)); }
   #s3 .card .badge { position: absolute; left: 44px; top: 44px; background: var(--ink); color: var(--ivory); font-family: "Syne"; font-weight: 800;
                      font-size: 46px; padding: 12px 30px; border-radius: 999px; }
+  #s3 .card .shop { position: absolute; right: 44px; top: 50px; background: #fff; border: 2px solid var(--ink); border-radius: 999px;
+    font-size: 28px; font-weight: 600; padding: 10px 24px; white-space: nowrap; max-width: 420px; overflow: hidden; text-overflow: ellipsis; }
   #s3 .card .info { position: absolute; left: 60px; right: 60px; top: 750px; }
   #s3 .card .brand { font-family: "Syne"; font-weight: 800; font-size: 46px; text-transform: uppercase; letter-spacing: .06em; }
   #s3 .card .name { margin-top: 12px; font-size: 34px; line-height: 1.35; color: var(--taupe); height: 92px; overflow: hidden; }
@@ -88,12 +92,13 @@
       <div class="mask"><span>sneakers &amp;</span></div>
       <div class="mask"><span>streetwear</span></div>
     </div>
-    <div class="abs sub" id="s1sub">Sélectionnées chaque jour chez des boutiques fiables.</div>
+    <div class="abs sub" id="s1sub">Les promos de boutiques en ligne fiables, réunies sur un seul site.</div>
   </section>
 
   <section class="scene" id="s2">
     <div class="abs kicker" id="s2kick">goldealsclub.com</div>
-    <div class="abs title display" id="s2title">Toutes les promos<br>au même endroit</div>
+    <div class="abs title display" id="s2title">Un seul site,<br>toutes les promos</div>
+    <div class="abs chips" id="s2chips"></div>
     <div class="abs phone" id="s2phone"><div class="abs notch"></div><div class="screen"><img id="s2shot" alt=""></div></div>
   </section>
 
@@ -124,14 +129,16 @@ window.SCENES = [
   { id: "s4", start: 17.6, end: 22.0 },
   { id: "s5", start: 22.0, end: 26.0 },
 ];
-const S = Object.fromEntries(SCENES.map((s) => [s.id, s]));
+let S = Object.fromEntries(SCENES.map((s) => [s.id, s]));
+// build.mjs cale les scènes sur la voix off : les durées peuvent changer avant setup().
+window.setScenes = (list) => { window.SCENES = list; S = Object.fromEntries(list.map((s) => [s.id, s])); };
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const prog = (t, a, b) => clamp((t - a) / (b - a));
 const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const $ = (id) => document.getElementById(id);
 const fr = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
-const SCROLL = { from: 1.0, to: 6.0 }; // défilement du site dans la scène 2 (secondes de scène)
+const SCROLL = () => ({ from: 1.0, to: S.s2.end - S.s2.start - 0.4 }); // défilement du site dans la scène 2
 
 window.setup = (P) => {
   window.__P = P;
@@ -140,18 +147,20 @@ window.setup = (P) => {
     <div class="abs card" id="card${i}">
       <div class="img"><img src="${d.img}" alt=""></div>
       <div class="badge">-${d.pct} %</div>
+      ${d.merchant ? `<div class="shop">chez ${String(d.merchant).replace(/\s+(FR|EU|France)$/i, "").trim()}</div>` : ""}
       <div class="info">
         <div class="brand">${d.brand}</div>
         <div class="name">${d.title}</div>
         <div class="prices"><div class="now">${fr(d.price)}</div><div class="was">${fr(d.was)}</div></div>
       </div>
     </div>`).join("");
+  $("s2chips").innerHTML = [...(P.shops || []), "et d'autres"].map((n) => `<span class="chip">${n}</span>`).join("");
   $("s3note").textContent = `Exemples d'offres relevées le ${P.dateLabel}. Les prix peuvent évoluer.`;
   const rows = [
     { big: P.offersLabel, lbl: "offres en promo en ce moment", count: P.offers },
-    { big: String(P.merchants), lbl: "boutiques partenaires", count: P.merchants },
-    { big: "4", lbl: "univers : sneakers, vêtements,<br>accessoires, enfant", count: 4 },
-    { big: "Chaque nuit", lbl: "le catalogue est mis à jour", count: null },
+    { big: String(P.merchants), lbl: "boutiques en ligne fiables, réunies ici", count: P.merchants },
+    { big: "Chaque nuit", lbl: "les prix et les offres sont mis à jour", count: null },
+    { big: "Achat direct", lbl: "tu commandes sur le site du vendeur", count: null },
   ];
   const top0 = 330, step = 330;
   $("s4").innerHTML = `<div class="abs kicker">Goldeals Club en chiffres</div>` + rows.map((r, i) => `
@@ -170,6 +179,12 @@ window.setup = (P) => {
   $("s1head").style.fontSize = f1 + "px"; $("s1head").style.lineHeight = "1.16";
   document.querySelectorAll("#s1 .head .mask").forEach((m) => (m.style.height = Math.round(f1 * 1.16) + "px"));
   $("s1sub").style.top = (730 + heads.length * Math.round(f1 * 1.16) + 60) + "px";
+  const chips = $("s2chips");
+  for (let f = 25; f > 14 && chips.scrollWidth > 880; f--) chips.querySelectorAll(".chip").forEach((c) => (c.style.fontSize = f + "px"));
+  document.querySelectorAll("#s3 .card").forEach((card) => {
+    const now = card.querySelector(".now"), was = card.querySelector(".was"), row = card.querySelector(".prices");
+    for (let f = 92; f > 40 && row.scrollWidth > 760; f -= 2) { now.style.fontSize = f + "px"; was.style.fontSize = Math.max(28, f * 0.45) + "px"; }
+  });
   fit($("s2title"), 860); fit($("s3title"), 620); fit($("s5url"), 900);
   document.querySelectorAll("#s4 .big").forEach((el) => fit(el, 860));
   for (const sc of SCENES) $(sc.id).style.display = "none";
@@ -178,7 +193,8 @@ window.setup = (P) => {
 // Image du site à afficher à l'instant t (défilement filmé).
 window.prepare = async (t) => {
   const P = window.__P, n = P.siteFrames.length;
-  const idx = Math.round(clamp((t - S.s2.start - SCROLL.from) / (SCROLL.to - SCROLL.from)) * (n - 1));
+  const sc = SCROLL();
+  const idx = Math.round(clamp((t - S.s2.start - sc.from) / (sc.to - sc.from)) * (n - 1));
   if (idx !== window.__shotIdx) { const img = $("s2shot"); img.src = P.siteFrames[idx]; window.__shotIdx = idx; await img.decode().catch(() => {}); }
 };
 
@@ -206,6 +222,10 @@ window.render = (t) => {
     const a = easeOut(prog(lt, 0, 0.5));
     $("s2title").style.opacity = a; $("s2title").style.transform = `translateY(${(1 - a) * 40}px)`;
     $("s2kick").style.opacity = easeOut(prog(lt, 0.15, 0.6));
+    document.querySelectorAll("#s2chips .chip").forEach((c, i) => {
+      const q = easeOut(prog(lt, 0.35 + i * 0.12, 0.75 + i * 0.12));
+      c.style.opacity = q; c.style.transform = `translateY(${(1 - q) * 20}px)`;
+    });
     const ph = easeOut(prog(lt, 0.1, 0.9));
     $("s2phone").style.transform = `translateY(${(1 - ph) * 700}px)`;
   }

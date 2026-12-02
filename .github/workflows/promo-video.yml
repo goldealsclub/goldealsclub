@@ -5,6 +5,16 @@ name: Vidéo de présentation
 # détourés par IA. Résultat : branche « video-presentation » + artefact « promo-video ».
 on:
   workflow_dispatch:
+    inputs:
+      voix:
+        description: "Voix off : gemini (naturelle, clé GEMINI_API_KEY requise) ou piper (de secours)"
+        default: gemini
+      voix_gemini:
+        description: "Voix Gemini (Puck, Kore, Zephyr, Laomedeia, Sadachbia, Achird…)"
+        default: Puck
+      musique:
+        description: "Musique : pixabay (Urban Hip Hop Beat), lyria (générée par Google, payant) ou lofi"
+        default: pixabay
 
 permissions:
   contents: write
@@ -28,6 +38,11 @@ jobs:
             ~/.rembg
             ~/voix
           key: promo-models-v1
+      - name: Cache de la musique
+        uses: actions/cache@v4
+        with:
+          path: ~/musique
+          key: promo-music-urban-hip-hop-beat-523746
       - name: Outils
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
@@ -39,8 +54,30 @@ jobs:
             [ -s "$f" ] || curl -sSfL -o "$f" "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/$f"
           done
           cd "$GITHUB_WORKSPACE/scripts/promo" && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Musique
+        if: ${{ inputs.musique == 'pixabay' || inputs.musique == '' }}
+        continue-on-error: true
+        run: |
+          # « Urban Hip Hop Beat » de prettyjohn1 — licence Pixabay (usage commercial, sans attribution,
+          # non enregistrée Content ID). Voir scripts/promo/MUSIQUE.md.
+          mkdir -p ~/musique && cd ~/musique
+          [ -s urban-hip-hop-beat.mp3 ] || curl -sSfL -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36" \
+            -e "https://pixabay.com/" -o urban-hip-hop-beat.mp3 \
+            "https://cdn.pixabay.com/download/audio/2026/04/23/audio_8593d985e3.mp3?filename=prettyjohn1-urban-hip-hop-beat-523746.mp3"
+          ffprobe -v error -show_entries format=duration -of csv=p=0 urban-hip-hop-beat.mp3
       - name: Images de contrôle et vidéo
-        run: node scripts/promo/build.mjs --site --cutout --voice=$HOME/voix/fr_FR-siwis-medium.onnx --stills=2.4,5.5,8.5,10.8,12.7,14.6,16.5,20.4,24.5 --video --out=promo-out
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_VOICE: ${{ inputs.voix_gemini || 'Puck' }}
+        run: |
+          OPTS="--site --cutout --voice=$HOME/voix/fr_FR-siwis-medium.onnx --stills=auto --video --out=promo-out"
+          if [ "${{ inputs.voix }}" = "piper" ]; then OPTS="$OPTS --no-gemini"; else OPTS="$OPTS --require-gemini"; fi
+          case "${{ inputs.musique }}" in
+            lyria) OPTS="$OPTS --music=lyria" ;;
+            lofi) ;;
+            *) [ -s "$HOME/musique/urban-hip-hop-beat.mp3" ] && OPTS="$OPTS --music=$HOME/musique/urban-hip-hop-beat.mp3 --music-start=2.2" ;;
+          esac
+          node scripts/promo/build.mjs $OPTS
       - name: Contrôle de la voix (transcription automatique)
         continue-on-error: true
         run: |
@@ -54,7 +91,8 @@ jobs:
       - name: Résultat sur la branche « video-presentation »
         run: |
           D=$(mktemp -d)
-          cp promo-out/goldeals-club-presentation.mp4 promo-out/voix-off.wav promo-out/voix-off.txt promo-out/still-*.png promo-out/site-*.jpg promo-out/promo-data.json "$D"/
+          cp promo-out/goldeals-club-presentation.mp4 promo-out/voix-off.wav promo-out/voix-off.txt promo-out/still-*.png promo-out/promo-data.json "$D"/
+          cp promo-out/site-*.jpg "$D"/ 2>/dev/null || true
           cd "$D" && git init -q -b video-presentation
           git -c user.name="goldeals-bot" -c user.email="bot@goldealsclub.com" add -A
           git -c user.name="goldeals-bot" -c user.email="bot@goldealsclub.com" commit -q -m "Vidéo de présentation — run ${{ github.run_id }}"
