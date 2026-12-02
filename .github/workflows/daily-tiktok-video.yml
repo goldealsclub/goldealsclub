@@ -18,7 +18,7 @@ on:
         required: false
         default: true
       networks:
-        description: "Réseaux : all, facebook, instagram, tiktok, telegram ou none (site seulement)"
+        description: "Réseaux : all, ou une liste parmi facebook,instagram,tiktok,telegram (ex. tiktok,instagram), ou none"
         required: false
         default: "all"
       theme:
@@ -247,7 +247,7 @@ jobs:
 
       - name: Publish to TikTok (Zernio)
         # Ne fait rien tant que le secret ZERNIO_API_KEY n'existe pas ; un échec n'arrête pas les autres réseaux.
-        if: ${{ env.skip != 'true' && env.dryrun != 'true' && (github.event.inputs.networks == '' || github.event.inputs.networks == null || github.event.inputs.networks == 'all' || github.event.inputs.networks == 'tiktok') }}
+        if: ${{ env.skip != 'true' && env.dryrun != 'true' && (github.event.inputs.networks == '' || github.event.inputs.networks == null || github.event.inputs.networks == 'all' || contains(github.event.inputs.networks, 'tiktok')) }}
         continue-on-error: true
         env:
           ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
@@ -258,7 +258,7 @@ jobs:
 
       - name: Publish to Telegram
         # Ne fait rien tant que TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID n'existent pas.
-        if: ${{ env.skip != 'true' && env.dryrun != 'true' && (github.event.inputs.networks == '' || github.event.inputs.networks == null || github.event.inputs.networks == 'all' || github.event.inputs.networks == 'telegram') }}
+        if: ${{ env.skip != 'true' && env.dryrun != 'true' && (github.event.inputs.networks == '' || github.event.inputs.networks == null || github.event.inputs.networks == 'all' || contains(github.event.inputs.networks, 'telegram')) }}
         continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

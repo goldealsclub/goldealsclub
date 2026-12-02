@@ -127,7 +127,8 @@ const igCaption = caption
 
 const failures = [];
 for (const [name, fn] of [["Facebook", publishFacebook], ["Instagram", publishInstagram]]) {
-  if (only && only !== name.toLowerCase()) continue;
+  // --only=instagram, ou une liste : --only=tiktok,instagram (TikTok et Telegram ont leurs propres étapes).
+  if (only && only !== "all" && !only.split(",").includes(name.toLowerCase())) continue;
   try {
     await fn();
   } catch (e) {
