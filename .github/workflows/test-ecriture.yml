@@ -1,0 +1,21 @@
+name: Test droits d'écriture du jeton
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pousser une branche de test
+        run: |
+          git config user.name "goldeals-bot"; git config user.email "bot@goldealsclub.com"
+          git checkout -b test-ecriture-jeton
+          date > .test-ecriture
+          git add .test-ecriture && git commit -m "test"
+          if git push origin test-ecriture-jeton; then
+            echo "::notice::ECRITURE_OK"; git push origin --delete test-ecriture-jeton
+          else
+            echo "::notice::ECRITURE_REFUSEE"
+          fi
