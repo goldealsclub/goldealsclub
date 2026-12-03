@@ -311,7 +311,7 @@ console.log("📝 src/data.ts mis à jour");
 
 console.log("🎬 Rendu...");
 const { bundle } = await import("@remotion/bundler");
-const { renderMedia, selectComposition, openBrowser } = await import("@remotion/renderer");
+const { renderMedia, renderStill, selectComposition, openBrowser } = await import("@remotion/renderer");
 
 const bundled = await bundle({
   entryPoint: path.resolve(rootDir, "src/index.ts"),
@@ -373,6 +373,17 @@ await renderMedia({
     if (pct % 10 === 0) process.stdout.write(`\r🎞️  ${pct}%`);
   },
 });
+// Couverture (miniature) : même gabarit pour toutes les vidéos, aux couleurs du site.
+try {
+  const coverProps = { themeLabel: THEMES[THEME].label, heroIndex: 0 };
+  const coverComp = await selectComposition({ serveUrl: bundled, id: "cover", inputProps: coverProps, puppeteerInstance: browser });
+  const coverPath = outputPath.replace(/\.mp4$/, ".cover.jpg");
+  await renderStill({ composition: coverComp, serveUrl: bundled, output: coverPath, inputProps: coverProps,
+    imageFormat: "jpeg", jpegQuality: 92, puppeteerInstance: browser });
+  console.log(`\n🖼️  Couverture : ${coverPath}`);
+} catch (e) {
+  console.log(`\n::warning title=Couverture::Couverture non générée (${e.message}) : la plateforme choisira l'image`);
+}
 await browser.close({ silent: false });
 console.log("\n✅ Vidéo rendue");
 

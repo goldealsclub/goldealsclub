@@ -280,6 +280,8 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          # Hébergement de la couverture (Instagram demande une URL publique).
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
         run: |
           VIDEO=$(ls -t /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.mp4 | head -n1)
           NETWORKS="${{ github.event.inputs.networks }}"
@@ -308,6 +310,16 @@ jobs:
           VIDEO=$(ls -t /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.mp4 | head -n1)
           node remotion/scripts/publish-telegram.mjs "$VIDEO" --style=${{ env.STYLE }}
 
+      - name: Aperçu de la couverture (test à blanc)
+        if: ${{ env.skip != 'true' && env.dryrun == 'true' }}
+        continue-on-error: true
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+        run: |
+          VIDEO=$(ls -t /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.mp4 | head -n1)
+          URL=$(node -e 'import("./remotion/scripts/lib/cover-url.mjs").then(async (m) => console.log(await m.coverPublicUrl(process.argv[1]) || ""))' "$VIDEO" | tail -n1)
+          echo "::notice title=Couverture ${{ matrix.theme }}::${URL:-aucune couverture}"
+
       - name: Upload as workflow artifact (backup)
         if: ${{ always() && env.skip != 'true' }}
         uses: actions/upload-artifact@v4
@@ -318,4 +330,5 @@ jobs:
             /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.txt
             /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.json
             /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.png
+            /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.jpg
           retention-days: 14

@@ -10,6 +10,7 @@
  *
  * Usage : node remotion/scripts/publish-tiktok.mjs <video.mp4> --style=adidas
  */
+import { coverPublicUrl } from "./lib/cover-url.mjs";
 import fs from "fs";
 import path from "path";
 
@@ -71,7 +72,10 @@ try {
   const put = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": "video/mp4" }, body: fs.readFileSync(video) });
   if (!put.ok) throw new Error(`envoi vidéo → ${put.status}`);
 
-  // 3. Publication immédiate, en public
+  // 3. Couverture personnalisée (même gabarit que sur Instagram), si disponible
+  const coverUrl = await coverPublicUrl(video);
+
+  // 4. Publication immédiate, en public
   const post = await api("POST", "/posts", {
     content: caption,
     ...(profileId ? { profileId } : {}),
@@ -89,6 +93,7 @@ try {
       express_consent_given: true,
       media_type: "video",
       video_made_with_ai: false,
+      ...(coverUrl ? { video_cover_image_url: coverUrl } : {}),
     },
   });
   const id = post.post?._id || post._id || "?";

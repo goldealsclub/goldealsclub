@@ -3,6 +3,7 @@ import { MainVideo, computeTotalFrames, SCENE_DURATIONS } from "./MainVideo";
 import { IntroScene } from "./scenes/IntroScene";
 import { DealScene } from "./scenes/DealScene";
 import { OutroScene } from "./scenes/OutroScene";
+import { Cover, type CoverProps } from "./Cover";
 import { deals } from "./data";
 import { StyleProvider } from "./lib/style-context";
 import { STYLES, type StyleId } from "./lib/styles";
@@ -112,6 +113,17 @@ export const RemotionRoot = () => (
       component={wrapWithStyle(OutroScene, "adidas")}
       durationInFrames={SCENE_DURATIONS.outro}
       fps={30} width={1080} height={1920}
+    />
+
+    {/* ── Couverture des vidéos (image fixe) ─────────────────────── */}
+    <Composition
+      id="cover"
+      component={Cover}
+      durationInFrames={1}
+      fps={30}
+      width={1080}
+      height={1920}
+      defaultProps={{ heroIndex: 0 } as CoverProps}
     />
 
     {/* Export pour debug : la liste des styles disponibles */}

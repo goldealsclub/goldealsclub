@@ -17,6 +17,7 @@
  * Usage : node remotion/scripts/publish-social.mjs <video.mp4> --style=adidas [--force] [--only=facebook|instagram]
  */
 import fs from "fs";
+import { coverPath, coverPublicUrl } from "./lib/cover-url.mjs";
 
 const GRAPH = "v23.0";
 const PAGE_ID = process.env.FB_PAGE_ID;
@@ -70,6 +71,22 @@ async function publishFacebook() {
   if (!up.ok || !upData.success) throw new Error(`upload → ${JSON.stringify(upData)}`);
   await api("POST", `${PAGE_ID}/video_reels`, { upload_phase: "finish", video_id, video_state: "PUBLISHED", description: caption });
   console.log(`✅ Facebook : Reel publié (${style}).`);
+  // Couverture personnalisée (facultatif : en cas de refus, Facebook garde son image).
+  const cover = coverPath(video);
+  if (cover) {
+    try {
+      const form = new FormData();
+      form.append("access_token", TOKEN);
+      form.append("is_preferred", "true");
+      form.append("source", new Blob([fs.readFileSync(cover)], { type: "image/jpeg" }), "cover.jpg");
+      const r = await fetch(`https://graph.facebook.com/${GRAPH}/${video_id}/thumbnails`, { method: "POST", body: form });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || d.error) throw new Error(JSON.stringify(d.error || d).slice(0, 200));
+      console.log("   🖼️  Facebook : couverture appliquée");
+    } catch (e) {
+      warn("Couverture Facebook", `couverture non appliquée (${e.message})`);
+    }
+  }
 }
 
 async function publishInstagram() {
@@ -90,14 +107,16 @@ async function publishInstagram() {
 const igCaption = caption
   .replace(/https?:\/\/www\.goldealsclub\.com\/deal\//g, "goldealsclub.com/deal/")
   .replace(/https?:\/\/www\.goldealsclub\.com(?![\w/])/g, "goldealsclub.com (lien en bio)");
+  const coverUrl = await coverPublicUrl(video);
+  const cover = coverUrl ? { cover_url: coverUrl } : {};
   let creationId;
   if (videoUrl) {
     ({ id: creationId } = await api("POST", `${igId}/media`, {
-      media_type: "REELS", video_url: videoUrl, caption: igCaption, share_to_feed: true,
+      media_type: "REELS", video_url: videoUrl, caption: igCaption, share_to_feed: true, ...cover,
     }));
   } else {
     const created = await api("POST", `${igId}/media`, {
-      media_type: "REELS", upload_type: "resumable", caption: igCaption, share_to_feed: true,
+      media_type: "REELS", upload_type: "resumable", caption: igCaption, share_to_feed: true, ...cover,
     });
     creationId = created.id;
     const buf = fs.readFileSync(video);
@@ -117,7 +136,7 @@ const igCaption = caption
     const { status_code } = await api("GET", `${creationId}?fields=status_code`);
     if (status_code === "FINISHED") {
       await api("POST", `${igId}/media_publish`, { creation_id: creationId });
-      console.log(`✅ Instagram : Reel publié (${style}).`);
+      console.log(`✅ Instagram : Reel publié (${style})${coverUrl ? " avec sa couverture" : ""}.`);
       return;
     }
     if (status_code === "ERROR" || status_code === "EXPIRED") throw new Error(`traitement Instagram : ${status_code}`);

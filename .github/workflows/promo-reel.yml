@@ -57,6 +57,7 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
         run: |
           ONLY=$(echo "${{ inputs.reseaux }}" | tr -d ' ' | tr ',' '\n' | grep -E '^(facebook|instagram)$' | paste -sd, -)
           node remotion/scripts/publish-social.mjs reel/goldeals-club-presentation.mp4 --style=presentation --only=$ONLY
