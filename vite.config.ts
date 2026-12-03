@@ -18,6 +18,10 @@ try {
   /* pas de config publique : variables d'environnement et .env habituels */
 }
 
+// Identifiant unique de chaque build : invalide le cache navigateur du catalogue
+// à chaque mise en ligne (nouveau catalogue chaque nuit = nouveau build).
+process.env.VITE_APP_VERSION = process.env.VERCEL_GIT_COMMIT_SHA || new Date().toISOString();
+
 function buildMetaPlugin(): Plugin {
   return {
     name: "build-meta",

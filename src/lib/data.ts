@@ -470,7 +470,7 @@ export async function loadDeals(): Promise<Deal[]> {
         _revalidating = true;
         (async () => {
           const live = await fetchLive();
-          const fresh = live ?? (await fetchSnapshot());
+          const fresh = live ?? (await fetchSnapshot()) ?? (await fetchBundled());
           if (fresh && fresh.length > 0) {
             writeCache(fresh);
             applyDeals(fresh);
