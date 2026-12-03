@@ -377,9 +377,20 @@ Deno.serve(async (req) => {
     // direct par Deno échouant (« failed to write whole buffer »).
     const localDir = Deno.env.get("GOOGLE_FEED_DIR");
     const localFile = isGoogleFeed && localDir ? `${localDir}/${fidParam}.csv` : null;
-    const feedRes = localFile
+    let feedRes = localFile
       ? new Response((await Deno.open(localFile)).readable)
       : await fetch(feedUrl);
+    // Certains marchands (ex. JD Sports) refusent les colonnes qu'ils ne proposent
+    // pas (403) : nouvel essai avec les colonnes de base, communes à tous les flux.
+    if (!localFile && !isGoogleFeed && feedRes.status === 403) {
+      const BASE_COLUMNS = [
+        "aw_deep_link","product_name","aw_product_id","merchant_product_id","merchant_image_url","description",
+        "merchant_category","search_price","merchant_name","merchant_id","category_name","aw_image_url","currency",
+        "Fashion:suitable_for","merchant_deep_link","brand_name","rrp_price","in_stock",
+      ].join(",");
+      console.log("↩️ 403 : nouvel essai avec les colonnes de base");
+      feedRes = await fetch(feedUrl.replace(`/columns/${COLUMNS}/`, `/columns/${BASE_COLUMNS}/`));
+    }
     if (!feedRes.ok || !feedRes.body) {
       throw new Error(`Awin feed download failed: ${feedRes.status}`);
     }
