@@ -107,11 +107,11 @@ function inferCategory(category: string, title: string): string {
   if (/( short |shorts | bermuda)/i.test(all)) return "pantalons";
 
   // ── Category-field hints ───────────────────────────────────────────────
-  if (/(jacket|veste|manteau|coat|blouson|parka|doudoune|bomber|puffer|gilet|anorak|windbreaker|softshell|shacket)/i.test(cat)) return "vestes";
+  if (/(jacket|veste|manteau|coat|blouson|parka|doudoune|bomber|puffer|gilet|anorak|windbreaker|softshell|shacket|outerwear)/i.test(cat)) return "vestes";
   if (/(hoodie|sweat|capuche|sweatshirt|fleece|pullover|crewneck|sweater)/i.test(cat)) return "hoodies";
   if (/(pant|trouser|jean|legging|jogger|jogging|cargo|tracksuit|trackpant|sweatpant|pantalon)/i.test(cat)) return "pantalons";
-  if (/(t-shirt|tshirt|polo|tank|jersey|maillot|chemise|shirt|top |tee )/i.test(cat)) return "t-shirts";
-  if (/(sneaker|shoe|chaussure|basket|trainer|boot|sandal|tong|claquette|slide)/i.test(cat)) return "sneakers";
+  if (/(t-shirt|tshirt|polo|tank|jersey|maillot|chemise|shirt|\btops?\b|tee )/i.test(cat)) return "t-shirts";
+  if (/(sneaker|shoe|chaussure|basket|trainer|boot|sandal|tong|claquette|slide|footwear)/i.test(cat)) return "sneakers";
   if (/(robe |dress |jupe |skirt )/i.test(cat)) return "autres";
 
   // ── Title-based heuristics ─────────────────────────────────────────────
@@ -548,7 +548,7 @@ Deno.serve(async (req) => {
 
       const title = (r.product_name || "").trim();
       if (!title) { skippedNoTitle++; continue; }
-      if (isOffTopic(title, r.merchant_category || r.category_name || "", r.description || "")) {
+      if (isOffTopic(title, r.merchant_product_category_path || r.merchant_category || r.category_name || "", r.description || "")) {
         skippedOffTopic++;
         continue;
       }
@@ -557,8 +557,8 @@ Deno.serve(async (req) => {
       const merchant = (r.merchant_name || "").trim() || "Awin";
       merchantNames.set(merchantId, merchant);
       const brand = cleanBrand(r.brand_name || "", merchant);
-      const category = inferCategory(r.merchant_category || r.category_name || "", title);
-      const gender = inferGender(title, r.description || "", r.merchant_category || "", r["Fashion:suitable_for"] || r.gender || r.product_gender || "");
+      const category = inferCategory(r.merchant_product_category_path || r.merchant_category || r.category_name || "", title);
+      const gender = inferGender(title, r.description || "", r.merchant_product_category_path || r.merchant_category || "", r["Fashion:suitable_for"] || r.gender || r.product_gender || "");
 
       let dealLevel = "promo-normale", flameCount = 1;
       if (discount >= 50) { dealLevel = "hot-deal"; flameCount = 3; }
