@@ -19,15 +19,24 @@ const log = (...a) => console.error(...a);
 
 if (!KEY) { log("AWIN_API_KEY manquant : aucun nouveau flux."); process.exit(0); }
 
+// Liste « darwin » d'abord : elle contient aussi les flux au nouveau format Google
+// (identifiants « F1234 », ex. PlanetFoot), absents de l'ancienne liste.
+const PUBLISHER = process.env.AWIN_PUBLISHER_ID || "2806680";
 let text = "";
-try {
-  const r = await fetch(`https://productdata.awin.com/datafeed/list/apikey/${KEY}`);
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  text = await r.text();
-} catch (e) {
-  log(`Liste des flux Awin indisponible (${e.message}) : aucun nouveau flux.`);
-  process.exit(0);
+for (const url of [
+  `https://ui.awin.com/productdata-darwin-download/publisher/${PUBLISHER}/${KEY}/1/feedList`,
+  `https://productdata.awin.com/datafeed/list/apikey/${KEY}`,
+]) {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    text = await r.text();
+    if (text.includes("Feed ID")) break;
+  } catch (e) {
+    log(`Liste des flux Awin indisponible (${e.message})`);
+  }
 }
+if (!text) { log("Aucune liste de flux : aucun nouveau flux."); process.exit(0); }
 
 // CSV avec guillemets
 const rows = [];

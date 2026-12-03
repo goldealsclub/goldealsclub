@@ -13,6 +13,7 @@ import partnerKappa from "@/assets/partner-kappa.png";
 import partnerSneakin from "@/assets/partner-sneakin.svg";
 import partnerSportOutlet from "@/assets/partner-sportoutlet.png";
 import partnerSportIsGood from "@/assets/partner-sportisgood.svg";
+import partnerPlanetFoot from "@/assets/partner-planetfoot.png";
 import BrandBanner from "@/components/BrandBanner";
 import SearchOverlay from "@/components/SearchOverlay";
 import AlertPreferences from "@/components/AlertPreferences";
@@ -137,6 +138,7 @@ const Header = () => {
                   { key: "sneakin", render: (a) => <img src={partnerSneakin} alt="Sneakin" className={`h-6 md:h-9 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
                   { key: "sport-outlet", render: (a) => <img src={partnerSportOutlet} alt="Sport Outlet" className={`h-5 md:h-8 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
                   { key: "sport is good", render: (a) => <img src={partnerSportIsGood} alt="Sport Is Good" className={`h-5 md:h-8 w-auto object-contain shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
+                  { key: "planetfoot", render: (a) => <img src={partnerPlanetFoot} alt="PlanetFoot" className={`h-4 md:h-6 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
                   { key: "training fit", render: (a) => <span className={`font-display text-[11px] md:text-[15px] tracking-[0.16em] md:tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors ${a ? "text-foreground" : "text-foreground/50 hover:text-foreground"}`}>TRAINING FIT</span> },
                 ];
                 // Nouveaux partenaires (ajoutés au catalogue automatiquement) : affichés en texte,

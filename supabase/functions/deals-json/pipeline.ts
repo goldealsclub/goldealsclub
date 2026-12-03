@@ -10,6 +10,7 @@ export const PROTECTED_MERCHANTS = [
   "Sport Is Good FR",
   "Kappa FR",
   "Training Fit FR",
+  "PlanetFoot",
 ];
 
 export const PER_MERCHANT_CAP = 2500;

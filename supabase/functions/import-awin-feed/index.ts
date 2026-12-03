@@ -305,7 +305,9 @@ Deno.serve(async (req) => {
     const doCleanup = (param("cleanup") ?? "1") !== "0";
     // Flux historiques + nouveaux partenaires acceptés trouvés automatiquement (EXTRA_FIDS).
     const ALL_FIDS = ["48225", "87190", "87833", "90621", "111256", "112989",
-      ...(Deno.env.get("EXTRA_FIDS") || "").split(",").map((s) => s.trim()).filter((s) => /^\d+$/.test(s))];
+      ...(Deno.env.get("EXTRA_FIDS") || "").split(",").map((s) => s.trim()).filter((s) => /^F?\d+$/.test(s))];
+    // Flux au nouveau format « Google » d'Awin (ex. PlanetFoot, F3201) : autre adresse, autres colonnes.
+    const isGoogleFeed = /^F\d+$/.test(fidParam || "");
     if (!fidParam || !ALL_FIDS.includes(fidParam)) {
       return new Response(
         JSON.stringify({
@@ -332,7 +334,34 @@ Deno.serve(async (req) => {
       "product_price_old","base_price","saving",
     ].join(",");
 
-    const feedUrl = `https://productdata.awin.com/datafeed/download/apikey/${AWIN_API_KEY}/language/fr/fid/${fidParam}/rid/0/hasEnhancedFeeds/1/columns/${COLUMNS}/format/csv/delimiter/%2C/compression/gzip/adultcontent/1/`;
+    const PUBLISHER_ID = Deno.env.get("AWIN_PUBLISHER_ID") || "2806680";
+    const feedUrl = isGoogleFeed
+      ? `https://ui.awin.com/productdata-darwin-download/publisher/${PUBLISHER_ID}/${AWIN_API_KEY}/1/feed/${fidParam}.csv.gz`
+      : `https://productdata.awin.com/datafeed/download/apikey/${AWIN_API_KEY}/language/fr/fid/${fidParam}/rid/0/hasEnhancedFeeds/1/columns/${COLUMNS}/format/csv/delimiter/%2C/compression/gzip/adultcontent/1/`;
+
+    // Les flux Google n'ont souvent pas de prix barré (sale_price vide). Pour les
+    // boutiques Shopify, le prix barré public (« compare_at_price ») est lu dans
+    // /products.json de la boutique, par identifiant de variante.
+    let compareAt: Map<string, number> | null = null;
+    async function loadShopifyCompareAt(link: string) {
+      compareAt = new Map();
+      let host = "";
+      try { host = new URL(link).host; } catch { return; }
+      for (let page = 1; page <= 200; page++) {
+        try {
+          const res = await fetch(`https://${host}/products.json?limit=250&page=${page}`, { headers: { "User-Agent": "GoldealsClub/1.0 (+https://www.goldealsclub.com)" } });
+          if (!res.ok) break;
+          const j = await res.json();
+          const products = (j?.products || []) as Array<{ variants?: Array<{ id: number; price: string; compare_at_price: string | null }> }>;
+          if (!products.length) break;
+          for (const pr of products) for (const v of pr.variants || []) {
+            const cmp = toNum(v.compare_at_price || ""), pz = toNum(v.price || "");
+            if (cmp && pz && cmp > pz) compareAt!.set(String(v.id), cmp);
+          }
+        } catch { break; }
+      }
+      console.log(`🏷️ ${host} : ${compareAt.size} variantes avec prix barré (Shopify)`);
+    }
 
     console.log(`📡 Streaming Awin feed for FID ${fidParam}...`);
     const feedRes = await fetch(feedUrl);
@@ -381,7 +410,7 @@ Deno.serve(async (req) => {
       if (!line) continue;
 
       if (!headers) {
-        headers = parseRow(line);
+        headers = parseRow(line).map((h) => h.replace(/^\uFEFF/, "").trim());
         console.log(`📋 Headers (${headers.length}): ${headers.slice(0, 5).join(", ")}...`);
         continue;
       }
@@ -392,8 +421,23 @@ Deno.serve(async (req) => {
       const fields = parseRow(line);
       if (fields.length !== headers.length) continue;
 
-      const r: Record<string, string> = {};
+      let r: Record<string, string> = {};
       for (let i = 0; i < headers.length; i++) r[headers[i]] = fields[i];
+      if (isGoogleFeed) {
+        const g = r;
+        if (!compareAt && g.link) await loadShopifyCompareAt(g.link);
+        const hasSale = !!toNum(g.sale_price || "");
+        const cmp = compareAt?.get(String(g.id)) ?? null;
+        r = {
+          product_name: g.title, aw_product_id: g.id, merchant_id: g.advertiser_id, merchant_name: g.advertiser_name,
+          description: g.description, merchant_category: g.product_type || g.google_product_category || "",
+          search_price: hasSale ? g.sale_price : g.price,
+          rrp_price: hasSale ? g.price : (cmp != null ? String(cmp) : ""),
+          brand_name: g.brand, aw_deep_link: g.aw_deep_link, merchant_deep_link: g.link,
+          large_image: g.image_link, gender: g.gender, currency: "EUR",
+          in_stock: /out_of_stock/i.test(g.availability || "") ? "0" : "1",
+        };
+      }
 
       // Stock filter
       const inStock = (r.in_stock || "").trim();

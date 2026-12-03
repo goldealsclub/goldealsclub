@@ -47,6 +47,7 @@ export const sellers: Seller[] = [
   { name: "Sneakin", logo: "", dealCount: 0, trusted: true },
   { name: "Sport Outlet", logo: "", dealCount: 0, trusted: true },
   { name: "Kappa", logo: "", dealCount: 0, trusted: true },
+  { name: "PlanetFoot", logo: "", dealCount: 0, trusted: true },
 ];
 
 export function sellersWithCounts(list: { merchant?: string }[]): Seller[] {
