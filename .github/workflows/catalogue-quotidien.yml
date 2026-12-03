@@ -32,6 +32,13 @@ jobs:
         with:
           version: latest
 
+      - name: Place disque
+        # Les plus gros flux Awin font près d'un million de lignes : on libère les
+        # outils préinstallés inutiles ici (Android, .NET, Haskell…), ~30 Go.
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift || true
+          df -h / | tail -1
+
       - name: Base locale jetable
         run: |
           supabase start -x studio,imgproxy,mailpit,realtime,edge-runtime,logflare,vector,supavisor,postgres-meta
@@ -57,7 +64,8 @@ jobs:
           PID=$!
           for i in $(seq 1 60); do curl -s -o /dev/null localhost:8000 && break; sleep 2; done
           OKS=0
-          for FID in 48225 87190 87833 90621 111256 112989 ${EXTRA_FIDS//,/ }; do
+          # Nouveaux partenaires d'abord (petits flux), puis les flux historiques.
+          for FID in ${EXTRA_FIDS//,/ } 48225 87190 87833 90621 111256 112989; do
             for TRY in 1 2 3; do
               OUT=$(curl -sS -m 1800 -X POST "http://localhost:8000/?fid=$FID" -H "Content-Type: application/json" \
                 -d "{\"fid\":\"$FID\"}" | jq -c '{fid, imported, total_rows, reached_end, error}' 2>&1)
@@ -68,6 +76,7 @@ jobs:
           done
           kill $PID || true
           tail -n 15 /tmp/import.log
+          df -h / | tail -1
           echo "Marchands importés : $OKS/6"
           [ "$OKS" -ge 4 ] || { echo "::error::Trop peu de marchands importés ($OKS/6) : catalogue non publié"; exit 1; }
 
