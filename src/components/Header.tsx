@@ -156,7 +156,9 @@ const Header = () => {
                     render: (a: boolean) => <span className={`font-display text-[11px] md:text-[15px] tracking-[0.16em] md:tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors ${a ? "text-foreground" : "text-foreground/50 hover:text-foreground"}`}>{name.toUpperCase()}</span>,
                   }));
                 partners.push(...extras);
-                return partners.map((p, i) => {
+                // PlanetFoot : logo affiché seulement quand ses offres sont au catalogue.
+                const visibles = partners.filter((p) => p.key !== "planetfoot" || (counts.get("PlanetFoot") || 0) > 0);
+                return visibles.map((p, i) => {
                   const active = merchant === p.key;
                   return (
                     <React.Fragment key={p.key}>
