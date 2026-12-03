@@ -33,6 +33,23 @@ jobs:
           head -1 /tmp/darwin.safe | cut -c1-400 | while IFS= read -r l; do echo "::notice::DARWIN COLONNES $l"; done
           grep -iE "planet|F3201|HTTP=" /tmp/darwin.safe | cut -c1-600 | head -10 | while IFS= read -r l; do echo "::notice::DARWIN $l"; done
           echo "::notice::DARWIN lignes $(wc -l < /tmp/darwin.safe), Google: $(grep -ci google /tmp/darwin.safe)"
+      - name: Échantillon du flux PlanetFoot (F3201)
+        env:
+          AWIN_API_KEY: ${{ secrets.AWIN_API_KEY }}
+        run: |
+          curl -sS "https://ui.awin.com/productdata-darwin-download/publisher/2806680/$AWIN_API_KEY/1/feed/F3201.csv.gz" -o /tmp/pf.csv.gz
+          zcat /tmp/pf.csv.gz > /tmp/pf.csv
+          python3 - <<'PY'
+          import csv
+          rows=list(csv.DictReader(open('/tmp/pf.csv',encoding='utf-8')))
+          print(f"::notice::PF lignes {len(rows)}")
+          print("::notice::PF COLONNES " + " | ".join(rows[0].keys())[:900])
+          for r in rows[:3]:
+              print("::notice::PF " + " | ".join(f"{k}={str(v)[:50]}" for k,v in r.items() if v)[:1200])
+          import collections
+          sale=sum(1 for r in rows if r.get('sale_price'))
+          print(f"::notice::PF avec sale_price {sale}")
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: awin-programmes
