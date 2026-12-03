@@ -37,6 +37,7 @@ jobs:
           sed "s/$AWIN_API_KEY/***/g" /tmp/darwin.txt > /tmp/darwin.safe
           head -1 /tmp/darwin.safe | cut -c1-400 | while IFS= read -r l; do echo "::notice::DARWIN COLONNES $l"; done
           grep -iE "${{ github.event.inputs.cherche }}|HTTP=" /tmp/darwin.safe | cut -c1-600 | head -10 | while IFS= read -r l; do echo "::notice::DARWIN $l"; done
+          grep -iE "${{ github.event.inputs.cherche }}" /tmp/darwin.safe | head -1 | grep -oE 'columns/[^/]+' | tr '%' '\n' | sed 's/^2C//' | paste -sd' ' | fold -w 900 | while IFS= read -r l; do echo "::notice::DARWIN COLS $l"; done
           echo "::notice::DARWIN lignes $(wc -l < /tmp/darwin.safe), Google: $(grep -ci google /tmp/darwin.safe)"
       - name: Échantillon du flux PlanetFoot (F3201)
         env:
