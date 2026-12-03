@@ -35,7 +35,7 @@ jobs:
           deno-version: v2.x
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 2.122.0
 
       - name: Place disque
         # Les plus gros flux Awin font près d'un million de lignes : on libère les
