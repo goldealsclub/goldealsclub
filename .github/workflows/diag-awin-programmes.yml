@@ -15,8 +15,8 @@ jobs:
         env:
           AWIN_API_KEY: ${{ secrets.AWIN_API_KEY }}
         run: |
-          node scripts/diag/awin-programmes.mjs | tee /tmp/out.txt
-          grep -iE "planet|119715|^active" /tmp/out.txt | head -40 | while IFS= read -r l; do echo "::notice::$l"; done
+          node scripts/diag/awin-programmes.mjs > /tmp/out.txt
+          { grep -iE "planet|foot" awin-programmes.csv; grep -iE "^.active" awin-programmes.csv; } | head -40 | while IFS= read -r l; do echo "::notice::$l"; done
       - uses: actions/upload-artifact@v4
         with:
           name: awin-programmes
