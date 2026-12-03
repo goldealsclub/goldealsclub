@@ -109,14 +109,24 @@ const igCaption = caption
   .replace(/https?:\/\/www\.goldealsclub\.com(?![\w/])/g, "goldealsclub.com (lien en bio)");
   const coverUrl = await coverPublicUrl(video);
   const cover = coverUrl ? { cover_url: coverUrl } : {};
+  // Si Instagram refuse la couverture, on publie quand même avec l'image qu'il choisit.
+  const createContainer = async (params) => {
+    try {
+      return await api("POST", `${igId}/media`, { ...params, ...cover });
+    } catch (e) {
+      if (!coverUrl) throw e;
+      warn("Couverture Instagram", `couverture refusée (${e.message.slice(0, 160)}) : publication sans couverture`);
+      return api("POST", `${igId}/media`, params);
+    }
+  };
   let creationId;
   if (videoUrl) {
-    ({ id: creationId } = await api("POST", `${igId}/media`, {
-      media_type: "REELS", video_url: videoUrl, caption: igCaption, share_to_feed: true, ...cover,
+    ({ id: creationId } = await createContainer({
+      media_type: "REELS", video_url: videoUrl, caption: igCaption, share_to_feed: true,
     }));
   } else {
-    const created = await api("POST", `${igId}/media`, {
-      media_type: "REELS", upload_type: "resumable", caption: igCaption, share_to_feed: true, ...cover,
+    const created = await createContainer({
+      media_type: "REELS", upload_type: "resumable", caption: igCaption, share_to_feed: true,
     });
     creationId = created.id;
     const buf = fs.readFileSync(video);

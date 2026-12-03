@@ -76,7 +76,7 @@ try {
   const coverUrl = await coverPublicUrl(video);
 
   // 4. Publication immédiate, en public
-  const post = await api("POST", "/posts", {
+  const body = {
     content: caption,
     ...(profileId ? { profileId } : {}),
     publishNow: true,
@@ -95,7 +95,17 @@ try {
       video_made_with_ai: false,
       ...(coverUrl ? { video_cover_image_url: coverUrl } : {}),
     },
-  });
+  };
+  let post;
+  try {
+    post = await api("POST", "/posts", body);
+  } catch (e) {
+    // Couverture refusée : on republie sans (TikTok choisit l'image).
+    if (!coverUrl || !/cover/i.test(e.message)) throw e;
+    warn("TikTok", `couverture refusée (${e.message.slice(0, 160)}) : publication sans couverture`);
+    delete body.tiktokSettings.video_cover_image_url;
+    post = await api("POST", "/posts", body);
+  }
   const id = post.post?._id || post._id || "?";
   console.log(`✅ TikTok : vidéo envoyée via Zernio (${style}, post ${id}).`);
 } catch (e) {
