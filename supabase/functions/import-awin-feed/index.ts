@@ -364,7 +364,13 @@ Deno.serve(async (req) => {
     }
 
     console.log(`📡 Streaming Awin feed for FID ${fidParam}...`);
-    const feedRes = await fetch(feedUrl);
+    // Flux Google : téléchargé au préalable par le workflow (curl), le téléchargement
+    // direct par Deno échouant (« failed to write whole buffer »).
+    const localDir = Deno.env.get("GOOGLE_FEED_DIR");
+    const localFile = isGoogleFeed && localDir ? `${localDir}/${fidParam}.csv` : null;
+    const feedRes = localFile
+      ? new Response((await Deno.open(localFile)).readable)
+      : await fetch(feedUrl);
     if (!feedRes.ok || !feedRes.body) {
       throw new Error(`Awin feed download failed: ${feedRes.status}`);
     }
@@ -373,7 +379,9 @@ Deno.serve(async (req) => {
     // Les flux Google (petits) arrivent parfois déjà décompressés (Content-Encoding
     // gzip) : on regarde les premiers octets avant de décompresser.
     let textStream: ReadableStream<string>;
-    if (isGoogleFeed) {
+    if (localFile) {
+      textStream = feedRes.body.pipeThrough(new TextDecoderStream("utf-8"));
+    } else if (isGoogleFeed) {
       const buf = new Uint8Array(await feedRes.arrayBuffer());
       const gz = buf[0] === 0x1f && buf[1] === 0x8b;
       const raw = new Blob([buf]).stream();

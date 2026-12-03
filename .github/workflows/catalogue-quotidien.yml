@@ -64,7 +64,16 @@ jobs:
           [ -n "$EXTRA" ] && echo "::notice::Nouveaux flux partenaires : $EXTRA" || true
 
       - name: Import des flux Awin
+        env:
+          GOOGLE_FEED_DIR: /tmp/gfeeds
         run: |
+          # Flux au format Google (F…) : téléchargés ici avec curl, lus en local par l'import.
+          mkdir -p /tmp/gfeeds
+          for G in $(echo "${EXTRA_FIDS} ${{ github.event.inputs.test_fids }}" | tr ', ' '\n\n' | grep -E '^F[0-9]+$' | sort -u); do
+            curl -sSfL --retry 3 "https://ui.awin.com/productdata-darwin-download/publisher/2806680/$AWIN_API_KEY/1/feed/$G.csv.gz" -o /tmp/gfeeds/$G.csv.gz \
+              && (zcat /tmp/gfeeds/$G.csv.gz > /tmp/gfeeds/$G.csv 2>/dev/null || cp /tmp/gfeeds/$G.csv.gz /tmp/gfeeds/$G.csv) \
+              && echo "::notice::Flux $G : $(($(wc -l < /tmp/gfeeds/$G.csv) - 1)) produits téléchargés"
+          done
           deno run -A supabase/functions/import-awin-feed/index.ts > /tmp/import.log 2>&1 &
           PID=$!
           for i in $(seq 1 60); do curl -s -o /dev/null localhost:8000 && break; sleep 2; done
