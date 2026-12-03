@@ -376,7 +376,12 @@ Deno.serve(async (req) => {
     // Flux Google : téléchargé au préalable par le workflow (curl), le téléchargement
     // direct par Deno échouant (« failed to write whole buffer »).
     const localDir = Deno.env.get("GOOGLE_FEED_DIR");
-    const localFile = isGoogleFeed && localDir ? `${localDir}/${fidParam}.csv` : null;
+    // Fichier local (flux Google, ou flux téléchargé par le workflow via l'adresse
+    // fournie par Awin dans sa liste) : prioritaire sur le téléchargement direct.
+    let localFile: string | null = null;
+    if (localDir) {
+      try { await Deno.stat(`${localDir}/${fidParam}.csv`); localFile = `${localDir}/${fidParam}.csv`; } catch { /* absent */ }
+    }
     let feedRes = localFile
       ? new Response((await Deno.open(localFile)).readable)
       : await fetch(feedUrl);

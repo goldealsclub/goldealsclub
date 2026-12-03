@@ -76,6 +76,17 @@ jobs:
         run: |
           # Flux au format Google (F…) : téléchargés ici avec curl, lus en local par l'import.
           mkdir -p /tmp/gfeeds
+          # Nouveaux partenaires au format Awin classique : téléchargés avec l'adresse exacte
+          # donnée par Awin (certains, comme JD Sports, refusent toute autre forme d'adresse).
+          curl -sS "https://ui.awin.com/productdata-darwin-download/publisher/2806680/$AWIN_API_KEY/1/feedList" -o /tmp/feedlist.csv || true
+          for N in $(echo "${EXTRA_FIDS} ${{ github.event.inputs.test_fids }}" | tr ', ' '\n\n' | grep -E '^[0-9]+$' | sort -u); do
+            U=$(python3 -c "import csv,sys; r=[x for x in csv.reader(open('/tmp/feedlist.csv')) if len(x)>12 and x[5]=='$N']; print(r[0][12] if r else '')")
+            [ -z "$U" ] && continue
+            curl -sSfL --retry 3 "$U" -o /tmp/gfeeds/$N.csv.gz \
+              && (zcat /tmp/gfeeds/$N.csv.gz > /tmp/gfeeds/$N.csv 2>/dev/null || mv /tmp/gfeeds/$N.csv.gz /tmp/gfeeds/$N.csv) \
+              && echo "::notice::Flux $N : $(($(wc -l < /tmp/gfeeds/$N.csv) - 1)) produits téléchargés (adresse Awin)" \
+              || echo "::notice::Flux $N : téléchargement refusé"
+          done
           for G in $(echo "${EXTRA_FIDS} ${{ github.event.inputs.test_fids }}" | tr ', ' '\n\n' | grep -E '^F[0-9]+$' | sort -u); do
             curl -sSfL --retry 3 "https://ui.awin.com/productdata-darwin-download/publisher/2806680/$AWIN_API_KEY/1/feed/$G.csv.gz" -o /tmp/gfeeds/$G.csv.gz \
               && (zcat /tmp/gfeeds/$G.csv.gz > /tmp/gfeeds/$G.csv 2>/dev/null || cp /tmp/gfeeds/$G.csv.gz /tmp/gfeeds/$G.csv) \
