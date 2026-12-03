@@ -63,6 +63,13 @@ jobs:
           echo "EXTRA_FIDS=$EXTRA" >> "$GITHUB_ENV"
           [ -n "$EXTRA" ] && echo "::notice::Nouveaux flux partenaires : $EXTRA" || true
 
+      - name: Derniers prix barrés connus (boutiques Shopify)
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/gfeeds-cache
+          key: prix-barres-${{ github.run_id }}
+          restore-keys: prix-barres-
+
       - name: Import des flux Awin
         env:
           GOOGLE_FEED_DIR: /tmp/gfeeds
@@ -96,6 +103,14 @@ jobs:
                       except ValueError:
                           continue
                       if c > pz > 0: cmp[str(v["id"])] = c
+          import os
+          cache = f"/tmp/gfeeds-cache/{g}.compare.json"
+          os.makedirs("/tmp/gfeeds-cache", exist_ok=True)
+          if cmp:
+              json.dump(cmp, open(cache, "w"))
+          elif os.path.exists(cache):
+              cmp = json.load(open(cache))
+              print(f"::notice::{host} : lecture refusée, derniers prix barrés connus réutilisés")
           json.dump(cmp, open(f"/tmp/gfeeds/{g}.compare.json", "w"))
           print(f"::notice::{host} : {len(cmp)} variantes avec prix barré")
           PY
@@ -129,6 +144,13 @@ jobs:
             exit 1
           fi
           [ "$OKS" -ge 4 ] || { echo "::error::Trop peu de marchands importés ($OKS/6) : catalogue non publié"; exit 1; }
+
+      - name: Garder les prix barrés pour la prochaine fois
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/gfeeds-cache
+          key: prix-barres-${{ github.run_id }}
 
       - name: Fabrication du catalogue
         run: |

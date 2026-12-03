@@ -455,8 +455,12 @@ Deno.serve(async (req) => {
         if (!compareAt && g.link) await loadShopifyCompareAt(g.link);
         const hasSale = !!toNum(g.sale_price || "");
         const cmp = compareAt?.get(String(g.id)) ?? null;
+        // Titres Shopify par variante : « … Homme Noir - XS » → taille retirée.
+        let gTitle = (g.title || "").trim();
+        if (g.size && gTitle.endsWith(` - ${g.size}`)) gTitle = gTitle.slice(0, -(g.size.length + 3)).trim();
+        else gTitle = gTitle.replace(/\s+-\s+(XXS|XS|S|M|L|XL|XXL|XXXL|\d{1,2}(\.5)?|\d{1,2}M|\d{1,2}-\d{1,2} ans|[A-Z0-9/ -]{1,12} ans)$/i, "");
         r = {
-          product_name: g.title, aw_product_id: g.id, merchant_id: g.advertiser_id, merchant_name: g.advertiser_name,
+          product_name: gTitle, aw_product_id: g.id, merchant_id: g.advertiser_id, merchant_name: g.advertiser_name,
           description: g.description, merchant_category: g.product_type || g.google_product_category || "",
           search_price: hasSale ? g.sale_price : g.price,
           rrp_price: hasSale ? g.price : (cmp != null ? String(cmp) : ""),
