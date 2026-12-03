@@ -369,10 +369,20 @@ Deno.serve(async (req) => {
       throw new Error(`Awin feed download failed: ${feedRes.status}`);
     }
 
-    // Pipeline: gzipped bytes → decompressed bytes → text lines
-    const textStream = feedRes.body
-      .pipeThrough(new DecompressionStream("gzip"))
-      .pipeThrough(new TextDecoderStream("utf-8"));
+    // Pipeline: gzipped bytes → decompressed bytes → text lines.
+    // Les flux Google (petits) arrivent parfois déjà décompressés (Content-Encoding
+    // gzip) : on regarde les premiers octets avant de décompresser.
+    let textStream: ReadableStream<string>;
+    if (isGoogleFeed) {
+      const buf = new Uint8Array(await feedRes.arrayBuffer());
+      const gz = buf[0] === 0x1f && buf[1] === 0x8b;
+      const raw = new Blob([buf]).stream();
+      textStream = (gz ? raw.pipeThrough(new DecompressionStream("gzip")) : raw).pipeThrough(new TextDecoderStream("utf-8"));
+    } else {
+      textStream = feedRes.body
+        .pipeThrough(new DecompressionStream("gzip"))
+        .pipeThrough(new TextDecoderStream("utf-8"));
+    }
 
     let headers: string[] | null = null;
     let reachedEnd = true;
