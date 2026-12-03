@@ -134,13 +134,14 @@ const Header = () => {
               </span>
               {(() => {
                 const partners: { key: string; render: (active: boolean) => React.ReactNode }[] = [
+                  // Ordre d'importance : notoriété de l'enseigne auprès des clients.
                   { key: "jd sports", render: (a) => <img src={partnerJdSports} alt="JD Sports" className={`h-7 md:h-10 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
                   { key: "snipes", render: (a) => <img src={partnerSnipes} alt="Snipes" className={`h-8 md:h-12 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
                   { key: "kappa", render: (a) => <img src={partnerKappa} alt="Kappa" className={`h-7 md:h-11 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
-                  { key: "sneakin", render: (a) => <img src={partnerSneakin} alt="Sneakin" className={`h-6 md:h-9 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
-                  { key: "sport-outlet", render: (a) => <img src={partnerSportOutlet} alt="Sport Outlet" className={`h-5 md:h-8 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
-                  { key: "sport is good", render: (a) => <img src={partnerSportIsGood} alt="Sport Is Good" className={`h-5 md:h-8 w-auto object-contain shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
                   { key: "planetfoot", render: (a) => <img src={partnerPlanetFoot} alt="PlanetFoot" className={`h-4 md:h-6 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
+                  { key: "sport-outlet", render: (a) => <img src={partnerSportOutlet} alt="Sport Outlet" className={`h-5 md:h-8 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
+                  { key: "sneakin", render: (a) => <img src={partnerSneakin} alt="Sneakin" className={`h-6 md:h-9 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
+                  { key: "sport is good", render: (a) => <img src={partnerSportIsGood} alt="Sport Is Good" className={`h-5 md:h-8 w-auto object-contain shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
                   { key: "training fit", render: (a) => <span className={`font-display text-[11px] md:text-[15px] tracking-[0.16em] md:tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors ${a ? "text-foreground" : "text-foreground/50 hover:text-foreground"}`}>TRAINING FIT</span> },
                 ];
                 // Nouveaux partenaires (ajoutés au catalogue automatiquement) : affichés en texte,
