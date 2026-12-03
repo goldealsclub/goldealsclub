@@ -4,6 +4,11 @@ name: Annonceurs Awin à démarcher
 # de Goldeals Club, pour choisir les partenariats à demander.
 on:
   workflow_dispatch:
+    inputs:
+      cherche:
+        description: "Annonceur à chercher dans la liste des flux"
+        required: false
+        default: "planet"
 
 jobs:
   liste:
@@ -31,7 +36,7 @@ jobs:
           curl -sS -w '\nHTTP=%{http_code}\n' "https://ui.awin.com/productdata-darwin-download/publisher/2806680/$AWIN_API_KEY/1/feedList" > /tmp/darwin.txt
           sed "s/$AWIN_API_KEY/***/g" /tmp/darwin.txt > /tmp/darwin.safe
           head -1 /tmp/darwin.safe | cut -c1-400 | while IFS= read -r l; do echo "::notice::DARWIN COLONNES $l"; done
-          grep -iE "planet|F3201|HTTP=" /tmp/darwin.safe | cut -c1-600 | head -10 | while IFS= read -r l; do echo "::notice::DARWIN $l"; done
+          grep -iE "${{ github.event.inputs.cherche }}|HTTP=" /tmp/darwin.safe | cut -c1-600 | head -10 | while IFS= read -r l; do echo "::notice::DARWIN $l"; done
           echo "::notice::DARWIN lignes $(wc -l < /tmp/darwin.safe), Google: $(grep -ci google /tmp/darwin.safe)"
       - name: Échantillon du flux PlanetFoot (F3201)
         env:
