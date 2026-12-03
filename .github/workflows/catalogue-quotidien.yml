@@ -88,13 +88,19 @@ jobs:
           row = next(csv.DictReader(open(f"/tmp/gfeeds/{g}.csv", encoding="utf-8-sig")), None)
           host = urlparse((row or {}).get("link", "")).netloc
           cmp = {}
+          import time
           for page in range(1, 200):
-              out = subprocess.run(["curl", "-sSfL", "-A", "Mozilla/5.0 (compatible; GoldealsClub/1.0; +https://www.goldealsclub.com)",
-                                    f"https://{host}/products.json?limit=250&page={page}"], capture_output=True, text=True)
-              try:
-                  prods = json.loads(out.stdout).get("products", [])
-              except Exception:
-                  print(f"::notice::{host} page {page} : réponse illisible ({out.stderr.strip()[:120]})"); break
+              prods = None
+              for essai in range(4):
+                  out = subprocess.run(["curl", "-sSfL", "-A", "Mozilla/5.0 (compatible; GoldealsClub/1.0; +https://www.goldealsclub.com)",
+                                        f"https://{host}/products.json?limit=250&page={page}"], capture_output=True, text=True)
+                  try:
+                      prods = json.loads(out.stdout).get("products", [])
+                      break
+                  except Exception:
+                      time.sleep(20 * (essai + 1))
+              if prods is None:
+                  print(f"::notice::{host} page {page} : lecture refusée ({out.stderr.strip()[:120]})"); break
               if not prods: break
               for p in prods:
                   for v in p.get("variants", []):
@@ -163,6 +169,23 @@ jobs:
           M=$(jq -r '[.[].merchant] | group_by(.) | map("\(.[0]) \(length)") | join(", ")' /tmp/deals.json)
           echo "::notice::Catalogue : $N offres ($M)"
           [ "$N" -ge 3000 ] || { echo "::error::Catalogue trop petit ($N offres) : non publié"; exit 1; }
+          # Boutique absente cette nuit (flux ou lecture refusés) : ses offres de la veille
+          # restent en ligne, au plus 3 jours, plutôt que de disparaître du site.
+          python3 - <<'PY'
+          import json, datetime
+          new = json.load(open("/tmp/deals.json"))
+          try:
+              old = json.load(open("public/deals.json"))
+          except Exception:
+              old = []
+          present = {d.get("merchant") for d in new}
+          limite = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=3)).isoformat()
+          gardes = [d for d in old if d.get("merchant") not in present and (d.get("detected_at") or "") >= limite]
+          if gardes:
+              noms = sorted({d["merchant"] for d in gardes})
+              print(f"::notice::Offres de la veille conservées : {len(gardes)} ({', '.join(noms)})")
+              json.dump(new + gardes, open("/tmp/deals.json", "w"), ensure_ascii=False)
+          PY
           cp /tmp/deals.json public/deals.json
 
       - name: Publication sur le site
