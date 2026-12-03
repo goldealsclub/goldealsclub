@@ -345,6 +345,15 @@ Deno.serve(async (req) => {
     let compareAt: Map<string, number> | null = null;
     async function loadShopifyCompareAt(link: string) {
       compareAt = new Map();
+      // Prix barrés déjà récupérés par le workflow (curl) : prioritaires.
+      if (localFile) {
+        try {
+          const m = JSON.parse(await Deno.readTextFile(localFile.replace(/\.csv$/, ".compare.json")));
+          for (const [k, v] of Object.entries(m)) compareAt.set(k, Number(v));
+          console.log(`🏷️ ${compareAt.size} variantes avec prix barré (fichier)`);
+          if (compareAt.size) return;
+        } catch { /* pas de fichier : lecture directe ci-dessous */ }
+      }
       let host = "";
       try { host = new URL(link).host; } catch { return; }
       for (let page = 1; page <= 200; page++) {
