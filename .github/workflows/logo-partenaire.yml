@@ -1,0 +1,63 @@
+name: Logo partenaire
+
+# Télécharge le logo d'un partenaire, le met en silhouette noire sur fond
+# transparent (comme les autres logos de la barre « En partenariat avec »,
+# inversés en blanc par le thème) et l'ajoute au site.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Adresse du logo (PNG/JPG/SVG)"
+        required: true
+      nom:
+        description: "Nom de fichier (ex. planetfoot)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  logo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Silhouette du logo
+        env:
+          URL: ${{ github.event.inputs.url }}
+          NOM: ${{ github.event.inputs.nom }}
+        run: |
+          echo "$NOM" | grep -qE '^[a-z0-9-]+$' || { echo "::error::nom invalide"; exit 1; }
+          curl -sSfL "$URL" -o /tmp/logo.src
+          python3 -m pip install -q pillow
+          python3 - <<'PY'
+          import os
+          from PIL import Image
+          im = Image.open("/tmp/logo.src").convert("RGBA")
+          w, h = im.size
+          px = im.load()
+          # fond clair opaque → transparent ; le reste → noir
+          opaque_bg = sum(1 for x in range(w) for y in (0, h - 1) if px[x, y][3] > 200 and sum(px[x, y][:3]) > 700) > w
+          for y in range(h):
+              for x in range(w):
+                  r, g, b, a = px[x, y]
+                  if a < 20 or (opaque_bg and r + g + b > 700):
+                      px[x, y] = (0, 0, 0, 0)
+                  else:
+                      px[x, y] = (0, 0, 0, a)
+          bbox = im.getbbox()
+          if bbox: im = im.crop(bbox)
+          if im.width > 800:
+              im = im.resize((800, round(im.height * 800 / im.width)), Image.LANCZOS)
+          out = f"src/assets/partner-{os.environ['NOM']}.png"
+          im.save(out, optimize=True)
+          print(f"::notice::{out} {im.size}")
+          PY
+      - name: Ajout au site
+        run: |
+          git config user.name "goldeals-bot"; git config user.email "bot@goldealsclub.com"
+          git add src/assets/partner-*.png
+          git diff --cached --quiet && exit 0
+          git commit -m "Logo partenaire : ${{ github.event.inputs.nom }}"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && exit 0; sleep 5; done
+          exit 1
