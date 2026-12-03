@@ -304,7 +304,7 @@ Deno.serve(async (req) => {
     const runStartedAt = param("run_started_at") || new Date().toISOString();
     const doCleanup = (param("cleanup") ?? "1") !== "0";
     // Flux historiques + nouveaux partenaires acceptés trouvés automatiquement (EXTRA_FIDS).
-    const ALL_FIDS = ["48225", "87190", "87833", "90621", "111256", "112989",
+    const ALL_FIDS = ["48225", "87190", "87833", "90621", "111256", "112989", "119715",
       ...(Deno.env.get("EXTRA_FIDS") || "").split(",").map((s) => s.trim()).filter((s) => /^F?\d+$/.test(s))];
     // Flux au nouveau format « Google » d'Awin (ex. PlanetFoot, F3201) : autre adresse, autres colonnes.
     const isGoogleFeed = /^F\d+$/.test(fidParam || "");
