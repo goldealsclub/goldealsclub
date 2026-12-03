@@ -16,7 +16,14 @@ jobs:
           AWIN_API_KEY: ${{ secrets.AWIN_API_KEY }}
         run: |
           node scripts/diag/awin-programmes.mjs > /tmp/out.txt
-          { grep -iE "planet|foot" awin-programmes.csv; grep -iE "^.active" awin-programmes.csv; } | head -40 | while IFS= read -r l; do echo "::notice::$l"; done
+          { wc -l < awin-programmes.csv; grep -icE "planet" awin-programmes.csv; grep -iE "planet|119715" awin-programmes.csv; grep -E "^\"active\"" awin-programmes.csv; } | head -40 | while IFS= read -r l; do echo "::notice::$l"; done
+      - name: Recherche dans la liste brute des flux
+        env:
+          AWIN_API_KEY: ${{ secrets.AWIN_API_KEY }}
+        run: |
+          curl -sS "https://productdata.awin.com/datafeed/list/apikey/$AWIN_API_KEY" > /tmp/list.csv
+          head -1 /tmp/list.csv | cut -c1-300 | while IFS= read -r l; do echo "::notice::COLONNES $l"; done
+          grep -iE "planet|,119715,|\"119715\"" /tmp/list.csv | cut -c1-300 | head -20 | while IFS= read -r l; do echo "::notice::$l"; done
       - uses: actions/upload-artifact@v4
         with:
           name: awin-programmes
