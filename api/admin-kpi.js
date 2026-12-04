@@ -89,29 +89,51 @@ async function awinData(token, P) {
 }
 
 // ---------- Vidéos (GitHub Actions, dépôt public) ----------
+// GitHub limite les appels anonymes à 60 par heure : les vidéos sont mises en
+// cache 1 h (elles ne changent qu'une fois par jour). GITHUB_TOKEN facultatif.
+const GH = { Accept: "application/vnd.github+json", "User-Agent": "goldealsclub-admin", ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}) };
+let cacheVideos = { at: 0, data: null };
+
 async function videosData() {
+  if (cacheVideos.data && Date.now() - cacheVideos.at < 60 * 60 * 1000) return cacheVideos.data;
+  const data = await videosDataBrut();
+  if (data.disponible) cacheVideos = { at: Date.now(), data };
+  return data;
+}
+
+async function videosDataBrut() {
   try {
     const runs = (await getJson(`https://api.github.com/repos/${REPO}/actions/workflows/daily-tiktok-video.yml/runs?per_page=20`, {
-      headers: { Accept: "application/vnd.github+json", "User-Agent": "goldealsclub-admin" },
+      headers: GH,
     })).workflow_runs || [];
-    // un passage par jour (heure de Paris) : le plus récent qui n'a pas été sauté
+    // Plusieurs passages par jour sont possibles, mais la garde n'en laisse
+    // publier qu'un : pour chaque jour (heure de Paris), on retient le passage
+    // qui a réellement généré des vidéos (le plus de publications réussies).
     const parJour = new Map();
     for (const r of runs) {
-      const jour = new Date(r.created_at).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
       if (r.status !== "completed" || r.conclusion === "cancelled") continue;
-      if (!parJour.has(jour)) parJour.set(jour, r);
+      const jour = new Date(r.created_at).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
+      if (!parJour.has(jour)) parJour.set(jour, []);
+      parJour.get(jour).push(r);
     }
-    const jours = [...parJour.entries()].slice(0, 7);
     const detail = [];
-    for (const [jour, r] of jours) {
-      const jobs = (await getJson(`https://api.github.com/repos/${REPO}/actions/runs/${r.id}/jobs?per_page=30`, {
-        headers: { Accept: "application/vnd.github+json", "User-Agent": "goldealsclub-admin" },
-      })).jobs || [];
-      const themes = jobs.filter((j) => /^generate/.test(j.name)).map((j) => {
-        const pub = (j.steps || []).find((s) => /Facebook/.test(s.name));
-        return { theme: (j.name.match(/\(([^)]+)\)/) || [])[1] || j.name, publiee: pub?.conclusion === "success" };
-      });
-      if (themes.length) detail.push({ jour, publiees: themes.filter((t) => t.publiee).length, prevues: themes.length, themes });
+    for (const [jour, liste] of [...parJour.entries()].slice(0, 7)) {
+      let meilleur = null;
+      for (const r of liste.slice(0, 5)) {
+        const jobs = (await getJson(`https://api.github.com/repos/${REPO}/actions/runs/${r.id}/jobs?per_page=30`, {
+          headers: GH,
+        })).jobs || [];
+        const gen = jobs.filter((j) => /^generate/.test(j.name) && j.conclusion !== "skipped");
+        if (!gen.length) continue; // passage arrêté par la garde « une publication par jour »
+        const themes = gen.map((j) => {
+          const pub = (j.steps || []).find((s) => /Facebook/.test(s.name));
+          return { theme: (j.name.match(/\(([^)]+)\)/) || [])[1] || j.name, publiee: pub?.conclusion === "success" };
+        });
+        const n = themes.filter((t) => t.publiee).length;
+        if (!meilleur || n > meilleur.publiees) meilleur = { jour, publiees: n, prevues: themes.length, themes };
+        if (n === themes.length) break;
+      }
+      if (meilleur) detail.push(meilleur);
     }
     return { disponible: true, jours: detail };
   } catch (e) {
@@ -132,9 +154,11 @@ async function catalogueData() {
 async function catalogueRuns() {
   try {
     const runs = (await getJson(`https://api.github.com/repos/${REPO}/actions/workflows/catalogue-quotidien.yml/runs?per_page=15`, {
-      headers: { Accept: "application/vnd.github+json", "User-Agent": "goldealsclub-admin" },
+      headers: GH,
     })).workflow_runs || [];
-    const reels = runs.filter((r) => r.event === "schedule" || r.event === "workflow_dispatch");
+    // Seuls les passages de la nuit comptent : les lancements manuels servent
+    // souvent de tests (mode test_fids) et n'ont pas vocation à publier.
+    const reels = runs.filter((r) => r.event === "schedule");
     const dernier = reels.find((r) => r.status === "completed");
     return { dernier: dernier ? { date: dernier.created_at, resultat: dernier.conclusion } : null };
   } catch { return { dernier: null }; }
