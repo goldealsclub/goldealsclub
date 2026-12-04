@@ -96,12 +96,14 @@ try {
 } catch (e) { say(`### Instagram : lecture impossible — ${e.message}`); }
 
 // Droits du jeton (la suppression Instagram demande instagram_manage_contents)
+let igCanDelete = false;
 try {
   const dbg = await graph(`debug_token?input_token=${encodeURIComponent(TOKEN)}`);
   const scopes = dbg.data?.scopes || [];
   say();
   say(`Droits du jeton Meta : ${scopes.join(", ") || "inconnus"}`);
-  say(`- suppression Instagram possible : ${scopes.includes("instagram_manage_contents") ? "oui" : "NON (droit instagram_manage_contents manquant)"}`);
+  igCanDelete = scopes.includes("instagram_manage_contents");
+  say(`- suppression Instagram possible : ${igCanDelete ? "oui" : "NON (droit instagram_manage_contents manquant)"}`);
 } catch (e) { say(`Droits du jeton : non lisibles (${e.message.slice(0, 120)})`); }
 
 // ---------- TikTok (via Zernio) ----------
@@ -131,11 +133,12 @@ if (DELETE) {
   }
   say(`- Facebook : ${ok} supprimées, ${ko} échecs`);
   ok = 0; ko = 0;
-  for (const m of igToDelete) {
+  if (!igCanDelete && igToDelete.length) say(`- Instagram : non supprimées par l'API (droit manquant) — ${igToDelete.length} à supprimer dans l'appli ou le navigateur`);
+  for (const m of igCanDelete ? igToDelete : []) {
     try { await graph(m.id, "DELETE"); ok++; } catch (e) { ko++; if (ko <= 3) say(`- Instagram ${m.id} : ${e.message.slice(0, 160)}`); }
     await new Promise((r) => setTimeout(r, 400));
   }
-  say(`- Instagram : ${ok} supprimées, ${ko} échecs`);
+  if (igCanDelete) say(`- Instagram : ${ok} supprimées, ${ko} échecs`);
 }
 
 if (listing.length) {
