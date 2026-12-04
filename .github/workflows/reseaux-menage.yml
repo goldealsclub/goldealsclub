@@ -15,6 +15,9 @@ on:
       avant:
         description: "Supprimer ce qui a été publié avant (UTC, ISO)"
         default: "2026-12-04T02:30:00Z"
+      garder:
+        description: "Garder aussi les publications dont le texte contient (expression)"
+        default: "Toutes les promos sneakers & streetwear au même endroit"
 
 permissions:
   contents: read
@@ -37,4 +40,5 @@ jobs:
           MODE: ${{ inputs.mode }}
           CONFIRM: ${{ inputs.confirmation }}
           CUTOFF: ${{ inputs.avant }}
+          KEEP_REGEX: ${{ inputs.garder }}
         run: node scripts/social/cleanup.mjs

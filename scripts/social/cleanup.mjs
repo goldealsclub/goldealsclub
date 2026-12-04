@@ -18,6 +18,12 @@ const PAGE_ID = process.env.FB_PAGE_ID;
 const TOKEN = process.env.FB_PAGE_TOKEN;
 const CUTOFF = new Date(process.env.CUTOFF || "2026-12-04T02:30:00Z");
 const DELETE = process.env.MODE === "supprimer" && process.env.CONFIRM === "SUPPRIMER";
+// Légendes à garder quoi qu'il arrive (par défaut : la vidéo de présentation).
+const KEEP = new RegExp(process.env.KEEP_REGEX || "Toutes les promos sneakers & streetwear au même endroit", "i");
+// Vidéos Facebook sans texte de moins de 48 h : ce sont les stories du jour, on n'y touche pas.
+const storyWindow = Date.now() - 48 * 3600 * 1000;
+const short = (t) => (t || "(sans texte)").replace(/\s+/g, " ").slice(0, 60);
+const listing = [];
 const summary = [];
 const say = (l = "") => { console.log(l); summary.push(l); };
 
@@ -57,10 +63,14 @@ try {
   for (const v of [...reels, ...videos]) all.set(v.id, v);
   const items = [...all.values()].sort((a, b) => b.created_time.localeCompare(a.created_time));
   const keep = items.filter((v) => new Date(v.created_time) >= CUTOFF);
-  fbToDelete = items.filter((v) => new Date(v.created_time) < CUTOFF);
+  const older = items.filter((v) => new Date(v.created_time) < CUTOFF);
+  const kept = older.filter((v) => KEEP.test(v.description || "") || (!v.description && new Date(v.created_time) >= storyWindow));
+  fbToDelete = older.filter((v) => !kept.includes(v));
   say(`### Facebook : ${items.length} vidéos`);
   say(`- à garder (avec couverture) : ${keep.length} (${range(keep, "created_time")})`);
+  say(`- gardées aussi (présentation, stories du jour) : ${kept.length}`);
   say(`- à supprimer : ${fbToDelete.length} (${range(fbToDelete, "created_time")})`);
+  for (const v of fbToDelete) listing.push(`| Facebook | ${v.created_time.slice(0, 16)} | ${short(v.description)} | ${v.id} |`);
 } catch (e) { say(`### Facebook : lecture impossible — ${e.message}`); }
 
 // ---------- Instagram ----------
@@ -68,15 +78,19 @@ let igToDelete = [];
 let igId = process.env.IG_USER_ID;
 try {
   if (!igId) igId = (await graph(`${PAGE_ID}?fields=instagram_business_account`)).instagram_business_account?.id;
-  const media = await pageAll(`${igId}/media?fields=id,timestamp,media_type,media_product_type,permalink&limit=100`);
+  const media = await pageAll(`${igId}/media?fields=id,timestamp,media_type,media_product_type,permalink,caption&limit=100`);
   media.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
   const videos = media.filter((m) => m.media_type === "VIDEO");
   const keep = videos.filter((m) => new Date(m.timestamp) >= CUTOFF);
-  igToDelete = videos.filter((m) => new Date(m.timestamp) < CUTOFF);
+  const older = videos.filter((m) => new Date(m.timestamp) < CUTOFF);
+  const kept = older.filter((m) => KEEP.test(m.caption || ""));
+  igToDelete = older.filter((m) => !kept.includes(m));
   say();
   say(`### Instagram : ${media.length} publications dont ${videos.length} vidéos`);
   say(`- à garder (avec couverture) : ${keep.length} (${range(keep, "timestamp")})`);
+  say(`- gardées aussi (présentation) : ${kept.length}`);
   say(`- à supprimer : ${igToDelete.length} (${range(igToDelete, "timestamp")})`);
+  for (const m of igToDelete) listing.push(`| Instagram | ${m.timestamp.slice(0, 16)} | ${short(m.caption)} | ${m.permalink} |`);
   const others = media.length - videos.length;
   if (others) say(`- autres publications (photos, carrousels) non concernées : ${others}`);
 } catch (e) { say(`### Instagram : lecture impossible — ${e.message}`); }
@@ -124,4 +138,11 @@ if (DELETE) {
   say(`- Instagram : ${ok} supprimées, ${ko} échecs`);
 }
 
+if (listing.length) {
+  say();
+  say("### Détail de ce qui serait supprimé");
+  say("| Réseau | Date (UTC) | Texte | Identifiant / lien |");
+  say("|---|---|---|---|");
+  listing.forEach((l) => say(l));
+}
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join("\n") + "\n");
