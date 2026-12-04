@@ -166,6 +166,9 @@ jobs:
         if: ${{ always() && github.event.inputs.test_fids != '' }}
         run: |
           docker exec $(docker ps -qf name=supabase_db) psql -U postgres -tAc "select string_agg(category||'='||n, ', ') from (select category, count(*) n from deals group by 1 order by 2 desc) t" | while IFS= read -r l; do echo "::notice::CAT $l"; done
+          docker exec $(docker ps -qf name=supabase_db) psql -U postgres -tAc "select split_part(id,'-',2)||' '||merchant||' n='||count(*)||' remise_moy='||round(avg(discount_percent))||' >=30%='||count(*) filter (where discount_percent>=30)||' images='||count(distinct image_url)||' marques='||count(distinct brand) from deals group by split_part(id,'-',2), merchant" | while IFS= read -r l; do echo "::notice::STAT $l"; done
+          docker exec $(docker ps -qf name=supabase_db) psql -U postgres -tAc "select string_agg(brand||'='||n, ', ') from (select brand, count(distinct image_url) n from deals group by 1 order by 2 desc limit 25) t" | while IFS= read -r l; do echo "::notice::MARQUES $l"; done
+          docker exec $(docker ps -qf name=supabase_db) psql -U postgres -tAc "select title||' | '||sale_price||'/'||original_price||' -'||discount_percent||'% | '||category||' | '||left(product_url,60) from deals where category='sneakers' order by random() limit 6" | while IFS= read -r l; do echo "::notice::ECH $l"; done
           for N in $(echo "${{ github.event.inputs.test_fids }}" | tr ',' ' '); do [ -f /tmp/gfeeds/$N.csv ] && python3 -c "
           import csv,collections
           r=list(csv.DictReader(open('/tmp/gfeeds/$N.csv',encoding='utf-8-sig')))
