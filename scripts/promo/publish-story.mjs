@@ -17,11 +17,44 @@ const TOKEN = process.env.FB_PAGE_TOKEN;
 const args = process.argv.slice(2);
 const video = args.find((a) => !a.startsWith("--"));
 const only = (args.find((a) => a.startsWith("--only=")) || "").slice(7);
+const checkOnly = args.includes("--check");
+const RECENT_HOURS = Number(process.env.RECENT_HOURS || 20);
 
 if (!PAGE_ID || !TOKEN) {
   console.log("::warning title=Stories::FB_PAGE_ID / FB_PAGE_TOKEN absents : stories non publiées.");
   process.exit(0);
 }
+// --check : quels réseaux n'ont pas encore de story récente (moins de RECENT_HOURS) ?
+// Sert à ne publier qu'une story par jour malgré plusieurs déclenchements (sécurité).
+// En cas de doute (lecture impossible), on considère qu'il faut publier.
+if (checkOnly) {
+  const since = Date.now() - RECENT_HOURS * 3600 * 1000;
+  const needed = [];
+  const graphGet = async (q) => {
+    const r = await fetch(`https://graph.facebook.com/${GRAPH}/${q}${q.includes("?") ? "&" : "?"}access_token=${encodeURIComponent(TOKEN)}`);
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.error) throw new Error(JSON.stringify(d.error || d).slice(0, 200));
+    return d;
+  };
+  try {
+    const d = await graphGet(`${PAGE_ID}/stories?fields=creation_time,status&limit=10`);
+    const recent = (d.data || []).some((st) => Number(st.creation_time) * 1000 >= since || Date.parse(st.creation_time) >= since);
+    console.log(`Facebook : story récente ${recent ? "oui" : "non"}`);
+    if (!recent) needed.push("facebook");
+  } catch (e) { console.log(`Facebook : vérification impossible (${e.message}) → on publie`); needed.push("facebook"); }
+  try {
+    let igId = process.env.IG_USER_ID;
+    if (!igId) igId = (await graphGet(`${PAGE_ID}?fields=instagram_business_account`)).instagram_business_account?.id;
+    const d = await graphGet(`${igId}/stories?fields=id,timestamp&limit=10`);
+    const recent = (d.data || []).some((st) => Date.parse(st.timestamp) >= since);
+    console.log(`Instagram : story récente ${recent ? "oui" : "non"}`);
+    if (!recent) needed.push("instagram");
+  } catch (e) { console.log(`Instagram : vérification impossible (${e.message}) → on publie`); needed.push("instagram"); }
+  console.log(`À publier : ${needed.join(", ") || "rien (stories du jour déjà en ligne)"}`);
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `networks=${needed.join(",")}\n`);
+  process.exit(0);
+}
+
 if (!video || !fs.existsSync(video)) {
   console.error(`❌ Vidéo introuvable : ${video}`);
   process.exit(1);

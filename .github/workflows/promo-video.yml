@@ -3,11 +3,18 @@ name: Vidéo de présentation
 # Fabrique la vidéo de présentation de Goldeals Club (9:16, ~30 s) à partir du vrai
 # site (filmé en mobile) et des offres du jour, avec voix off française et produits
 # détourés par IA. Résultat : branche « video-presentation » + artefact « promo-video ».
-# Chaque jour (fin d'après-midi, heure de Paris) : vidéo refaite avec les offres du jour
-# et publiée en STORY sur Facebook et Instagram (une story dure 24 h).
+# Chaque jour : vidéo refaite avec les offres du jour et publiée en STORY sur Facebook et
+# Instagram (une story dure 24 h). Plusieurs déclenchements pour ne jamais rater un jour
+# (GitHub saute parfois une tâche programmée) : après les vidéos de la nuit, puis deux
+# rattrapages dans la journée. Une seule story par jour : un réseau qui a déjà une story
+# de moins de 20 h est sauté (vérification avant de fabriquer la vidéo).
 on:
+  workflow_run:
+    workflows: ["Daily TikTok video"]
+    types: [completed]
   schedule:
-    - cron: "23 16 * * *"
+    - cron: "37 7 * * *"
+    - cron: "41 12 * * *"
   workflow_dispatch:
     inputs:
       publier:
@@ -39,10 +46,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Story déjà publiée aujourd'hui ?
+        id: check
+        if: ${{ github.event_name != 'workflow_dispatch' }}
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: node scripts/promo/publish-story.mjs --check
+      - name: Rien à faire
+        if: ${{ github.event_name != 'workflow_dispatch' && steps.check.outputs.networks == '' }}
+        run: |
+          echo "::notice title=Story::Stories du jour déjà en ligne : rien à publier"
+          echo "skip=true" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
+        if: ${{ env.skip != 'true' }}
         with:
           python-version: "3.11"
       - name: Cache des modèles (détourage, voix)
+        if: ${{ env.skip != 'true' }}
         uses: actions/cache@v4
         with:
           path: |
@@ -50,11 +72,13 @@ jobs:
             ~/voix
           key: promo-models-v1
       - name: Cache de la musique
+        if: ${{ env.skip != 'true' }}
         uses: actions/cache@v4
         with:
           path: ~/musique
           key: promo-music-urban-hip-hop-beat-523746
       - name: Outils
+        if: ${{ env.skip != 'true' }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           pip install --quiet "rembg[cpu]==2.0.85" "piper-tts==1.8.0" pillow
@@ -66,7 +90,7 @@ jobs:
           done
           cd "$GITHUB_WORKSPACE/scripts/promo" && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
       - name: Musique
-        if: ${{ inputs.musique == 'pixabay' || inputs.musique == '' }}
+        if: ${{ env.skip != 'true' && (inputs.musique == 'pixabay' || inputs.musique == '') }}
         continue-on-error: true
         run: |
           # « Urban Hip Hop Beat » de prettyjohn1 — licence Pixabay (usage commercial, sans attribution,
@@ -77,6 +101,7 @@ jobs:
             "https://cdn.pixabay.com/download/audio/2026/04/23/audio_8593d985e3.mp3?filename=prettyjohn1-urban-hip-hop-beat-523746.mp3"
           ffprobe -v error -show_entries format=duration -of csv=p=0 urban-hip-hop-beat.mp3
       - name: Images de contrôle et vidéo
+        if: ${{ env.skip != 'true' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_VOICE: ${{ inputs.voix_gemini || 'Puck' }}
@@ -90,7 +115,7 @@ jobs:
           esac
           node scripts/promo/build.mjs $OPTS
       - name: Contrôle de la voix (transcription automatique)
-        if: ${{ github.event_name != 'schedule' }}
+        if: ${{ env.skip != 'true' && github.event_name == 'workflow_dispatch' }}
         continue-on-error: true
         run: |
           pip install --quiet faster-whisper
@@ -101,6 +126,7 @@ jobs:
           for s in segs: print(f'::notice::{s.start:5.1f}s  {s.text.strip()}')
           "
       - name: Résultat sur la branche « video-presentation »
+        if: ${{ env.skip != 'true' }}
         run: |
           D=$(mktemp -d)
           cp promo-out/goldeals-club-presentation.mp4 promo-out/voix-off.wav promo-out/voix-off.txt promo-out/still-*.png promo-out/promo-data.json "$D"/
@@ -110,13 +136,15 @@ jobs:
           git -c user.name="goldeals-bot" -c user.email="bot@goldealsclub.com" commit -q -m "Vidéo de présentation — run ${{ github.run_id }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:video-presentation
       - name: Story Facebook et Instagram
-        if: ${{ github.event_name == 'schedule' || inputs.publier == 'stories' }}
+        if: ${{ env.skip != 'true' && (github.event_name != 'workflow_dispatch' || inputs.publier == 'stories') }}
         env:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
-        run: node scripts/promo/publish-story.mjs promo-out/goldeals-club-presentation.mp4
+          NETWORKS: ${{ steps.check.outputs.networks }}
+        run: node scripts/promo/publish-story.mjs promo-out/goldeals-club-presentation.mp4 ${NETWORKS:+--only=$NETWORKS}
       - uses: actions/upload-artifact@v4
+        if: ${{ env.skip != 'true' }}
         with:
           name: promo-video
           path: |
