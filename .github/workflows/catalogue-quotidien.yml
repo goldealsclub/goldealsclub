@@ -213,11 +213,48 @@ jobs:
           PY
           cp /tmp/deals.json public/deals.json
 
+      - name: Chiffres du site (page Media kit)
+        if: ${{ github.event.inputs.test_fids == '' }}
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, collections, datetime
+          d = json.load(open("public/deals.json"))
+          marchands = collections.Counter(x.get("merchant") for x in d)
+          stats = {
+              "maj": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"),
+              "offres": len(d),
+              "partenaires": len(marchands),
+              "marques": len({(x.get("brand") or "").strip().lower() for x in d if x.get("brand")}),
+              "remise_moyenne": round(sum(x.get("discount_percent") or 0 for x in d) / max(1, len(d))),
+              "videos_par_jour": 4,
+              "reseaux": {},
+          }
+          tok = os.environ.get("FB_PAGE_TOKEN")
+          def graph(path, fields):
+              try:
+                  with urllib.request.urlopen(f"https://graph.facebook.com/v23.0/{path}?fields={fields}&access_token={tok}", timeout=30) as r:
+                      return json.load(r)
+              except Exception as e:
+                  print(f"::notice::Meta {path}: indisponible ({type(e).__name__})"); return {}
+          if tok and os.environ.get("FB_PAGE_ID"):
+              fb = graph(os.environ["FB_PAGE_ID"], "name,link,followers_count,fan_count")
+              if fb: stats["reseaux"]["facebook"] = {"url": fb.get("link"), "abonnes": fb.get("followers_count") or fb.get("fan_count")}
+          if tok and os.environ.get("IG_USER_ID"):
+              ig = graph(os.environ["IG_USER_ID"], "username,followers_count,media_count")
+              if ig.get("username"): stats["reseaux"]["instagram"] = {"url": f"https://www.instagram.com/{ig['username']}/", "abonnes": ig.get("followers_count"), "publications": ig.get("media_count")}
+          json.dump(stats, open("public/stats.json", "w"), ensure_ascii=False, indent=1)
+          print("::notice::Chiffres : " + json.dumps({k: v for k, v in stats.items() if k != "maj"}, ensure_ascii=False))
+          PY
+
       - name: Publication sur le site
         run: |
           git config user.name "goldeals-bot"
           git config user.email "bot@goldealsclub.com"
-          git add public/deals.json
+          git add public/deals.json public/stats.json
           git diff --cached --quiet && { echo "Catalogue inchangé"; exit 0; }
           git commit -m "Catalogue du $(date -u +%d/%m/%Y) : $(jq length public/deals.json) offres"
           for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && exit 0; sleep 10; done
