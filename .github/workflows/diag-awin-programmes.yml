@@ -36,7 +36,14 @@ jobs:
           curl -sS -w '\nHTTP=%{http_code}\n' "https://ui.awin.com/productdata-darwin-download/publisher/2806680/$AWIN_API_KEY/1/feedList" > /tmp/darwin.txt
           sed "s/$AWIN_API_KEY/***/g" /tmp/darwin.txt > /tmp/darwin.safe
           head -1 /tmp/darwin.safe | cut -c1-400 | while IFS= read -r l; do echo "::notice::DARWIN COLONNES $l"; done
-          grep -iE "${{ github.event.inputs.cherche }}|HTTP=" /tmp/darwin.safe | cut -c1-600 | head -10 | while IFS= read -r l; do echo "::notice::DARWIN $l"; done
+          python3 - "${{ github.event.inputs.cherche }}" <<'PY'
+          import csv, re, sys
+          rx = re.compile(sys.argv[1], re.I)
+          rows = [r for r in csv.DictReader(open("/tmp/darwin.safe")) if rx.search(r.get("Advertiser Name", "")) and r.get("Primary Region") == "FR"]
+          out = [f"{r['Advertiser ID']} {r['Advertiser Name']} [{r['Membership Status']}] {r['Datafeed Format']} fid={r['Feed ID']} {r['No of products']} produits" for r in rows]
+          for i in range(0, len(out), 12):
+              print("::notice::DARWIN FR " + " || ".join(out[i:i+12]))
+          PY
           grep -iE "${{ github.event.inputs.cherche }}" /tmp/darwin.safe | head -1 | grep -oE 'columns/[^/]+' | tr '%' '\n' | sed 's/^2C//' | paste -sd' ' | fold -w 900 | while IFS= read -r l; do echo "::notice::DARWIN COLS $l"; done
           echo "::notice::DARWIN lignes $(wc -l < /tmp/darwin.safe), Google: $(grep -ci google /tmp/darwin.safe)"
       - name: Échantillon du flux PlanetFoot (F3201)
