@@ -1,0 +1,40 @@
+name: Réseaux — ménage des vidéos
+
+# Inventaire des vidéos publiées (Facebook, Instagram, TikTok via Zernio) et, uniquement
+# sur demande explicite, suppression sur Facebook et Instagram de celles publiées avant
+# les couvertures personnalisées. Lancement manuel seulement.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "lister (rien n'est supprimé) ou supprimer"
+        default: lister
+      confirmation:
+        description: "Pour supprimer : écrire SUPPRIMER"
+        default: ""
+      avant:
+        description: "Supprimer ce qui a été publié avant (UTC, ISO)"
+        default: "2026-12-04T02:30:00Z"
+
+permissions:
+  contents: read
+
+jobs:
+  menage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Inventaire / suppression
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          MODE: ${{ inputs.mode }}
+          CONFIRM: ${{ inputs.confirmation }}
+          CUTOFF: ${{ inputs.avant }}
+        run: node scripts/social/cleanup.mjs
