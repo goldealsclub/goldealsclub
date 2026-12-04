@@ -55,9 +55,11 @@ jobs:
       - name: Nouveaux partenaires acceptés
         # Chaque annonceur Awin qui accepte Goldeals Club (flux FR « active ») entre tout seul dans le catalogue.
         # Padel Market (24562) reste exclu : matériel de padel, hors sujet pour le site.
+        # UrbanKicks (125682) exclu (décision du 04/12/2026) : annonceur classé « niveau d'exposition 4 »
+        # par Awin (factures impayées, commissions à risque) et coordonnées incohérentes.
         env:
           KNOWN_FIDS: "48225,87190,87833,90621,111256,112989,119715"
-          EXCLUDED_ADVERTISERS: "24562"
+          EXCLUDED_ADVERTISERS: "24562,125682"
         run: |
           EXTRA=$(node scripts/awin-active-feeds.mjs)
           echo "EXTRA_FIDS=$EXTRA" >> "$GITHUB_ENV"
