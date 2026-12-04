@@ -1,0 +1,66 @@
+name: Vidéos du site
+
+# Met les vidéos du jour sur l'accueil du site (section « En vidéo »), sans Supabase :
+# versions web légères rangées sur la branche « site-videos », puis site-videos.json
+# mis à jour sur main → Vercel reconstruit le site et copie les vidéos (fetch-site-videos.mjs).
+# Se lance tout seul après « Daily TikTok video » ; à la main : indiquer le numéro du run.
+on:
+  workflow_run:
+    workflows: ["Daily TikTok video"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Identifiant du run « Daily TikTok video » dont reprendre les vidéos"
+        required: true
+      force:
+        description: "Reprendre aussi les vidéos sans marque de validation (true/false)"
+        default: "false"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: site-videos
+  cancel-in-progress: false
+
+jobs:
+  site:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion != 'cancelled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Vidéos du run
+        id: dl
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: tiktok-video-*
+          merge-multiple: true
+          path: in
+          run-id: ${{ github.event.inputs.run_id || github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Y a-t-il des vidéos ?
+        id: check
+        run: |
+          N=$(ls in/*.mp4 2>/dev/null | wc -l)
+          echo "n=$N" >> "$GITHUB_OUTPUT"
+          echo "Vidéos trouvées : $N"
+      - name: ffmpeg
+        if: ${{ steps.check.outputs.n != '0' }}
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - uses: actions/setup-node@v4
+        if: ${{ steps.check.outputs.n != '0' }}
+        with:
+          node-version: 20
+      - name: Mise en ligne sur le site
+        if: ${{ steps.check.outputs.n != '0' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FORCE: ${{ github.event.inputs.force == 'true' && '1' || '0' }}
+        run: node scripts/site-videos/publish.mjs in

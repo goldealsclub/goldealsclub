@@ -258,20 +258,14 @@ jobs:
           path: remotion/.history/${{ matrix.theme }}.json
           key: video-history-${{ matrix.theme }}-${{ github.run_id }}
 
-      - name: Publish to the site
-        # Relance limitée à certains réseaux (ex. tiktok) : pas de doublon sur le site, sauf si « site » est demandé.
-        if: ${{ env.skip != 'true' && env.dryrun != 'true' && (github.event.inputs.networks == '' || github.event.inputs.networks == null || github.event.inputs.networks == 'all' || github.event.inputs.networks == 'none' || contains(github.event.inputs.networks, 'site')) }}
-        # Passe par Supabase (bloqué en ce moment) : n'empêche pas Facebook + Instagram.
-        continue-on-error: true
-        env:
-          VIDEO_PUBLISH_TOKEN: ${{ secrets.VIDEO_PUBLISH_TOKEN }}
+      - name: Vidéo validée pour le site
+        # Le site ne passe plus par Supabase : le workflow « Vidéos du site » reprend les vidéos
+        # marquées ici (contrôles réussis) et les met en ligne sur le site via Vercel.
+        if: ${{ success() && env.skip != 'true' && env.dryrun != 'true' && (github.event.inputs.networks == '' || github.event.inputs.networks == null || github.event.inputs.networks == 'all' || github.event.inputs.networks == 'none' || contains(github.event.inputs.networks, 'site')) }}
         run: |
           VIDEO=$(ls -t /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.mp4 | head -n1)
-          echo "Publishing $VIDEO"
-          node remotion/scripts/publish-video.mjs "$VIDEO" \
-            --style=${{ env.STYLE }} \
-            --category=${{ matrix.theme }} \
-            --label="Sélection ${{ matrix.theme }} du jour"
+          touch "${VIDEO%.mp4}.verified"
+          echo "✅ $(basename "$VIDEO") prête pour le site"
 
       - name: Publish to Facebook + Instagram (Reels)
         # Réactivé le 19/10 : publication seulement si « Verify video before publishing » a réussi.
@@ -331,4 +325,5 @@ jobs:
             /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.json
             /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.png
             /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.jpg
+            /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.verified
           retention-days: 14

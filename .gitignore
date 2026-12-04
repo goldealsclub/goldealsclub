@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 .env.production.local
 .supabase-public.json
+
+# Vidéos du site copiées au build (scripts/fetch-site-videos.mjs)
+public/videos/

@@ -1,30 +1,69 @@
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { splitVideoLabel } from "@/lib/video-label";
+import { useEffect, useRef, useState } from "react";
 
-type PublishedVideo = {
-  id: string;
+/**
+ * Section « En vidéo » de l'accueil.
+ *
+ * Les vidéos du jour sont copiées dans le site au build (public/videos/, voir
+ * scripts/fetch-site-videos.mjs) : plus aucun appel à Supabase. Pour économiser la
+ * bande passante, seule l'affiche est chargée d'abord ; la vidéo ne se télécharge
+ * et ne se lance que lorsqu'elle arrive à l'écran.
+ */
+type SiteVideo = {
+  theme: string;
   label: string;
-  category: string;
-  public_url: string;
-  published_at: string;
-  style: string;
+  date: string;
+  video: string;
+  poster: string;
+};
+
+const LazyVideo = ({ v }: { v: SiteVideo }) => {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <video
+      ref={ref}
+      src={visible ? `/videos/${v.video}` : undefined}
+      poster={`/videos/${v.poster}`}
+      muted
+      loop
+      autoPlay={visible}
+      playsInline
+      preload="none"
+      aria-label={`Bons plans ${v.label}`}
+      className="w-full aspect-[9/16] object-cover bg-foreground/5"
+    />
+  );
 };
 
 const PublishedVideos = () => {
-  const [videos, setVideos] = useState<PublishedVideo[]>([]);
+  const [videos, setVideos] = useState<SiteVideo[]>([]);
 
   useEffect(() => {
-    (async () => {
-      const { data } = await supabase
-        .from("generated_videos" as any)
-        .select("id,label,category,public_url,published_at,style")
-        .eq("is_published", true)
-        .lte("published_at", new Date().toISOString())
-        .order("published_at", { ascending: false })
-        .limit(3);
-      setVideos(((data as any[]) || []) as PublishedVideo[]);
-    })();
+    fetch("/videos/manifest.json", { cache: "no-cache" })
+      .then((r) => (r.ok ? r.json() : { videos: [] }))
+      .then((d) => setVideos(Array.isArray(d?.videos) ? d.videos.slice(0, 3) : []))
+      .catch(() => setVideos([]));
   }, []);
 
   if (videos.length === 0) return null;
@@ -37,18 +76,10 @@ const PublishedVideos = () => {
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {videos.map((v) => (
-          <figure key={v.id} className="flex flex-col gap-2">
-            <video
-              src={v.public_url}
-              muted
-              loop
-              autoPlay
-              playsInline
-              preload="metadata"
-              className="w-full aspect-[9/16] object-cover bg-foreground/5"
-            />
+          <figure key={v.video} className="flex flex-col gap-2">
+            <LazyVideo v={v} />
             <figcaption className="font-body text-xs uppercase tracking-widest text-foreground/60">
-              {splitVideoLabel(v.label).title}
+              Sélection {v.label} du jour
             </figcaption>
           </figure>
         ))}
