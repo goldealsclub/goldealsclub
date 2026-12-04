@@ -40,7 +40,7 @@ jobs:
           import csv, re, sys
           try:
               rx = re.compile(sys.argv[1], re.I)
-              rows = [r for r in csv.DictReader(open("/tmp/darwin.safe", encoding="utf-8", errors="replace")) if rx.search(r.get("Advertiser Name") or "") and (r.get("Primary Region") or "") == "FR"]
+              rows = [r for r in csv.DictReader(open("/tmp/darwin.safe", encoding="utf-8", errors="replace")) if rx.search(r.get("Advertiser Name") or "")]
           except Exception as e:
               print(f"::notice::DARWIN FR erreur {e!r}"); rows = []
           out = [f"{r['Advertiser ID']} {r['Advertiser Name']} [{r['Membership Status']}] {r['Datafeed Format']} fid={r['Feed ID']} {r['No of products']} produits" for r in rows]
