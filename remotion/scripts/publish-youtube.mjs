@@ -37,8 +37,10 @@ const raw = fs.existsSync(captionPath) ? fs.readFileSync(captionPath, "utf8") : 
 const firstLine = raw.split("\n").find((l) => l.trim()) || "La sélection du jour Goldeals Club";
 // Titre : première ligne de la légende, sans emoji, ≤ 100 caractères.
 const title = (firstLine.replace(/[^\p{L}\p{N}\s'’:,.!?%€&-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 90) + " #shorts").trim();
-const description = raw
-  .replace(/^.*Sur Instagram les liens ne sont pas cliquables.*$/m, "🔗 Chaque article est sur goldealsclub.com")
+// Les liens ne sont pas cliquables dans les Shorts (règle YouTube) : on renvoie vers le
+// lien cliquable du profil de la chaîne, et on garde les adresses en clair.
+const description = ("🔗 Lien cliquable sur la page de la chaîne Goldeals Club → goldealsclub.com\n\n" + raw)
+  .replace(/^.*Sur Instagram les liens ne sont pas cliquables.*$/m, "🔎 Chaque article est sur goldealsclub.com (tape le nom dans la recherche)")
   .concat("\n\nLiens affiliés : Goldeals Club peut toucher une commission sur tes achats, sans surcoût pour toi.")
   .replace(/\n{3,}/g, "\n\n")
   .trim()
