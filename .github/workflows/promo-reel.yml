@@ -1,12 +1,12 @@
 name: Vidéo de présentation en Reel
 
 # Publie la dernière vidéo de présentation (branche « video-presentation ») en Reel sur
-# Facebook et Instagram, et en vidéo sur TikTok (via Zernio). Lancement manuel uniquement.
+# Facebook et Instagram, et en vidéo sur TikTok et YouTube (via Zernio). Lancement manuel uniquement.
 on:
   workflow_dispatch:
     inputs:
       reseaux:
-        description: "Réseaux (facebook, instagram, tiktok — séparés par des virgules)"
+        description: "Réseaux (facebook, instagram, tiktok, youtube — séparés par des virgules)"
         default: facebook,instagram,tiktok
 
 permissions:
@@ -68,3 +68,10 @@ jobs:
           ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
           ZERNIO_TIKTOK_ACCOUNT_ID: ${{ secrets.ZERNIO_TIKTOK_ACCOUNT_ID }}
         run: node remotion/scripts/publish-tiktok.mjs reel/goldeals-club-presentation.mp4 --style=presentation
+      - name: YouTube Shorts (Zernio)
+        if: ${{ contains(inputs.reseaux, 'youtube') }}
+        continue-on-error: true
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ZERNIO_YOUTUBE_ACCOUNT_ID: ${{ secrets.ZERNIO_YOUTUBE_ACCOUNT_ID }}
+        run: node remotion/scripts/publish-youtube.mjs reel/goldeals-club-presentation.mp4 --style=presentation
