@@ -85,7 +85,7 @@ function layout(categoryCounts, main) {
     .join(" · ");
   return `<div class="min-h-screen bg-background">
 <header class="container mx-auto px-4 py-6"><a href="/" class="font-display text-xl tracking-wider">GOLDEALS CLUB</a>
-<nav class="font-body text-xs text-foreground/60 mt-2">${nav} · <a href="/codes-promo" class="hover:underline">Codes promo</a> · <a href="/sellers" class="hover:underline">Boutiques</a></nav></header>
+<nav class="font-body text-xs text-foreground/60 mt-2">${nav} · <a href="/sellers" class="hover:underline">Boutiques</a></nav></header>
 <main class="container mx-auto px-4 py-12">${main}</main>
 <footer class="container mx-auto px-4 py-6 font-body text-xs text-foreground/50">Goldeals Club regroupe les promos de boutiques en ligne fiables et peut percevoir une commission sur les achats faits via ses liens, sans surcoût pour toi. <a href="/about" class="hover:underline">À propos</a> · <a href="/privacy" class="hover:underline">Confidentialité</a></footer>
 </div>`;
