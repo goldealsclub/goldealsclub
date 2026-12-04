@@ -1,0 +1,75 @@
+name: Republier les vidéos du jour
+
+# Publie sur un ou plusieurs réseaux les vidéos déjà fabriquées par « Daily TikTok video »,
+# sans les refaire : utile pour un nouveau réseau (YouTube, Telegram…) ou un rattrapage.
+
+on:
+  workflow_dispatch:
+    inputs:
+      reseaux:
+        description: "Réseaux : youtube, telegram ou youtube,telegram"
+        required: true
+        default: "youtube,telegram"
+      themes:
+        description: "Thèmes (vide = tous) : sneakers, vetements, accessoires, enfants"
+        required: false
+        default: ""
+      run_id:
+        description: "Run de « Daily TikTok video » à reprendre (vide = le plus récent avec des vidéos)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  republier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run à reprendre
+        run: |
+          RUN="${{ github.event.inputs.run_id }}"
+          if [ -z "$RUN" ]; then
+            for id in $(gh api "repos/${{ github.repository }}/actions/workflows/daily-tiktok-video.yml/runs?status=success&per_page=20" --jq '.workflow_runs[].id'); do
+              n=$(gh api "repos/${{ github.repository }}/actions/runs/$id/artifacts" --jq '[.artifacts[] | select(.name | startswith("tiktok-video-")) | select(.expired | not)] | length')
+              if [ "$n" -gt 0 ]; then RUN=$id; break; fi
+            done
+          fi
+          [ -n "$RUN" ] || { echo "::error::Aucun run avec des vidéos trouvé"; exit 1; }
+          echo "RUN=$RUN" >> "$GITHUB_ENV"
+          echo "Vidéos du run $RUN"
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tiktok-video-*
+          run-id: ${{ env.RUN }}
+          github-token: ${{ github.token }}
+          path: videos
+
+      - name: Publier
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ZERNIO_YOUTUBE_ACCOUNT_ID: ${{ secrets.ZERNIO_YOUTUBE_ACCOUNT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RESEAUX: ${{ github.event.inputs.reseaux }}
+          THEMES: ${{ github.event.inputs.themes }}
+        run: |
+          shopt -s nullglob
+          for VIDEO in videos/*/goldeals-tiktok-*.mp4; do
+            THEME=$(basename "$VIDEO" | sed -E 's/^goldeals-tiktok-([a-z]+)-.*/\1/')
+            STYLE=$(basename "$VIDEO" | sed -E 's/^goldeals-tiktok-[a-z]+-([a-z]+)-.*/\1/')
+            if [ -n "$THEMES" ] && ! echo ",$THEMES," | tr -d ' ' | grep -q ",$THEME,"; then continue; fi
+            echo "== $THEME ($STYLE) : $VIDEO"
+            case ",$RESEAUX," in *,youtube,*) node remotion/scripts/publish-youtube.mjs "$VIDEO" --style=$STYLE || true ;; esac
+            case ",$RESEAUX," in *,telegram,*) node remotion/scripts/publish-telegram.mjs "$VIDEO" --style=$STYLE || true ;; esac
+          done
