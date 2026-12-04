@@ -18,7 +18,7 @@ on:
         required: false
         default: true
       networks:
-        description: "Réseaux : all, ou une liste parmi facebook,instagram,tiktok,telegram (ex. tiktok,instagram), ou none"
+        description: "Réseaux : all, ou une liste parmi facebook,instagram,tiktok,youtube,telegram (ex. tiktok,instagram), ou none"
         required: false
         default: "all"
       theme:
@@ -292,6 +292,17 @@ jobs:
         run: |
           VIDEO=$(ls -t /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.mp4 | head -n1)
           node remotion/scripts/publish-tiktok.mjs "$VIDEO" --style=${{ env.STYLE }}
+
+      - name: Publish to YouTube Shorts (Zernio)
+        # Ne fait rien tant qu'aucune chaîne YouTube n'est connectée dans Zernio ; un échec n'arrête pas les autres réseaux.
+        if: ${{ env.skip != 'true' && env.dryrun != 'true' && (github.event.inputs.networks == '' || github.event.inputs.networks == null || github.event.inputs.networks == 'all' || contains(github.event.inputs.networks, 'youtube')) }}
+        continue-on-error: true
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ZERNIO_YOUTUBE_ACCOUNT_ID: ${{ secrets.ZERNIO_YOUTUBE_ACCOUNT_ID }}
+        run: |
+          VIDEO=$(ls -t /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.mp4 | head -n1)
+          node remotion/scripts/publish-youtube.mjs "$VIDEO" --style=${{ env.STYLE }}
 
       - name: Publish to Telegram
         # Ne fait rien tant que TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID n'existent pas.

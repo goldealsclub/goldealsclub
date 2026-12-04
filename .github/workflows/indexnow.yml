@@ -1,0 +1,43 @@
+name: IndexNow (Bing)
+
+# Après le catalogue de la nuit, prévient Bing et les moteurs partenaires d'IndexNow
+# des pages nouvelles ou modifiées, une fois le nouveau site en ligne.
+
+on:
+  workflow_run:
+    workflows: ["Catalogue quotidien"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "jour (pages du jour), tout (tout le plan du site) ou essai (n'envoie rien)"
+        required: false
+        default: "jour"
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  indexnow:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 30
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Signaler les pages
+        run: |
+          case "${{ github.event.inputs.mode }}" in
+            tout) node scripts/seo/indexnow.mjs --tout ;;
+            essai) node scripts/seo/indexnow.mjs --essai ;;
+            *) node scripts/seo/indexnow.mjs ;;
+          esac
