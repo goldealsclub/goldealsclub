@@ -308,7 +308,13 @@ Deno.serve(async (req) => {
       ...(Deno.env.get("EXTRA_FIDS") || "").split(",").map((s) => s.trim()).filter((s) => /^F?\d+$/.test(s))];
     // Flux au nouveau format « Google » d'Awin (ex. PlanetFoot, F3201) : autre adresse, autres colonnes.
     const isGoogleFeed = /^F\d+$/.test(fidParam || "");
-    if (!fidParam || !ALL_FIDS.includes(fidParam)) {
+    // Un flux déjà téléchargé par le workflow (adresse fournie par Awin) est accepté aussi.
+    let fichierLocalDispo = false;
+    const dirLocal = Deno.env.get("GOOGLE_FEED_DIR");
+    if (fidParam && /^F?\d+$/.test(fidParam) && dirLocal) {
+      try { await Deno.stat(`${dirLocal}/${fidParam}.csv`); fichierLocalDispo = true; } catch { /* absent */ }
+    }
+    if (!fidParam || (!ALL_FIDS.includes(fidParam) && !fichierLocalDispo)) {
       return new Response(
         JSON.stringify({
           error: "Missing or invalid `fid` parameter",
