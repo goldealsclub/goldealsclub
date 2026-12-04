@@ -2,7 +2,7 @@
 // Servi sur /sitemap.xml (voir vercel.json), mis en cache 6 h par le CDN Vercel.
 const SITE = "https://www.goldealsclub.com";
 
-const STATIC = ["/", "/codes-promo", "/trends", "/sellers", "/coupe-du-monde-2026", "/about", "/contact", "/privacy", "/terms"];
+const STATIC = ["/", "/media-kit", "/trends", "/sellers", "/coupe-du-monde-2026", "/about", "/contact", "/privacy", "/terms"];
 const CATEGORIES = ["sneakers", "vestes", "hoodies", "t-shirts", "pantalons", "accessoires"];
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");

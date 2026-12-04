@@ -1,0 +1,162 @@
+// Données du tableau de bord /admin — fonction Vercel protégée par mot de passe.
+//
+// Le dépôt GitHub est public : aucune donnée sensible (commissions, ventes) n'y est
+// stockée. Elles sont lues ici, à la demande, dans l'API Awin.
+//
+// Variables d'environnement Vercel (à créer par le propriétaire du site) :
+//   ADMIN_PASSWORD   mot de passe du tableau de bord
+//   AWIN_API_TOKEN   jeton API éditeur Awin (Awin > Outils > API Credentials)
+//   AWIN_PUBLISHER_ID (facultatif, 2806680 par défaut)
+//
+// Sources :
+//   - Awin : clics, ventes, chiffre d'affaires et commissions par partenaire
+//   - GitHub (dépôt public) : publications vidéo et fabrication du catalogue
+//   - /stats.json et /deals.json du site : catalogue (recalculés chaque nuit)
+
+import { timingSafeEqual, createHash } from "node:crypto";
+
+const SITE = "https://www.goldealsclub.com";
+const REPO = "goldealsclub/goldealsclub";
+const PUBLISHER = process.env.AWIN_PUBLISHER_ID || "2806680";
+
+let cache = { at: 0, key: "", data: null };
+const CACHE_MS = 10 * 60 * 1000;
+
+const ymd = (d) => d.toISOString().slice(0, 10);
+const daysAgo = (n) => { const d = new Date(); d.setUTCDate(d.getUTCDate() - n); return d; };
+
+async function getJson(url, opts = {}, timeoutMs = 20000) {
+  const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(timeoutMs) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+// ---------- Awin ----------
+async function awinReport(token, start, end) {
+  const u = `https://api.awin.com/publishers/${PUBLISHER}/reports/advertiser?startDate=${ymd(start)}&endDate=${ymd(end)}&region=FR&timezone=UTC&dateType=transaction`;
+  const rows = await getJson(u, { headers: { Authorization: `Bearer ${token}` } });
+  return Array.isArray(rows) ? rows : [];
+}
+
+function sumAwin(rows) {
+  const t = { clics: 0, ventes: 0, ventesEnAttente: 0, ventesValidees: 0, ventesRefusees: 0, ca: 0, commissions: 0, commissionsValidees: 0, commissionsEnAttente: 0 };
+  for (const r of rows) {
+    t.clics += r.clicks || 0;
+    t.ventes += r.totalNo || 0;
+    t.ventesEnAttente += r.pendingNo || 0;
+    t.ventesValidees += r.confirmedNo || 0;
+    t.ventesRefusees += r.declinedNo || 0;
+    t.ca += r.totalValue || 0;
+    t.commissions += r.totalComm || 0;
+    t.commissionsValidees += r.confirmedComm || 0;
+    t.commissionsEnAttente += r.pendingComm || 0;
+  }
+  return t;
+}
+
+async function awinData(token) {
+  if (!token) return { disponible: false, raison: "Jeton Awin non configuré (variable AWIN_API_TOKEN sur Vercel)." };
+  try {
+    const fin = daysAgo(0), debut = daysAgo(29);
+    const finPrec = daysAgo(30), debutPrec = daysAgo(59);
+    const [courant, precedent] = await Promise.all([awinReport(token, debut, fin), awinReport(token, debutPrec, finPrec)]);
+    // 14 derniers jours, jour par jour (clics et commissions)
+    const jours = [];
+    for (let i = 13; i >= 0; i--) jours.push(daysAgo(i));
+    const parJour = [];
+    for (const j of jours) {
+      try {
+        const rows = await awinReport(token, j, j);
+        const s = sumAwin(rows);
+        parJour.push({ date: ymd(j), clics: s.clics, ventes: s.ventes, commissions: Math.round(s.commissions * 100) / 100 });
+      } catch { parJour.push({ date: ymd(j), clics: null, ventes: null, commissions: null }); }
+    }
+    const partenaires = courant
+      .map((r) => ({
+        nom: (r.advertiserName || "").replace(/\s+(FR|EU)$/i, ""),
+        clics: r.clicks || 0,
+        ventes: r.totalNo || 0,
+        ca: Math.round((r.totalValue || 0) * 100) / 100,
+        commissions: Math.round((r.totalComm || 0) * 100) / 100,
+      }))
+      .filter((p) => p.clics || p.ventes)
+      .sort((a, b) => b.commissions - a.commissions || b.clics - a.clics);
+    return { disponible: true, periode: { debut: ymd(debut), fin: ymd(fin) }, courant: sumAwin(courant), precedent: sumAwin(precedent), parJour, partenaires };
+  } catch (e) {
+    return { disponible: false, raison: `API Awin injoignable (${e.message}). Vérifier le jeton AWIN_API_TOKEN.` };
+  }
+}
+
+// ---------- Vidéos (GitHub Actions, dépôt public) ----------
+async function videosData() {
+  try {
+    const runs = (await getJson(`https://api.github.com/repos/${REPO}/actions/workflows/daily-tiktok-video.yml/runs?per_page=20`, {
+      headers: { Accept: "application/vnd.github+json", "User-Agent": "goldealsclub-admin" },
+    })).workflow_runs || [];
+    // un passage par jour (heure de Paris) : le plus récent qui n'a pas été sauté
+    const parJour = new Map();
+    for (const r of runs) {
+      const jour = new Date(r.created_at).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
+      if (r.status !== "completed" || r.conclusion === "cancelled") continue;
+      if (!parJour.has(jour)) parJour.set(jour, r);
+    }
+    const jours = [...parJour.entries()].slice(0, 7);
+    const detail = [];
+    for (const [jour, r] of jours) {
+      const jobs = (await getJson(`https://api.github.com/repos/${REPO}/actions/runs/${r.id}/jobs?per_page=30`, {
+        headers: { Accept: "application/vnd.github+json", "User-Agent": "goldealsclub-admin" },
+      })).jobs || [];
+      const themes = jobs.filter((j) => /^generate/.test(j.name)).map((j) => {
+        const pub = (j.steps || []).find((s) => /Facebook/.test(s.name));
+        return { theme: (j.name.match(/\(([^)]+)\)/) || [])[1] || j.name, publiee: pub?.conclusion === "success" };
+      });
+      if (themes.length) detail.push({ jour, publiees: themes.filter((t) => t.publiee).length, prevues: themes.length, themes });
+    }
+    return { disponible: true, jours: detail };
+  } catch (e) {
+    return { disponible: false, raison: `GitHub injoignable (${e.message}).` };
+  }
+}
+
+// ---------- Catalogue ----------
+async function catalogueData() {
+  try {
+    const stats = await getJson(`${SITE}/stats.json?t=${Date.now()}`);
+    return { disponible: true, ...stats };
+  } catch (e) {
+    return { disponible: false, raison: `stats.json illisible (${e.message}).` };
+  }
+}
+
+async function catalogueRuns() {
+  try {
+    const runs = (await getJson(`https://api.github.com/repos/${REPO}/actions/workflows/catalogue-quotidien.yml/runs?per_page=15`, {
+      headers: { Accept: "application/vnd.github+json", "User-Agent": "goldealsclub-admin" },
+    })).workflow_runs || [];
+    const reels = runs.filter((r) => r.event === "schedule" || r.event === "workflow_dispatch");
+    const dernier = reels.find((r) => r.status === "completed");
+    return { dernier: dernier ? { date: dernier.created_at, resultat: dernier.conclusion } : null };
+  } catch { return { dernier: null }; }
+}
+
+export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  const attendu = process.env.ADMIN_PASSWORD;
+  if (!attendu) return res.status(503).json({ erreur: "ADMIN_PASSWORD n'est pas configuré sur Vercel." });
+  const donne = String(req.headers["x-admin-password"] || "");
+  const h = (v) => createHash("sha256").update(v).digest();
+  if (!timingSafeEqual(h(donne), h(attendu))) return res.status(401).json({ erreur: "Mot de passe incorrect." });
+
+  const forcer = req.query?.refresh === "1";
+  if (!forcer && cache.data && Date.now() - cache.at < CACHE_MS) return res.status(200).json({ ...cache.data, cache: true });
+
+  const [awin, videos, catalogue, fabrication] = await Promise.all([
+    awinData(process.env.AWIN_API_TOKEN),
+    videosData(),
+    catalogueData(),
+    catalogueRuns(),
+  ]);
+  const data = { genere: new Date().toISOString(), awin, videos, catalogue: { ...catalogue, fabrication } };
+  cache = { at: Date.now(), key: "", data };
+  return res.status(200).json(data);
+}

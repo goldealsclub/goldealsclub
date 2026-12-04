@@ -30,6 +30,8 @@ import NewDealNotifier from "./components/NewDealNotifier";
 import ProfilePage from "./pages/ProfilePage";
 import NotFound from "./pages/NotFound";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminKpiPage from "./pages/AdminKpiPage";
+import { Analytics } from "@vercel/analytics/react";
 
 import AdminVideosPage from "./pages/AdminVideosPage";
 import AdminVideoHistoryPage from "./pages/AdminVideoHistoryPage";
@@ -102,7 +104,8 @@ const App = () => (
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/privacy" element={<PrivacyPage />} />
                 <Route path="/terms" element={<TermsPage />} />
-                <Route path="/admin" element={<AdminDashboard />} />
+                <Route path="/admin" element={<AdminKpiPage />} />
+                <Route path="/admin/ancien" element={<AdminDashboard />} />
                 <Route path="/admin/video" element={<Navigate to="/admin/videos" replace />} />
                 <Route path="/admin/videos" element={<AdminVideosPage />} />
                 <Route path="/admin/styles" element={<AdminStylesPage />} />
@@ -124,6 +127,8 @@ const App = () => (
               </Routes>
               <GlobalOverlays />
             </BrowserRouter>
+            {/* Mesure d'audience Vercel (sans cookie) — consultable dans Vercel > Analytics */}
+            <Analytics />
           </TooltipProvider>
           </ConsentProvider>
           </VotesProvider>
