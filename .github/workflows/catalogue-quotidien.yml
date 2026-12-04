@@ -230,3 +230,21 @@ jobs:
           git commit -m "Catalogue du $(date -u +%d/%m/%Y) : $(jq length public/deals.json) offres"
           for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && exit 0; sleep 10; done
           exit 1
+
+      # Historique des offres pour le tableau de bord /admin (date de première
+      # détection de chaque offre). Rangé dans la branche « data », réécrite à
+      # chaque fois pour que le dépôt ne grossisse pas.
+      - name: Historique des offres (tableau de bord)
+        if: ${{ github.event.inputs.test_fids == '' }}
+        run: |
+          H=/tmp/data/deals-history.json.gz
+          mkdir -p /tmp/data
+          if git fetch -q origin data 2>/dev/null; then git show origin/data:deals-history.json.gz > $H; git show origin/data:README.md > /tmp/data/README.md; fi
+          python3 scripts/test-deals-history.py
+          python3 scripts/deals-history.py $H
+          cd /tmp/data
+          git init -q && git checkout -q --orphan data
+          git config user.name "goldeals-bot" && git config user.email "bot@goldealsclub.com"
+          git add deals-history.json.gz README.md 2>/dev/null || git add deals-history.json.gz
+          git commit -qm "Historique des offres au $(date -u +%d/%m/%Y)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:data

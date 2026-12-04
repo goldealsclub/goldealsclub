@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { envoyerEvenement } from "@/lib/track-click";
 import { hasAnalyticsConsent } from "@/lib/cookie-consent";
 
 const SESSION_KEY = "goldeals_session_id";
@@ -36,16 +36,11 @@ export function trackEvent(
 ) {
   if (!hasAnalyticsConsent()) return;
 
-  supabase
-    .from("events" as any)
-    .insert({
-      event_type: eventType,
-      deal_id: options.dealId ?? null,
-      metadata: options.metadata ?? {},
-      session_id: getSessionId(),
-      path: typeof window !== "undefined" ? window.location.pathname : null,
-    })
-    .then(({ error }) => {
-      if (error) console.warn(`Event tracking failed (${eventType}):`, error.message);
-    });
+  envoyerEvenement({
+    type: eventType,
+    deal_id: options.dealId ?? null,
+    metadata: options.metadata ?? {},
+    session_id: getSessionId(),
+    path: typeof window !== "undefined" ? window.location.pathname : null,
+  });
 }

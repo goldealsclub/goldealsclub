@@ -13,7 +13,8 @@
 //   - GitHub (dépôt public) : publications vidéo et fabrication du catalogue
 //   - /stats.json et /deals.json du site : catalogue (recalculés chaque nuit)
 
-import { timingSafeEqual, createHash } from "node:crypto";
+import { autorise } from "./_lib/auth.js";
+import { resoudre, jourParis, tranches, duree } from "./_lib/periodes.js";
 
 const SITE = "https://www.goldealsclub.com";
 const REPO = "goldealsclub/goldealsclub";
@@ -22,8 +23,6 @@ const PUBLISHER = process.env.AWIN_PUBLISHER_ID || "2806680";
 let cache = { at: 0, key: "", data: null };
 const CACHE_MS = 10 * 60 * 1000;
 
-const ymd = (d) => d.toISOString().slice(0, 10);
-const daysAgo = (n) => { const d = new Date(); d.setUTCDate(d.getUTCDate() - n); return d; };
 
 async function getJson(url, opts = {}, timeoutMs = 20000) {
   const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(timeoutMs) });
@@ -32,8 +31,9 @@ async function getJson(url, opts = {}, timeoutMs = 20000) {
 }
 
 // ---------- Awin ----------
+// Les dates sont des jours de Paris "AAAA-MM-JJ" ; Awin découpe les journées dans le même fuseau.
 async function awinReport(token, start, end) {
-  const u = `https://api.awin.com/publishers/${PUBLISHER}/reports/advertiser?startDate=${ymd(start)}&endDate=${ymd(end)}&region=FR&timezone=UTC&dateType=transaction`;
+  const u = `https://api.awin.com/publishers/${PUBLISHER}/reports/advertiser?startDate=${start}&endDate=${end}&region=FR&timezone=Europe/Paris&dateType=transaction`;
   const rows = await getJson(u, { headers: { Authorization: `Bearer ${token}` } });
   return Array.isArray(rows) ? rows : [];
 }
@@ -54,22 +54,23 @@ function sumAwin(rows) {
   return t;
 }
 
-async function awinData(token) {
+// Awin limite l'API à 20 appels par minute : le détail jour par jour n'est
+// demandé que pour les périodes de 14 jours au plus.
+const JOURS_MAX_DETAIL = 14;
+
+async function awinData(token, P) {
   if (!token) return { disponible: false, raison: "Jeton Awin non configuré (variable AWIN_API_TOKEN sur Vercel)." };
   try {
-    const fin = daysAgo(0), debut = daysAgo(29);
-    const finPrec = daysAgo(30), debutPrec = daysAgo(59);
-    const [courant, precedent] = await Promise.all([awinReport(token, debut, fin), awinReport(token, debutPrec, finPrec)]);
-    // 14 derniers jours, jour par jour (clics et commissions)
-    const jours = [];
-    for (let i = 13; i >= 0; i--) jours.push(daysAgo(i));
-    const parJour = [];
-    for (const j of jours) {
-      try {
-        const rows = await awinReport(token, j, j);
-        const s = sumAwin(rows);
-        parJour.push({ date: ymd(j), clics: s.clics, ventes: s.ventes, commissions: Math.round(s.commissions * 100) / 100 });
-      } catch { parJour.push({ date: ymd(j), clics: null, ventes: null, commissions: null }); }
+    const [courant, precedent] = await Promise.all([awinReport(token, P.debut, P.fin), awinReport(token, P.precedente.debut, P.precedente.fin)]);
+    let parJour = null;
+    if (duree(P.debut, P.fin) <= JOURS_MAX_DETAIL) {
+      parJour = [];
+      for (const { debut: j } of tranches(P.debut, P.fin, "jour")) {
+        try {
+          const s = sumAwin(await awinReport(token, j, j));
+          parJour.push({ date: j, clics: s.clics, ventes: s.ventes, commissions: Math.round(s.commissions * 100) / 100 });
+        } catch { parJour.push({ date: j, clics: null, ventes: null, commissions: null }); }
+      }
     }
     const partenaires = courant
       .map((r) => ({
@@ -81,7 +82,7 @@ async function awinData(token) {
       }))
       .filter((p) => p.clics || p.ventes)
       .sort((a, b) => b.commissions - a.commissions || b.clics - a.clics);
-    return { disponible: true, periode: { debut: ymd(debut), fin: ymd(fin) }, courant: sumAwin(courant), precedent: sumAwin(precedent), parJour, partenaires };
+    return { disponible: true, periode: { debut: P.debut, fin: P.fin, precedente: P.precedente, enCours: P.enCours }, courant: sumAwin(courant), precedent: sumAwin(precedent), parJour, joursMaxDetail: JOURS_MAX_DETAIL, partenaires };
   } catch (e) {
     return { disponible: false, raison: `API Awin injoignable (${e.message}). Vérifier le jeton AWIN_API_TOKEN.` };
   }
@@ -141,22 +142,21 @@ async function catalogueRuns() {
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  const attendu = process.env.ADMIN_PASSWORD;
-  if (!attendu) return res.status(503).json({ erreur: "ADMIN_PASSWORD n'est pas configuré sur Vercel." });
-  const donne = String(req.headers["x-admin-password"] || "");
-  const h = (v) => createHash("sha256").update(v).digest();
-  if (!timingSafeEqual(h(donne), h(attendu))) return res.status(401).json({ erreur: "Mot de passe incorrect." });
+  if (!autorise(req, res)) return;
+  const P = resoudre(req.query?.periode || "j30", jourParis(Date.now()));
+  if (!P) return res.status(400).json({ erreur: "periode_invalide" });
+  const cle = `${P.debut}:${P.fin}`;
 
   const forcer = req.query?.refresh === "1";
-  if (!forcer && cache.data && Date.now() - cache.at < CACHE_MS) return res.status(200).json({ ...cache.data, cache: true });
+  if (!forcer && cache.data && cache.key === cle && Date.now() - cache.at < CACHE_MS) return res.status(200).json({ ...cache.data, cache: true });
 
   const [awin, videos, catalogue, fabrication] = await Promise.all([
-    awinData(process.env.AWIN_API_TOKEN),
+    awinData(process.env.AWIN_API_TOKEN, P),
     videosData(),
     catalogueData(),
     catalogueRuns(),
   ]);
   const data = { genere: new Date().toISOString(), awin, videos, catalogue: { ...catalogue, fabrication } };
-  cache = { at: Date.now(), key: "", data };
+  cache = { at: Date.now(), key: cle, data };
   return res.status(200).json(data);
 }

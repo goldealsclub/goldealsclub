@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "vitest run src/test/brand-filter-audit.test.ts src/test/brand-filtering.test.ts src/test/site-audit.test.ts",
+    "prebuild": "vitest run src/test/brand-filter-audit.test.ts src/test/brand-filtering.test.ts src/test/site-audit.test.ts src/test/admin-deals.test.ts",
     "build": "node scripts/fetch-public-config.mjs && node scripts/fetch-site-videos.mjs && vite build && node scripts/prerender-seo.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
@@ -66,6 +66,7 @@
     "input-otp": "^1.4.2",
     "lucide-react": "^0.462.0",
     "next-themes": "^0.3.0",
+    "postgres": "^3.4.5",
     "react": "^18.3.1",
     "react-day-picker": "^8.10.1",
     "react-dom": "^18.3.1",

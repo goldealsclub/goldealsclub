@@ -1,5 +1,5 @@
 /**
- * Définition de chaque indicateur du tableau de bord /admin.
+ * Définition de chaque indicateur du tableau de bord /admin (français / anglais).
  * resume : une phrase toujours visible sous la valeur.
  * calcul, source, frequence, lecture : détail affiché à la demande.
  */
@@ -11,45 +11,111 @@ export type KpiDef = {
   frequence: string;
   lecture: string;
 };
+export type AdminLang = "fr" | "en";
 
-export const KPI: Record<string, KpiDef> = {
+const FR: Record<string, KpiDef> = {
+  // ---- Bons plans (historique des offres) ----
+  nouveaux: {
+    titre: "Nouveaux deals détectés",
+    resume: "Offres apparues pour la première fois sur le site pendant la période.",
+    calcul: "Nombre d'offres dont la date de première détection (jour de Paris) tombe dans la période. Une offre = un produit chez un marchand : le même produit chez deux marchands compte deux fois. Une offre revue les nuits suivantes, relevée deux fois la même nuit ou remise en ligne après une absence n'est jamais recomptée.",
+    source: "Historique des catalogues publiés chaque nuit (suivi depuis le 2 décembre 2026).",
+    frequence: "Chaque nuit, après la fabrication du catalogue (vers 3 h).",
+    lecture: "Mesure le flux de nouveautés à mettre en avant (vidéos, vitrines, réseaux). Les offres déjà en ligne au premier relevé ne comptent pas : leur vraie date d'arrivée est inconnue. Les 3 et 4 décembre sont gonflés par l'arrivée de PlanetFoot et JD Sports et les réglages du catalogue.",
+  },
+  offresPeriode: {
+    titre: "Offres concernées",
+    resume: "Offres prises en compte pour les remises, marques et marchands.",
+    calcul: "Selon le périmètre choisi : les nouvelles offres de la période, ou toutes les offres en ligne au moins un jour pendant la période (détectées au plus tard le dernier jour et encore vues le premier jour). Filtres appliqués.",
+    source: "Historique des catalogues.",
+    frequence: "Chaque nuit.",
+    lecture: "C'est la base de calcul de la remise médiane, des offres à −50 % et des classements. Cliquer pour voir la liste.",
+  },
+  remiseMediane: {
+    titre: "Remise médiane",
+    resume: "La moitié des offres a une remise au moins égale à ce chiffre.",
+    calcul: "Médiane des pourcentages de remise (prix barré → prix promo) des offres concernées, dernière version connue de chaque offre.",
+    source: "Prix des flux officiels des marchands.",
+    frequence: "Chaque nuit.",
+    lecture: "Plus robuste que la moyenne : quelques remises extrêmes ne la faussent pas. Les remises au-delà de 85 % sont écartées du catalogue (souvent des erreurs de prix).",
+  },
+  remise50: {
+    titre: "Deals à −50 % ou plus",
+    resume: "Offres concernées affichant au moins 50 % de réduction.",
+    calcul: "Nombre d'offres concernées dont la remise est supérieure ou égale à 50 %.",
+    source: "Historique des catalogues.",
+    frequence: "Chaque nuit.",
+    lecture: "Les plus fortes en vidéo et en vitrine « Hot deals ». Cliquer pour retrouver exactement ces offres.",
+  },
+  marquesPeriode: {
+    titre: "Marques",
+    resume: "Marques différentes ayant proposé des offres sur la période.",
+    calcul: "Nombre de marques distinctes parmi les offres concernées.",
+    source: "Historique des catalogues.",
+    frequence: "Chaque nuit.",
+    lecture: "Voir le classement par marque plus bas pour le détail.",
+  },
+  marchandsPeriode: {
+    titre: "Marchands",
+    resume: "Boutiques ayant proposé des offres sur la période.",
+    calcul: "Nombre de marchands distincts parmi les offres concernées.",
+    source: "Historique des catalogues.",
+    frequence: "Chaque nuit.",
+    lecture: "Un marchand absent sur une période récente signale un flux en panne.",
+  },
+  clicsSortants: {
+    titre: "Clics sortants",
+    resume: "Clics sur « Voir l'offre » vers les marchands, depuis le site.",
+    calcul: "Nombre de clics enregistrés à la date du clic (jour de Paris), sur les offres correspondant aux filtres. Sans filtre, les clics sur des liens hors catalogue (bannières) sont inclus.",
+    source: "Collecte du site (/api/evt), uniquement pour les visiteurs ayant accepté la mesure d'audience.",
+    frequence: "En temps réel (cache 5 min).",
+    lecture: "Indique les offres qui attirent vraiment. Ne compte pas les clics venant des vidéos et réseaux sociaux (voir les clics Awin pour le total). Avant la mise en service de la collecte, la valeur est « non mesurée ».",
+  },
+  favoris: {
+    titre: "Favoris ajoutés",
+    resume: "Ajouts d'offres en favori pendant la période.",
+    calcul: "Nombre d'événements « favori ajouté », à la date de l'ajout (jour de Paris).",
+    source: "Collecte du site (/api/evt), visiteurs ayant accepté la mesure d'audience.",
+    frequence: "En temps réel (cache 5 min).",
+    lecture: "Signal d'intérêt avant achat : une offre très mise en favori mérite une vidéo ou une alerte.",
+  },
   // ---- Revenus & conversion (Awin) ----
   commissions: {
     titre: "Commissions",
-    resume: "Ce que tes liens ont rapporté sur les 30 derniers jours.",
-    calcul: "Somme des commissions de toutes les ventes attribuées à Goldeals Club (en attente + validées + bonus), hors ventes refusées.",
-    source: "API Awin — rapport « Advertiser Performance », région FR.",
-    frequence: "Lu en direct chez Awin à l'ouverture du tableau de bord (mis en cache 10 min).",
-    lecture: "C'est l'indicateur de revenu principal. Une partie reste « en attente » tant que le marchand n'a pas validé la commande (retours possibles, en général 30 à 60 jours). Comparer avec la période précédente pour voir la tendance.",
+    resume: "Ce que tes liens ont rapporté sur la période.",
+    calcul: "Somme des commissions de toutes les ventes attribuées à Goldeals Club (en attente + validées + bonus), hors ventes refusées, à la date de la transaction.",
+    source: "API Awin — rapport « Advertiser Performance », région FR, fuseau Europe/Paris.",
+    frequence: "Lu en direct chez Awin (mis en cache 10 min).",
+    lecture: "L'indicateur de revenu principal. Une partie reste « en attente » tant que le marchand n'a pas validé la commande (retours possibles, en général 30 à 60 jours).",
   },
   commissionsValidees: {
     titre: "Commissions validées",
     resume: "La part des commissions déjà confirmée par les marchands.",
-    calcul: "Commissions des ventes au statut « confirmed » sur les 30 derniers jours.",
+    calcul: "Commissions des ventes au statut « confirmed » sur la période.",
     source: "API Awin.",
     frequence: "En direct (cache 10 min).",
-    lecture: "C'est l'argent acquis, qui sera versé par Awin une fois le marchand payé. Un écart durable avec les commissions totales signale beaucoup de retours ou un marchand lent à valider.",
+    lecture: "L'argent acquis, versé par Awin une fois le marchand payé. Un écart durable avec les commissions totales signale beaucoup de retours ou un marchand lent à valider.",
   },
   ventes: {
     titre: "Ventes",
-    resume: "Nombre de commandes passées après un clic sur Goldeals Club.",
-    calcul: "Nombre total de transactions attribuées (en attente + validées + bonus) sur 30 jours.",
+    resume: "Commandes passées après un clic sur un lien Goldeals Club.",
+    calcul: "Nombre total de transactions attribuées (en attente + validées + bonus) sur la période.",
     source: "API Awin.",
     frequence: "En direct (cache 10 min).",
     lecture: "Une vente est attribuée si l'achat a lieu dans les 30 jours après le clic (durée du cookie chez la plupart des partenaires).",
   },
   clics: {
-    titre: "Clics vers les partenaires",
-    resume: "Visiteurs envoyés vers les boutiques via « Voir l'offre » et les vidéos.",
-    calcul: "Clics enregistrés par Awin sur les liens Goldeals Club, sur 30 jours.",
+    titre: "Clics Awin",
+    resume: "Tous les clics sur les liens Goldeals Club : site, vidéos, réseaux.",
+    calcul: "Clics enregistrés par Awin sur les liens Goldeals Club pendant la période.",
     source: "API Awin.",
     frequence: "En direct (cache 10 min).",
-    lecture: "Mesure l'intérêt réel pour les offres. Si les clics montent sans ventes, regarder le taux de conversion par partenaire : prix, stock ou page d'arrivée peuvent bloquer l'achat.",
+    lecture: "Le total le plus complet (aucun consentement requis côté Awin). Si les clics montent sans ventes, regarder la conversion par partenaire.",
   },
   conversion: {
     titre: "Taux de conversion",
     resume: "Part des clics qui finissent en commande.",
-    calcul: "Ventes ÷ clics × 100, sur 30 jours.",
+    calcul: "Ventes ÷ clics Awin × 100, sur la période.",
     source: "Calculé à partir des données Awin.",
     frequence: "En direct.",
     lecture: "En mode et sneakers, 1 à 3 % est courant. Sous 1 %, vérifier que les offres mises en avant sont toujours en stock et au bon prix.",
@@ -57,7 +123,7 @@ export const KPI: Record<string, KpiDef> = {
   epc: {
     titre: "Gain par clic (EPC)",
     resume: "Ce que rapporte en moyenne un clic envoyé vers un partenaire.",
-    calcul: "Commissions ÷ clics, sur 30 jours.",
+    calcul: "Commissions ÷ clics Awin, sur la période.",
     source: "Calculé à partir des données Awin.",
     frequence: "En direct.",
     lecture: "Permet de comparer les partenaires : à trafic égal, mettre en avant ceux qui ont le meilleur EPC augmente les revenus.",
@@ -65,7 +131,7 @@ export const KPI: Record<string, KpiDef> = {
   panier: {
     titre: "Panier moyen",
     resume: "Montant moyen d'une commande passée via Goldeals Club.",
-    calcul: "Chiffre d'affaires généré chez les partenaires ÷ nombre de ventes, sur 30 jours.",
+    calcul: "Chiffre d'affaires généré chez les partenaires ÷ nombre de ventes, sur la période.",
     source: "Calculé à partir des données Awin.",
     frequence: "En direct.",
     lecture: "Un panier élevé (sneakers premium, doudounes) rapporte plus de commission par vente.",
@@ -73,15 +139,15 @@ export const KPI: Record<string, KpiDef> = {
   // ---- Audience ----
   instagram: {
     titre: "Abonnés Instagram",
-    resume: "Personnes abonnées au compte Instagram Goldeals Club.",
+    resume: "Personnes abonnées au compte Instagram Goldeals Club (aujourd'hui).",
     calcul: "Champ « followers_count » du compte Instagram professionnel.",
     source: "API Meta (Instagram Graph).",
     frequence: "Relevé chaque nuit avec le catalogue.",
-    lecture: "L'audience qui voit les 4 vidéos quotidiennes. C'est aussi un chiffre clé pour convaincre les grandes marques.",
+    lecture: "L'audience qui voit les 4 vidéos quotidiennes. Chiffre clé pour convaincre les grandes marques.",
   },
   facebook: {
     titre: "Abonnés Facebook",
-    resume: "Personnes abonnées à la page Facebook Goldeals Club.",
+    resume: "Personnes abonnées à la page Facebook Goldeals Club (aujourd'hui).",
     calcul: "Champ « followers_count » de la page.",
     source: "API Meta (Facebook Graph).",
     frequence: "Relevé chaque nuit avec le catalogue.",
@@ -93,9 +159,9 @@ export const KPI: Record<string, KpiDef> = {
     calcul: "Mesure d'audience Vercel, sans cookie.",
     source: "Vercel Web Analytics.",
     frequence: "En temps réel, consultable dans Vercel.",
-    lecture: "Vercel ne permet pas de lire ces chiffres depuis un autre site : ils s'affichent dans l'onglet Analytics du projet Vercel.",
+    lecture: "Vercel ne permet pas de lire ces chiffres depuis un autre site : ils s'affichent dans l'onglet Analytics du projet Vercel (activé le 4 décembre 2026).",
   },
-  // ---- Catalogue ----
+  // ---- Catalogue du jour ----
   offres: {
     titre: "Offres en ligne",
     resume: "Articles en promotion affichés sur le site aujourd'hui.",
@@ -106,23 +172,15 @@ export const KPI: Record<string, KpiDef> = {
   },
   partenaires: {
     titre: "Partenaires actifs",
-    resume: "Boutiques dont les offres sont en ligne.",
+    resume: "Boutiques dont les offres sont en ligne aujourd'hui.",
     calcul: "Nombre de marchands présents dans le catalogue du jour.",
     source: "Catalogue du jour.",
     frequence: "Chaque nuit.",
     lecture: "Si un partenaire disparaît, son flux n'a pas pu être lu : ses offres de la veille restent en ligne 3 jours maximum.",
   },
-  marques: {
-    titre: "Marques",
-    resume: "Marques différentes présentes dans le catalogue.",
-    calcul: "Nombre de marques distinctes parmi les offres du jour.",
-    source: "Catalogue du jour.",
-    frequence: "Chaque nuit.",
-    lecture: "La variété attire un public plus large ; les marques tendance (Nike, adidas, New Balance…) sont mises en avant dans les vitrines.",
-  },
   remise: {
     titre: "Remise moyenne",
-    resume: "Réduction moyenne par rapport au prix barré.",
+    resume: "Réduction moyenne par rapport au prix barré, catalogue du jour.",
     calcul: "Moyenne des pourcentages de remise de toutes les offres du jour.",
     source: "Catalogue du jour (prix barré et prix promo des flux officiels).",
     frequence: "Chaque nuit.",
@@ -130,7 +188,7 @@ export const KPI: Record<string, KpiDef> = {
   },
   prixMedian: {
     titre: "Prix médian",
-    resume: "La moitié des offres coûte moins que ce prix.",
+    resume: "La moitié des offres du jour coûte moins que ce prix.",
     calcul: "Médiane des prix promo des offres du jour.",
     source: "Catalogue du jour.",
     frequence: "Chaque nuit.",
@@ -142,7 +200,7 @@ export const KPI: Record<string, KpiDef> = {
     resume: "Vidéos quotidiennes publiées sur Facebook et Instagram.",
     calcul: "Pour chaque jour, nombre de thèmes (sneakers, vêtements, accessoires, enfants) dont la publication a réussi.",
     source: "Historique des tâches automatiques GitHub (« Daily TikTok video »).",
-    frequence: "Mis à jour à chaque publication (une fois par jour, après le catalogue).",
+    frequence: "Une fois par jour, après le catalogue.",
     lecture: "Objectif : 4 sur 4 chaque jour. Un jour incomplet signale un refus de la plateforme ou un contrôle qualité qui a bloqué une vidéo.",
   },
   fabrication: {
@@ -155,29 +213,233 @@ export const KPI: Record<string, KpiDef> = {
   },
 };
 
-export const GRAPHES: Record<string, { titre: string; description: string }> = {
-  clicsParJour: {
-    titre: "Clics vers les partenaires — 14 derniers jours",
-    description: "Nombre de clics envoyés chaque jour vers les boutiques (source Awin). Permet de voir l'effet des vidéos et des nouveautés au jour le jour. Survoler une barre pour le détail (clics, ventes, commissions).",
+const EN: Record<string, KpiDef> = {
+  nouveaux: {
+    titre: "New deals detected",
+    resume: "Offers that appeared on the site for the first time during the period.",
+    calcul: "Number of offers whose first detection date (Paris day) falls within the period. One offer = one product at one merchant: the same product at two merchants counts twice. An offer seen again on later nights, captured twice the same night or relisted after an absence is never counted again.",
+    source: "History of the catalogues published every night (tracked since 2 December 2026).",
+    frequence: "Every night, after the catalogue is built (around 3 am).",
+    lecture: "Measures the flow of new items to promote (videos, showcases, social). Offers already online at the first snapshot are excluded: their real arrival date is unknown. 3 and 4 December are inflated by the arrival of PlanetFoot and JD Sports and catalogue tuning.",
   },
-  partenairesAwin: {
-    titre: "Performance par partenaire — 30 jours",
-    description: "Pour chaque boutique : clics envoyés, ventes, chiffre d'affaires généré, commissions et gain par clic (EPC). Trié par commissions. Sert à décider quels partenaires mettre en avant.",
+  offresPeriode: {
+    titre: "Offers in scope",
+    resume: "Offers used for discounts, brands and merchants.",
+    calcul: "Depending on the selected scope: the period's new offers, or every offer online at least one day during the period (detected on or before the last day and still seen on the first day). Filters applied.",
+    source: "Catalogue history.",
+    frequence: "Every night.",
+    lecture: "Basis for the median discount, −50 % deals and rankings. Click to see the list.",
   },
-  offresParPartenaire: {
-    titre: "Offres en ligne par partenaire",
-    description: "Nombre d'offres de chaque boutique dans le catalogue du jour, avec leur remise moyenne. Un partenaire à zéro ou en forte baisse signale un problème de flux.",
+  remiseMediane: {
+    titre: "Median discount",
+    resume: "Half of the offers have at least this discount.",
+    calcul: "Median of the discount percentages (original → sale price) of offers in scope, latest known version of each offer.",
+    source: "Prices from the merchants' official feeds.",
+    frequence: "Every night.",
+    lecture: "More robust than the average: a few extreme discounts don't skew it. Discounts above 85 % are excluded from the catalogue (often pricing errors).",
   },
-  tranchesRemise: {
-    titre: "Répartition des remises",
-    description: "Nombre d'offres par niveau de réduction. Les offres à 50 % et plus sont les plus fortes en vidéo et en vitrine « Hot deals ».",
+  remise50: {
+    titre: "Deals at −50 % or more",
+    resume: "Offers in scope with at least 50 % off.",
+    calcul: "Number of offers in scope with a discount of 50 % or more.",
+    source: "Catalogue history.",
+    frequence: "Every night.",
+    lecture: "The strongest offers for videos and the “Hot deals” showcase. Click to find exactly these offers.",
   },
-  categories: {
-    titre: "Offres par catégorie",
-    description: "Répartition du catalogue du jour entre sneakers, vêtements et accessoires. Aide à équilibrer les vitrines et les thèmes vidéo.",
+  marquesPeriode: {
+    titre: "Brands",
+    resume: "Distinct brands that had offers during the period.",
+    calcul: "Number of distinct brands among offers in scope.",
+    source: "Catalogue history.",
+    frequence: "Every night.",
+    lecture: "See the brand ranking below for details.",
   },
-  videosGrille: {
-    titre: "Publications vidéo — 7 derniers jours",
-    description: "Chaque case est une vidéo du jour par thème : coche = publiée sur Facebook et Instagram, croix = non publiée.",
+  marchandsPeriode: {
+    titre: "Merchants",
+    resume: "Stores that had offers during the period.",
+    calcul: "Number of distinct merchants among offers in scope.",
+    source: "Catalogue history.",
+    frequence: "Every night.",
+    lecture: "A merchant missing over a recent period points to a broken feed.",
+  },
+  clicsSortants: {
+    titre: "Outbound clicks",
+    resume: "“See the offer” clicks to merchants, from the site.",
+    calcul: "Number of clicks recorded on the click date (Paris day), on offers matching the filters. Without filters, clicks on links outside the catalogue (banners) are included.",
+    source: "Site collection (/api/evt), only for visitors who accepted audience measurement.",
+    frequence: "Real time (5 min cache).",
+    lecture: "Shows which offers really attract. Excludes clicks from videos and social media (see Awin clicks for the total). Before collection started, the value is “not measured”.",
+  },
+  favoris: {
+    titre: "Favourites added",
+    resume: "Offers added to favourites during the period.",
+    calcul: "Number of “favourite added” events, on the date they were added (Paris day).",
+    source: "Site collection (/api/evt), visitors who accepted audience measurement.",
+    frequence: "Real time (5 min cache).",
+    lecture: "A pre-purchase interest signal: a heavily favourited offer deserves a video or an alert.",
+  },
+  commissions: {
+    titre: "Commissions",
+    resume: "What your links earned during the period.",
+    calcul: "Sum of commissions on all sales attributed to Goldeals Club (pending + approved + bonus), excluding declined sales, by transaction date.",
+    source: "Awin API — “Advertiser Performance” report, FR region, Europe/Paris time zone.",
+    frequence: "Read live from Awin (10 min cache).",
+    lecture: "The main revenue indicator. Part of it stays “pending” until the merchant approves the order (returns possible, usually 30 to 60 days).",
+  },
+  commissionsValidees: {
+    titre: "Approved commissions",
+    resume: "The share of commissions already confirmed by merchants.",
+    calcul: "Commissions on sales with “confirmed” status during the period.",
+    source: "Awin API.",
+    frequence: "Live (10 min cache).",
+    lecture: "Money earned, paid by Awin once the merchant has paid. A lasting gap with total commissions means many returns or a merchant slow to approve.",
+  },
+  ventes: {
+    titre: "Sales",
+    resume: "Orders placed after a click on a Goldeals Club link.",
+    calcul: "Total number of attributed transactions (pending + approved + bonus) during the period.",
+    source: "Awin API.",
+    frequence: "Live (10 min cache).",
+    lecture: "A sale is attributed if the purchase happens within 30 days of the click (cookie length at most partners).",
+  },
+  clics: {
+    titre: "Awin clicks",
+    resume: "All clicks on Goldeals Club links: site, videos, social.",
+    calcul: "Clicks recorded by Awin on Goldeals Club links during the period.",
+    source: "Awin API.",
+    frequence: "Live (10 min cache).",
+    lecture: "The most complete total (no consent needed on Awin's side). If clicks rise without sales, check conversion by partner.",
+  },
+  conversion: {
+    titre: "Conversion rate",
+    resume: "Share of clicks that end in an order.",
+    calcul: "Sales ÷ Awin clicks × 100, during the period.",
+    source: "Computed from Awin data.",
+    frequence: "Live.",
+    lecture: "In fashion and sneakers, 1 to 3 % is common. Below 1 %, check that promoted offers are still in stock and correctly priced.",
+  },
+  epc: {
+    titre: "Earnings per click (EPC)",
+    resume: "Average earnings from one click sent to a partner.",
+    calcul: "Commissions ÷ Awin clicks, during the period.",
+    source: "Computed from Awin data.",
+    frequence: "Live.",
+    lecture: "Compares partners: for the same traffic, promoting those with the best EPC increases revenue.",
+  },
+  panier: {
+    titre: "Average order value",
+    resume: "Average amount of an order placed via Goldeals Club.",
+    calcul: "Revenue generated at partners ÷ number of sales, during the period.",
+    source: "Computed from Awin data.",
+    frequence: "Live.",
+    lecture: "A high basket (premium sneakers, puffer jackets) earns more commission per sale.",
+  },
+  instagram: {
+    titre: "Instagram followers",
+    resume: "People following the Goldeals Club Instagram account (today).",
+    calcul: "“followers_count” field of the professional Instagram account.",
+    source: "Meta API (Instagram Graph).",
+    frequence: "Read every night with the catalogue.",
+    lecture: "The audience of the 4 daily videos. A key number to win over big brands.",
+  },
+  facebook: {
+    titre: "Facebook followers",
+    resume: "People following the Goldeals Club Facebook page (today).",
+    calcul: "“followers_count” field of the page.",
+    source: "Meta API (Facebook Graph).",
+    frequence: "Read every night with the catalogue.",
+    lecture: "Reels are published daily; track with clicks to see what social media brings.",
+  },
+  visites: {
+    titre: "Site visits",
+    resume: "Visitors, page views, countries and top pages.",
+    calcul: "Vercel audience measurement, cookie-free.",
+    source: "Vercel Web Analytics.",
+    frequence: "Real time, viewable in Vercel.",
+    lecture: "Vercel doesn't let another site read these numbers: they appear in the Analytics tab of the Vercel project (enabled on 4 December 2026).",
+  },
+  offres: {
+    titre: "Offers online",
+    resume: "Discounted items shown on the site today.",
+    calcul: "Number of offers in the published catalogue (one per product, all sizes grouped), only items with an original price.",
+    source: "Catalogue built every night from partners' Awin feeds.",
+    frequence: "Every night (around 3 am).",
+    lecture: "A sudden drop from one day to the next points to a broken partner feed (see the breakdown by partner).",
+  },
+  partenaires: {
+    titre: "Active partners",
+    resume: "Stores with offers online today.",
+    calcul: "Number of merchants in today's catalogue.",
+    source: "Today's catalogue.",
+    frequence: "Every night.",
+    lecture: "If a partner disappears, its feed could not be read: yesterday's offers stay online for 3 days at most.",
+  },
+  remise: {
+    titre: "Average discount",
+    resume: "Average reduction from the original price, today's catalogue.",
+    calcul: "Average of discount percentages of all of today's offers.",
+    source: "Today's catalogue (official feeds' original and sale prices).",
+    frequence: "Every night.",
+    lecture: "The higher, the more attractive. Discounts above 85 % are excluded as they are often pricing errors.",
+  },
+  prixMedian: {
+    titre: "Median price",
+    resume: "Half of today's offers cost less than this.",
+    calcul: "Median sale price of today's offers.",
+    source: "Today's catalogue.",
+    frequence: "Every night.",
+    lecture: "Gives the typical budget of promoted items.",
+  },
+  videos: {
+    titre: "Videos published (7 days)",
+    resume: "Daily videos published on Facebook and Instagram.",
+    calcul: "For each day, number of themes (sneakers, clothing, accessories, kids) successfully published.",
+    source: "GitHub automated task history (“Daily TikTok video”).",
+    frequence: "Once a day, after the catalogue.",
+    lecture: "Target: 4 out of 4 every day. An incomplete day means a platform refusal or a quality check that blocked a video.",
+  },
+  fabrication: {
+    titre: "Latest catalogue",
+    resume: "Date and result of the latest catalogue build.",
+    calcul: "Latest completed run of the “Catalogue quotidien” task.",
+    source: "GitHub automated task history.",
+    frequence: "Every night.",
+    lecture: "“Succeeded” = the site shows today's offers. On failure, the site keeps the previous catalogue.",
   },
 };
+
+type GrapheDef = { titre: string; description: string };
+
+const GRAPHES_FR: Record<string, GrapheDef> = {
+  evolutionNouveaux: { titre: "Nouveaux deals détectés", description: "Nombre d'offres détectées pour la première fois, par tranche. Les tranches hachurées ou marquées « non mesuré » sont antérieures au début du suivi. Cliquer sur une barre pour voir ses offres." },
+  evolutionClics: { titre: "Clics sortants", description: "Clics vers les marchands depuis le site, à la date du clic. Cliquer sur une barre pour voir les offres cliquées." },
+  classementMarques: { titre: "Classement par marque", description: "Offres concernées par marque : nombre, remise médiane, offres à −50 % et clics sortants. Trier avec les boutons ; cliquer sur une ligne pour voir ses offres." },
+  classementMarchands: { titre: "Classement par marchand", description: "Mêmes chiffres par boutique. Avec un filtre de marque, compare la même marque chez plusieurs marchands." },
+  detail: { titre: "Offres derrière les chiffres", description: "La liste exacte des offres qui composent le chiffre sélectionné, avec la période et les filtres en cours." },
+  clicsParJour: { titre: "Clics Awin par jour", description: "Clics envoyés chaque jour vers les boutiques (source Awin). Survoler une barre pour le détail (clics, ventes, commissions)." },
+  partenairesAwin: { titre: "Performance par partenaire", description: "Pour chaque boutique sur la période : clics, ventes, chiffre d'affaires, commissions et gain par clic (EPC). Trié par commissions." },
+  offresParPartenaire: { titre: "Offres en ligne par partenaire", description: "Nombre d'offres de chaque boutique dans le catalogue du jour, avec leur remise moyenne. Un partenaire à zéro ou en forte baisse signale un problème de flux." },
+  tranchesRemise: { titre: "Répartition des remises", description: "Nombre d'offres du jour par niveau de réduction." },
+  categories: { titre: "Offres par catégorie", description: "Répartition du catalogue du jour entre sneakers, vêtements et accessoires." },
+  videosGrille: { titre: "Publications vidéo — 7 derniers jours", description: "Chaque case est une vidéo du jour par thème : coche = publiée sur Facebook et Instagram, croix = non publiée." },
+};
+
+const GRAPHES_EN: Record<string, GrapheDef> = {
+  evolutionNouveaux: { titre: "New deals detected", description: "Number of offers detected for the first time, per bucket. Buckets marked “not measured” predate tracking. Click a bar to see its offers." },
+  evolutionClics: { titre: "Outbound clicks", description: "Clicks to merchants from the site, by click date. Click a bar to see the clicked offers." },
+  classementMarques: { titre: "Ranking by brand", description: "Offers in scope by brand: count, median discount, −50 % offers and outbound clicks. Sort with the buttons; click a row to see its offers." },
+  classementMarchands: { titre: "Ranking by merchant", description: "Same figures per store. With a brand filter, compares the same brand across merchants." },
+  detail: { titre: "Offers behind the numbers", description: "The exact list of offers behind the selected figure, with the current period and filters." },
+  clicsParJour: { titre: "Awin clicks per day", description: "Clicks sent to stores each day (Awin). Hover a bar for details (clicks, sales, commissions)." },
+  partenairesAwin: { titre: "Performance by partner", description: "For each store over the period: clicks, sales, revenue, commissions and earnings per click (EPC). Sorted by commissions." },
+  offresParPartenaire: { titre: "Offers online by partner", description: "Number of offers per store in today's catalogue, with their average discount. A partner at zero or dropping sharply signals a feed problem." },
+  tranchesRemise: { titre: "Discount distribution", description: "Number of today's offers by discount level." },
+  categories: { titre: "Offers by category", description: "Today's catalogue split between sneakers, clothing and accessories." },
+  videosGrille: { titre: "Video posts — last 7 days", description: "Each cell is a daily video per theme: tick = published on Facebook and Instagram, cross = not published." },
+};
+
+export const kpiDefs = (lang: AdminLang) => (lang === "en" ? EN : FR);
+export const graphesDefs = (lang: AdminLang) => (lang === "en" ? GRAPHES_EN : GRAPHES_FR);
+/** Compatibilité : définitions françaises. */
+export const KPI = FR;
+export const GRAPHES = GRAPHES_FR;

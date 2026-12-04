@@ -1,4 +1,3 @@
-import { supabase } from "@/integrations/supabase/client";
 import { hasAnalyticsConsent } from "@/lib/cookie-consent";
 
 /**
@@ -38,19 +37,26 @@ export function buildAwinUrl(url: string, dealId: string): string {
   return url;
 }
 
+/** Envoie un événement à /api/evt sans bloquer la navigation. */
+export function envoyerEvenement(payload: Record<string, unknown>) {
+  try {
+    const body = JSON.stringify(payload);
+    if (typeof navigator !== "undefined" && navigator.sendBeacon) {
+      if (navigator.sendBeacon("/api/evt", new Blob([body], { type: "application/json" }))) return;
+    }
+    fetch("/api/evt", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
+  } catch {
+    /* la mesure ne doit jamais gêner la navigation */
+  }
+}
+
 export function trackOutboundClick(dealId: string, destinationUrl: string) {
   // Respect cookie consent: skip recording if analytics opt-in not granted.
   if (!hasAnalyticsConsent()) return;
-
-  // Fire-and-forget: don't block navigation
-  supabase
-    .from("outbound_clicks" as any)
-    .insert({
-      deal_id: dealId,
-      destination_url: destinationUrl,
-      referrer: window.location.pathname,
-    })
-    .then(({ error }) => {
-      if (error) console.warn("Click tracking failed:", error.message);
-    });
+  envoyerEvenement({
+    type: "click",
+    deal_id: dealId,
+    url: destinationUrl,
+    path: typeof window !== "undefined" ? window.location.pathname : null,
+  });
 }

@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
-import {
-  Info, ChevronDown, RefreshCw, Lock, ArrowUpRight, ArrowDownRight, Minus, Check, X, ExternalLink, AlertTriangle, LogOut,
-} from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
+import { RefreshCw, Lock, Check, X, ExternalLink, LogOut } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
-import { KPI, GRAPHES, type KpiDef } from "@/lib/admin-kpi-definitions";
+import { kpiDefs, graphesDefs } from "@/lib/admin-kpi-definitions";
+import { useAdminT } from "@/lib/admin-i18n";
+import { Carte, Grille, Section, Indisponible, Graphe, Cadre, Infobulle, Evolution, ENCRE, AXE } from "@/components/admin-kpi/ui";
+import PeriodSelector from "@/components/admin-kpi/PeriodSelector";
+import DealsExplorer, { type DonneesDeals, type Params } from "@/components/admin-kpi/DealsExplorer";
 
 /* ------------------------------------------------------------------ */
 /* Types renvoyés par /api/admin-kpi                                   */
@@ -20,8 +22,8 @@ type Donnees = {
   genere: string;
   cache?: boolean;
   awin:
-    | { disponible: true; periode: { debut: string; fin: string }; courant: Totaux; precedent: Totaux;
-        parJour: { date: string; clics: number | null; ventes: number | null; commissions: number | null }[];
+    | { disponible: true; periode: { debut: string; fin: string }; courant: Totaux; precedent: Totaux; joursMaxDetail: number;
+        parJour: { date: string; clics: number | null; ventes: number | null; commissions: number | null }[] | null;
         partenaires: { nom: string; clics: number; ventes: number; ca: number; commissions: number }[] }
     | { disponible: false; raison: string };
   videos:
@@ -38,170 +40,87 @@ type Donnees = {
 };
 
 const CLE_MDP = "gdc-admin-mdp";
+// Paramètres de l'explorateur conservés dans l'adresse (période, filtres, détail…).
+const CLES = ["periode", "granularite", "portee", "marques", "marchands", "categories", "prixMin", "prixMax", "remiseMin", "detail", "detailValeur", "recherche", "tri", "page", "classementTri"];
+// Un changement de ces paramètres ne remet pas la pagination à 1.
+const SANS_RETOUR_PAGE = new Set(["page", "classementTri"]);
 
-/* ------------------------------------------------------------------ */
-/* Formats                                                             */
-/* ------------------------------------------------------------------ */
-const nb = (n?: number | null) => (typeof n === "number" ? n.toLocaleString("fr-FR") : "—");
-const eur = (n?: number | null, dec = 2) =>
-  typeof n === "number" ? n.toLocaleString("fr-FR", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + " €" : "—";
-const pct = (n?: number | null, dec = 1) => (typeof n === "number" && isFinite(n) ? n.toLocaleString("fr-FR", { maximumFractionDigits: dec }) + " %" : "—");
-const dateFr = (iso?: string, heure = false) =>
-  iso ? new Date(iso).toLocaleString("fr-FR", { day: "numeric", month: "short", ...(heure ? { hour: "2-digit", minute: "2-digit" } : {}), timeZone: "Europe/Paris" }) : "—";
-const jourCourt = (iso: string) => new Date(iso + "T12:00:00Z").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-
-const CATEGORIES_FR: Record<string, string> = {
-  sneakers: "Sneakers", "t-shirts": "T-shirts", pantalons: "Pantalons", hoodies: "Hoodies & sweats",
-  vestes: "Vestes", accessoires: "Accessoires", autres: "Autres",
+const CATEGORIES: Record<string, { fr: string; en: string }> = {
+  sneakers: { fr: "Sneakers", en: "Sneakers" }, "t-shirts": { fr: "T-shirts", en: "T-shirts" }, pantalons: { fr: "Pantalons", en: "Trousers" },
+  hoodies: { fr: "Hoodies & sweats", en: "Hoodies & sweats" }, vestes: { fr: "Vestes", en: "Jackets" }, accessoires: { fr: "Accessoires", en: "Accessories" }, autres: { fr: "Autres", en: "Other" },
 };
-const THEMES_FR: Record<string, string> = { sneakers: "Sneakers", vetements: "Vêtements", accessoires: "Accessoires", enfants: "Enfants" };
-
-/* ------------------------------------------------------------------ */
-/* Briques d'interface                                                 */
-/* ------------------------------------------------------------------ */
-const Evolution = ({ actuel, precedent, inverse = false }: { actuel?: number; precedent?: number; inverse?: boolean }) => {
-  if (typeof actuel !== "number" || typeof precedent !== "number") return null;
-  if (precedent === 0 && actuel === 0) return <span className="text-[11px] text-foreground/40 inline-flex items-center gap-1"><Minus className="w-3 h-3" /> stable</span>;
-  if (precedent === 0) return <span className="text-[11px] text-foreground/50">nouveau</span>;
-  const v = ((actuel - precedent) / precedent) * 100;
-  const hausse = v > 0.5, baisse = v < -0.5;
-  const bon = inverse ? baisse : hausse;
-  const Icone = hausse ? ArrowUpRight : baisse ? ArrowDownRight : Minus;
-  return (
-    <span className={`text-[11px] inline-flex items-center gap-0.5 ${hausse || baisse ? (bon ? "text-emerald-700 dark:text-emerald-400" : "text-red-700 dark:text-red-400") : "text-foreground/40"}`}>
-      <Icone className="w-3 h-3" strokeWidth={2} />
-      {v > 0 ? "+" : ""}{v.toLocaleString("fr-FR", { maximumFractionDigits: 0 })} % <span className="text-foreground/40 ml-1">vs 30 j précédents</span>
-    </span>
-  );
+const THEMES: Record<string, { fr: string; en: string }> = {
+  sneakers: { fr: "Sneakers", en: "Sneakers" }, vetements: { fr: "Vêtements", en: "Clothing" }, accessoires: { fr: "Accessoires", en: "Accessories" }, enfants: { fr: "Enfants", en: "Kids" },
 };
 
-const Detail = ({ def }: { def: KpiDef }) => (
-  <dl className="mt-3 pt-3 border-t border-foreground/8 space-y-2 text-[11px] leading-relaxed">
-    {[
-      ["Calcul", def.calcul],
-      ["Source", def.source],
-      ["Mise à jour", def.frequence],
-      ["Comment le lire", def.lecture],
-    ].map(([k, v]) => (
-      <div key={k}>
-        <dt className="font-display uppercase tracking-wider text-[9px] text-foreground/40">{k}</dt>
-        <dd className="font-body text-foreground/65">{v}</dd>
-      </div>
-    ))}
-  </dl>
-);
-
-const Carte = ({ id, valeur, sous, evolution, alerte }: { id: keyof typeof KPI; valeur: string; sous?: React.ReactNode; evolution?: React.ReactNode; alerte?: string }) => {
-  const def = KPI[id];
-  const [ouvert, setOuvert] = useState(false);
-  return (
-    <div className="bg-background p-5 flex flex-col">
-      <div className="flex items-start justify-between gap-2">
-        <h3 className="font-display text-[10px] uppercase tracking-[0.18em] text-foreground/50">{def.titre}</h3>
-        <button
-          onClick={() => setOuvert((o) => !o)}
-          className="text-foreground/30 hover:text-foreground/70 transition-colors -m-1 p-1"
-          aria-expanded={ouvert}
-          aria-label={`Détail de l'indicateur ${def.titre}`}
-        >
-          <Info className="w-3.5 h-3.5" strokeWidth={1.75} />
-        </button>
-      </div>
-      <div className="font-display text-2xl md:text-[28px] tracking-wide mt-2 tabular-nums">{valeur}</div>
-      {sous && <div className="text-[11px] text-foreground/55 mt-0.5">{sous}</div>}
-      {evolution && <div className="mt-1">{evolution}</div>}
-      {alerte && (
-        <div className="mt-2 text-[11px] text-amber-800 dark:text-amber-300 inline-flex items-start gap-1">
-          <AlertTriangle className="w-3 h-3 mt-0.5 shrink-0" /> {alerte}
-        </div>
-      )}
-      <p className="font-body text-[11px] text-foreground/45 leading-relaxed mt-2">{def.resume}</p>
-      <button onClick={() => setOuvert((o) => !o)} className="mt-auto pt-2 self-start text-[10px] font-display uppercase tracking-wider text-foreground/40 hover:text-foreground/70 inline-flex items-center gap-1">
-        {ouvert ? "Masquer le détail" : "Détail"} <ChevronDown className={`w-3 h-3 transition-transform ${ouvert ? "rotate-180" : ""}`} />
-      </button>
-      {ouvert && <Detail def={def} />}
-    </div>
-  );
-};
-
-const Grille = ({ children, cols = 4 }: { children: React.ReactNode; cols?: 3 | 4 }) => (
-  <div className={`grid grid-cols-1 sm:grid-cols-2 ${cols === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"} gap-px bg-foreground/10 border border-foreground/10`}>{children}</div>
-);
-
-const Section = ({ titre, intro, children, droite }: { titre: string; intro: string; children: React.ReactNode; droite?: React.ReactNode }) => (
-  <section className="mb-14">
-    <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
-      <div className="max-w-2xl">
-        <h2 className="font-display text-sm md:text-base uppercase tracking-[0.2em]">{titre}</h2>
-        <p className="font-body text-xs text-foreground/50 mt-1 leading-relaxed">{intro}</p>
-      </div>
-      {droite}
-    </div>
-    {children}
-  </section>
-);
-
-const Indisponible = ({ raison }: { raison: string }) => (
-  <div className="border border-dashed border-foreground/20 p-5 text-xs text-foreground/60 flex items-start gap-2">
-    <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
-    <span>{raison}</span>
-  </div>
-);
-
-const Graphe = ({ id, children, hauteur = 240 }: { id: keyof typeof GRAPHES; children: React.ReactElement; hauteur?: number }) => {
-  const g = GRAPHES[id];
-  return (
-    <div className="border border-foreground/10 p-5">
-      <h3 className="font-display text-[11px] uppercase tracking-[0.18em] text-foreground/70">{g.titre}</h3>
-      <p className="font-body text-[11px] text-foreground/45 leading-relaxed mt-1 mb-4">{g.description}</p>
-      <div style={{ height: hauteur }}>
-        <ResponsiveContainer width="100%" height="100%">{children}</ResponsiveContainer>
-      </div>
-    </div>
-  );
-};
-
-const Infobulle = ({ active, payload, label, lignes }: any) => {
-  if (!active || !payload?.length) return null;
-  const p = payload[0].payload;
-  return (
-    <div className="bg-background border border-foreground/15 shadow-sm px-3 py-2 text-[11px] font-body">
-      <div className="font-display uppercase tracking-wider text-[10px] text-foreground/60 mb-1">{label}</div>
-      {lignes(p).map(([k, v]: [string, string]) => (
-        <div key={k} className="flex justify-between gap-4"><span className="text-foreground/55">{k}</span><span className="tabular-nums text-foreground">{v}</span></div>
-      ))}
-    </div>
-  );
-};
-
-/* Couleurs des barres : encre du site (une seule série par graphe). */
-const ENCRE = "hsl(var(--foreground))";
-const AXE = { fontSize: 10, fill: "hsl(var(--foreground) / 0.5)" };
-
-/* ------------------------------------------------------------------ */
-/* Page                                                                */
-/* ------------------------------------------------------------------ */
 const AdminKpiPage = () => {
+  const { t, lang, nb, eur, pct, jour, instant } = useAdminT();
+  const K = kpiDefs(lang);
+  const G = graphesDefs(lang);
+
   const [mdp, setMdp] = useState<string>(() => { try { return sessionStorage.getItem(CLE_MDP) || ""; } catch { return ""; } });
   const [saisie, setSaisie] = useState("");
   const [donnees, setDonnees] = useState<Donnees | null>(null);
+  const [deals, setDeals] = useState<DonneesDeals | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [erreurDeals, setErreurDeals] = useState<string | null>(null);
   const [chargement, setChargement] = useState(false);
+  const [chargementDeals, setChargementDeals] = useState(false);
 
+  const [sp, setSp] = useSearchParams();
+  const params: Params = useMemo(() => {
+    const p: Params = {};
+    for (const k of CLES) { const v = sp.get(k); if (v) p[k] = v; }
+    p.periode ||= "j30";
+    p.granularite ||= "auto";
+    return p;
+  }, [sp]);
+  const setParams = useCallback((maj: Params, options?: { garderPage?: boolean }) => {
+    setSp((prev) => {
+      const n = new URLSearchParams(prev);
+      for (const [k, v] of Object.entries(maj)) { if (v) n.set(k, v); else n.delete(k); }
+      if (!options?.garderPage && !Object.keys(maj).every((k) => SANS_RETOUR_PAGE.has(k))) n.delete("page");
+      return n;
+    }, { replace: true });
+  }, [setSp]);
+
+  const deconnecter = useCallback(() => { setMdp(""); setDonnees(null); setDeals(null); try { sessionStorage.removeItem(CLE_MDP); } catch { /* */ } }, []);
+
+  // Vue d'ensemble (Awin, audience, catalogue du jour, production).
   const charger = useCallback(async (motDePasse: string, forcer = false) => {
     setChargement(true); setErreur(null);
     try {
-      const r = await fetch(`/api/admin-kpi${forcer ? "?refresh=1" : ""}`, { headers: { "x-admin-password": motDePasse } });
+      const r = await fetch(`/api/admin-kpi?periode=${encodeURIComponent(params.periode)}${forcer ? "&refresh=1" : ""}`, { headers: { "x-admin-password": motDePasse } });
       const j = await r.json().catch(() => ({}));
-      if (r.status === 401) { setErreur("Mot de passe incorrect."); setMdp(""); try { sessionStorage.removeItem(CLE_MDP); } catch {} return; }
+      if (r.status === 401) { setErreur(t.mdpIncorrect); deconnecter(); return; }
       if (!r.ok) { setErreur(j.erreur || `Erreur ${r.status}`); return; }
-      setDonnees(j); setMdp(motDePasse); try { sessionStorage.setItem(CLE_MDP, motDePasse); } catch {}
-    } catch (e) {
-      setErreur("Impossible de joindre le serveur. Réessayer dans un instant.");
+      setDonnees(j); setMdp(motDePasse); try { sessionStorage.setItem(CLE_MDP, motDePasse); } catch { /* */ }
+    } catch {
+      setErreur(t.serveurInjoignable);
     } finally { setChargement(false); }
-  }, []);
+  }, [params.periode, t, deconnecter]);
 
-  useEffect(() => { if (mdp && !donnees) charger(mdp); }, [mdp, donnees, charger]);
+  // Bons plans (historique des offres, clics, favoris) : la dernière requête gagne.
+  const requete = useRef(0);
+  const chargerDeals = useCallback(async (motDePasse: string, forcer = false) => {
+    const n = ++requete.current;
+    setChargementDeals(true); setErreurDeals(null);
+    try {
+      const q = new URLSearchParams(params);
+      if (forcer) q.set("refresh", "1");
+      const r = await fetch(`/api/admin-deals?${q}`, { headers: { "x-admin-password": motDePasse } });
+      const j = await r.json().catch(() => ({}));
+      if (n !== requete.current) return;
+      if (r.status === 401) { deconnecter(); return; }
+      if (!r.ok) { setErreurDeals(j.erreur || `Erreur ${r.status}`); return; }
+      setDeals(j);
+    } catch {
+      if (n === requete.current) setErreurDeals(t.serveurInjoignable);
+    } finally { if (n === requete.current) setChargementDeals(false); }
+  }, [params, t, deconnecter]);
+
+  useEffect(() => { if (mdp) charger(mdp); }, [mdp, params.periode]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (mdp && donnees) chargerDeals(mdp); }, [mdp, !!donnees, params]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const awin = donnees?.awin;
   const cat = donnees?.catalogue;
@@ -223,21 +142,19 @@ const AdminKpiPage = () => {
   if (!donnees) {
     return (
       <div className="min-h-screen bg-background flex flex-col">
-        <SEOHead title="Tableau de bord — GOLDEALS CLUB" description="Espace d'administration." canonical="https://www.goldealsclub.com/admin" />
+        <SEOHead title={`${t.titre} — GOLDEALS CLUB`} description={t.acces} canonical="https://www.goldealsclub.com/admin" />
         <Header />
         <main className="flex-1 container mx-auto px-4 py-20 max-w-sm">
           <Lock className="w-5 h-5 text-foreground/30 mb-4" strokeWidth={1.5} />
-          <h1 className="font-display text-2xl tracking-wider mb-2">Tableau de bord</h1>
-          <p className="font-body text-xs text-foreground/50 mb-8">Accès réservé à l'administration de Goldeals Club.</p>
+          <h1 className="font-display text-2xl tracking-wider mb-2">{t.titre}</h1>
+          <p className="font-body text-xs text-foreground/50 mb-8">{t.acces}</p>
           <form onSubmit={(e) => { e.preventDefault(); if (saisie) charger(saisie); }} className="space-y-3">
-            <label className="block font-display text-[10px] uppercase tracking-widest text-foreground/50" htmlFor="mdp">Mot de passe</label>
-            <input
-              id="mdp" type="password" autoComplete="current-password" value={saisie} onChange={(e) => setSaisie(e.target.value)}
-              className="w-full border border-foreground/20 bg-transparent px-3 py-2.5 text-sm focus:outline-none focus:border-foreground/50"
-            />
+            <label className="block font-display text-[10px] uppercase tracking-widest text-foreground/50" htmlFor="mdp">{t.motDePasse}</label>
+            <input id="mdp" type="password" autoComplete="current-password" value={saisie} onChange={(e) => setSaisie(e.target.value)}
+              className="w-full border border-foreground/20 bg-transparent px-3 py-2.5 text-sm focus:outline-none focus:border-foreground/50" />
             <button type="submit" disabled={chargement || !saisie}
               className="w-full bg-foreground text-background py-2.5 text-[11px] font-display uppercase tracking-widest disabled:opacity-40">
-              {chargement ? "Chargement…" : "Entrer"}
+              {chargement ? t.chargement : t.entrer}
             </button>
             {erreur && <p className="text-xs text-red-700 dark:text-red-400">{erreur}</p>}
           </form>
@@ -250,91 +167,102 @@ const AdminKpiPage = () => {
   /* ---------- Tableau de bord ---------- */
   const offresMax = Math.max(1, ...(cat?.par_partenaire || []).map((p) => p.offres));
   const tranches = cat?.tranches_remise
-    ? ["moins de 20 %", "20-29 %", "30-49 %", "50 % et +"].map((k) => ({ tranche: k, offres: cat.tranches_remise![k] || 0 }))
+    ? ["moins de 20 %", "20-29 %", "30-49 %", "50 % et +"].map((k) => ({ tranche: lang === "en" ? k.replace("moins de", "under").replace("et +", "+") : k, offres: cat.tranches_remise![k] || 0 }))
     : [];
-  const categories = Object.entries(cat?.categories || {}).map(([k, v]) => ({ cat: CATEGORIES_FR[k] || k, offres: v }));
+  const categories = Object.entries(cat?.categories || {}).map(([k, v]) => ({ cat: CATEGORIES[k]?.[lang] || k, offres: v }));
   const offres50 = cat?.tranches_remise?.["50 % et +"];
   const vids = videos && videos.disponible ? videos.jours : [];
   const vidsPubliees = vids.reduce((s, j) => s + j.publiees, 0);
   const vidsPrevues = vids.reduce((s, j) => s + j.prevues, 0);
   const fab = cat?.fabrication?.dernier;
+  const tout = (forcer = true) => { charger(mdp, forcer); chargerDeals(mdp, forcer); };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <SEOHead title="Tableau de bord — GOLDEALS CLUB" description="Espace d'administration." canonical="https://www.goldealsclub.com/admin" />
+      <SEOHead title={`${t.titre} — GOLDEALS CLUB`} description={t.acces} canonical="https://www.goldealsclub.com/admin" />
       <Header />
       <main className="flex-1 container mx-auto px-4 py-10 md:py-14 max-w-6xl">
         {/* En-tête */}
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-12">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
           <div>
-            <p className="text-[10px] font-display uppercase tracking-[0.25em] text-foreground/40 mb-2">Administration</p>
-            <h1 className="font-display text-3xl md:text-4xl tracking-wider">Tableau de bord</h1>
-            <p className="font-body text-xs text-foreground/50 mt-2">
-              Données à jour du {dateFr(donnees.genere, true)}{donnees.cache ? " (mémorisées il y a moins de 10 min)" : ""}.
-              Cliquer sur <Info className="w-3 h-3 inline -mt-0.5" /> ou « Détail » pour comprendre chaque chiffre.
-            </p>
+            <p className="text-[10px] font-display uppercase tracking-[0.25em] text-foreground/40 mb-2">{t.admin}</p>
+            <h1 className="font-display text-3xl md:text-4xl tracking-wider">{t.titre}</h1>
+            <p className="font-body text-xs text-foreground/50 mt-2 max-w-xl">{t.aJour} {instant(donnees.genere)}. {t.aideInfo}</p>
           </div>
           <div className="flex gap-2">
-            <button onClick={() => charger(mdp, true)} disabled={chargement}
+            <button onClick={() => tout()} disabled={chargement || chargementDeals}
               className="inline-flex items-center gap-2 border border-foreground/20 px-3 py-2 text-[10px] font-display uppercase tracking-widest hover:border-foreground/50 disabled:opacity-40">
-              <RefreshCw className={`w-3.5 h-3.5 ${chargement ? "animate-spin" : ""}`} /> Actualiser
+              <RefreshCw className={`w-3.5 h-3.5 ${chargement || chargementDeals ? "animate-spin" : ""}`} /> {t.actualiser}
             </button>
-            <button onClick={() => { try { sessionStorage.removeItem(CLE_MDP); } catch {} setDonnees(null); setMdp(""); }}
-              className="inline-flex items-center gap-2 border border-foreground/20 px-3 py-2 text-[10px] font-display uppercase tracking-widest hover:border-foreground/50">
-              <LogOut className="w-3.5 h-3.5" /> Quitter
+            <button onClick={deconnecter} className="inline-flex items-center gap-2 border border-foreground/20 px-3 py-2 text-[10px] font-display uppercase tracking-widest hover:border-foreground/50">
+              <LogOut className="w-3.5 h-3.5" /> {t.quitter}
             </button>
           </div>
         </div>
 
-        {/* 1. Revenus */}
-        <Section
-          titre="Revenus & conversion"
-          intro={`Ce que rapportent les liens Goldeals Club chez les partenaires Awin, sur les 30 derniers jours${awin && awin.disponible ? ` (${jourCourt(awin.periode.debut)} → ${jourCourt(awin.periode.fin)})` : ""}, comparé aux 30 jours d'avant.`}
-        >
+        {/* Période (s'applique aux bons plans et aux revenus Awin) */}
+        <div className="mb-12">
+          <PeriodSelector periode={params.periode} granularite={params.granularite}
+            onPeriode={(periode) => setParams({ periode, detail: "", detailValeur: "" })}
+            onGranularite={(granularite) => setParams({ granularite }, { garderPage: true })}
+            resolu={deals?.periode} historique={deals?.historique} />
+        </div>
+
+        {/* 1. Bons plans */}
+        <Section id="bons-plans" titre={t.s_deals} intro={t.s_dealsIntro}>
+          <DealsExplorer donnees={deals} params={params} setParams={setParams} chargement={chargementDeals} erreur={erreurDeals} />
+        </Section>
+
+        {/* 2. Revenus */}
+        <Section titre={t.s_revenus} intro={t.s_revenusIntro}>
           {!awin || !awin.disponible || !calc ? (
-            <Indisponible raison={(awin && "raison" in awin && awin.raison) || "Données Awin indisponibles."} />
+            <Indisponible raison={(awin && "raison" in awin && awin.raison) || t.awinIndispo} />
           ) : (
-            <>
+            <div className={chargement ? "opacity-60 transition-opacity" : "transition-opacity"}>
               <Grille>
-                <Carte id="commissions" valeur={eur(calc.c.commissions)} sous={`dont ${eur(calc.c.commissionsEnAttente)} en attente`} evolution={<Evolution actuel={calc.c.commissions} precedent={calc.p.commissions} />} />
-                <Carte id="commissionsValidees" valeur={eur(calc.c.commissionsValidees)} sous={`${nb(calc.c.ventesValidees)} vente(s) validée(s), ${nb(calc.c.ventesRefusees)} refusée(s)`} />
-                <Carte id="ventes" valeur={nb(calc.c.ventes)} sous={`${nb(calc.c.ventesEnAttente)} en attente de validation`} evolution={<Evolution actuel={calc.c.ventes} precedent={calc.p.ventes} />} />
-                <Carte id="clics" valeur={nb(calc.c.clics)} evolution={<Evolution actuel={calc.c.clics} precedent={calc.p.clics} />} />
-                <Carte id="conversion" valeur={pct(calc.conv, 2)} evolution={calc.conv != null && calc.convP != null ? <Evolution actuel={calc.conv} precedent={calc.convP} /> : undefined}
-                  alerte={calc.conv != null && calc.c.clics >= 200 && calc.conv < 1 ? "Sous le repère de 1 %" : undefined} />
-                <Carte id="epc" valeur={calc.epc != null ? eur(calc.epc, 3) : "—"} evolution={calc.epc != null && calc.epcP != null ? <Evolution actuel={calc.epc} precedent={calc.epcP} /> : undefined} />
-                <Carte id="panier" valeur={eur(calc.panier)} evolution={calc.panier != null && calc.panierP != null ? <Evolution actuel={calc.panier} precedent={calc.panierP} /> : undefined} />
+                <Carte def={K.commissions} valeur={eur(calc.c.commissions)} sous={t.dontEnAttente(eur(calc.c.commissionsEnAttente))} evolution={<Evolution actuel={calc.c.commissions} precedent={calc.p.commissions} />} />
+                <Carte def={K.commissionsValidees} valeur={eur(calc.c.commissionsValidees)} sous={t.ventesValidees(nb(calc.c.ventesValidees), nb(calc.c.ventesRefusees))} evolution={<Evolution actuel={calc.c.commissionsValidees} precedent={calc.p.commissionsValidees} />} />
+                <Carte def={K.ventes} valeur={nb(calc.c.ventes)} sous={t.enAttenteValidation(nb(calc.c.ventesEnAttente))} evolution={<Evolution actuel={calc.c.ventes} precedent={calc.p.ventes} />} />
+                <Carte def={K.clics} valeur={nb(calc.c.clics)} evolution={<Evolution actuel={calc.c.clics} precedent={calc.p.clics} />} />
+                <Carte def={K.conversion} valeur={pct(calc.conv, 2)} evolution={calc.conv != null ? <Evolution actuel={calc.conv} precedent={calc.convP} comparable={calc.convP != null} points /> : undefined}
+                  alerte={calc.conv != null && calc.c.clics >= 200 && calc.conv < 1 ? t.sousRepere : undefined} />
+                <Carte def={K.epc} valeur={calc.epc != null ? eur(calc.epc, 3) : "—"} evolution={calc.epc != null ? <Evolution actuel={calc.epc} precedent={calc.epcP} comparable={calc.epcP != null} /> : undefined} />
+                <Carte def={K.panier} valeur={eur(calc.panier)} evolution={calc.panier != null ? <Evolution actuel={calc.panier} precedent={calc.panierP} comparable={calc.panierP != null} /> : undefined} />
                 <div className="bg-background p-5 hidden lg:block" aria-hidden />
               </Grille>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-                <Graphe id="clicsParJour">
-                  <BarChart data={awin.parJour.map((d) => ({ ...d, jour: jourCourt(d.date) }))} margin={{ top: 4, right: 4, left: -18, bottom: 0 }} barCategoryGap={4}>
-                    <CartesianGrid vertical={false} stroke="hsl(var(--foreground) / 0.08)" />
-                    <XAxis dataKey="jour" tick={AXE} tickLine={false} axisLine={false} interval={1} />
-                    <YAxis tick={AXE} tickLine={false} axisLine={false} allowDecimals={false} />
-                    <Tooltip cursor={{ fill: "hsl(var(--foreground) / 0.05)" }}
-                      content={<Infobulle lignes={(p: any) => [["Clics", nb(p.clics)], ["Ventes", nb(p.ventes)], ["Commissions", eur(p.commissions)]]} />} />
-                    <Bar dataKey="clics" fill={ENCRE} radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </Graphe>
+                {awin.parJour ? (
+                  <Graphe titre={G.clicsParJour.titre} description={G.clicsParJour.description}>
+                    <BarChart data={awin.parJour.map((d) => ({ ...d, jour: jour(d.date), etiquetteLongue: jour(d.date, true) }))} margin={{ top: 4, right: 4, left: -18, bottom: 0 }} barCategoryGap={4}>
+                      <CartesianGrid vertical={false} stroke="hsl(var(--foreground) / 0.08)" />
+                      <XAxis dataKey="jour" tick={AXE} tickLine={false} axisLine={false} minTickGap={8} />
+                      <YAxis tick={AXE} tickLine={false} axisLine={false} allowDecimals={false} />
+                      <Tooltip cursor={{ fill: "hsl(var(--foreground) / 0.05)" }}
+                        content={<Infobulle lignes={(p: { clics: number; ventes: number; commissions: number }) => [[t.clicsTooltip, nb(p.clics)], [t.th_ventes, nb(p.ventes)], [t.th_commissions, eur(p.commissions)]]} />} />
+                      <Bar dataKey="clics" fill={ENCRE} radius={[4, 4, 0, 0]} fillOpacity={0.85} />
+                    </BarChart>
+                  </Graphe>
+                ) : (
+                  <Cadre titre={G.clicsParJour.titre} description={G.clicsParJour.description}>
+                    <p className="text-xs text-foreground/55">{t.awinJoursMax(awin.joursMaxDetail)}</p>
+                  </Cadre>
+                )}
 
-                <div className="border border-foreground/10 p-5">
-                  <h3 className="font-display text-[11px] uppercase tracking-[0.18em] text-foreground/70">{GRAPHES.partenairesAwin.titre}</h3>
-                  <p className="font-body text-[11px] text-foreground/45 leading-relaxed mt-1 mb-4">{GRAPHES.partenairesAwin.description}</p>
+                <Cadre titre={G.partenairesAwin.titre} description={G.partenairesAwin.description}>
                   {awin.partenaires.length === 0 ? (
-                    <p className="text-xs text-foreground/50">Aucun clic enregistré sur la période.</p>
+                    <p className="text-xs text-foreground/50">{t.aucunClicPeriode}</p>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-[11px] tabular-nums">
                         <thead>
                           <tr className="text-left font-display uppercase tracking-wider text-[9px] text-foreground/45 border-b border-foreground/10">
-                            <th className="py-2 pr-2 font-normal">Partenaire</th>
-                            <th className="py-2 px-2 font-normal text-right">Clics</th>
-                            <th className="py-2 px-2 font-normal text-right">Ventes</th>
-                            <th className="py-2 px-2 font-normal text-right">CA</th>
-                            <th className="py-2 px-2 font-normal text-right">Commissions</th>
-                            <th className="py-2 pl-2 font-normal text-right">EPC</th>
+                            <th className="py-2 pr-2 font-normal">{t.th_partenaire}</th>
+                            <th className="py-2 px-2 font-normal text-right">{t.clicsTooltip}</th>
+                            <th className="py-2 px-2 font-normal text-right">{t.th_ventes}</th>
+                            <th className="py-2 px-2 font-normal text-right">{t.th_ca}</th>
+                            <th className="py-2 px-2 font-normal text-right">{t.th_commissions}</th>
+                            <th className="py-2 pl-2 font-normal text-right">{t.th_epc}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -352,48 +280,43 @@ const AdminKpiPage = () => {
                       </table>
                     </div>
                   )}
-                </div>
+                </Cadre>
               </div>
-            </>
+            </div>
           )}
         </Section>
 
-        {/* 2. Audience */}
-        <Section titre="Audience" intro="Qui voit Goldeals Club : abonnés aux réseaux sociaux (relevés chaque nuit) et visites du site (mesurées par Vercel).">
+        {/* 3. Audience */}
+        <Section titre={t.s_audience} intro={t.s_audienceIntro}>
           <Grille cols={3}>
-            <Carte id="instagram" valeur={nb(cat?.reseaux?.instagram?.abonnes)}
-              sous={cat?.reseaux?.instagram?.publications ? `${nb(cat.reseaux.instagram.publications)} publications` : cat?.reseaux?.instagram ? undefined : "Relevé à partir de la prochaine nuit"} />
-            <Carte id="facebook" valeur={nb(cat?.reseaux?.facebook?.abonnes)} sous={cat?.reseaux?.facebook ? undefined : "Relevé à partir de la prochaine nuit"} />
+            <Carte def={K.instagram} valeur={nb(cat?.reseaux?.instagram?.abonnes)}
+              sous={cat?.reseaux?.instagram?.publications ? t.publications(nb(cat.reseaux.instagram.publications)) : cat?.reseaux?.instagram ? undefined : t.releveProchaineNuit} />
+            <Carte def={K.facebook} valeur={nb(cat?.reseaux?.facebook?.abonnes)} sous={cat?.reseaux?.facebook ? undefined : t.releveProchaineNuit} />
             <div className="bg-background p-5 flex flex-col">
-              <h3 className="font-display text-[10px] uppercase tracking-[0.18em] text-foreground/50">{KPI.visites.titre}</h3>
-              <p className="font-body text-[11px] text-foreground/55 leading-relaxed mt-2">{KPI.visites.resume}</p>
-              <p className="font-body text-[11px] text-foreground/45 leading-relaxed mt-2">{KPI.visites.lecture}</p>
+              <h3 className="font-display text-[10px] uppercase tracking-[0.18em] text-foreground/50">{K.visites.titre}</h3>
+              <p className="font-body text-[11px] text-foreground/55 leading-relaxed mt-2">{K.visites.resume}</p>
+              <p className="font-body text-[11px] text-foreground/45 leading-relaxed mt-2">{K.visites.lecture}</p>
               <a href="https://vercel.com/goldealsclub-3631/goldealsclub/analytics" target="_blank" rel="noopener noreferrer"
                 className="mt-auto pt-3 self-start inline-flex items-center gap-1.5 text-[10px] font-display uppercase tracking-widest border-b border-foreground/30 hover:border-foreground pb-0.5">
-                Ouvrir les statistiques de visite <ExternalLink className="w-3 h-3" />
+                {t.ouvrirStats} <ExternalLink className="w-3 h-3" />
               </a>
             </div>
           </Grille>
         </Section>
 
-        {/* 3. Catalogue */}
-        <Section
-          titre="Catalogue"
-          intro={`Les offres affichées sur le site aujourd'hui, fabriquées chaque nuit à partir des flux des partenaires${cat?.maj ? ` — dernière mise à jour le ${dateFr(cat.maj, true)}` : ""}.`}
-        >
-          {!cat?.disponible ? <Indisponible raison={cat?.raison || "Catalogue illisible."} /> : (
+        {/* 4. Catalogue du jour */}
+        <Section titre={t.s_catalogue} intro={<>{t.s_catalogueIntro}{cat?.maj ? ` — ${t.derniereMaj} ${instant(cat.maj)}` : ""}. <em>{t.aujourdhuiSeulement}</em></>}>
+          {!cat?.disponible ? <Indisponible raison={cat?.raison || "—"} /> : (
             <>
               <Grille>
-                <Carte id="offres" valeur={nb(cat.offres)} sous={offres50 != null ? `dont ${nb(offres50)} à −50 % et plus` : undefined} />
-                <Carte id="partenaires" valeur={nb(cat.partenaires)} />
-                <Carte id="remise" valeur={cat.remise_moyenne != null ? `−${cat.remise_moyenne} %` : "—"} />
-                <Carte id="prixMedian" valeur={eur(cat.prix_median)} sous={cat.marques ? `${nb(cat.marques)} marques au catalogue` : undefined} />
+                <Carte def={K.offres} valeur={nb(cat.offres)} sous={offres50 != null ? t.dont50(nb(offres50)) : undefined} />
+                <Carte def={K.partenaires} valeur={nb(cat.partenaires)} />
+                <Carte def={K.remise} valeur={cat.remise_moyenne != null ? `−${cat.remise_moyenne} %` : "—"} />
+                <Carte def={K.prixMedian} valeur={eur(cat.prix_median)} sous={cat.marques ? t.marquesCatalogue(nb(cat.marques)) : undefined} />
               </Grille>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
-                <div className="border border-foreground/10 p-5 lg:col-span-1">
-                  <h3 className="font-display text-[11px] uppercase tracking-[0.18em] text-foreground/70">{GRAPHES.offresParPartenaire.titre}</h3>
-                  <p className="font-body text-[11px] text-foreground/45 leading-relaxed mt-1 mb-4">{GRAPHES.offresParPartenaire.description}</p>
+                <Cadre titre={G.offresParPartenaire.titre} description={G.offresParPartenaire.description}>
                   <ul className="space-y-2.5">
                     {(cat.par_partenaire || []).map((p) => (
                       <li key={p.nom} className="text-[11px]">
@@ -407,22 +330,22 @@ const AdminKpiPage = () => {
                       </li>
                     ))}
                   </ul>
-                </div>
-                <Graphe id="tranchesRemise" hauteur={260}>
+                </Cadre>
+                <Graphe titre={G.tranchesRemise.titre} description={G.tranchesRemise.description} hauteur={260}>
                   <BarChart data={tranches} margin={{ top: 4, right: 4, left: -14, bottom: 0 }} barCategoryGap={10}>
                     <CartesianGrid vertical={false} stroke="hsl(var(--foreground) / 0.08)" />
                     <XAxis dataKey="tranche" tick={AXE} tickLine={false} axisLine={false} />
                     <YAxis tick={AXE} tickLine={false} axisLine={false} allowDecimals={false} />
-                    <Tooltip cursor={{ fill: "hsl(var(--foreground) / 0.05)" }} content={<Infobulle lignes={(p: any) => [["Offres", nb(p.offres)]]} />} />
-                    <Bar dataKey="offres" fill={ENCRE} radius={[4, 4, 0, 0]} />
+                    <Tooltip cursor={{ fill: "hsl(var(--foreground) / 0.05)" }} content={<Infobulle lignes={(p: { offres: number }) => [[t.offresTooltip, nb(p.offres)]]} />} />
+                    <Bar dataKey="offres" fill={ENCRE} radius={[4, 4, 0, 0]} fillOpacity={0.85} />
                   </BarChart>
                 </Graphe>
-                <Graphe id="categories" hauteur={260}>
+                <Graphe titre={G.categories.titre} description={G.categories.description} hauteur={260}>
                   <BarChart data={categories} layout="vertical" margin={{ top: 0, right: 8, left: 8, bottom: 0 }} barCategoryGap={4}>
                     <XAxis type="number" tick={AXE} tickLine={false} axisLine={false} allowDecimals={false} />
                     <YAxis type="category" dataKey="cat" tick={AXE} tickLine={false} axisLine={false} width={96} />
-                    <Tooltip cursor={{ fill: "hsl(var(--foreground) / 0.05)" }} content={<Infobulle lignes={(p: any) => [["Offres", nb(p.offres)]]} />} />
-                    <Bar dataKey="offres" fill={ENCRE} radius={[0, 4, 4, 0]} />
+                    <Tooltip cursor={{ fill: "hsl(var(--foreground) / 0.05)" }} content={<Infobulle lignes={(p: { offres: number }) => [[t.offresTooltip, nb(p.offres)]]} />} />
+                    <Bar dataKey="offres" fill={ENCRE} radius={[0, 4, 4, 0]} fillOpacity={0.85} />
                   </BarChart>
                 </Graphe>
               </div>
@@ -430,61 +353,60 @@ const AdminKpiPage = () => {
           )}
         </Section>
 
-        {/* 4. Production */}
-        <Section titre="Production automatique" intro="Ce que les tâches automatiques ont produit : vidéos quotidiennes et fabrication du catalogue.">
+        {/* 5. Production */}
+        <Section titre={t.s_production} intro={t.s_productionIntro}>
           <Grille cols={3}>
-            <Carte id="videos" valeur={vidsPrevues ? `${vidsPubliees} / ${vidsPrevues}` : "—"}
-              alerte={vidsPrevues && vidsPubliees < vidsPrevues ? `${vidsPrevues - vidsPubliees} vidéo(s) non publiée(s)` : undefined} />
-            <Carte id="fabrication" valeur={fab ? (fab.resultat === "success" ? "Réussi" : "Échec") : "—"} sous={fab ? dateFr(fab.date, true) : undefined}
-              alerte={fab && fab.resultat !== "success" ? "Le site garde le catalogue précédent" : undefined} />
+            <Carte def={K.videos} valeur={vidsPrevues ? `${vidsPubliees} / ${vidsPrevues}` : "—"}
+              alerte={vidsPrevues && vidsPubliees < vidsPrevues ? t.nonPubliees(vidsPrevues - vidsPubliees) : undefined} />
+            <Carte def={K.fabrication} valeur={fab ? (fab.resultat === "success" ? t.reussi : t.echec) : "—"} sous={fab ? instant(fab.date) : undefined}
+              alerte={fab && fab.resultat !== "success" ? t.gardePrecedent : undefined} />
             <div className="bg-background p-5">
-              <h3 className="font-display text-[10px] uppercase tracking-[0.18em] text-foreground/50">Pages utiles</h3>
+              <h3 className="font-display text-[10px] uppercase tracking-[0.18em] text-foreground/50">{t.pagesUtiles}</h3>
               <ul className="mt-3 space-y-2 text-[11px]">
-                <li><Link to="/media-kit" className="underline hover:text-foreground/70">Media kit (page pour les marques)</Link></li>
-                <li><a href="https://ui.awin.com/awin/affiliate/2806680" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground/70">Compte Awin</a></li>
-                <li><a href="https://github.com/goldealsclub/goldealsclub/actions" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground/70">Tâches automatiques (GitHub)</a></li>
+                <li><Link to="/media-kit" className="underline hover:text-foreground/70">{t.mediaKit}</Link></li>
+                <li><a href="https://ui.awin.com/awin/affiliate/2806680" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground/70">{t.compteAwin}</a></li>
+                <li><a href="https://github.com/goldealsclub/goldealsclub/actions" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground/70">{t.taches}</a></li>
               </ul>
             </div>
           </Grille>
 
           {videos && "raison" in videos ? <div className="mt-6"><Indisponible raison={videos.raison} /></div> : vids.length > 0 && (
-            <div className="border border-foreground/10 p-5 mt-6">
-              <h3 className="font-display text-[11px] uppercase tracking-[0.18em] text-foreground/70">{GRAPHES.videosGrille.titre}</h3>
-              <p className="font-body text-[11px] text-foreground/45 leading-relaxed mt-1 mb-4">{GRAPHES.videosGrille.description}</p>
-              <div className="overflow-x-auto">
-                <table className="text-[11px]">
-                  <thead>
-                    <tr className="font-display uppercase tracking-wider text-[9px] text-foreground/45">
-                      <th className="text-left font-normal pr-4 pb-2">Thème</th>
-                      {vids.map((j) => <th key={j.jour} className="font-normal px-2 pb-2 whitespace-nowrap">{jourCourt(j.jour)}</th>)}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {["sneakers", "vetements", "accessoires", "enfants"].map((t) => (
-                      <tr key={t}>
-                        <td className="pr-4 py-1.5 text-foreground/70">{THEMES_FR[t]}</td>
-                        {vids.map((j) => {
-                          const v = j.themes.find((x) => x.theme === t);
-                          return (
-                            <td key={j.jour} className="px-2 py-1.5 text-center">
-                              {!v ? <span className="text-foreground/25">·</span> : v.publiee
-                                ? <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-600/10 text-emerald-700 dark:text-emerald-400" title="Publiée"><Check className="w-3 h-3" strokeWidth={2.5} /><span className="sr-only">Publiée</span></span>
-                                : <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-red-600/10 text-red-700 dark:text-red-400" title="Non publiée"><X className="w-3 h-3" strokeWidth={2.5} /><span className="sr-only">Non publiée</span></span>}
-                            </td>
-                          );
-                        })}
+            <div className="mt-6">
+              <Cadre titre={G.videosGrille.titre} description={G.videosGrille.description}>
+                <div className="overflow-x-auto">
+                  <table className="text-[11px]">
+                    <thead>
+                      <tr className="font-display uppercase tracking-wider text-[9px] text-foreground/45">
+                        <th className="text-left font-normal pr-4 pb-2">{t.theme}</th>
+                        {vids.map((j) => <th key={j.jour} className="font-normal px-2 pb-2 whitespace-nowrap">{jour(j.jour)}</th>)}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {["sneakers", "vetements", "accessoires", "enfants"].map((th) => (
+                        <tr key={th}>
+                          <td className="pr-4 py-1.5 text-foreground/70">{THEMES[th][lang]}</td>
+                          {vids.map((j) => {
+                            const v = j.themes.find((x) => x.theme === th);
+                            return (
+                              <td key={j.jour} className="px-2 py-1.5 text-center">
+                                {!v ? <span className="text-foreground/25">·</span> : v.publiee
+                                  ? <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-600/10 text-emerald-700 dark:text-emerald-400" title={t.publiee}><Check className="w-3 h-3" strokeWidth={2.5} /><span className="sr-only">{t.publiee}</span></span>
+                                  : <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-red-600/10 text-red-700 dark:text-red-400" title={t.nonPubliee}><X className="w-3 h-3" strokeWidth={2.5} /><span className="sr-only">{t.nonPubliee}</span></span>}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Cadre>
             </div>
           )}
         </Section>
 
         <p className="font-body text-[11px] text-foreground/35">
-          L'ancien tableau de bord (statistiques internes, comptes utilisateurs) dépend de la base Supabase, bloquée depuis le 1er novembre :{" "}
-          <Link to="/admin/ancien" className="underline">ancienne version</Link>.
+          {t.ancien} <Link to="/admin/ancien" className="underline">{t.ancienneVersion}</Link>.
         </p>
       </main>
       <Footer />

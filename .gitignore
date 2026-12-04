@@ -27,3 +27,4 @@ dist-ssr
 
 # Vidéos du site copiées au build (scripts/fetch-site-videos.mjs)
 public/videos/
+__pycache__/
