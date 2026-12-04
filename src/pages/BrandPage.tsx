@@ -9,6 +9,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useMemo } from "react";
 import { useLoadVotes } from "@/hooks/use-deal-votes";
+import SEOHead from "@/components/SEOHead";
+import { SITE, brandPath, brandSeoTitle, brandSeoDescription } from "@/lib/seo-text.js";
 
 const BrandPage = () => {
   const { brand } = useParams<{ brand: string }>();
@@ -38,6 +40,13 @@ const BrandPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      {brandName && !loading && brandDeals.length > 0 && (
+        <SEOHead
+          title={brandSeoTitle(brandDeals[0].brand?.trim() || brandName)}
+          description={brandSeoDescription(brandDeals[0].brand?.trim() || brandName, brandDeals)}
+          canonical={SITE + brandPath(brandDeals[0].brand?.trim() || brandName)}
+        />
+      )}
       <Header />
       <div className="container mx-auto px-4 py-12">
         <h1 className="font-display text-3xl md:text-4xl tracking-wider mb-2">{brandName}</h1>

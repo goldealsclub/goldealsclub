@@ -10,6 +10,8 @@ import { useMemo } from "react";
 import { useLoadVotes } from "@/hooks/use-deal-votes";
 import DealCardSkeleton from "@/components/DealCardSkeleton";
 import DealFiltersSkeleton from "@/components/DealFiltersSkeleton";
+import SEOHead from "@/components/SEOHead";
+import { SITE, CATEGORY_LABELS, categorySeoTitle, categorySeoDescription } from "@/lib/seo-text.js";
 
 const CategoryPage = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -44,6 +46,13 @@ const CategoryPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      {!isAll && slug && CATEGORY_LABELS[slug] && !loading && (
+        <SEOHead
+          title={categorySeoTitle(slug)}
+          description={categorySeoDescription(slug, categoryDeals)}
+          canonical={`${SITE}/category/${slug}`}
+        />
+      )}
       <Header />
       <div className="container mx-auto px-4 py-12">
         <h1 className="font-display text-3xl md:text-4xl tracking-wider mb-2">{categoryName}</h1>

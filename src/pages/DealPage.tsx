@@ -8,6 +8,7 @@ import { useFavorites } from "@/lib/favorites";
 import { useGender } from "@/lib/gender-context";
 import { useRecentlyViewed } from "@/hooks/use-recently-viewed";
 import SEOHead from "@/components/SEOHead";
+import { SITE, dealSeoTitle, dealSeoDescription, dealJsonLd } from "@/lib/seo-text.js";
 import { motion } from "framer-motion";
 import FlameIndicator from "@/components/FlameIndicator";
 import ShareMenu from "@/components/ShareMenu";
@@ -101,26 +102,12 @@ const DealPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <SEOHead
-        title={`${deal.title} — GOLDEALS CLUB`}
-        description={`${deal.title} à ${deal.sale_price}${deal.currency === "EUR" ? "€" : deal.currency} chez ${deal.merchant}. ${deal.discount_percent ? `-${deal.discount_percent}%` : ""}`}
-        canonical={`https://www.goldealsclub.com/deal/${deal.id}`}
+        title={dealSeoTitle(deal)}
+        description={dealSeoDescription(deal)}
+        canonical={`${SITE}/deal/${encodeURIComponent(deal.id)}`}
+        type="product"
         image={deal.image_url || undefined}
-        jsonLd={{
-          "@context": "https://schema.org",
-          "@type": "Product",
-          name: deal.title,
-          image: deal.image_url,
-          brand: { "@type": "Brand", name: deal.brand },
-          offers: {
-            "@type": "Offer",
-            price: deal.sale_price,
-            priceCurrency: deal.currency,
-            availability: "https://schema.org/InStock",
-            url: deal.affiliate_url || deal.product_url,
-            seller: { "@type": "Organization", name: deal.merchant },
-            ...(deal.original_price ? { priceValidUntil: deal.promo_end_date } : {}),
-          },
-        }}
+        jsonLd={dealJsonLd(deal)}
       />
       <Header />
       <div className="container mx-auto px-4 py-8">
