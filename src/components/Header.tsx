@@ -23,6 +23,7 @@ import { fr } from "date-fns/locale";
 import { useAdmin } from "@/hooks/use-admin";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useInstallPrompt } from "@/hooks/use-install-prompt";
+import TelegramJoin from "@/components/TelegramJoin";
 
 const languages: { code: Lang; label: string }[] = [
   { code: "fr", label: "FR" },
@@ -121,6 +122,8 @@ const Header = () => {
               <span className="text-[10px] font-body text-foreground/50">
                 Deals actualisés le {format(new Date(getLastUpdatedDate()), "dd MMM yyyy 'à' HH:mm", { locale: fr })}
               </span>
+              <span className="text-foreground/20 text-[10px] mx-1">·</span>
+              <TelegramJoin variant="bar" />
             </div>
           </div>
         )}

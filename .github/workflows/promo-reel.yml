@@ -41,6 +41,7 @@ jobs:
               `${offers} mises à jour chaque nuit. Tu choisis, et tu commandes directement chez le vendeur.`,
               "",
               "👉 https://www.goldealsclub.com",
+              "📲 Les bons plans en direct sur Telegram : t.me/goldealsclub",
               "",
               `Prix relevés le ${d.dateLabel}, susceptibles d’évoluer. Liens affiliés : Goldeals Club peut toucher une commission, sans surcoût pour toi.`,
               "",

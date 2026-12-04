@@ -87,7 +87,7 @@ function layout(categoryCounts, main) {
 <header class="container mx-auto px-4 py-6"><a href="/" class="font-display text-xl tracking-wider">GOLDEALS CLUB</a>
 <nav class="font-body text-xs text-foreground/60 mt-2">${nav} · <a href="/sellers" class="hover:underline">Boutiques</a></nav></header>
 <main class="container mx-auto px-4 py-12">${main}</main>
-<footer class="container mx-auto px-4 py-6 font-body text-xs text-foreground/50">Goldeals Club regroupe les promos de boutiques en ligne fiables et peut percevoir une commission sur les achats faits via ses liens, sans surcoût pour toi. <a href="/about" class="hover:underline">À propos</a> · <a href="/privacy" class="hover:underline">Confidentialité</a></footer>
+<footer class="container mx-auto px-4 py-6 font-body text-xs text-foreground/50">Goldeals Club regroupe les promos de boutiques en ligne fiables et peut percevoir une commission sur les achats faits via ses liens, sans surcoût pour toi. <a href="https://t.me/goldealsclub" class="hover:underline" rel="noopener">Canal Telegram</a> · <a href="/about" class="hover:underline">À propos</a> · <a href="/privacy" class="hover:underline">Confidentialité</a></footer>
 </div>`;
 }
 

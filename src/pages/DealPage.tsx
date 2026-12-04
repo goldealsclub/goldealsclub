@@ -13,6 +13,7 @@ import { motion } from "framer-motion";
 import FlameIndicator from "@/components/FlameIndicator";
 import ShareMenu from "@/components/ShareMenu";
 import PriceAlertButton from "@/components/PriceAlertButton";
+import TelegramJoin from "@/components/TelegramJoin";
 import DealCard from "@/components/DealCard";
 import { trackOutboundClick, buildAwinUrl } from "@/lib/track-click";
 import { trackEvent } from "@/lib/track-event";
@@ -221,6 +222,8 @@ const DealPage = () => {
               {t.seeOfferAt} {deal.merchant}
               <ExternalLink className="w-4 h-4" strokeWidth={1.5} />
             </a>
+
+            <TelegramJoin variant="deal" />
 
             {/* Actions */}
             <div className="flex items-center gap-4 pt-6 border-t border-foreground/8">

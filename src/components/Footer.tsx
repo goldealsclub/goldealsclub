@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { categoryList } from "@/lib/data";
+import TelegramJoin from "@/components/TelegramJoin";
 
 const Footer = () => {
   const { t } = useI18n();
@@ -48,21 +49,8 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Newsletter */}
-          <div>
-            <h4 className="font-display text-[11px] uppercase tracking-[0.2em] text-background/40 mb-4">{t.newsletter}</h4>
-            <p className="text-xs font-body text-background/50 mb-4">{t.newsletterSub}</p>
-            <div className="flex">
-              <input
-                type="email"
-                placeholder={t.emailPlaceholder}
-                className="flex-1 bg-transparent border border-background/20 px-3 py-2 text-xs font-body text-background placeholder:text-background/30 focus:outline-none focus:border-background/40"
-              />
-              <button className="bg-background text-foreground px-4 py-2 text-[10px] font-display uppercase tracking-widest hover:bg-background/90 transition-colors">
-                {t.subscribe}
-              </button>
-            </div>
-          </div>
+          {/* Canal Telegram (remplace l'ancien champ newsletter, qui n'envoyait rien) */}
+          <TelegramJoin variant="footer" />
         </div>
 
         <div className="border-t border-background/10 mt-12 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
