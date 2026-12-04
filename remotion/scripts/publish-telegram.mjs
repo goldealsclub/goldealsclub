@@ -31,7 +31,11 @@ if (!video || !fs.existsSync(video)) {
 const captionPath = video.replace(/\.mp4$/, ".txt");
 const caption = (fs.existsSync(captionPath)
   ? fs.readFileSync(captionPath, "utf8")
-  : "🔥 La sélection du jour Goldeals Club 👉 https://www.goldealsclub.com").trim();
+  : "🔥 La sélection du jour Goldeals Club 👉 https://www.goldealsclub.com")
+  // Sur Telegram les liens sont cliquables : la ligne d'explication pour Instagram n'a pas lieu d'être.
+  .replace(/^.*Sur Instagram les liens ne sont pas cliquables.*\n?/m, "")
+  .replace(/\n{3,}/g, "\n\n")
+  .trim();
 
 const call = async (method, body) => {
   const r = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, { method: "POST", body });
