@@ -44,8 +44,10 @@ jobs:
           if [ "${{ github.event_name }}" != "workflow_run" ]; then echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           TODAY=$(TZ=Europe/Paris date +%F)
           N=0
+          # Ne comptent que les runs qui ont vraiment fabriqué des vidéos (plus de 10 min) :
+          # un run arrêté tout de suite (catalogue relancé, garde) ne bloque pas la journée.
           for T in $(gh api "repos/${{ github.repository }}/actions/workflows/daily-tiktok-video.yml/runs?event=workflow_run&per_page=10" \
-              -q '.workflow_runs[] | select(.id != ${{ github.run_id }} and .conclusion != "cancelled") | .created_at' 2>/dev/null); do
+              -q '.workflow_runs[] | select(.id != ${{ github.run_id }} and .conclusion != "cancelled" and .status == "completed") | select(((.updated_at | fromdateiso8601) - (.run_started_at | fromdateiso8601)) > 600) | .created_at' 2>/dev/null); do
             [ "$(TZ=Europe/Paris date -d "$T" +%F)" = "$TODAY" ] && N=$((N+1))
           done
           if [ "${N:-0}" -gt 0 ]; then
@@ -142,12 +144,22 @@ jobs:
           echo "Thème ${{ matrix.theme }} → style $STYLE"
 
       - name: Pas de vidéos après une reconstruction manuelle du catalogue
-        # Seul le catalogue programmé de la nuit déclenche les 4 vidéos du jour :
-        # relancer le catalogue à la main (ex. nouveau partenaire) ne republie pas.
+        # Relancer le catalogue à la main (ex. nouveau partenaire) ne republie pas les vidéos
+        # quand le catalogue programmé du jour est déjà passé. Si GitHub a sauté tous les
+        # lancements programmés (05/12/2026), la relance manuelle fabrique les vidéos du jour.
         if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.event != 'schedule' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          echo "skip=true" >> $GITHUB_ENV
-          echo "::notice::Catalogue relancé à la main : vidéos du jour non republiées."
+          DAY=$(date -u +%F)
+          N=$(gh api "repos/${{ github.repository }}/actions/workflows/catalogue-quotidien.yml/runs?event=schedule&status=success&per_page=10" \
+            -q "[.workflow_runs[] | select(.created_at | startswith(\"$DAY\")) | select(((.updated_at | fromdateiso8601) - (.run_started_at | fromdateiso8601)) > 300)] | length" 2>/dev/null || echo 1)
+          if [ "${N:-1}" -gt 0 ]; then
+            echo "skip=true" >> $GITHUB_ENV
+            echo "::notice::Catalogue relancé à la main : vidéos du jour non republiées."
+          else
+            echo "::notice::Aucun catalogue programmé aujourd'hui : la relance manuelle fabrique les vidéos du jour."
+          fi
 
       - name: Skip non-selected theme
         if: ${{ github.event.inputs.theme != '' && github.event.inputs.theme != matrix.theme }}
