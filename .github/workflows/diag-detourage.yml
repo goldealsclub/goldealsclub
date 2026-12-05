@@ -44,6 +44,7 @@ jobs:
           ARGS=(); [ "$N" != "0" ] && ARGS=("--echantillon=$N")
           node scripts/diag-detourage.mjs /tmp/diag "${LISTE[@]}" "${ARGS[@]}"
       - name: Vidéos publiées
+        continue-on-error: true
         if: ${{ github.event.inputs.runs_videos != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -53,7 +54,7 @@ jobs:
             gh run download $RUN -R ${{ github.repository }} -D /tmp/v/$RUN || continue
             find /tmp/v/$RUN -name "*.mp4" | while read F; do
               T=$(basename "$(dirname "$F")")
-              ffmpeg -loglevel error -i "$F" -vf "fps=1/2.5,scale=360:-1" "/tmp/diag/videos/$RUN-$T-%02d.jpg"
+              ffmpeg -nostdin -loglevel error -i "$F" -vf "fps=1/2.5,scale=360:-1" "/tmp/diag/videos/$RUN-$T-%02d.jpg"
             done
           done
       - name: Publier les résultats

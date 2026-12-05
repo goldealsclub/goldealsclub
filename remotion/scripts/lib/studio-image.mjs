@@ -31,7 +31,7 @@ export function aiCutout(raw) {
     return { buf, metriques: null };
   } catch (e) {
     stderr = String(e.stderr || "");
-    const motif = (stderr.split("\n").find((l) => l && !l.startsWith("METRIQUES")) || e.message || "").trim();
+    const motif = (stderr.split("\n").find((l) => l && !l.startsWith("METRIQUES") && !/onnxruntime|\[W:|\[I:/.test(l)) || e.message || "").trim();
     const err = new Error(motif.slice(0, 200));
     err.metriques = (stderr.match(/METRIQUES (\{.*\})/) || [])[1];
     throw err;

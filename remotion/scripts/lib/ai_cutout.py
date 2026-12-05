@@ -30,6 +30,7 @@ import json
 import sys
 
 import numpy as np
+import onnxruntime as ort
 from PIL import Image
 from rembg import new_session, remove
 from scipy import ndimage
@@ -39,7 +40,9 @@ SEUIL_PRODUIT = 60          # écart au blanc (0-255) au-delà duquel un pixel e
 MAX_PRODUIT_MANQUANT = 0.02  # part maximale de pixels produit hors détourage
 MAX_BLOC_MANQUANT = 0.006    # plus gros morceau de produit manquant (part de la surface produit)
 MAX_FRAGMENT = 0.01          # fragment détaché conservé au-delà duquel on refuse (part du produit)
-MAX_DENTELURE = 2.6          # périmètre / périmètre d'un disque de même surface, par objet
+MAX_DENTELURE = 2.6
+
+ort.set_default_logger_severity(3)  # pas d'avertissements matériels dans les journaux          # périmètre / périmètre d'un disque de même surface, par objet
 
 
 def mesurer(rgb: np.ndarray, alpha: np.ndarray) -> dict:

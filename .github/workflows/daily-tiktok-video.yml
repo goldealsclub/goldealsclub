@@ -361,6 +361,7 @@ jobs:
             /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.mp4
             /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.txt
             /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.json
+            /mnt/documents/detourages-${{ env.STYLE }}/*.png
             /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.png
             /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.jpg
             /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.verified

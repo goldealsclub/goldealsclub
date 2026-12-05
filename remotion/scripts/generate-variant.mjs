@@ -178,7 +178,7 @@ async function imageToDataUri(url) {
     }
     try {
       const studio = await fetchStudioImage(c);
-      return { dataUri: studio.dataUri, dims: studio.dims, source: "studio" };
+      return { dataUri: studio.dataUri, dims: studio.dims, source: "studio", methode: studio.methode, buf: studio.buf };
     } catch (e) {
       reasons.push(`détourage: ${e.message}`);
     }
@@ -224,7 +224,14 @@ for (const d of rawDeals) {
     continue;
   }
   seenTitles.add(key);
+  // Trace des détourages utilisés (joints à l'archive de la vidéo, pour contrôle).
+  try {
+    const dir = `/mnt/documents/detourages-${STYLE_ID}`;
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, `${String(deals.length + 1).padStart(2, "0")}-${result.methode}.png`), result.buf);
+  } catch { /* trace facultative */ }
   manifest.push({
+    detourage: result.methode,
     id: d.id, title: d.title, brand: d.brand, merchant: d.merchant,
     salePrice: d.sale_price, originalPrice: d.original_price, discountPercent: d.discount_percent,
     productUrl: d.product_url, affiliateUrl: d.affiliate_url,
