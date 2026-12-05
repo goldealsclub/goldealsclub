@@ -21,8 +21,8 @@ async function graph(method, chemin, params = {}) {
   if (!r.ok || j.error) throw new Error(j.error?.message || `HTTP ${r.status}`);
   return j;
 }
-async function zernio(method, chemin) {
-  const r = await fetch(`https://zernio.com/api/v1${chemin}`, { method, headers: { Authorization: `Bearer ${ZERNIO_API_KEY}` } });
+async function zernio(method, chemin, corps) {
+  const r = await fetch(`https://zernio.com/api/v1${chemin}`, { method, headers: { Authorization: `Bearer ${ZERNIO_API_KEY}`, ...(corps ? { "Content-Type": "application/json" } : {}) }, ...(corps ? { body: JSON.stringify(corps) } : {}) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || j.message || `HTTP ${r.status}`);
   return j;
@@ -59,7 +59,7 @@ if (sup) {
     try {
       if (res === "fb" || res === "ig") await graph("DELETE", id);
       else if (res === "zernio") note(`Zernio ${id} : ${JSON.stringify(await zernio("DELETE", `/posts/${id}`)).slice(0, 300)}`);
-      else if (res === "depublier") note(`Zernio ${id} dépublié : ${JSON.stringify(await zernio("POST", `/posts/${id}/unpublish`)).slice(0, 300)}`);
+      else if (res === "depublier") note(`Zernio ${id} dépublié : ${JSON.stringify(await zernio("POST", `/posts/${id}/unpublish`, { platform: "youtube" })).slice(0, 300)}`);
       else if (res === "tg") {
         const r = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/deleteMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, message_id: Number(id) }) });
         const j = await r.json(); if (!j.ok) throw new Error(j.description || "refus Telegram");
