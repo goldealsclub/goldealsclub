@@ -46,18 +46,14 @@ export function classicCutout(raw) {
 }
 
 /**
- * Photo détourée prête pour la vidéo. Le détourage IA est essayé d'abord ; s'il est
- * refusé (produit incomplet, fragment, contour, halo…), la méthode classique prend
- * le relais ; si elle échoue aussi, l'image est refusée (la vidéo prend un autre article).
+ * Photo détourée prête pour la vidéo : détourage IA doublement vérifié
+ * (voir ai_cutout.py). Si l'image est refusée, elle est écartée et la vidéo prend
+ * l'article suivant. Il n'y a volontairement plus de méthode de secours sans
+ * vérification (incident du 05/12/2026) : sans IA disponible, aucune image n'est
+ * acceptée et la vidéo n'est pas publiée.
  */
-export async function fetchStudioImage(rawUrl, { log = console.warn } = {}) {
+export async function fetchStudioImage(rawUrl) {
+  if (!AI_CUTOUT) throw new Error("détourage IA indisponible (rembg/scipy absents) : image non vérifiable");
   const raw = await fetchStudioRaw(rawUrl);
-  if (AI_CUTOUT) {
-    try {
-      return { buf: aiCutout(raw).buf, methode: "ia" };
-    } catch (e) {
-      log(`   ⚠️ détourage IA refusé (${e.message}) → méthode classique`);
-    }
-  }
-  return { buf: classicCutout(raw), methode: "classique" };
+  return { buf: aiCutout(raw).buf, methode: "ia" };
 }

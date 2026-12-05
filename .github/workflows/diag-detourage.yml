@@ -52,6 +52,10 @@ jobs:
           for RUN in ${{ github.event.inputs.runs_videos }}; do
             mkdir -p /tmp/v/$RUN /tmp/diag/videos
             gh run download $RUN -R ${{ github.repository }} -D /tmp/v/$RUN || continue
+            find /tmp/v/$RUN -path "*detourages*" -name "*.png" | while read F; do
+              T=$(basename "$(dirname "$(dirname "$F")")")
+              cp "$F" "/tmp/diag/videos/$RUN-$T-detourage-$(basename "$F")"
+            done
             find /tmp/v/$RUN -name "*.mp4" | while read F; do
               T=$(basename "$(dirname "$F")")
               ffmpeg -nostdin -loglevel error -i "$F" -vf "fps=1/2.5,scale=360:-1" "/tmp/diag/videos/$RUN-$T-%02d.jpg"

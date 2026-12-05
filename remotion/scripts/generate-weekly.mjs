@@ -27,7 +27,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { execFileSync, execSync } from "child_process";
 import { imageSize } from "image-size";
-import { assertCleanCutout, padStudioMargin, removeConnectedStudioBackground } from "./lib/studio-cutout.mjs";
+import { fetchStudioImage as preparerPhoto } from "./lib/studio-image.mjs";
 import { loadDeals } from "./lib/load-deals.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -202,16 +202,8 @@ async function fetchImage(url) {
 // Normalise puis retire uniquement le fond clair connecté aux bords.
 // chasse les halos JPG des merchant feeds et produit un canal alpha réel.
 async function fetchStudioImage(rawUrl) {
-  const stripped = rawUrl.replace(/^https?:\/\//, "");
-  const wsrv = `https://wsrv.nl/?url=${encodeURIComponent(stripped)}` +
-    `&w=1500&h=1500&fit=contain&cbg=ffffff&bg=ffffff` +
-    `&trim=30&pad=60&sharp=1&output=png&q=94`;
-  const r = await fetch(wsrv, {
-    headers: { "User-Agent": UA, Accept: "image/*,*/*", Referer: "https://wsrv.nl/" },
-  });
-  if (!r.ok) throw new Error(`wsrv HTTP ${r.status}`);
-  const buf = removeConnectedStudioBackground(padStudioMargin(Buffer.from(await r.arrayBuffer())));
-  assertCleanCutout(buf);
+  // Même détourage doublement vérifié que la vidéo quotidienne (lib/studio-image.mjs).
+  const { buf } = await preparerPhoto(rawUrl);
   let dims;
   try { dims = imageSize(buf); } catch { throw new Error("wsrv undecodable"); }
   return { dataUri: `data:image/png;base64,${buf.toString("base64")}`, dims };

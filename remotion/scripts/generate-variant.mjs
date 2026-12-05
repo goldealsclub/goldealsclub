@@ -20,7 +20,11 @@ import { rankTrendingDeals, loadRecentKeys, saveHistory, themeForStyle, THEMES, 
 import { imageSize } from "image-size";
 import { AI_CUTOUT, fetchStudioImage as preparerPhoto } from "./lib/studio-image.mjs";
 
-console.log(AI_CUTOUT ? "✂️  Détourage IA (u2net + contrôle d'intégrité) actif" : "✂️  rembg absent : détourage classique");
+if (!AI_CUTOUT) {
+  console.error("❌ Détourage IA indisponible (rembg/scipy) : aucune photo ne peut être vérifiée, vidéo non générée.");
+  process.exit(1);
+}
+console.log("✂️  Détourage IA (IS-Net, vérifié par u2net et par le contour) actif");
 import { loadDeals } from "./lib/load-deals.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

@@ -203,21 +203,25 @@ jobs:
         working-directory: remotion
         run: bun install --frozen-lockfile
 
-      # Détourage IA des photos produits (u2net) : enlève sol, reflet et cadre du studio.
-      - name: Cache AI cutout model
+      # Détourage IA des photos produits : IS-Net, vérifié par u2net et par le contour
+      # (incident du 05/12/2026). Sans IA, aucune vidéo n'est fabriquée.
+      - name: Cache AI cutout models
         if: ${{ env.skip != 'true' }}
         uses: actions/cache@v4
         with:
-          path: ~/.rembg
-          key: rembg-u2net-v1
+          path: ~/.u2net
+          key: rembg-isnet-u2net-v2
 
       - name: Install AI cutout (rembg)
         if: ${{ env.skip != 'true' }}
         run: |
-          pip install --quiet "rembg[cpu]==2.0.85" \
-            || pip install --quiet --break-system-packages "rembg[cpu]==2.0.85" \
-            || echo "::warning::rembg indisponible, détourage classique"
-          python3 -c "from rembg import new_session; new_session('u2net')" || true
+          pip install --quiet "rembg[cpu]==2.0.85" scipy \
+            || pip install --quiet --break-system-packages "rembg[cpu]==2.0.85" scipy
+          python3 -c "from rembg import new_session; new_session('isnet-general-use'); new_session('u2net')"
+
+      - name: Contrôle du détourage (cas de référence)
+        if: ${{ env.skip != 'true' }}
+        run: python3 remotion/scripts/lib/test_ai_cutout.py
 
       - name: Prepare Remotion compositor
         if: ${{ env.skip != 'true' }}
