@@ -46,7 +46,8 @@ for (const c of cibles) {
     try { classicCutout(raw); r.classique = "acceptée"; } catch (e) { r.classique = `refusée : ${e.message}`; }
     // Mesures (y compris pour une image acceptée) : relancées pour les récupérer.
     const { spawnSync } = await import("child_process");
-    const p = spawnSync("python3", [new URL("./lib/ai_cutout.py", import.meta.url).pathname], { input: raw, maxBuffer: 64 * 1024 * 1024 });
+    const p = spawnSync("python3", [new URL("./lib/ai_cutout.py", import.meta.url).pathname], { input: raw, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, CUTOUT_DEBUG: path.join(dossier, `${c.id}-3-controle.jpg`) } });
+    try { fs.writeFileSync(path.join(dossier, `${c.id}-5-classique.png`), classicCutout(raw)); execFileSync("python3", ["-c", python, path.join(dossier, `${c.id}-5-classique.png`), path.join(dossier, `${c.id}-6-rendu-classique.jpg`)]); } catch { /* refusée */ }
     const m = String(p.stderr).match(/METRIQUES (\{.*\})/);
     r.mesures = m ? JSON.parse(m[1]) : null;
   } catch (e) { r.erreur = e.message; }

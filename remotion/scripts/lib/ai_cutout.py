@@ -115,6 +115,18 @@ def main() -> None:
     a = nettoyer(a)
     m = mesurer(np.array(rgb_img), a)
     sys.stderr.write("METRIQUES " + json.dumps(m) + "\n")
+    import os
+    if os.environ.get("CUTOUT_DEBUG"):
+        # Image de contrôle : détourage sur fond crème, produit manquant en rouge.
+        rgb = np.array(rgb_img).astype(np.float32)
+        al = (a.astype(np.float32) / 255)[..., None]
+        fond = np.array([238, 234, 226], np.float32)
+        vue = rgb * al + fond * (1 - al)
+        ecart = 255 - np.array(rgb_img).min(axis=2).astype(np.int16)
+        produit = ndimage.binary_opening(ecart > SEUIL_PRODUIT, structure=np.ones((3, 3)))
+        manq = produit & ~ndimage.binary_dilation(a >= 128, iterations=3)
+        vue[manq] = [230, 30, 30]
+        Image.fromarray(vue.astype(np.uint8)).save(os.environ["CUTOUT_DEBUG"])
     if not m.get("produit") or not (a > 0).any():
         sys.stderr.write("aucun produit détecté\n")
         sys.exit(2)
