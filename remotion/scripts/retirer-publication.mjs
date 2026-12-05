@@ -1,0 +1,62 @@
+#!/usr/bin/env node
+/**
+ * Lister ou retirer des publications vidéo (incident qualité).
+ *   node scripts/retirer-publication.mjs --lister=AAAA-MM-JJ
+ *   node scripts/retirer-publication.mjs --supprimer=fb:ID,ig:ID,zernio:ID
+ * Variables : FB_PAGE_ID, FB_PAGE_TOKEN, IG_USER_ID, ZERNIO_API_KEY.
+ * La suppression est définitive : elle n'est lancée qu'à la demande explicite du propriétaire.
+ */
+const GRAPH = "https://graph.facebook.com/v23.0";
+const { FB_PAGE_ID, FB_PAGE_TOKEN, IG_USER_ID, ZERNIO_API_KEY } = process.env;
+const arg = (k) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || "").split("=").slice(1).join("=");
+const note = (m) => console.log(`::notice::${m.replace(/\n/g, " ").slice(0, 900)}`);
+
+async function graph(method, chemin, params = {}) {
+  const u = new URL(`${GRAPH}/${chemin}`);
+  u.searchParams.set("access_token", FB_PAGE_TOKEN);
+  for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+  const r = await fetch(u, { method });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error(j.error?.message || `HTTP ${r.status}`);
+  return j;
+}
+async function zernio(method, chemin) {
+  const r = await fetch(`https://zernio.com/api/v1${chemin}`, { method, headers: { Authorization: `Bearer ${ZERNIO_API_KEY}` } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || j.message || `HTTP ${r.status}`);
+  return j;
+}
+
+const jour = arg("lister");
+if (jour) {
+  const depuis = Math.floor(Date.parse(`${jour}T00:00:00+01:00`) / 1000);
+  try {
+    const v = await graph("GET", `${FB_PAGE_ID}/videos`, { fields: "id,created_time,description,permalink_url", since: String(depuis), limit: "50" });
+    for (const x of v.data || []) note(`FB ${x.id} ${x.created_time} ${(x.description || "").slice(0, 70)} https://facebook.com${x.permalink_url || ""}`);
+  } catch (e) { note(`FB liste impossible : ${e.message}`); }
+  try {
+    const m = await graph("GET", `${IG_USER_ID}/media`, { fields: "id,timestamp,caption,permalink,media_type", limit: "20" });
+    for (const x of (m.data || []).filter((x) => Date.parse(x.timestamp) / 1000 >= depuis)) note(`IG ${x.id} ${x.timestamp} ${(x.caption || "").slice(0, 70)} ${x.permalink}`);
+  } catch (e) { note(`IG liste impossible : ${e.message}`); }
+  if (ZERNIO_API_KEY) {
+    try {
+      const p = await zernio("GET", "/posts?limit=30");
+      const posts = p.posts || p.data || p;
+      for (const x of (Array.isArray(posts) ? posts : []).filter((x) => Date.parse(x.createdAt || x.publishedAt || 0) / 1000 >= depuis))
+        note(`ZERNIO ${x._id} ${x.createdAt} ${(x.platforms || []).map((y) => `${y.platform}:${y.status}${y.platformPostUrl ? " " + y.platformPostUrl : ""}`).join(" ")} ${(x.content || "").slice(0, 50)}`);
+    } catch (e) { note(`Zernio liste impossible : ${e.message}`); }
+  }
+}
+
+const sup = arg("supprimer");
+if (sup) {
+  for (const item of sup.split(",").map((s) => s.trim()).filter(Boolean)) {
+    const [res, id] = item.split(":");
+    try {
+      if (res === "fb" || res === "ig") await graph("DELETE", id);
+      else if (res === "zernio") await zernio("DELETE", `/posts/${id}`);
+      else throw new Error("réseau inconnu");
+      note(`Supprimé : ${item}`);
+    } catch (e) { note(`Échec suppression ${item} : ${e.message}`); }
+  }
+}

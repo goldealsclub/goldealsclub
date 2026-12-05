@@ -1,0 +1,28 @@
+name: Retirer une publication
+# Incident qualité : lister les vidéos publiées un jour donné, ou en supprimer.
+on:
+  workflow_dispatch:
+    inputs:
+      lister:
+        description: "Jour à lister (AAAA-MM-JJ), vide = rien"
+        required: false
+        default: ""
+      supprimer:
+        description: "À supprimer (définitif) : fb:ID,ig:ID,zernio:ID"
+        required: false
+        default: ""
+jobs:
+  retirer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publications
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          LISTER: ${{ github.event.inputs.lister }}
+          SUPPRIMER: ${{ github.event.inputs.supprimer }}
+        run: node remotion/scripts/retirer-publication.mjs "--lister=$LISTER" "--supprimer=$SUPPRIMER"
