@@ -1,0 +1,62 @@
+name: Diag détourage
+# Reproduit le détourage d'images produits et extrait des images des vidéos publiées.
+# Résultats poussés dans la branche « diag-detourage » (réécrite à chaque fois).
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "URLs d'images (séparées par des espaces)"
+        required: false
+        default: ""
+      echantillon:
+        description: "Nombre d'offres du catalogue à tester"
+        required: false
+        default: "0"
+      runs_videos:
+        description: "Identifiants de passages « Daily TikTok video » dont extraire les vidéos (séparés par des espaces)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+  actions: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Outils
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install --quiet "rembg[cpu]==2.0.85" scipy
+          python3 -c "from rembg import new_session; new_session('u2net')"
+          cd remotion && bun install --frozen-lockfile
+      - name: Détourage
+        working-directory: remotion
+        run: |
+          N="${{ github.event.inputs.echantillon }}"
+          ARGS=""; [ "$N" != "0" ] && ARGS="--echantillon=$N"
+          node scripts/diag-detourage.mjs /tmp/diag ${{ github.event.inputs.urls }} $ARGS
+      - name: Vidéos publiées
+        if: ${{ github.event.inputs.runs_videos != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for RUN in ${{ github.event.inputs.runs_videos }}; do
+            mkdir -p /tmp/v/$RUN /tmp/diag/videos
+            gh run download $RUN -R ${{ github.repository }} -D /tmp/v/$RUN || continue
+            find /tmp/v/$RUN -name "*.mp4" | while read F; do
+              T=$(basename "$(dirname "$F")")
+              ffmpeg -loglevel error -i "$F" -vf "fps=1/2.5,scale=360:-1" "/tmp/diag/videos/$RUN-$T-%02d.jpg"
+            done
+          done
+      - name: Publier les résultats
+        run: |
+          cd /tmp/diag
+          git init -q && git checkout -q --orphan diag-detourage
+          git config user.name "goldeals-bot" && git config user.email "bot@goldealsclub.com"
+          git add -A && git commit -qm "Diag détourage"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:diag-detourage

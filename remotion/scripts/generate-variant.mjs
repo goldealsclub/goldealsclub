@@ -18,14 +18,9 @@ import { mixAudio } from "./lib/audio-mix.mjs";
 import { checkLiveOffer } from "./lib/live-offer.mjs";
 import { rankTrendingDeals, loadRecentKeys, saveHistory, themeForStyle, THEMES, displayCategory } from "./lib/select-deals.mjs";
 import { imageSize } from "image-size";
-import { assertCleanCutout, CUTOUT_LIMITS, padStudioMargin, removeConnectedStudioBackground } from "./lib/studio-cutout.mjs";
+import { AI_CUTOUT, fetchStudioImage as preparerPhoto } from "./lib/studio-image.mjs";
 
-// Détourage IA disponible ? (python3 + rembg installés par le workflow)
-const AI_CUTOUT_SCRIPT = new URL("./lib/ai_cutout.py", import.meta.url).pathname;
-const AI_CUTOUT = (() => {
-  try { execFileSync("python3", ["-c", "import rembg"], { stdio: "ignore" }); return true; } catch { return false; }
-})();
-console.log(AI_CUTOUT ? "✂️  Détourage IA (u2net) actif" : "✂️  rembg absent : détourage classique");
+console.log(AI_CUTOUT ? "✂️  Détourage IA (u2net + contrôle d'intégrité) actif" : "✂️  rembg absent : détourage classique");
 import { loadDeals } from "./lib/load-deals.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -156,45 +151,12 @@ async function fetchImage(url) {
   return { dataUri: `data:${ct};base64,${buf.toString("base64")}`, dims };
 }
 
-// Normalise puis retire uniquement le fond clair connecté aux bords.
-//   - trim=30           → tolérance plus permissive : coupe les bords presque-blancs
-//                         (chasse les halos JPG des merchant feeds)
-//   - fit=contain + pad → on contient puis on rajoute 60px de blanc strict tout autour
-//                         pour que le crop ne mange jamais le produit
-//   - cbg/bg=ffffff     → fond blanc pur indispensable au mixBlendMode:multiply
-//   - sharp=1           → re-sharpen léger après resize, packshot net en 1080p
-//   - output=jpg/q=94   → JPEG quasi sans perte
-//
-// Résultat : packshot centré avec un canal alpha réel, sans rectangle blanc.
+// Fond blanc normalisé (wsrv.nl) puis détourage : voir lib/studio-image.mjs.
 async function fetchStudioImage(rawUrl) {
-  const stripped = rawUrl.replace(/^https?:\/\//, "");
-  const wsrv = `https://wsrv.nl/?url=${encodeURIComponent(stripped)}` +
-    `&w=1500&h=1500&fit=contain&cbg=ffffff&bg=ffffff` +
-    `&trim=30&pad=60&sharp=1&output=png&q=94`;
-  const r = await fetch(wsrv, {
-    headers: { "User-Agent": UA, Accept: "image/*,*/*", Referer: "https://wsrv.nl/" },
-  });
-  if (!r.ok) throw new Error(`wsrv HTTP ${r.status}`);
-  const raw = Buffer.from(await r.arrayBuffer());
-  let buf;
-  if (AI_CUTOUT) {
-    // Détourage IA (u2net) : retire aussi sol, reflet et ombre du studio, sans cadre.
-    try {
-      buf = execFileSync("python3", [AI_CUTOUT_SCRIPT], { input: raw, maxBuffer: 64 * 1024 * 1024, stdio: ["pipe", "pipe", "pipe"] });
-      // Bords anti-crénelés du modèle : un peu plus de semi-transparence tolérée.
-      assertCleanCutout(buf, { ...CUTOUT_LIMITS, maxSemiTransparentRatio: 0.06 });
-    } catch (e) {
-      console.warn(`   ⚠️ détourage IA refusé (${String(e.stderr || e.message).trim().slice(0, 120)}) → méthode classique`);
-      buf = undefined;
-    }
-  }
-  if (!buf) {
-    buf = removeConnectedStudioBackground(padStudioMargin(raw));
-    assertCleanCutout(buf);
-  }
+  const { buf, methode } = await preparerPhoto(rawUrl);
   let dims;
   try { dims = imageSize(buf); } catch { throw new Error("wsrv undecodable"); }
-  return { dataUri: `data:image/png;base64,${buf.toString("base64")}`, dims };
+  return { dataUri: `data:image/png;base64,${buf.toString("base64")}`, dims, methode, buf };
 }
 
 async function imageToDataUri(url) {
