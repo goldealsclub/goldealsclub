@@ -1,0 +1,79 @@
+{
+  "logo": "(png)",
+  "siteFrames": "(150 images)",
+  "deals": [
+    {
+      "brand": "Nike",
+      "title": "Air Superfly",
+      "price": 25,
+      "was": 99.99,
+      "pct": 75,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Aasset.snipes.com%2Fimage%2Fupload%2Ff_jpg%2F02549113_1&feedId=112989&k=9b576f9e09b90a76813a140e10c574b65ec942bf",
+      "merchant": "Snipes EU"
+    },
+    {
+      "brand": "Jordan",
+      "title": "Flight Chicago Realtree Jacket",
+      "price": 80,
+      "was": 179.99,
+      "pct": 56,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Aasset.snipes.com%2Fimage%2Fupload%2Ff_jpg%2F02525717_1&feedId=112989&k=9f4597c54acddc4572600f055c6e071c623452cd",
+      "merchant": "Snipes EU"
+    },
+    {
+      "brand": "adidas",
+      "title": "Germany DFB Bucket Hat",
+      "price": 10,
+      "was": 24.99,
+      "pct": 60,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Aasset.snipes.com%2Fimage%2Fupload%2Ff_jpg%2F02562441_1&feedId=112989&k=52e0f0c6d54b4c7e9769de89fc17f3470cf46e11",
+      "merchant": "Snipes EU"
+    },
+    {
+      "brand": "Nike",
+      "title": "Nike Rift (GS)",
+      "price": 30,
+      "was": 79.99,
+      "pct": 62,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Aasset.snipes.com%2Fimage%2Fupload%2Ff_jpg%2F02582698_1&feedId=112989&k=a8640c37ac2ff6e5941ce93d02db907aa691b873",
+      "merchant": "Snipes EU"
+    }
+  ],
+  "merchants": 8,
+  "offers": 9700,
+  "shops": [
+    "Snipes",
+    "Kappa",
+    "Sneakin",
+    "Sport Outlet"
+  ],
+  "offersLabel": "9 700+",
+  "dateLabel": "5 décembre 2026",
+  "scenes": [
+    {
+      "id": "s1",
+      "start": 0,
+      "end": 3.2
+    },
+    {
+      "id": "s2",
+      "start": 3.2,
+      "end": 11.395
+    },
+    {
+      "id": "s3",
+      "start": 11.395,
+      "end": 21.003
+    },
+    {
+      "id": "s4",
+      "start": 21.003,
+      "end": 27.603
+    },
+    {
+      "id": "s5",
+      "start": 27.603,
+      "end": 32.947
+    }
+  ]
+}
