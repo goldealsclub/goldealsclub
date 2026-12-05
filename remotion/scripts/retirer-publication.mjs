@@ -7,7 +7,8 @@
  * La suppression est définitive : elle n'est lancée qu'à la demande explicite du propriétaire.
  */
 const GRAPH = "https://graph.facebook.com/v23.0";
-const { FB_PAGE_ID, FB_PAGE_TOKEN, IG_USER_ID, ZERNIO_API_KEY } = process.env;
+const { FB_PAGE_ID, FB_PAGE_TOKEN, ZERNIO_API_KEY } = process.env;
+let IG_USER_ID = process.env.IG_USER_ID;
 const arg = (k) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || "").split("=").slice(1).join("=");
 const note = (m) => console.log(`::notice::${m.replace(/\n/g, " ").slice(0, 900)}`);
 
@@ -35,14 +36,16 @@ if (jour) {
     for (const x of v.data || []) note(`FB ${x.id} ${x.created_time} ${(x.description || "").slice(0, 70)} https://facebook.com${x.permalink_url || ""}`);
   } catch (e) { note(`FB liste impossible : ${e.message}`); }
   try {
+    if (!IG_USER_ID) IG_USER_ID = (await graph("GET", FB_PAGE_ID, { fields: "instagram_business_account" })).instagram_business_account?.id;
     const m = await graph("GET", `${IG_USER_ID}/media`, { fields: "id,timestamp,caption,permalink,media_type", limit: "20" });
     for (const x of (m.data || []).filter((x) => Date.parse(x.timestamp) / 1000 >= depuis)) note(`IG ${x.id} ${x.timestamp} ${(x.caption || "").slice(0, 70)} ${x.permalink}`);
   } catch (e) { note(`IG liste impossible : ${e.message}`); }
   if (ZERNIO_API_KEY) {
     try {
-      const p = await zernio("GET", "/posts?limit=30");
-      const posts = p.posts || p.data || p;
-      for (const x of (Array.isArray(posts) ? posts : []).filter((x) => Date.parse(x.createdAt || x.publishedAt || 0) / 1000 >= depuis))
+      const p = await zernio("GET", "/posts?limit=40");
+      const posts = p.posts || p.data || p.items || p;
+      note(`Zernio : réponse ${Array.isArray(posts) ? posts.length + " publications" : "clés " + Object.keys(p).join(",")}`);
+      for (const x of (Array.isArray(posts) ? posts : []).filter((x) => Date.parse(x.createdAt || x.publishedAt || x.scheduledFor || 0) / 1000 >= depuis))
         note(`ZERNIO ${x._id} ${x.createdAt} ${(x.platforms || []).map((y) => `${y.platform}:${y.status}${y.platformPostUrl ? " " + y.platformPostUrl : ""}`).join(" ")} ${(x.content || "").slice(0, 50)}`);
     } catch (e) { note(`Zernio liste impossible : ${e.message}`); }
   }
