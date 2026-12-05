@@ -2,12 +2,12 @@
 /**
  * Lister ou retirer des publications vidéo (incident qualité).
  *   node scripts/retirer-publication.mjs --lister=AAAA-MM-JJ
- *   node scripts/retirer-publication.mjs --supprimer=fb:ID,ig:ID,zernio:ID
+ *   node scripts/retirer-publication.mjs --supprimer=fb:ID,ig:ID,zernio:ID,tg:NUMERO
  * Variables : FB_PAGE_ID, FB_PAGE_TOKEN, IG_USER_ID, ZERNIO_API_KEY.
  * La suppression est définitive : elle n'est lancée qu'à la demande explicite du propriétaire.
  */
 const GRAPH = "https://graph.facebook.com/v23.0";
-const { FB_PAGE_ID, FB_PAGE_TOKEN, ZERNIO_API_KEY } = process.env;
+const { FB_PAGE_ID, FB_PAGE_TOKEN, ZERNIO_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID } = process.env;
 let IG_USER_ID = process.env.IG_USER_ID;
 const arg = (k) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || "").split("=").slice(1).join("=");
 const note = (m) => console.log(`::notice::${m.replace(/\n/g, " ").slice(0, 900)}`);
@@ -37,8 +37,9 @@ if (jour) {
   } catch (e) { note(`FB liste impossible : ${e.message}`); }
   try {
     if (!IG_USER_ID) IG_USER_ID = (await graph("GET", FB_PAGE_ID, { fields: "instagram_business_account" })).instagram_business_account?.id;
-    const m = await graph("GET", `${IG_USER_ID}/media`, { fields: "id,timestamp,caption,permalink,media_type", limit: "20" });
-    for (const x of (m.data || []).filter((x) => Date.parse(x.timestamp) / 1000 >= depuis)) note(`IG ${x.id} ${x.timestamp} ${(x.caption || "").slice(0, 70)} ${x.permalink}`);
+    const m = await graph("GET", `${IG_USER_ID}/media`, { fields: "id,timestamp,caption,permalink,media_type,media_product_type", limit: "50" });
+    note(`IG : ${(m.data || []).length} publications lues, la plus récente ${m.data?.[0]?.timestamp}`);
+    for (const x of (m.data || []).filter((x) => Date.parse(x.timestamp) / 1000 >= depuis)) note(`IG ${x.id} ${x.timestamp} ${x.media_product_type} ${(x.caption || "").slice(0, 60)} ${x.permalink}`);
   } catch (e) { note(`IG liste impossible : ${e.message}`); }
   if (ZERNIO_API_KEY) {
     try {
@@ -57,7 +58,11 @@ if (sup) {
     const [res, id] = item.split(":");
     try {
       if (res === "fb" || res === "ig") await graph("DELETE", id);
-      else if (res === "zernio") await zernio("DELETE", `/posts/${id}`);
+      else if (res === "zernio") note(`Zernio ${id} : ${JSON.stringify(await zernio("DELETE", `/posts/${id}`)).slice(0, 300)}`);
+      else if (res === "tg") {
+        const r = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/deleteMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, message_id: Number(id) }) });
+        const j = await r.json(); if (!j.ok) throw new Error(j.description || "refus Telegram");
+      }
       else throw new Error("réseau inconnu");
       note(`Supprimé : ${item}`);
     } catch (e) { note(`Échec suppression ${item} : ${e.message}`); }
