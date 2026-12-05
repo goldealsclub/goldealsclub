@@ -36,10 +36,13 @@ jobs:
           cd remotion && bun install --frozen-lockfile
       - name: Détourage
         working-directory: remotion
+        env:
+          URLS: ${{ github.event.inputs.urls }}
+          N: ${{ github.event.inputs.echantillon }}
         run: |
-          N="${{ github.event.inputs.echantillon }}"
-          ARGS=""; [ "$N" != "0" ] && ARGS="--echantillon=$N"
-          node scripts/diag-detourage.mjs /tmp/diag ${{ github.event.inputs.urls }} $ARGS
+          read -ra LISTE <<< "$URLS"
+          ARGS=(); [ "$N" != "0" ] && ARGS=("--echantillon=$N")
+          node scripts/diag-detourage.mjs /tmp/diag "${LISTE[@]}" "${ARGS[@]}"
       - name: Vidéos publiées
         if: ${{ github.event.inputs.runs_videos != '' }}
         env:
