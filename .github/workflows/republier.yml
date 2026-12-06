@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       reseaux:
-        description: "Réseaux : youtube, telegram ou youtube,telegram"
+        description: "Réseaux à compléter : instagram, tiktok, youtube, telegram (liste séparée par des virgules)"
         required: true
         default: "youtube,telegram"
       themes:
@@ -58,6 +58,10 @@ jobs:
       - name: Publier
         env:
           ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ZERNIO_TIKTOK_ACCOUNT_ID: ${{ secrets.ZERNIO_TIKTOK_ACCOUNT_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
           ZERNIO_YOUTUBE_ACCOUNT_ID: ${{ secrets.ZERNIO_YOUTUBE_ACCOUNT_ID }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -70,6 +74,8 @@ jobs:
             STYLE=$(basename "$VIDEO" | sed -E 's/^goldeals-tiktok-[a-z]+-([a-z]+)-.*/\1/')
             if [ -n "$THEMES" ] && ! echo ",$THEMES," | tr -d ' ' | grep -q ",$THEME,"; then continue; fi
             echo "== $THEME ($STYLE) : $VIDEO"
+            case ",$RESEAUX," in *,instagram,*) node remotion/scripts/publish-social.mjs "$VIDEO" --style=$STYLE --only=instagram || true ;; esac
+            case ",$RESEAUX," in *,tiktok,*) node remotion/scripts/publish-tiktok.mjs "$VIDEO" --style=$STYLE || true ;; esac
             case ",$RESEAUX," in *,youtube,*) node remotion/scripts/publish-youtube.mjs "$VIDEO" --style=$STYLE || true ;; esac
             case ",$RESEAUX," in *,telegram,*) node remotion/scripts/publish-telegram.mjs "$VIDEO" --style=$STYLE || true ;; esac
           done

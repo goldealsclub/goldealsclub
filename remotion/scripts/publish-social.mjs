@@ -145,7 +145,16 @@ const igCaption = caption
     await new Promise((r) => setTimeout(r, 10000));
     const { status_code } = await api("GET", `${creationId}?fields=status_code`);
     if (status_code === "FINISHED") {
-      await api("POST", `${igId}/media_publish`, { creation_id: creationId });
+      // Erreurs passagères de Meta (« is_transient », code 2) : nouvel essai, jusqu'à 4 fois
+      // (06/12/2026 : la vidéo accessoires a échoué sur une erreur passagère).
+      for (let essai = 1; ; essai++) {
+        try { await api("POST", `${igId}/media_publish`, { creation_id: creationId }); break; }
+        catch (e) {
+          if (essai >= 4 || !/is_transient":true|"code":(1|2|4|-2)\b/.test(e.message)) throw e;
+          console.log(`   ⏳ Instagram : erreur passagère de Meta, nouvel essai dans 30 s (${essai}/3)`);
+          await new Promise((r) => setTimeout(r, 30000));
+        }
+      }
       console.log(`✅ Instagram : Reel publié (${style})${coverUrl ? " avec sa couverture" : ""}.`);
       return;
     }
@@ -162,7 +171,9 @@ for (const [name, fn] of [["Facebook", publishFacebook], ["Instagram", publishIn
     await fn();
   } catch (e) {
     failures.push(name);
-    const expired = /expired|code":190|OAuthException/i.test(e.message);
+    // Seul le code 190 (ou « expired ») signale un jeton expiré ; une erreur passagère
+    // (is_transient) est aussi de type OAuthException mais n'a rien à voir.
+    const expired = /code":190|expired/i.test(e.message) && !/is_transient":true/.test(e.message);
     console.log(`::error title=${name}::Publication ${name} échouée${expired ? " — JETON META EXPIRÉ : régénérer FB_PAGE_TOKEN (jeton de page permanent)" : ""} : ${e.message}`);
   }
 }
