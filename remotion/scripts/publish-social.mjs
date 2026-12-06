@@ -107,6 +107,20 @@ async function publishInstagram() {
 const igCaption = caption
   .replace(/https?:\/\/www\.goldealsclub\.com\/deal\//g, "goldealsclub.com/deal/")
   .replace(/https?:\/\/www\.goldealsclub\.com(?![\w/])/g, "goldealsclub.com (lien en bio)");
+  // Déjà publiée aujourd'hui (même première ligne de légende, même jour à Paris) ?
+  // Évite les doubles publications lors d'une reprise (06/12/2026 : Meta avait renvoyé une
+  // erreur alors que la vidéo accessoires était publiée, et la reprise l'a republiée).
+  const premiereLigne = (t) => (t || "").split("\n")[0].trim();
+  const jourParis = (d) => new Date(d).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
+  const dejaPubliee = async () => {
+    const recents = await api("GET", `${igId}/media?fields=id,caption,timestamp,permalink&limit=15`);
+    return (recents.data || []).find((m) => premiereLigne(m.caption) === premiereLigne(igCaption) && jourParis(m.timestamp) === jourParis(Date.now()));
+  };
+  const existante = await dejaPubliee();
+  if (existante) {
+    console.log(`ℹ️ Instagram : vidéo déjà publiée aujourd'hui (${existante.permalink}), pas de doublon.`);
+    return;
+  }
   const coverUrl = await coverPublicUrl(video);
   const cover = coverUrl ? { cover_url: coverUrl } : {};
   // Si Instagram refuse la couverture, on publie quand même avec l'image qu'il choisit.
@@ -150,6 +164,10 @@ const igCaption = caption
       for (let essai = 1; ; essai++) {
         try { await api("POST", `${igId}/media_publish`, { creation_id: creationId }); break; }
         catch (e) {
+          // Meta peut répondre « erreur » alors que la vidéo est bien publiée : on vérifie avant de réessayer.
+          await new Promise((r) => setTimeout(r, 15000));
+          const etat = await api("GET", `${creationId}?fields=status_code`).catch(() => ({}));
+          if (etat.status_code === "PUBLISHED" || await dejaPubliee().catch(() => null)) break;
           if (essai >= 4 || !/is_transient":true|"code":(1|2|4|-2)\b/.test(e.message)) throw e;
           console.log(`   ⏳ Instagram : erreur passagère de Meta, nouvel essai dans 30 s (${essai}/3)`);
           await new Promise((r) => setTimeout(r, 30000));
