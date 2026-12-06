@@ -52,18 +52,29 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && { [ "${{ github.event.inputs.publish }}" = "false" ] || [ "${{ github.event.inputs.forcer }}" = "true" ]; }; then
             echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          # Déclenché par un catalogue arrêté par sa propre garde (catalogue déjà fait) : rien à faire.
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            C=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}/jobs" \
+              -q '[.jobs[] | select(.name == "catalogue" and .conclusion == "success")] | length' 2>/dev/null || echo 1)
+            if [ "${C:-1}" -eq 0 ]; then
+              echo "::notice::Catalogue non refabriqué (déjà fait aujourd'hui) : pas de vidéos."
+              echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          fi
           TODAY=$(TZ=Europe/Paris date +%F)
           N=0
           for R in $(gh api "repos/${{ github.repository }}/actions/workflows/daily-tiktok-video.yml/runs?per_page=15" \
-              -q '.workflow_runs[] | select(.id != ${{ github.run_id }} and .conclusion != "cancelled") | "\(.id)|\(.created_at)"' 2>/dev/null); do
-            ID=${R%%|*}; T=${R#*|}
+              -q '.workflow_runs[] | select(.id != ${{ github.run_id }} and .conclusion != "cancelled") | "\(.id)|\(.created_at)|\(.status)"' 2>/dev/null); do
+            IFS='|' read -r ID T S <<< "$R"
             [ "$(TZ=Europe/Paris date -d "$T" +%F)" = "$TODAY" ] || continue
-            # A-t-il publié (ou est-il en train de publier) sur Facebook/Instagram ?
+            # A-t-il publié sur Facebook/Instagram (ou est-il en train de le faire) ?
             P=$(gh api "repos/${{ github.repository }}/actions/runs/$ID/jobs?per_page=30" \
-              -q '[.jobs[].steps[]? | select(.name | startswith("Publish to Facebook")) | select(.conclusion == "success" or .status == "in_progress" or .status == "queued")] | length' 2>/dev/null || echo 0)
-            # Passage encore en cours avant l'étape de publication : on le compte aussi.
-            S=$(gh api "repos/${{ github.repository }}/actions/runs/$ID" -q '.status' 2>/dev/null || echo completed)
-            if [ "${P:-0}" -gt 0 ] || [ "$S" != "completed" ]; then N=$((N+1)); echo "Passage $ID ($T) : publication du jour déjà faite ou en cours"; fi
+              -q '[.jobs[].steps[]? | select(.name | startswith("Publish to Facebook")) | select(.conclusion == "success" or .status == "in_progress")] | length' 2>/dev/null || echo 0)
+            # Passage plus ancien encore en cours : il passe en premier (deux passages lancés
+            # en même temps ne doivent pas s'arrêter l'un l'autre, comme le 06/12/2026).
+            if [ "${P:-0}" -gt 0 ] || { [ "$S" != "completed" ] && [ "$ID" -lt "${{ github.run_id }}" ]; }; then
+              N=$((N+1)); echo "Passage $ID ($T) : publication du jour déjà faite ou en cours"
+            fi
           done
           if [ "${N:-0}" -gt 0 ]; then
             echo "::notice::Vidéos déjà publiées aujourd'hui ($TODAY) : pas de deuxième publication (case « forcer » pour republier)."
