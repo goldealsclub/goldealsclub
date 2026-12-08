@@ -166,6 +166,22 @@ const OFF_TOPIC_RE3 =
 const OFF_TOPIC_RE4 =
   /(pour cheval|couverture d'ext[ée]rieur|cr[ée]me solaire|pi[èe]ces? d[ée]tach[ée]e|joint[s]? de fourche|roulement|antivol|porte[- ]bidon|cordage|filet de (table|tennis)|anneaux de coordination|balle h[ée]risson|poids additionnel|dalle pleine|haltère|lampe\b|led lenser|valise|bagage|bols?\b|vaisselle|interior gift|tapis de sol|table de tennis|arbitr[ea]|kit arbitro|tresse shimano|cible\b|raquette)/i;
 
+// Direct Running FR (annonceur 65156) : ~280 000 lignes, surtout de l'outdoor (randonnée,
+// ski, natation…) hors du périmètre sneakers / streetwear du site. On ne garde que les
+// marques sport et streetwear recherchées, hors chaussures de randonnée et matériel.
+export const DIRECT_RUNNING_ID = "65156";
+const DR_MARQUES = new Set([
+  "adidas", "adidas originals", "nike", "jordan", "puma", "asics", "new balance", "hoka", "hoka one one", "on", "on running",
+  "saucony", "mizuno", "brooks", "under armour", "reebok", "salomon", "the north face", "napapijri", "helly hansen",
+  "columbia", "vans", "converse", "fila", "kappa", "champion", "ellesse", "lacoste", "timberland", "umbro",
+  "le coq sportif", "diadora", "karhu", "new era", "carhartt", "carhartt wip", "patagonia", "arc'teryx", "veja",
+]);
+const DR_HORS_SUJET = /(randonn[ée]e\s*>\s*chaussures|natation|piscine|\bski\b|snowboard|v[ée]lo|cyclisme|nutrition|[ée]lectronique|cardio|gps|montre|mat[ée]riel|[ée]quipement|camping|tente|b[âa]ton)/i;
+export function directRunningRetenu(brand: string, category: string): boolean {
+  const m = (brand || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  return DR_MARQUES.has(m) && !DR_HORS_SUJET.test(category || "");
+}
+
 export function isOffTopic(title: string, category: string, description: string): boolean {
   const all = ` ${(title || "")} ${(category || "")} ${(description || "").slice(0, 300)} `;
   return OFF_TOPIC_RE.test(all) || OFF_TOPIC_RE2.test(all) || OFF_TOPIC_RE3.test(all) || OFF_TOPIC_RE4.test(all);
@@ -538,7 +554,8 @@ Deno.serve(async (req) => {
       // Prix barrés gonflés : au-delà de 90 % de remise, le prix de référence
       // n'est pas crédible (constaté sur Sport Outlet). On neutralise le prix
       // barré plutôt que de supprimer l'offre.
-      if (discount >= 90) {
+      // Direct Running : prix de référence parfois très gonflés (short à 27 € « au lieu de » 230 €).
+      if (discount >= 90 || (r.merchant_id === DIRECT_RUNNING_ID && discount >= 75)) {
         originalPrice = null;
         discount = 0;
       }
@@ -559,6 +576,11 @@ Deno.serve(async (req) => {
         continue;
       }
 
+
+      if (r.merchant_id === DIRECT_RUNNING_ID && !directRunningRetenu(r.brand_name || "", r.merchant_product_category_path || r.merchant_category || "")) {
+        skippedOffTopic++;
+        continue;
+      }
 
       const merchant = (r.merchant_name || "").trim() || "Awin";
       merchantNames.set(merchantId, merchant);
