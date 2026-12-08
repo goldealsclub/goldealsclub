@@ -39,7 +39,9 @@
       "migration-hors-lovable": false,
       "data": false,
       "data-reseaux": false,
-      "diag-detourage": false
+      "diag-detourage": false,
+      "site-videos": false,
+      "video-presentation": false
     }
   }
 }
