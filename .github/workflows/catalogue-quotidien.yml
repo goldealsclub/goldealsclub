@@ -244,6 +244,8 @@ jobs:
           M=$(jq -r '[.[].merchant] | group_by(.) | map("\(.[0]) \(length)") | join(", ")' /tmp/deals.json)
           echo "::notice::Catalogue : $N offres ($M)"
           [ "$N" -ge 3000 ] || { echo "::error::Catalogue trop petit ($N offres) : non publié"; exit 1; }
+          # Gros catalogues (Direct Running) : seulement le meilleur et le plus tendance.
+          python3 scripts/selection-marchands.py /tmp/deals.json
           # Boutique absente cette nuit (flux ou lecture refusés) : ses offres de la veille
           # restent en ligne, au plus 3 jours, plutôt que de disparaître du site.
           python3 - <<'PY'
