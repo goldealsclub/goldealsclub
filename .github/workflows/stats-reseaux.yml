@@ -1,0 +1,45 @@
+name: Statistiques réseaux
+# Relève abonnés et statistiques des vidéos (Facebook, Instagram, TikTok, YouTube, Telegram)
+# pour le tableau de bord /admin. Résultat : branche « data-reseaux » (réécrite à chaque fois,
+# le dépôt ne grossit pas). Chiffres publics uniquement.
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  # Juste après chaque publication de vidéos, et en secours après l'audit (les créneaux
+  # programmés de GitHub sont parfois sautés).
+  workflow_run:
+    workflows: ["Daily TikTok video", "Audit non-régression"]
+    types: [completed]
+  workflow_dispatch:
+concurrency:
+  group: stats-reseaux
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Après l'audit : seulement ses passages programmés (pas ceux des modifications de code).
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Daily TikTok video' || github.event.workflow_run.event == 'schedule' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Relevé
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          mkdir -p /tmp/data
+          git fetch -q origin data-reseaux 2>/dev/null && git show origin/data-reseaux:reseaux.json > /tmp/data/reseaux.json || true
+          node remotion/scripts/reseaux/collecte.mjs /tmp/data/reseaux.json
+      - name: Publier
+        run: |
+          cd /tmp/data
+          printf "# Statistiques réseaux\n\nRelevé automatique (workflow « Statistiques réseaux »), lu par le tableau de bord /admin.\n" > README.md
+          git init -q && git checkout -q --orphan data-reseaux
+          git config user.name "goldeals-bot" && git config user.email "bot@goldealsclub.com"
+          git add reseaux.json README.md && git commit -qm "Statistiques réseaux $(date -u +%FT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:data-reseaux

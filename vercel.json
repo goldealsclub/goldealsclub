@@ -37,7 +37,9 @@
   "git": {
     "deploymentEnabled": {
       "migration-hors-lovable": false,
-      "data": false
+      "data": false,
+      "data-reseaux": false,
+      "diag-detourage": false
     }
   }
 }
