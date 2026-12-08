@@ -79,6 +79,47 @@ const FR: Record<string, KpiDef> = {
     frequence: "En temps réel (cache 5 min).",
     lecture: "Signal d'intérêt avant achat : une offre très mise en favori mérite une vidéo ou une alerte.",
   },
+  // ---- Réseaux sociaux ----
+  rsAbonnes: {
+    titre: "Abonnés",
+    resume: "Abonnés cumulés (ou du réseau choisi) à la fin de la période.",
+    calcul: "Somme des abonnés Facebook, Instagram, TikTok, YouTube et Telegram au dernier relevé de la période ; l'écart compare au relevé du début de la période.",
+    source: "API Meta (Facebook, Instagram), Zernio (TikTok, YouTube), bot Telegram.",
+    frequence: "Toutes les 3 heures et après chaque publication.",
+    lecture: "Le chiffre qui compte pour convaincre les marques. Une baisse durable sur un réseau signale des contenus qui n'y plaisent pas.",
+  },
+  rsPublications: {
+    titre: "Vidéos publiées",
+    resume: "Publications des vidéos quotidiennes sur la période (4 thèmes × 5 réseaux par jour).",
+    calcul: "Nombre de publications dont la date de mise en ligne (jour de Paris) tombe dans la période, tous réseaux confondus ou pour le réseau choisi.",
+    source: "Listes de publications de chaque réseau.",
+    frequence: "Toutes les 3 heures et après chaque publication.",
+    lecture: "Objectif : 20 par jour (4 vidéos sur 5 réseaux). Un écart est détaillé dans le suivi des publications.",
+  },
+  rsVues: {
+    titre: "Vues",
+    resume: "Vues des vidéos publiées sur la période (TikTok, YouTube, Telegram).",
+    calcul: "Somme des vues, au dernier relevé, des vidéos publiées pendant la période. Facebook et Instagram ne sont pas comptés : leurs vues demandent des permissions que l'application Meta n'a pas encore.",
+    source: "Zernio (TikTok, YouTube), page publique du canal Telegram.",
+    frequence: "Toutes les 3 heures.",
+    lecture: "Les vues d'une vidéo continuent de monter plusieurs jours : les vidéos les plus récentes sont désavantagées dans une comparaison.",
+  },
+  rsInteractions: {
+    titre: "Interactions",
+    resume: "J'aime, commentaires, partages et enregistrements des vidéos de la période.",
+    calcul: "Somme des j'aime, commentaires, partages et enregistrements des vidéos publiées pendant la période (selon ce que chaque réseau fournit).",
+    source: "API Meta, Zernio.",
+    frequence: "Toutes les 3 heures.",
+    lecture: "Signe que le contenu plaît assez pour qu'on réagisse ; utile pour choisir les thèmes et les articles à pousser.",
+  },
+  rsEngagement: {
+    titre: "Taux d'engagement",
+    resume: "Interactions pour 100 vues, là où les vues sont connues.",
+    calcul: "(J'aime + commentaires + partages + enregistrements) ÷ vues × 100, sur les vidéos TikTok, YouTube et Telegram de la période.",
+    source: "Calculé à partir de Zernio et Telegram.",
+    frequence: "Toutes les 3 heures.",
+    lecture: "Sur TikTok, 3 à 6 % est un bon niveau pour un compte qui démarre. Un taux faible avec beaucoup de vues = contenu vu mais peu engageant.",
+  },
   // ---- Revenus & conversion (Awin) ----
   commissions: {
     titre: "Commissions",
@@ -214,6 +255,46 @@ const FR: Record<string, KpiDef> = {
 };
 
 const EN: Record<string, KpiDef> = {
+  rsAbonnes: {
+    titre: "Followers",
+    resume: "Total followers (or the selected network's) at the end of the period.",
+    calcul: "Sum of Facebook, Instagram, TikTok, YouTube and Telegram followers at the period's last snapshot; the change compares with the snapshot at the start of the period.",
+    source: "Meta API (Facebook, Instagram), Zernio (TikTok, YouTube), Telegram bot.",
+    frequence: "Every 3 hours and after each publication.",
+    lecture: "The number that convinces brands. A lasting drop on one network means the content doesn't land there.",
+  },
+  rsPublications: {
+    titre: "Videos published",
+    resume: "Daily video posts over the period (4 themes × 5 networks per day).",
+    calcul: "Number of posts whose publication date (Paris day) falls within the period, all networks or the selected one.",
+    source: "Each network's list of posts.",
+    frequence: "Every 3 hours and after each publication.",
+    lecture: "Target: 20 per day (4 videos on 5 networks). Gaps are detailed in the publication tracker.",
+  },
+  rsVues: {
+    titre: "Views",
+    resume: "Views of videos published during the period (TikTok, YouTube, Telegram).",
+    calcul: "Sum of views, at the latest snapshot, of videos published during the period. Facebook and Instagram are not counted: their views need permissions the Meta app doesn't have yet.",
+    source: "Zernio (TikTok, YouTube), the Telegram channel's public page.",
+    frequence: "Every 3 hours.",
+    lecture: "A video keeps gaining views for several days: the most recent videos are at a disadvantage in a comparison.",
+  },
+  rsInteractions: {
+    titre: "Interactions",
+    resume: "Likes, comments, shares and saves on the period's videos.",
+    calcul: "Sum of likes, comments, shares and saves of videos published during the period (as provided by each network).",
+    source: "Meta API, Zernio.",
+    frequence: "Every 3 hours.",
+    lecture: "A sign the content is liked enough to react; useful to pick themes and items to push.",
+  },
+  rsEngagement: {
+    titre: "Engagement rate",
+    resume: "Interactions per 100 views, where views are known.",
+    calcul: "(Likes + comments + shares + saves) ÷ views × 100, on the period's TikTok, YouTube and Telegram videos.",
+    source: "Computed from Zernio and Telegram.",
+    frequence: "Every 3 hours.",
+    lecture: "On TikTok, 3–6 % is a good level for a growing account. A low rate with many views = seen but not engaging.",
+  },
   nouveaux: {
     titre: "New deals detected",
     resume: "Offers that appeared on the site for the first time during the period.",
@@ -411,6 +492,11 @@ const EN: Record<string, KpiDef> = {
 type GrapheDef = { titre: string; description: string };
 
 const GRAPHES_FR: Record<string, GrapheDef> = {
+  rsVuesSerie: { titre: "Vues par jour de publication", description: "Vues cumulées des vidéos, rangées selon leur jour de publication, par réseau. Facebook et Instagram n'apparaissent pas (vues non disponibles)." },
+  rsAbonnesSerie: { titre: "Abonnés par réseau", description: "Nombre d'abonnés relevé chaque jour sur chaque réseau." },
+  rsTableau: { titre: "Bilan par réseau", description: "Chiffres de la période pour chaque réseau ; « — » = donnée non fournie par le réseau." },
+  rsSuivi: { titre: "Suivi des publications", description: "Pour chaque jour, les vidéos du jour (sneakers, vêtements, accessoires, enfants) présentes sur chaque réseau : manquantes et doublons sont signalés." },
+  rsTop: { titre: "Publications", description: "Toutes les vidéos de la période avec leurs chiffres, triables ; un clic ouvre la publication." },
   evolutionNouveaux: { titre: "Nouveaux deals détectés", description: "Nombre d'offres détectées pour la première fois, par tranche. Les tranches hachurées ou marquées « non mesuré » sont antérieures au début du suivi. Cliquer sur une barre pour voir ses offres." },
   evolutionClics: { titre: "Clics sortants", description: "Clics vers les marchands depuis le site, à la date du clic. Cliquer sur une barre pour voir les offres cliquées." },
   classementMarques: { titre: "Classement par marque", description: "Offres concernées par marque : nombre, remise médiane, offres à −50 % et clics sortants. Trier avec les boutons ; cliquer sur une ligne pour voir ses offres." },
@@ -425,6 +511,11 @@ const GRAPHES_FR: Record<string, GrapheDef> = {
 };
 
 const GRAPHES_EN: Record<string, GrapheDef> = {
+  rsVuesSerie: { titre: "Views by publication day", description: "Cumulative video views, grouped by publication day, per network. Facebook and Instagram are absent (views unavailable)." },
+  rsAbonnesSerie: { titre: "Followers per network", description: "Followers recorded each day on each network." },
+  rsTableau: { titre: "Summary per network", description: "The period's figures for each network; “—” = not provided by the network." },
+  rsSuivi: { titre: "Publication tracker", description: "For each day, the daily videos (sneakers, clothing, accessories, kids) present on each network: missing ones and duplicates are flagged." },
+  rsTop: { titre: "Posts", description: "All of the period's videos with their figures, sortable; click to open the post." },
   evolutionNouveaux: { titre: "New deals detected", description: "Number of offers detected for the first time, per bucket. Buckets marked “not measured” predate tracking. Click a bar to see its offers." },
   evolutionClics: { titre: "Outbound clicks", description: "Clicks to merchants from the site, by click date. Click a bar to see the clicked offers." },
   classementMarques: { titre: "Ranking by brand", description: "Offers in scope by brand: count, median discount, −50 % offers and outbound clicks. Sort with the buttons; click a row to see its offers." },

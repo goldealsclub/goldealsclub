@@ -56,7 +56,28 @@ try {
   form.append("supports_streaming", "true");
   form.append("caption", short ? caption : `${caption.split("\n")[0].slice(0, 900)}\n👇 La sélection complète juste en dessous`);
   form.append("video", new Blob([fs.readFileSync(video)], { type: "video/mp4" }), path.basename(video));
-  await call("sendVideo", form);
+  // Coupure réseau (« fetch failed », 08/12/2026) : nouvel essai, mais seulement après avoir
+  // vérifié sur la page publique du canal que la vidéo n'est pas déjà partie (pas de doublon).
+  const premiereLigne = caption.split("\n")[0].trim();
+  const dejaPubliee = async () => {
+    const canal = String(CHAT).startsWith("@") ? String(CHAT).slice(1) : "goldealsclub";
+    const html = await fetch(`https://t.me/s/${canal}`).then((r) => r.text());
+    const aujourdhui = new Date().toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
+    return html.split("tgme_widget_message_wrap").some((b) => {
+      const date = (/<time[^>]*datetime="([^"]+)"/.exec(b) || [])[1];
+      return date && new Date(date).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" }) === aujourdhui
+        && b.replace(/<[^>]+>/g, "").includes(premiereLigne.replace(/^🔥\s*/, ""));
+    });
+  };
+  for (let essai = 1; ; essai++) {
+    try { await call("sendVideo", form); break; }
+    catch (e) {
+      if (essai >= 3 || !/fetch failed|ECONNRESET|ETIMEDOUT|socket|5\d\d/i.test(e.message)) throw e;
+      await new Promise((r) => setTimeout(r, 20000));
+      if (await dejaPubliee().catch(() => false)) { console.log("ℹ️ Telegram : la vidéo était bien partie malgré l'erreur."); break; }
+      console.log(`   ⏳ Telegram : ${e.message}, nouvel essai (${essai}/2)`);
+    }
+  }
 
   if (!short) {
     const msg = new FormData();

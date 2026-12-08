@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "vitest run src/test/brand-filter-audit.test.ts src/test/brand-filtering.test.ts src/test/site-audit.test.ts src/test/admin-deals.test.ts",
+    "prebuild": "vitest run src/test/brand-filter-audit.test.ts src/test/brand-filtering.test.ts src/test/site-audit.test.ts src/test/admin-deals.test.ts src/test/admin-reseaux.test.ts",
     "build": "node scripts/fetch-public-config.mjs && node scripts/fetch-site-videos.mjs && vite build && node scripts/prerender-seo.mjs",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",

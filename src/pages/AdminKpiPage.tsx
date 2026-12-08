@@ -10,6 +10,7 @@ import { useAdminT } from "@/lib/admin-i18n";
 import { Carte, Grille, Section, Indisponible, Graphe, Cadre, Infobulle, Evolution, ENCRE, AXE } from "@/components/admin-kpi/ui";
 import PeriodSelector from "@/components/admin-kpi/PeriodSelector";
 import DealsExplorer, { type DonneesDeals, type Params } from "@/components/admin-kpi/DealsExplorer";
+import SocialSection, { type DonneesReseaux } from "@/components/admin-kpi/SocialSection";
 
 /* ------------------------------------------------------------------ */
 /* Types renvoyés par /api/admin-kpi                                   */
@@ -41,9 +42,9 @@ type Donnees = {
 
 const CLE_MDP = "gdc-admin-mdp";
 // Paramètres de l'explorateur conservés dans l'adresse (période, filtres, détail…).
-const CLES = ["periode", "granularite", "portee", "marques", "marchands", "categories", "prixMin", "prixMax", "remiseMin", "detail", "detailValeur", "recherche", "tri", "page", "classementTri"];
+const CLES = ["periode", "granularite", "portee", "marques", "marchands", "categories", "prixMin", "prixMax", "remiseMin", "detail", "detailValeur", "recherche", "tri", "page", "classementTri", "rs_reseau", "rs_theme", "rs_tri", "rs_page"];
 // Un changement de ces paramètres ne remet pas la pagination à 1.
-const SANS_RETOUR_PAGE = new Set(["page", "classementTri"]);
+const SANS_RETOUR_PAGE = new Set(["page", "classementTri", "rs_page", "rs_tri", "rs_reseau", "rs_theme"]);
 
 const CATEGORIES: Record<string, { fr: string; en: string }> = {
   sneakers: { fr: "Sneakers", en: "Sneakers" }, "t-shirts": { fr: "T-shirts", en: "T-shirts" }, pantalons: { fr: "Pantalons", en: "Trousers" },
@@ -66,6 +67,9 @@ const AdminKpiPage = () => {
   const [erreurDeals, setErreurDeals] = useState<string | null>(null);
   const [chargement, setChargement] = useState(false);
   const [chargementDeals, setChargementDeals] = useState(false);
+  const [reseaux, setReseaux] = useState<DonneesReseaux | null>(null);
+  const [erreurReseaux, setErreurReseaux] = useState<string | null>(null);
+  const [chargementReseaux, setChargementReseaux] = useState(false);
 
   const [sp, setSp] = useSearchParams();
   const params: Params = useMemo(() => {
@@ -80,6 +84,8 @@ const AdminKpiPage = () => {
       const n = new URLSearchParams(prev);
       for (const [k, v] of Object.entries(maj)) { if (v) n.set(k, v); else n.delete(k); }
       if (!options?.garderPage && !Object.keys(maj).every((k) => SANS_RETOUR_PAGE.has(k))) n.delete("page");
+      // Pagination des publications : remise à 1 quand un filtre réseau / thème / tri / période change.
+      if (!options?.garderPage && Object.keys(maj).some((k) => k !== "rs_page" && (k.startsWith("rs_") || k === "periode"))) n.delete("rs_page");
       return n;
     }, { replace: true });
   }, [setSp]);
@@ -118,6 +124,28 @@ const AdminKpiPage = () => {
       if (n === requete.current) setErreurDeals(t.serveurInjoignable);
     } finally { if (n === requete.current) setChargementDeals(false); }
   }, [params, t, deconnecter]);
+
+  // Réseaux sociaux : période + filtres propres (rs_*).
+  const requeteRs = useRef(0);
+  const paramsRs = useMemo(() => {
+    const q = new URLSearchParams({ periode: params.periode, granularite: params.granularite });
+    for (const k of ["rs_reseau", "rs_theme", "rs_tri", "rs_page"]) if (params[k]) q.set(k, params[k]);
+    return q.toString();
+  }, [params]);
+  const chargerReseaux = useCallback(async (motDePasse: string, forcer = false) => {
+    const n = ++requeteRs.current;
+    setChargementReseaux(true); setErreurReseaux(null);
+    try {
+      const r = await fetch(`/api/admin-reseaux?${paramsRs}${forcer ? "&refresh=1" : ""}`, { headers: { "x-admin-password": motDePasse } });
+      const j = await r.json().catch(() => ({}));
+      if (n !== requeteRs.current) return;
+      if (!r.ok) { setErreurReseaux(j.erreur || `Erreur ${r.status}`); return; }
+      setReseaux(j);
+    } catch {
+      if (n === requeteRs.current) setErreurReseaux(t.serveurInjoignable);
+    } finally { if (n === requeteRs.current) setChargementReseaux(false); }
+  }, [paramsRs, t]);
+  useEffect(() => { if (mdp && donnees) chargerReseaux(mdp); }, [mdp, !!donnees, paramsRs]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { if (mdp) charger(mdp); }, [mdp, params.periode]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (mdp && donnees) chargerDeals(mdp); }, [mdp, !!donnees, params]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -175,7 +203,7 @@ const AdminKpiPage = () => {
   const vidsPubliees = vids.reduce((s, j) => s + j.publiees, 0);
   const vidsPrevues = vids.reduce((s, j) => s + j.prevues, 0);
   const fab = cat?.fabrication?.dernier;
-  const tout = (forcer = true) => { charger(mdp, forcer); chargerDeals(mdp, forcer); };
+  const tout = (forcer = true) => { charger(mdp, forcer); chargerDeals(mdp, forcer); chargerReseaux(mdp, forcer); };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -190,9 +218,9 @@ const AdminKpiPage = () => {
             <p className="font-body text-xs text-foreground/50 mt-2 max-w-xl">{t.aJour} {instant(donnees.genere)}. {t.aideInfo}</p>
           </div>
           <div className="flex gap-2">
-            <button onClick={() => tout()} disabled={chargement || chargementDeals}
+            <button onClick={() => tout()} disabled={chargement || chargementDeals || chargementReseaux}
               className="inline-flex items-center gap-2 border border-foreground/20 px-3 py-2 text-[10px] font-display uppercase tracking-widest hover:border-foreground/50 disabled:opacity-40">
-              <RefreshCw className={`w-3.5 h-3.5 ${chargement || chargementDeals ? "animate-spin" : ""}`} /> {t.actualiser}
+              <RefreshCw className={`w-3.5 h-3.5 ${chargement || chargementDeals || chargementReseaux ? "animate-spin" : ""}`} /> {t.actualiser}
             </button>
             <button onClick={deconnecter} className="inline-flex items-center gap-2 border border-foreground/20 px-3 py-2 text-[10px] font-display uppercase tracking-widest hover:border-foreground/50">
               <LogOut className="w-3.5 h-3.5" /> {t.quitter}
@@ -286,22 +314,14 @@ const AdminKpiPage = () => {
           )}
         </Section>
 
-        {/* 3. Audience */}
-        <Section titre={t.s_audience} intro={t.s_audienceIntro}>
-          <Grille cols={3}>
-            <Carte def={K.instagram} valeur={nb(cat?.reseaux?.instagram?.abonnes)}
-              sous={cat?.reseaux?.instagram?.publications ? t.publications(nb(cat.reseaux.instagram.publications)) : cat?.reseaux?.instagram ? undefined : t.releveProchaineNuit} />
-            <Carte def={K.facebook} valeur={nb(cat?.reseaux?.facebook?.abonnes)} sous={cat?.reseaux?.facebook ? undefined : t.releveProchaineNuit} />
-            <div className="bg-background p-5 flex flex-col">
-              <h3 className="font-display text-[10px] uppercase tracking-[0.18em] text-foreground/50">{K.visites.titre}</h3>
-              <p className="font-body text-[11px] text-foreground/55 leading-relaxed mt-2">{K.visites.resume}</p>
-              <p className="font-body text-[11px] text-foreground/45 leading-relaxed mt-2">{K.visites.lecture}</p>
-              <a href="https://vercel.com/goldealsclub-3631/goldealsclub/analytics" target="_blank" rel="noopener noreferrer"
-                className="mt-auto pt-3 self-start inline-flex items-center gap-1.5 text-[10px] font-display uppercase tracking-widest border-b border-foreground/30 hover:border-foreground pb-0.5">
-                {t.ouvrirStats} <ExternalLink className="w-3 h-3" />
-              </a>
-            </div>
-          </Grille>
+        {/* 3. Réseaux sociaux */}
+        <Section id="reseaux" titre={lang === "en" ? "Social media" : "Réseaux sociaux"}
+          intro={lang === "en" ? "Followers, views and interactions of the daily videos on the 5 networks, and a check of each day's posts." : "Abonnés, vues et interactions des vidéos quotidiennes sur les 5 réseaux, et contrôle des publications de chaque jour."}>
+          <SocialSection donnees={reseaux} params={params} setParams={setParams} chargement={chargementReseaux} erreur={erreurReseaux} />
+          <p className="text-[11px] text-foreground/50 mt-4 flex flex-wrap items-center gap-x-2">
+            <span>{K.visites.titre} : {K.visites.lecture}</span>
+            <a href="https://vercel.com/goldealsclub-3631/goldealsclub/analytics" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline">{t.ouvrirStats} <ExternalLink className="w-3 h-3" /></a>
+          </p>
         </Section>
 
         {/* 4. Catalogue du jour */}
