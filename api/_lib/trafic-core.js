@@ -8,7 +8,14 @@ function cumul(jours, donnees, prefixe) {
   for (const j of jours) for (const [k, v] of Object.entries(donnees[j]?.[prefixe] || {})) o[k] = (o[k] || 0) + v;
   return o;
 }
-const classement = (o, n = 10) => Object.entries(o).map(([nom, v]) => ({ nom, n: v })).sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom)).slice(0, n);
+const trie = (o) => Object.entries(o).filter(([, v]) => v > 0).map(([nom, v]) => ({ nom, n: v })).sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom));
+/** Les n premiers + une ligne « autres » qui regroupe le reste : la somme des lignes = le total. */
+const classement = (o, n = 10) => {
+  const t = trie(o);
+  if (t.length <= n) return t;
+  const reste = t.slice(n - 1).reduce((a, l) => a + l.n, 0);
+  return [...t.slice(0, n - 1), { nom: "autres", n: reste, autres: t.length - n + 1 }];
+};
 const listeJours = (a, b) => tranches(a, b, "jour").map((t) => t.debut);
 
 /** Jours (période + période précédente) dont il faut lire les compteurs. */
@@ -45,7 +52,13 @@ export function calculer(donnees, P, granularite, debut, offres = new Map()) {
   const comparable = prec.mesure === "complete";
 
   const jours = listeJours(P.debut, P.fin);
-  const serie = tranches(P.debut, P.fin, gran).map((tr) => {
+  // Période d'un seul jour : courbe heure par heure.
+  const serieHoraire = P.debut === P.fin && etat(P.debut, P.fin) !== "aucune";
+  const h = donnees[P.debut]?.h || {};
+  const serie = serieHoraire ? Array.from({ length: 24 }, (_, i) => {
+    const hh = String(i).padStart(2, "0");
+    return { debut: P.debut, fin: P.fin, heure: hh, mesure: etat(P.debut, P.fin), visites: h[`v:${hh}`] || 0, pagesVues: h[`p:${hh}`] || 0, clics: h[`c:${hh}`] || 0 };
+  }) : tranches(P.debut, P.fin, gran).map((tr) => {
     const t = cumul(listeJours(tr.debut, tr.fin), donnees, "t");
     const m = etat(tr.debut, tr.fin);
     return { debut: tr.debut, fin: tr.fin, mesure: m, visites: m === "aucune" ? null : t.visites || 0, pagesVues: m === "aucune" ? null : t.pv || 0, clics: m === "aucune" ? null : t.clics || 0 };
@@ -53,13 +66,13 @@ export function calculer(donnees, P, granularite, debut, offres = new Map()) {
 
   const clicsParOffre = cumul(jours, donnees, "c");
   const favParOffre = cumul(jours, donnees, "f");
-  const offresCliquees = classement(clicsParOffre, 15).map(({ nom, n }) => ({ id: nom, clics: n, favoris: favParOffre[nom] || 0, ...(offres.get(nom) || {}) }));
+  const offresCliquees = trie(clicsParOffre).slice(0, 15).map(({ nom, n }) => ({ id: nom, clics: n, favoris: favParOffre[nom] || 0, ...(offres.get(nom) || {}) }));
   // Clics par marchand (offres connues seulement ; le reste est regroupé).
   const parMarchand = {};
   for (const [id, n] of Object.entries(clicsParOffre)) { const m = offres.get(id)?.marchand || "autre / inconnu"; parMarchand[m] = (parMarchand[m] || 0) + n; }
 
   return {
-    periode: { debut: P.debut, fin: P.fin, precedente: P.precedente, granularite: gran, jours: duree(P.debut, P.fin) },
+    periode: { debut: P.debut, fin: P.fin, precedente: P.precedente, granularite: serieHoraire ? "heure" : gran, jours: duree(P.debut, P.fin) },
     mesure: { debut, mesureDepuis },
     kpi: cur,
     precedent: comparable ? prec : null,
@@ -68,6 +81,7 @@ export function calculer(donnees, P, granularite, debut, offres = new Map()) {
     appareils: classement(cumul(jours, donnees, "d"), 5),
     pages: classement(cumul(jours, donnees, "p"), 12),
     offresCliquees,
+    offresCliqueesTotal: Object.keys(clicsParOffre).length,
     marchands: classement(parMarchand, 10),
   };
 }

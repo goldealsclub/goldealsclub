@@ -56,4 +56,23 @@ describe("trafic — calculs", () => {
     expect(vide.kpi.mesure).toBe("aucune");
     expect(vide.kpi.visites).toBeNull();
   });
+  it("classements tronqués : ligne « autres », la somme reste égale au total", () => {
+    const { P } = joursNecessaires("aujourdhui", AUJ);
+    const s = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`site${i}.fr`, i + 1]));
+    const out = calculer({ [AUJ]: jourDe({ visites: 210, pv: 210 }, { s }) }, P, "jour", "2026-12-01");
+    expect(out.sources).toHaveLength(12);
+    expect(out.sources.at(-1)).toMatchObject({ nom: "autres", autres: 9 });
+    expect(out.sources.reduce((a: number, l: { n: number }) => a + l.n, 0)).toBe(210);
+  });
+});
+
+describe("trafic — période d'un jour", () => {
+  it("courbe heure par heure", () => {
+    const { P } = joursNecessaires("aujourdhui", "2026-12-20");
+    const out = calculer({ "2026-12-20": { t: { visites: 3, pv: 5 }, p: {}, s: {}, d: {}, c: {}, f: {}, e: {}, h: { "v:09": 2, "p:09": 3, "v:14": 1, "p:14": 2 } } }, P, "auto", "2026-12-01");
+    expect(out.serie).toHaveLength(24);
+    expect(out.serie[9]).toMatchObject({ heure: "09", visites: 2, pagesVues: 3 });
+    expect(out.serie.reduce((a: number, x: { visites: number }) => a + x.visites, 0)).toBe(3);
+    expect(out.periode.granularite).toBe("heure");
+  });
 });

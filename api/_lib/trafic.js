@@ -10,8 +10,13 @@
 //   c:{jour}  clics sortants par offre
 //   f:{jour}  favoris ajoutés par offre
 //   e:{jour}  autres événements (partage, recherche…)
+//   h:{jour}  par heure de Paris : « v:HH » visites, « p:HH » pages vues, « c:HH » clics
 //   trafic:debut  date de mise en service de la mesure
-export const PREFIXES = ["t", "p", "s", "d", "c", "f", "e"];
+export const PREFIXES = ["t", "p", "s", "d", "c", "f", "e", "h"];
+
+const fmtHeure = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", hourCycle: "h23" });
+/** Heure de Paris « 00 »…« 23 ». */
+export const heureParis = (t) => fmtHeure.formatToParts(new Date(t)).find((x) => x.type === "hour").value.padStart(2, "0");
 
 const SOURCES = [
   ["instagram", /instagram\.com|^ig$|instagram/], ["tiktok", /tiktok\.com|tiktok/], ["facebook", /facebook\.com|fb\.|^fb$|facebook/],

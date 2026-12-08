@@ -11,7 +11,7 @@ import { autorise } from "./_lib/auth.js";
 import { historique } from "./_lib/historique.js";
 import { lireTrafic } from "./_lib/trafic-lecture.js";
 import { indexerEvenements, lireRequete, calculer } from "./_lib/deals-core.js";
-import { jourParis, ajoute, tranches } from "./_lib/periodes.js";
+import { jourParis, tranches } from "./_lib/periodes.js";
 
 async function evenements(forcer) {
   const aujourdhui = jourParis(Date.now());
@@ -23,8 +23,8 @@ async function evenements(forcer) {
   const { disponible, raison, donnees, debut, misEnService } = await lireTrafic(jours, forcer);
   if (!disponible) return { disponible, raison };
   const lignes = (pre) => Object.entries(donnees).flatMap(([jour, v]) => Object.entries(v[pre] || {}).map(([deal_id, n]) => ({ deal_id, jour, n })));
-  // Le jour de mise en service n'est mesuré qu'en partie : le suivi complet commence le lendemain.
-  return { disponible: true, debut: ajoute(debut, 1), misEnService, clics: indexerEvenements(lignes("c")), favoris: indexerEvenements(lignes("f")) };
+  // Même point de départ que la section Trafic : le jour de mise en service est compté.
+  return { disponible: true, debut, misEnService, clics: indexerEvenements(lignes("c")), favoris: indexerEvenements(lignes("f")) };
 }
 
 export default async function handler(req, res) {

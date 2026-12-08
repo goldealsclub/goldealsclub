@@ -6,7 +6,7 @@ import { Carte, Grille, Evolution, Indisponible, Cadre, Graphe, AXE, type Mesure
 
 /* Types de /api/admin-trafic */
 type Indic = { mesure: Mesure; visites: number | null; pagesVues: number | null; clics: number | null; favoris: number | null; pagesParVisite: number | null; tauxClic: number | null };
-type Ligne = { nom: string; n: number };
+type Ligne = { nom: string; n: number; autres?: number };
 export type DonneesTrafic =
   | { disponible: false; raison: string }
   | {
@@ -15,11 +15,12 @@ export type DonneesTrafic =
       mesure: { debut: string | null; mesureDepuis: string | null; misEnService: string | null };
       kpi: Indic;
       precedent: Indic | null;
-      serie: { debut: string; fin: string; mesure: Mesure; visites: number | null; pagesVues: number | null; clics: number | null }[];
+      serie: { debut: string; fin: string; heure?: string; mesure: Mesure; visites: number | null; pagesVues: number | null; clics: number | null }[];
       sources: Ligne[];
       appareils: Ligne[];
       pages: Ligne[];
       offresCliquees: { id: string; clics: number; favoris: number; titre?: string; marque?: string; marchand?: string; lien?: string }[];
+      offresCliqueesTotal: number;
       marchands: Ligne[];
     };
 
@@ -45,7 +46,7 @@ const TXT = {
       favoris: D("Favoris ajoutés", "Offres ajoutées aux favoris par les visiteurs.", "Chaque ajout aux favoris compte une fois (les retraits ne sont pas déduits).", "Signale les offres qui intéressent sans forcément déclencher un clic immédiat.", en),
     }),
     pagesParVisite: (v: string) => `${v} pages par visite`, tauxClic: (v: string) => `${v} % des visites`,
-    serie: { titre: "Évolution du trafic", description: "Visites, pages vues et clics vers les marchands par jour (ou par semaine / mois selon la période)." },
+    serie: { titre: "Évolution du trafic", description: "Visites, pages vues et clics vers les marchands par heure (période d'un jour), par jour, par semaine ou par mois selon la période." },
     noms: { visites: "Visites", pagesVues: "Pages vues", clics: "Clics marchands" } as Record<string, string>,
     sources: { titre: "D'où viennent les visiteurs", description: "Source de chaque visite : lien suivi (paramètre utm_source), sinon site précédent ; « accès direct » = adresse tapée, favori ou appli qui masque sa provenance." },
     appareils: "Appareils", pages: { titre: "Pages les plus vues", description: "Pages du site classées par nombre d'affichages." },
@@ -59,7 +60,9 @@ const TXT = {
     partielle: "La période commence avant la mise en service : seuls les jours mesurés sont comptés.",
     indispo: { collecte_non_configuree: "Mesure non configurée (base Upstash Redis absente).", base_injoignable: "Base de mesure injoignable pour le moment.", defaut: "Trafic indisponible pour le moment." } as Record<string, string>,
     consent: "Seuls les visiteurs qui acceptent la mesure d'audience dans le bandeau cookies sont comptés : les chiffres sont donc un minimum.",
-    inconnue: "offre retirée du catalogue",
+    inconnue: "lien hors catalogue",
+    autres: (n: number) => `Autres (${n})`,
+    surTotal: (a: number, b: number) => `${a} premières sur ${b} offres cliquées.`,
   },
   en: {
     defs: () => ({
@@ -69,7 +72,7 @@ const TXT = {
       favoris: D("Favourites added", "Deals added to favourites by visitors.", "Each addition counts once (removals are not deducted).", "Shows deals that attract interest without necessarily triggering an immediate click.", true),
     }),
     pagesParVisite: (v: string) => `${v} pages per visit`, tauxClic: (v: string) => `${v}% of visits`,
-    serie: { titre: "Traffic trend", description: "Visits, page views and clicks to merchants per day (or per week / month depending on the period)." },
+    serie: { titre: "Traffic trend", description: "Visits, page views and clicks to merchants per hour (one-day period), per day, week or month depending on the period." },
     noms: { visites: "Visits", pagesVues: "Page views", clics: "Merchant clicks" } as Record<string, string>,
     sources: { titre: "Where visitors come from", description: "Source of each visit: tracked link (utm_source parameter), otherwise previous site; \"accès direct\" = typed address, bookmark or an app that hides its origin." },
     appareils: "Devices", pages: { titre: "Most viewed pages", description: "Site pages ranked by number of views." },
@@ -83,21 +86,23 @@ const TXT = {
     partielle: "The period starts before tracking began: only measured days are counted.",
     indispo: { collecte_non_configuree: "Tracking not configured (Upstash Redis database missing).", base_injoignable: "Tracking database unreachable right now.", defaut: "Traffic unavailable right now." } as Record<string, string>,
     consent: "Only visitors who accept audience measurement in the cookie banner are counted, so figures are a minimum.",
-    inconnue: "deal removed from the catalogue",
+    inconnue: "link outside the catalogue",
+    autres: (n: number) => `Others (${n})`,
+    surTotal: (a: number, b: number) => `Top ${a} of ${b} clicked deals.`,
   },
 };
 
 const NOMS_SOURCES: Record<string, string> = { instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook", youtube: "YouTube", telegram: "Telegram", google: "Google", bing: "Bing", awin: "Awin", "accès direct": "Accès direct", "autres moteurs": "Autres moteurs", mobile: "Mobile", ordinateur: "Ordinateur", tablette: "Tablette" };
 
 /** Liste classée avec barre de proportion (la valeur est toujours écrite). */
-function Barres({ lignes, total, nb, couleur = "bg-foreground/70", majuscule = true }: { lignes: Ligne[]; total: number; nb: (n: number) => string; couleur?: string; majuscule?: boolean }) {
+function Barres({ lignes, total, nb, couleur = "bg-foreground/70", majuscule = true, autres }: { lignes: Ligne[]; total: number; nb: (n: number) => string; couleur?: string; majuscule?: boolean; autres: (n: number) => string }) {
   const max = Math.max(1, ...lignes.map((l) => l.n));
   return (
     <ul className="space-y-2">
       {lignes.map((l) => (
         <li key={l.nom} className="text-[11px]">
           <div className="flex justify-between gap-3 mb-1">
-            <span className="truncate">{majuscule ? NOMS_SOURCES[l.nom] || l.nom : l.nom}</span>
+            <span className={`truncate ${l.autres ? "italic text-foreground/60" : ""}`}>{l.autres ? autres(l.autres) : majuscule ? NOMS_SOURCES[l.nom] || l.nom : l.nom}</span>
             <span className="tabular-nums text-foreground/70 shrink-0">{nb(l.n)} <span className="text-foreground/40">· {total ? Math.round((l.n / total) * 100) : 0} %</span></span>
           </div>
           <div className="h-1.5 bg-foreground/[0.06]"><div className={`h-full ${couleur} rounded-r-[2px]`} style={{ width: `${(l.n / max) * 100}%` }} /></div>
@@ -119,7 +124,9 @@ export default function TrafficSection({ donnees, chargement, erreur }: { donnee
   const cur = d.kpi, prec = d.precedent;
   const n = (v: number | null) => (v == null ? "—" : nb(v));
   const dec = (v: number) => v.toLocaleString(lang === "en" ? "en-GB" : "fr-FR", { maximumFractionDigits: 1 });
-  const serie = d.serie.map((s) => ({ ...s, etiquette: jour(s.debut), etiquetteLongue: s.debut === s.fin ? jour(s.debut, true) : `${jour(s.debut)} → ${jour(s.fin, true)}` }));
+  const serie = d.serie.map((s) => s.heure != null
+    ? { ...s, etiquette: `${s.heure} h`, etiquetteLongue: `${jour(s.debut, true)}, ${s.heure} h – ${s.heure} h 59` }
+    : { ...s, etiquette: jour(s.debut), etiquetteLongue: s.debut === s.fin ? jour(s.debut, true) : `${jour(s.debut)} → ${jour(s.fin, true)}` });
   const totalSources = d.sources.reduce((a, l) => a + l.n, 0);
   const totalApp = d.appareils.reduce((a, l) => a + l.n, 0);
   const totalClics = d.marchands.reduce((a, l) => a + l.n, 0);
@@ -164,11 +171,11 @@ export default function TrafficSection({ donnees, chargement, erreur }: { donnee
           </Graphe>
         </div>
         <Cadre titre={t.sources.titre} description={t.sources.description}>
-          {d.sources.length ? <Barres lignes={d.sources} total={totalSources} nb={nb} couleur="bg-[var(--tr-1)]" /> : <p className="text-xs text-foreground/50">{t.aucune}</p>}
+          {d.sources.length ? <Barres lignes={d.sources} total={totalSources} nb={nb} autres={t.autres} couleur="bg-[var(--tr-1)]" /> : <p className="text-xs text-foreground/50">{t.aucune}</p>}
           {d.appareils.length > 0 && (
             <div className="mt-5 pt-4 border-t border-foreground/10">
               <h4 className="font-display text-[9px] uppercase tracking-wider text-foreground/45 mb-2">{t.appareils}</h4>
-              <Barres lignes={d.appareils} total={totalApp} nb={nb} />
+              <Barres lignes={d.appareils} total={totalApp} nb={nb} autres={t.autres} />
             </div>
           )}
         </Cadre>
@@ -179,10 +186,10 @@ export default function TrafficSection({ donnees, chargement, erreur }: { donnee
           <Cadre titre={t.offres.titre} description={t.offres.description}>
             {d.offresCliquees.length ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-[11px] tabular-nums min-w-[520px]">
+                <table className="w-full text-[11px] tabular-nums">
                   <thead>
                     <tr className="text-left font-display uppercase tracking-wider text-[9px] text-foreground/45 border-b border-foreground/10">
-                      <th className="py-2 pr-2 font-normal">{t.col.offre}</th><th className="py-2 pr-2 font-normal">{t.col.marchand}</th>
+                      <th className="py-2 pr-2 font-normal">{t.col.offre}</th><th className="py-2 pr-2 font-normal hidden sm:table-cell">{t.col.marchand}</th>
                       <th className="py-2 pr-2 font-normal text-right">{t.col.clics}</th><th className="py-2 pr-2 font-normal text-right">{t.col.favoris}</th><th className="py-2 font-normal" />
                     </tr>
                   </thead>
@@ -190,9 +197,10 @@ export default function TrafficSection({ donnees, chargement, erreur }: { donnee
                     {d.offresCliquees.map((o) => (
                       <tr key={o.id} className="border-b border-foreground/5">
                         <td className="py-2 pr-2 max-w-[320px]">
-                          {o.titre ? <><span className="text-foreground/50">{o.marque} · </span>{o.titre}</> : <span className="text-foreground/45 italic">{t.inconnue}</span>}
+                          {o.titre ? <><span className="text-foreground/50">{o.marque} · </span>{o.titre}</> : <><span className="text-foreground/45 italic">{t.inconnue}</span> <span className="text-foreground/40 break-all">{o.id}</span></>}
+                          <div className="sm:hidden text-foreground/50 mt-0.5">{o.marchand || ""}</div>
                         </td>
-                        <td className="py-2 pr-2 text-foreground/70">{o.marchand || "—"}</td>
+                        <td className="py-2 pr-2 text-foreground/70 hidden sm:table-cell">{o.marchand || "—"}</td>
                         <td className="py-2 pr-2 text-right">{nb(o.clics)}</td>
                         <td className="py-2 pr-2 text-right text-foreground/70">{nb(o.favoris)}</td>
                         <td className="py-2 text-right">{o.lien && <a href={o.lien} target="_blank" rel="noopener noreferrer" title={t.ouvrir} aria-label={t.ouvrir} className="text-foreground/40 hover:text-foreground"><ExternalLink className="w-3.5 h-3.5 inline" /></a>}</td>
@@ -200,16 +208,17 @@ export default function TrafficSection({ donnees, chargement, erreur }: { donnee
                     ))}
                   </tbody>
                 </table>
+                {d.offresCliqueesTotal > d.offresCliquees.length && <p className="text-[10px] text-foreground/45 mt-2">{t.surTotal(d.offresCliquees.length, d.offresCliqueesTotal)}</p>}
               </div>
             ) : <p className="text-xs text-foreground/50">{t.aucune}</p>}
           </Cadre>
         </div>
         <div className="space-y-6">
           <Cadre titre={t.marchands.titre} description={t.marchands.description}>
-            {d.marchands.length ? <Barres lignes={d.marchands} total={totalClics} nb={nb} couleur="bg-[var(--tr-3)]" /> : <p className="text-xs text-foreground/50">{t.aucune}</p>}
+            {d.marchands.length ? <Barres lignes={d.marchands} total={totalClics} nb={nb} autres={t.autres} couleur="bg-[var(--tr-3)]" /> : <p className="text-xs text-foreground/50">{t.aucune}</p>}
           </Cadre>
           <Cadre titre={t.pages.titre} description={t.pages.description}>
-            {d.pages.length ? <Barres lignes={d.pages} total={totalPages} nb={nb} couleur="bg-[var(--tr-2)]" majuscule={false} /> : <p className="text-xs text-foreground/50">{t.aucune}</p>}
+            {d.pages.length ? <Barres lignes={d.pages} total={totalPages} nb={nb} autres={t.autres} couleur="bg-[var(--tr-2)]" majuscule={false} /> : <p className="text-xs text-foreground/50">{t.aucune}</p>}
           </Cadre>
         </div>
       </div>
