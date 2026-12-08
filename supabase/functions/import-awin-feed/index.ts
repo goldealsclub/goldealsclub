@@ -554,8 +554,8 @@ Deno.serve(async (req) => {
       // Prix barrés gonflés : au-delà de 90 % de remise, le prix de référence
       // n'est pas crédible (constaté sur Sport Outlet). On neutralise le prix
       // barré plutôt que de supprimer l'offre.
-      // Direct Running : prix de référence parfois très gonflés (short à 27 € « au lieu de » 230 €).
-      if (discount >= 90 || (r.merchant_id === DIRECT_RUNNING_ID && discount >= 75)) {
+      // Direct Running : prix de référence parfois très gonflés (short à 27 € « au lieu de » 230 €, chaussettes à « 89 € »).
+      if (discount >= 90 || (r.merchant_id === DIRECT_RUNNING_ID && discount >= 70)) {
         originalPrice = null;
         discount = 0;
       }

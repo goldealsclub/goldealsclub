@@ -21,7 +21,7 @@ const FR: Record<string, KpiDef> = {
     calcul: "Nombre d'offres dont la date de première détection (jour de Paris) tombe dans la période. Une offre = un produit chez un marchand : le même produit chez deux marchands compte deux fois. Une offre revue les nuits suivantes, relevée deux fois la même nuit ou remise en ligne après une absence n'est jamais recomptée.",
     source: "Historique des catalogues publiés chaque nuit (suivi depuis le 2 décembre 2026).",
     frequence: "Chaque nuit, après la fabrication du catalogue (vers 3 h).",
-    lecture: "Mesure le flux de nouveautés à mettre en avant (vidéos, vitrines, réseaux). Les offres déjà en ligne au premier relevé ne comptent pas : leur vraie date d'arrivée est inconnue. Les 3 et 4 décembre sont gonflés par l'arrivée de PlanetFoot et JD Sports et les réglages du catalogue.",
+    lecture: "Mesure le flux de nouveautés à mettre en avant (vidéos, vitrines, réseaux). Les offres déjà en ligne au premier relevé ne comptent pas : leur vraie date d'arrivée est inconnue. Les 3 et 4 décembre (arrivée de PlanetFoot et JD Sports, réglages du catalogue) et le jour d'arrivée de Direct Running (décembre 2026) sont gonflés.",
   },
   offresPeriode: {
     titre: "Offres concernées",
@@ -301,7 +301,7 @@ const EN: Record<string, KpiDef> = {
     calcul: "Number of offers whose first detection date (Paris day) falls within the period. One offer = one product at one merchant: the same product at two merchants counts twice. An offer seen again on later nights, captured twice the same night or relisted after an absence is never counted again.",
     source: "History of the catalogues published every night (tracked since 2 December 2026).",
     frequence: "Every night, after the catalogue is built (around 3 am).",
-    lecture: "Measures the flow of new items to promote (videos, showcases, social). Offers already online at the first snapshot are excluded: their real arrival date is unknown. 3 and 4 December are inflated by the arrival of PlanetFoot and JD Sports and catalogue tuning.",
+    lecture: "Measures the flow of new items to promote (videos, showcases, social). Offers already online at the first snapshot are excluded: their real arrival date is unknown. 3 and 4 December (arrival of PlanetFoot and JD Sports, catalogue tuning) and the day Direct Running arrived (December 2026) are inflated.",
   },
   offresPeriode: {
     titre: "Offers in scope",
