@@ -123,8 +123,9 @@ if (ZERNIO_API_KEY) {
     }
   }
   await etape("Statistiques Zernio", async () => {
-    for (let page = 1; page <= 20; page++) {
-      const r = await zernio(`/analytics?limit=100&page=${page}`);
+    // Sans filtre, Zernio ne renvoie qu'un réseau : on interroge chacun.
+    for (const reseau of ["tiktok", "youtube"]) for (let page = 1; page <= 20; page++) {
+      const r = await zernio(`/analytics?platform=${reseau}&limit=100&page=${page}`);
       for (const p of r.posts || []) {
         const plateformes = p.platforms?.length ? p.platforms : [{ platform: p.platform, platformPostId: p.platformPostId, platformPostUrl: p.platformPostUrl, analytics: p.analytics }];
         for (const pl of plateformes) {
