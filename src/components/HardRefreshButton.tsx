@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { RotateCw } from "lucide-react";
+import { useLocation } from "react-router-dom";
 import { hardRefresh } from "@/lib/hard-refresh";
 
 /**
@@ -9,12 +10,16 @@ import { hardRefresh } from "@/lib/hard-refresh";
  */
 const HardRefreshButton = () => {
   const [busy, setBusy] = useState(false);
+  const { pathname } = useLocation();
 
   const onClick = async () => {
     if (busy) return;
     setBusy(true);
     await hardRefresh();
   };
+
+  // Le tableau de bord a son propre bouton « Actualiser » : pas de doublon qui masque les cartes.
+  if (pathname.startsWith("/admin")) return null;
 
   return (
     <button
