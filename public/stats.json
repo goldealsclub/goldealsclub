@@ -1,122 +1,127 @@
 {
- "maj": "2026-12-08T01:56+00:00",
- "offres": 9289,
- "partenaires": 8,
- "marques": 300,
- "remise_moyenne": 31,
- "prix_median": 30.06,
+ "maj": "2026-12-08T14:13+00:00",
+ "offres": 12713,
+ "partenaires": 9,
+ "marques": 291,
+ "remise_moyenne": 30,
+ "prix_median": 37,
  "videos_par_jour": 4,
  "tranches_remise": {
-  "20-29 %": 2416,
-  "30-49 %": 2724,
-  "50 % et +": 1790,
-  "moins de 20 %": 2359
+  "20-29 %": 3411,
+  "30-49 %": 3369,
+  "50 % et +": 2170,
+  "moins de 20 %": 3763
  },
  "par_partenaire": [
   {
+   "nom": "Direct Running",
+   "offres": 3072,
+   "remise_moyenne": 22
+  },
+  {
    "nom": "Training Fit",
-   "offres": 2422,
+   "offres": 2359,
    "remise_moyenne": 26
   },
   {
    "nom": "Snipes",
-   "offres": 1789,
-   "remise_moyenne": 44
+   "offres": 1982,
+   "remise_moyenne": 45
   },
   {
    "nom": "Sport Is Good",
-   "offres": 1427,
-   "remise_moyenne": 21
+   "offres": 1700,
+   "remise_moyenne": 24
   },
   {
    "nom": "Sneakin",
-   "offres": 915,
+   "offres": 856,
    "remise_moyenne": 26
   },
   {
    "nom": "PlanetFoot",
-   "offres": 802,
+   "offres": 797,
    "remise_moyenne": 18
   },
   {
    "nom": "Sport Outlet",
-   "offres": 774,
-   "remise_moyenne": 52
+   "offres": 787,
+   "remise_moyenne": 49
   },
   {
    "nom": "JD Sports",
-   "offres": 703,
+   "offres": 708,
    "remise_moyenne": 31
   },
   {
    "nom": "Kappa",
-   "offres": 457,
+   "offres": 452,
    "remise_moyenne": 44
   }
  ],
  "categories": {
-  "t-shirts": 2650,
-  "pantalons": 1946,
-  "sneakers": 1222,
-  "accessoires": 1168,
-  "vestes": 939,
-  "hoodies": 726,
-  "autres": 638
+  "t-shirts": 3131,
+  "pantalons": 2746,
+  "sneakers": 2027,
+  "vestes": 1526,
+  "accessoires": 1397,
+  "hoodies": 1144,
+  "autres": 742
  },
  "genres": {
-  "homme": 3484,
-  "femme": 2565,
-  "enfant": 1669,
-  "unisexe": 1571
+  "homme": 4832,
+  "femme": 4048,
+  "enfant": 2030,
+  "unisexe": 1803
  },
  "top_marques": [
   {
+   "nom": "Adidas",
+   "offres": 1341
+  },
+  {
    "nom": "Craft",
-   "offres": 1054
+   "offres": 1066
+  },
+  {
+   "nom": "Mizuno",
+   "offres": 695
+  },
+  {
+   "nom": "Helly Hansen",
+   "offres": 642
   },
   {
    "nom": "Urban Classics",
-   "offres": 673
-  },
-  {
-   "nom": "Hummel",
-   "offres": 508
-  },
-  {
-   "nom": "Zeus",
-   "offres": 502
-  },
-  {
-   "nom": "Kappa",
-   "offres": 483
-  },
-  {
-   "nom": "ADIDAS",
-   "offres": 451
+   "offres": 602
   },
   {
    "nom": "Nike",
+   "offres": 530
+  },
+  {
+   "nom": "Zeus",
+   "offres": 501
+  },
+  {
+   "nom": "Kappa",
+   "offres": 476
+  },
+  {
+   "nom": "Hummel",
    "offres": 450
   },
   {
-   "nom": "erima",
-   "offres": 397
+   "nom": "ADIDAS",
+   "offres": 447
   },
   {
    "nom": "adidas",
-   "offres": 357
+   "offres": 407
   },
   {
-   "nom": "PUMA",
-   "offres": 275
-  },
-  {
-   "nom": "Jordan",
-   "offres": 183
-  },
-  {
-   "nom": "New Balance",
-   "offres": 182
+   "nom": "erima",
+   "offres": 370
   }
  ],
  "reseaux": {
