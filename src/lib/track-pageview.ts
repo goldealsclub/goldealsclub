@@ -1,31 +1,20 @@
-import { supabase } from "@/integrations/supabase/client";
+import { envoyerEvenement } from "@/lib/track-click";
 import { hasAnalyticsConsent } from "@/lib/cookie-consent";
 
-const SESSION_KEY = "goldeals_session_id";
 const LAST_PATH_KEY = "goldeals_last_tracked_path";
 const LAST_TIME_KEY = "goldeals_last_tracked_time";
+const VISITE_KEY = "goldeals_visite";
 const DEDUP_MS = 1500;
 
-function getSessionId(): string {
-  try {
-    let id = sessionStorage.getItem(SESSION_KEY);
-    if (!id) {
-      id = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
-      sessionStorage.setItem(SESSION_KEY, id);
-    }
-    return id;
-  } catch {
-    return "no-session";
-  }
-}
-
 /**
- * Record a page view via edge function so geo (country) + auth user_id
- * are resolved server-side. Fire-and-forget, dedups same-path within 1.5s.
+ * Mesure d'audience anonyme : envoie une page vue à /api/evt, qui ne conserve que des
+ * totaux par jour (pages vues, visites, source, type d'appareil). Aucun cookie ni
+ * identifiant : la première page d'un onglet compte comme une visite (marqueur de
+ * session local, jamais transmis). Seulement si le visiteur a accepté la mesure d'audience.
  */
 export function trackPageView(path: string) {
   if (!hasAnalyticsConsent()) return;
-
+  let nouvelle = false;
   try {
     const lastPath = sessionStorage.getItem(LAST_PATH_KEY);
     const lastTime = Number(sessionStorage.getItem(LAST_TIME_KEY) || 0);
@@ -33,20 +22,13 @@ export function trackPageView(path: string) {
     if (lastPath === path && now - lastTime < DEDUP_MS) return;
     sessionStorage.setItem(LAST_PATH_KEY, path);
     sessionStorage.setItem(LAST_TIME_KEY, String(now));
+    if (!sessionStorage.getItem(VISITE_KEY)) {
+      nouvelle = true;
+      sessionStorage.setItem(VISITE_KEY, "1");
+    }
   } catch {
-    // ignore
+    // stockage indisponible : la page est comptée, pas la visite
   }
-
-  supabase.functions
-    .invoke("track-pageview", {
-      body: {
-        path,
-        referrer: document.referrer || null,
-        session_id: getSessionId(),
-        user_agent: navigator.userAgent.slice(0, 300),
-      },
-    })
-    .then(({ error }) => {
-      if (error) console.warn("Pageview tracking failed:", error.message);
-    });
+  const src = (() => { try { return new URLSearchParams(window.location.search).get("utm_source"); } catch { return null; } })();
+  envoyerEvenement({ type: "pv", path, ref: nouvelle ? document.referrer || null : null, src: nouvelle ? src : null, nouvelle });
 }

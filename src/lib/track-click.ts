@@ -50,13 +50,9 @@ export function envoyerEvenement(payload: Record<string, unknown>) {
   }
 }
 
-export function trackOutboundClick(dealId: string, destinationUrl: string) {
-  // Respect cookie consent: skip recording if analytics opt-in not granted.
+// Clic vers un marchand : compteur anonyme par offre et par jour (aucun identifiant),
+// seulement si le visiteur a accepté la mesure d'audience.
+export function trackOutboundClick(dealId: string, _destinationUrl: string) {
   if (!hasAnalyticsConsent()) return;
-  envoyerEvenement({
-    type: "click",
-    deal_id: dealId,
-    url: destinationUrl,
-    path: typeof window !== "undefined" ? window.location.pathname : null,
-  });
+  envoyerEvenement({ type: "click", deal_id: dealId });
 }

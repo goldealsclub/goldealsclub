@@ -11,6 +11,7 @@ import { Carte, Grille, Section, Indisponible, Graphe, Cadre, Infobulle, Evoluti
 import PeriodSelector from "@/components/admin-kpi/PeriodSelector";
 import DealsExplorer, { type DonneesDeals, type Params } from "@/components/admin-kpi/DealsExplorer";
 import SocialSection, { type DonneesReseaux } from "@/components/admin-kpi/SocialSection";
+import TrafficSection, { type DonneesTrafic } from "@/components/admin-kpi/TrafficSection";
 
 /* ------------------------------------------------------------------ */
 /* Types renvoyés par /api/admin-kpi                                   */
@@ -147,6 +148,28 @@ const AdminKpiPage = () => {
   }, [paramsRs, t]);
   useEffect(() => { if (mdp && donnees) chargerReseaux(mdp); }, [mdp, !!donnees, paramsRs]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Trafic du site (visites, sources, clics) : même période que le reste.
+  const [trafic, setTrafic] = useState<DonneesTrafic | null>(null);
+  const [chargementTrafic, setChargementTrafic] = useState(false);
+  const [erreurTrafic, setErreurTrafic] = useState<string | null>(null);
+  const requeteTr = useRef(0);
+  const chargerTrafic = useCallback(async (motDePasse: string, forcer = false) => {
+    const n = ++requeteTr.current;
+    setChargementTrafic(true); setErreurTrafic(null);
+    try {
+      const q = new URLSearchParams({ periode: params.periode, granularite: params.granularite });
+      if (forcer) q.set("refresh", "1");
+      const r = await fetch(`/api/admin-trafic?${q}`, { headers: { "x-admin-password": motDePasse } });
+      const j = await r.json().catch(() => ({}));
+      if (n !== requeteTr.current) return;
+      if (!r.ok) { setErreurTrafic(j.erreur || `Erreur ${r.status}`); return; }
+      setTrafic(j);
+    } catch {
+      if (n === requeteTr.current) setErreurTrafic(t.serveurInjoignable);
+    } finally { if (n === requeteTr.current) setChargementTrafic(false); }
+  }, [params.periode, params.granularite, t]);
+  useEffect(() => { if (mdp && donnees) chargerTrafic(mdp); }, [mdp, !!donnees, params.periode, params.granularite]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => { if (mdp) charger(mdp); }, [mdp, params.periode]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (mdp && donnees) chargerDeals(mdp); }, [mdp, !!donnees, params]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -203,7 +226,7 @@ const AdminKpiPage = () => {
   const vidsPubliees = vids.reduce((s, j) => s + j.publiees, 0);
   const vidsPrevues = vids.reduce((s, j) => s + j.prevues, 0);
   const fab = cat?.fabrication?.dernier;
-  const tout = (forcer = true) => { charger(mdp, forcer); chargerDeals(mdp, forcer); chargerReseaux(mdp, forcer); };
+  const tout = (forcer = true) => { charger(mdp, forcer); chargerDeals(mdp, forcer); chargerReseaux(mdp, forcer); chargerTrafic(mdp, forcer); };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -236,7 +259,13 @@ const AdminKpiPage = () => {
             resolu={deals?.periode} historique={deals?.historique} />
         </div>
 
-        {/* 1. Bons plans */}
+        {/* 1. Trafic du site */}
+        <Section id="trafic" titre={lang === "en" ? "Site traffic" : "Trafic du site"}
+          intro={lang === "en" ? "Visits, traffic sources, pages viewed and clicks sent to merchants — the site's audience at a glance." : "Visites, sources de trafic, pages consultées et clics envoyés aux marchands : l'audience du site en un coup d'œil."}>
+          <TrafficSection donnees={trafic} chargement={chargementTrafic} erreur={erreurTrafic} />
+        </Section>
+
+        {/* 2. Bons plans */}
         <Section id="bons-plans" titre={t.s_deals} intro={t.s_dealsIntro}>
           <DealsExplorer donnees={deals} params={params} setParams={setParams} chargement={chargementDeals} erreur={erreurDeals} />
         </Section>

@@ -1,28 +1,47 @@
-// Collecte des clics sortants et des événements du site (favoris, partages…).
-// Appelée par src/lib/track-click.ts et src/lib/track-event.ts, uniquement si
-// le visiteur a accepté les cookies de mesure d'audience.
-import { base, noterCollecte } from "./_lib/db.js";
+// Mesure d'audience du site : pages vues, visites, sources, clics vers les marchands,
+// favoris. Compteurs agrégés par jour dans Upstash Redis (voir api/_lib/trafic.js) :
+// aucune donnée personnelle, aucun cookie, aucun identifiant n'est enregistré.
+// Appelée par src/lib/track-pageview.ts, track-click.ts et track-event.ts.
+import { redisDisponible, pipeline } from "./_lib/redis.js";
+import { source, appareil, robot, page } from "./_lib/trafic.js";
+import { jourParis } from "./_lib/periodes.js";
 
 const TYPES = new Set(["deal_view", "favorite_add", "favorite_remove", "share_open", "share_action", "merchant_redirect", "promo_code_copy", "compare_add", "search_query"]);
-const court = (v, n) => (typeof v === "string" ? v.slice(0, n) : null);
+const ID = /^[\w.:-]{1,160}$/;
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).end();
   let b = req.body;
   if (typeof b === "string") { try { b = JSON.parse(b); } catch { return res.status(400).end(); } }
   if (!b || typeof b !== "object") return res.status(400).end();
-  const sql = base();
-  if (!sql) return res.status(202).json({ enregistre: false });
-  const deal = court(b.deal_id, 160);
+  if (!redisDisponible()) return res.status(202).json({ enregistre: false });
+  const ua = String(req.headers["user-agent"] || "");
+  if (robot(ua)) return res.status(204).end();
+
+  const j = jourParis(Date.now());
+  const cmds = [];
+  const incr = (prefixe, champ) => cmds.push(["HINCRBY", `${prefixe}:${j}`, champ, 1]);
+
+  if (b.type === "pv") {
+    incr("t", "pv");
+    incr("p", page(b.path));
+    if (b.nouvelle) {
+      cmds.push(["SET", "trafic:debut", new Date().toISOString(), "NX"]);
+      incr("t", "visites");
+      incr("s", source(b.src, b.ref));
+      incr("d", appareil(ua));
+    }
+  } else if (b.type === "click") {
+    if (!ID.test(String(b.deal_id || ""))) return res.status(400).end();
+    incr("t", "clics");
+    incr("c", b.deal_id);
+  } else if (TYPES.has(b.type)) {
+    if (b.type === "favorite_add" && ID.test(String(b.deal_id || ""))) { incr("t", "favoris"); incr("f", b.deal_id); }
+    else incr("e", b.type);
+  } else return res.status(400).end();
+
   try {
-    await noterCollecte(sql);
-    if (b.type === "click") {
-      if (!deal) return res.status(400).end();
-      await sql`insert into public.outbound_clicks (deal_id, destination_url, referrer) values (${deal}, ${court(b.url, 600)}, ${court(b.path, 300)})`;
-    } else if (TYPES.has(b.type)) {
-      const meta = b.metadata && typeof b.metadata === "object" ? JSON.stringify(b.metadata).slice(0, 2000) : "{}";
-      await sql`insert into public.events (event_type, deal_id, metadata, session_id, path) values (${b.type}, ${deal}, ${meta}::jsonb, ${court(b.session_id, 80)}, ${court(b.path, 300)})`;
-    } else return res.status(400).end();
+    await pipeline(cmds);
     return res.status(204).end();
   } catch (e) {
     console.error("evt", e.message);
