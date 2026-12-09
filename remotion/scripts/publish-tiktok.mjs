@@ -37,8 +37,10 @@ const raw = fs.existsSync(captionPath)
   ? fs.readFileSync(captionPath, "utf8")
   : "🔥 La sélection du jour Goldeals Club";
 const caption = raw
-  .replace(/\s*https?:\/\/(www\.)?goldealsclub\.com\/deal\/\S+/g, "")
-  .replace(/https?:\/\/(www\.)?goldealsclub\.com\/?\S*/g, "goldealsclub.com (lien en bio)")
+  .replace(/\s*(?:👉\s*)?https?:\/\/(www\.)?goldealsclub\.com\/deal\/\S+/gu, "")
+  .replace(/^.*Sur Instagram les liens ne sont pas cliquables.*$/m, "🔎 Chaque article est sur goldealsclub.com/tiktok (tape le nom dans la recherche)")
+  // Pas de lien cliquable sur TikTok : adresse à taper, qui rattache la visite à TikTok.
+  .replace(/https?:\/\/(www\.)?goldealsclub\.com\/?\S*/g, "goldealsclub.com/tiktok")
   .replace(/\n{3,}/g, "\n\n")
   .trim()
   .slice(0, 2200);
