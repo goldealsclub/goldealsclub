@@ -52,7 +52,9 @@ function useFit(max: number, start: number, min: number) {
     document.fonts.ready.then(() => {
       const el = ref.current;
       if (el) {
-        const w = el.getBoundingClientRect().width;
+        // offsetWidth : largeur de mise en page, sans les transformations (la story affiche
+        // la couverture réduite, ce qui fausserait la mesure).
+        const w = el.offsetWidth;
         if (w > max) setSize(Math.max(min, Math.floor((start * max) / w)));
       }
       continueRender(handle);

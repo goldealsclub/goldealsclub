@@ -30,6 +30,9 @@ if (!PAGE_ID || !TOKEN) {
 if (checkOnly) {
   const since = Date.now() - RECENT_HOURS * 3600 * 1000;
   const needed = [];
+  // Seules les stories VIDÉO comptent : les stories photo « Nouveau réel », publiées après
+  // chaque réel, ne doivent pas empêcher la story de présentation du jour.
+  const estVideo = (st) => !st.media_type || String(st.media_type).toLowerCase() === "video";
   const graphGet = async (q) => {
     const r = await fetch(`https://graph.facebook.com/${GRAPH}/${q}${q.includes("?") ? "&" : "?"}access_token=${encodeURIComponent(TOKEN)}`);
     const d = await r.json().catch(() => ({}));
@@ -37,16 +40,16 @@ if (checkOnly) {
     return d;
   };
   try {
-    const d = await graphGet(`${PAGE_ID}/stories?fields=creation_time,status&limit=10`);
-    const recent = (d.data || []).some((st) => Number(st.creation_time) * 1000 >= since || Date.parse(st.creation_time) >= since);
+    const d = await graphGet(`${PAGE_ID}/stories?fields=creation_time,status,media_type&limit=25`);
+    const recent = (d.data || []).filter(estVideo).some((st) => Number(st.creation_time) * 1000 >= since || Date.parse(st.creation_time) >= since);
     console.log(`Facebook : story récente ${recent ? "oui" : "non"}`);
     if (!recent) needed.push("facebook");
   } catch (e) { console.log(`Facebook : vérification impossible (${e.message}) → on publie`); needed.push("facebook"); }
   try {
     let igId = process.env.IG_USER_ID;
     if (!igId) igId = (await graphGet(`${PAGE_ID}?fields=instagram_business_account`)).instagram_business_account?.id;
-    const d = await graphGet(`${igId}/stories?fields=id,timestamp&limit=10`);
-    const recent = (d.data || []).some((st) => Date.parse(st.timestamp) >= since);
+    const d = await graphGet(`${igId}/stories?fields=id,timestamp,media_type&limit=25`);
+    const recent = (d.data || []).filter(estVideo).some((st) => Date.parse(st.timestamp) >= since);
     console.log(`Instagram : story récente ${recent ? "oui" : "non"}`);
     if (!recent) needed.push("instagram");
   } catch (e) { console.log(`Instagram : vérification impossible (${e.message}) → on publie`); needed.push("instagram"); }

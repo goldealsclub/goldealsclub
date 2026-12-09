@@ -16,8 +16,12 @@ export const coverPath = (video) => {
 
 export async function coverPublicUrl(video) {
   const cover = coverPath(video);
-  if (!cover) return null;
-  const cache = `${cover}.url`;
+  return cover ? publicFileUrl(cover) : null;
+}
+
+/** Met une image en ligne (stockage Zernio) et renvoie son URL publique ; null en cas d'échec. */
+export async function publicFileUrl(file, contentType = "image/jpeg") {
+  const cache = `${file}.url`;
   if (fs.existsSync(cache)) return fs.readFileSync(cache, "utf8").trim() || null;
   const KEY = process.env.ZERNIO_API_KEY;
   if (!KEY) return null;
@@ -25,17 +29,17 @@ export async function coverPublicUrl(video) {
     const r = await fetch("https://zernio.com/api/v1/media/presign", {
       method: "POST",
       headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ filename: path.basename(cover), contentType: "image/jpeg" }),
+      body: JSON.stringify({ filename: path.basename(file), contentType }),
     });
     const { uploadUrl, publicUrl } = await r.json();
     if (!r.ok || !uploadUrl || !publicUrl) throw new Error(`presign → ${r.status}`);
-    const put = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": "image/jpeg" }, body: fs.readFileSync(cover) });
+    const put = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": contentType }, body: fs.readFileSync(file) });
     if (!put.ok) throw new Error(`envoi → ${put.status}`);
     fs.writeFileSync(cache, publicUrl);
-    console.log(`   🖼️  Couverture en ligne : ${publicUrl}`);
+    console.log(`   🖼️  Image en ligne : ${publicUrl}`);
     return publicUrl;
   } catch (e) {
-    console.log(`::warning title=Couverture::Couverture non envoyée (${e.message}) : la plateforme choisira l'image`);
+    console.log(`::warning title=Image::${path.basename(file)} non mise en ligne (${e.message})`);
     return null;
   }
 }

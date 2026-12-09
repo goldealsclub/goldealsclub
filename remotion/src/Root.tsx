@@ -4,6 +4,7 @@ import { IntroScene } from "./scenes/IntroScene";
 import { DealScene } from "./scenes/DealScene";
 import { OutroScene } from "./scenes/OutroScene";
 import { Cover, type CoverProps } from "./Cover";
+import { StoryAnnonce } from "./StoryAnnonce";
 import { deals } from "./data";
 import { StyleProvider } from "./lib/style-context";
 import { STYLES, type StyleId } from "./lib/styles";
@@ -124,6 +125,17 @@ export const RemotionRoot = () => (
       width={1080}
       height={1920}
       defaultProps={{ heroIndex: 0 } as CoverProps}
+    />
+
+    {/* ── Story « Nouveau réel » (image fixe, publiée après chaque réel) ── */}
+    <Composition
+      id="story-annonce"
+      component={StoryAnnonce}
+      durationInFrames={1}
+      fps={30}
+      width={1080}
+      height={1920}
+      defaultProps={{ themeLabel: "Sneakers", heroIndex: 0 } as CoverProps}
     />
 
     {/* Export pour debug : la liste des styles disponibles */}

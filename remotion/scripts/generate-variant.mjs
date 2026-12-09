@@ -358,6 +358,17 @@ try {
 } catch (e) {
   console.log(`\n::warning title=Couverture::Couverture non générée (${e.message}) : la plateforme choisira l'image`);
 }
+// Story « Nouveau réel » (publiée sur Facebook et Instagram juste après le réel).
+try {
+  const storyProps = { themeLabel: THEMES[THEME].label, heroIndex: 0 };
+  const storyComp = await selectComposition({ serveUrl: bundled, id: "story-annonce", inputProps: storyProps, puppeteerInstance: browser });
+  const storyPath = outputPath.replace(/\.mp4$/, ".story.jpg");
+  await renderStill({ composition: storyComp, serveUrl: bundled, output: storyPath, inputProps: storyProps,
+    imageFormat: "jpeg", jpegQuality: 90, puppeteerInstance: browser });
+  console.log(`🖼️  Story « Nouveau réel » : ${storyPath}`);
+} catch (e) {
+  console.log(`::warning title=Story::Image de story non générée (${e.message}) : pas de story « Nouveau réel » pour cette vidéo`);
+}
 await browser.close({ silent: false });
 console.log("\n✅ Vidéo rendue");
 

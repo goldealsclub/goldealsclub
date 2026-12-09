@@ -13,11 +13,13 @@
  *
  * Une seule vidéo par jour : le style publié tourne (adidas → zara → nike).
  * Un échec sur un réseau n'empêche ni l'autre réseau ni la publication sur le site.
+ * Après chaque réel publié : story « Nouveau réel » sur le même réseau (lib/story-annonce.mjs).
  *
  * Usage : node remotion/scripts/publish-social.mjs <video.mp4> --style=adidas [--force] [--only=facebook|instagram]
  */
 import fs from "fs";
 import { coverPath, coverPublicUrl } from "./lib/cover-url.mjs";
+import { storyFacebook, storyInstagram } from "./lib/story-annonce.mjs";
 
 const GRAPH = "v23.0";
 const PAGE_ID = process.env.FB_PAGE_ID;
@@ -87,6 +89,9 @@ async function publishFacebook() {
       warn("Couverture Facebook", `couverture non appliquée (${e.message})`);
     }
   }
+  // Story « Nouveau réel » pour envoyer les abonnés voir le réel (un échec n'annule pas le réel).
+  try { await storyFacebook(video, { pageId: PAGE_ID, token: TOKEN }); }
+  catch (e) { warn("Story Facebook", `story « Nouveau réel » non publiée (${e.message})`); }
 }
 
 async function publishInstagram() {
@@ -174,6 +179,9 @@ const igCaption = caption
         }
       }
       console.log(`✅ Instagram : Reel publié (${style})${coverUrl ? " avec sa couverture" : ""}.`);
+      // Story « Nouveau réel » pour envoyer les abonnés voir le réel (un échec n'annule pas le réel).
+      try { await storyInstagram(video, { igId, token: TOKEN }); }
+      catch (e) { warn("Story Instagram", `story « Nouveau réel » non publiée (${e.message})`); }
       return;
     }
     if (status_code === "ERROR" || status_code === "EXPIRED") throw new Error(`traitement Instagram : ${status_code}`);
