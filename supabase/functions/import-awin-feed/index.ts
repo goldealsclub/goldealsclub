@@ -187,7 +187,7 @@ export function directRunningRetenu(brand: string, category: string): boolean {
   return DR_MARQUES.has(m) && !DR_HORS_SUJET.test(category || "");
 }
 
-// Grosses remises (≥ 70 %) des généralistes : gardées si le prix barré est plausible pour
+// Grosses remises (≥ 70 %), tous partenaires : gardées si le prix barré est plausible pour
 // ce type d'article. Plafonds larges (prix public le plus haut des marques suivies),
 // pour écarter les prix de référence gonflés (short « 230 € », chaussettes « 89 € »)
 // sans perdre les vraies grosses promos (Ultraboost 180 € → 54 €).
@@ -583,13 +583,14 @@ Deno.serve(async (req) => {
       // Prix barrés gonflés : au-delà de 90 % de remise, le prix de référence
       // n'est pas crédible (constaté sur Sport Outlet). On neutralise le prix
       // barré plutôt que de supprimer l'offre.
-            if (GROS_GENERALISTES.has(r.merchant_id) && discount >= 70 && discount < 90) {
+            // Tous les partenaires : une grosse remise n'est gardée que si le prix barré est plausible.
+      if (discount >= 70 && discount < 90) {
         if (prixReferenceCredible(r.product_name || "", r.merchant_product_category_path || r.merchant_category || "", originalPrice)) {
           grossesRemisesGardees++;
-          if (exemplesGardes.length < 8) exemplesGardes.push(`${(r.product_name || "").slice(0, 60)} ${originalPrice}→${salePrice}`);
+          if (exemplesGardes.length < 8) exemplesGardes.push(`${(r.merchant_name || "").slice(0, 12)} | ${(r.product_name || "").slice(0, 60)} ${originalPrice}→${salePrice}`);
         } else {
           grossesRemisesEcartees++;
-          if (exemplesEcartes.length < 8) exemplesEcartes.push(`${(r.product_name || "").slice(0, 60)} ${originalPrice}→${salePrice}`);
+          if (exemplesEcartes.length < 30) exemplesEcartes.push(`${(r.merchant_name || "").slice(0, 12)} | ${(r.product_name || "").slice(0, 60)} ${originalPrice}→${salePrice}`);
           originalPrice = null;
           discount = 0;
         }
