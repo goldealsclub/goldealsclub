@@ -78,6 +78,7 @@ export function calculer(donnees, P, granularite, debut, offres = new Map()) {
     precedent: comparable ? prec : null,
     serie,
     sources: classement(cumul(jours, donnees, "s"), 12),
+    liensReseaux: classement(cumul(jours, donnees, "l"), 8),
     appareils: classement(cumul(jours, donnees, "d"), 5),
     pages: classement(cumul(jours, donnees, "p"), 12),
     offresCliquees,

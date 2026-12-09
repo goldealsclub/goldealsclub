@@ -11,8 +11,10 @@
 //   f:{jour}  favoris ajoutés par offre
 //   e:{jour}  autres événements (partage, recherche…)
 //   h:{jour}  par heure de Paris : « v:HH » visites, « p:HH » pages vues, « c:HH » clics
+//   l:{jour}  passages par les liens du site placés sur les réseaux (goldealsclub.com/tiktok…,
+//             voir api/lien.js), comptés même sans consentement puisque rien n'est stocké chez le visiteur
 //   trafic:debut  date de mise en service de la mesure
-export const PREFIXES = ["t", "p", "s", "d", "c", "f", "e", "h"];
+export const PREFIXES = ["t", "p", "s", "d", "c", "f", "e", "h", "l"];
 
 const fmtHeure = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", hourCycle: "h23" });
 /** Heure de Paris « 00 »…« 23 ». */

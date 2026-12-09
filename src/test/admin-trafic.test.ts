@@ -76,3 +76,29 @@ describe("trafic — période d'un jour", () => {
     expect(out.periode.granularite).toBe("heure");
   });
 });
+
+describe("trafic — liens du site sur les réseaux", () => {
+  it("additionne les passages par réseau sur la période", () => {
+    const { P } = joursNecessaires("j7", "2026-12-20");
+    const out = calculer({
+      "2026-12-19": jourDe({ visites: 3 }, { l: { tiktok: 2, telegram: 1 } }),
+      "2026-12-20": jourDe({ visites: 4 }, { l: { tiktok: 1, youtube: 3 } }),
+    }, P, "jour", "2026-12-01");
+    expect(out.liensReseaux).toEqual([{ nom: "tiktok", n: 3 }, { nom: "youtube", n: 3 }, { nom: "telegram", n: 1 }]);
+    expect(calculer({}, P, "jour", null).liensReseaux).toEqual([]);
+  });
+
+  it("compte le passage puis renvoie vers l'accueil avec utm_source", async () => {
+    const { default: handler, destination } = await import("../../api/lien.js");
+    const appel = async (r: string, ua = "Mozilla/5.0 (iPhone) Mobile Instagram") => {
+      const res = { code: 0, h: {} as Record<string, string>, setHeader(k: string, v: string) { this.h[k] = v; }, status(c: number) { this.code = c; return this; }, end() { return this; } };
+      await handler({ method: "GET", query: { r }, headers: { "user-agent": ua } }, res);
+      return res;
+    };
+    const ok = await appel("TikTok");
+    expect(ok.code).toBe(302);
+    expect(ok.h.Location).toBe(destination("tiktok"));
+    expect(ok.h.Location).toBe("/?utm_source=tiktok&utm_medium=social&utm_campaign=bio");
+    expect((await appel("inconnu")).h.Location).toBe("/");
+  });
+});

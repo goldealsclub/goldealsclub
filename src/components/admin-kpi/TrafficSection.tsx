@@ -17,6 +17,7 @@ export type DonneesTrafic =
       precedent: Indic | null;
       serie: { debut: string; fin: string; heure?: string; mesure: Mesure; visites: number | null; pagesVues: number | null; clics: number | null }[];
       sources: Ligne[];
+      liensReseaux?: Ligne[];
       appareils: Ligne[];
       pages: Ligne[];
       offresCliquees: { id: string; clics: number; favoris: number; titre?: string; marque?: string; marchand?: string; lien?: string }[];
@@ -49,6 +50,7 @@ const TXT = {
     serie: { titre: "Évolution du trafic", description: "Visites, pages vues et clics vers les marchands par heure (période d'un jour), par jour, par semaine ou par mois selon la période." },
     noms: { visites: "Visites", pagesVues: "Pages vues", clics: "Clics marchands" } as Record<string, string>,
     sources: { titre: "D'où viennent les visiteurs", description: "Source de chaque visite : lien suivi (paramètre utm_source), sinon site précédent ; « accès direct » = adresse tapée, favori ou appli qui masque sa provenance." },
+    liens: { titre: "Clics sur nos liens dans les réseaux", description: "Passages par goldealsclub.com/instagram, /tiktok, /facebook, /youtube et /telegram (liens des bios et du canal Telegram). Comptés pour tous les visiteurs, même sans accord dans le bandeau cookies." },
     appareils: "Appareils", pages: { titre: "Pages les plus vues", description: "Pages du site classées par nombre d'affichages." },
     offres: { titre: "Offres les plus cliquées", description: "Offres qui ont envoyé le plus de visiteurs chez le marchand sur la période." },
     marchands: { titre: "Clics par marchand", description: "Répartition des clics sortants par marchand." },
@@ -75,6 +77,7 @@ const TXT = {
     serie: { titre: "Traffic trend", description: "Visits, page views and clicks to merchants per hour (one-day period), per day, week or month depending on the period." },
     noms: { visites: "Visits", pagesVues: "Page views", clics: "Merchant clicks" } as Record<string, string>,
     sources: { titre: "Where visitors come from", description: "Source of each visit: tracked link (utm_source parameter), otherwise previous site; \"accès direct\" = typed address, bookmark or an app that hides its origin." },
+    liens: { titre: "Clicks on our social links", description: "Visits through goldealsclub.com/instagram, /tiktok, /facebook, /youtube and /telegram (bio links and the Telegram channel). Counted for every visitor, even without cookie-banner consent." },
     appareils: "Devices", pages: { titre: "Most viewed pages", description: "Site pages ranked by number of views." },
     offres: { titre: "Most clicked deals", description: "Deals that sent the most visitors to the merchant over the period." },
     marchands: { titre: "Clicks by merchant", description: "Outbound clicks broken down by merchant." },
@@ -129,6 +132,8 @@ export default function TrafficSection({ donnees, chargement, erreur }: { donnee
     : { ...s, etiquette: jour(s.debut), etiquetteLongue: s.debut === s.fin ? jour(s.debut, true) : `${jour(s.debut)} → ${jour(s.fin, true)}` });
   const totalSources = d.sources.reduce((a, l) => a + l.n, 0);
   const totalApp = d.appareils.reduce((a, l) => a + l.n, 0);
+  const liens = d.liensReseaux || [];
+  const totalLiens = liens.reduce((a, l) => a + l.n, 0);
   const totalClics = d.marchands.reduce((a, l) => a + l.n, 0);
   const totalPages = d.pages.reduce((a, l) => a + l.n, 0);
   const statut = !d.mesure.debut ? t.attente
@@ -172,6 +177,11 @@ export default function TrafficSection({ donnees, chargement, erreur }: { donnee
         </div>
         <Cadre titre={t.sources.titre} description={t.sources.description}>
           {d.sources.length ? <Barres lignes={d.sources} total={totalSources} nb={nb} autres={t.autres} couleur="bg-[var(--tr-1)]" /> : <p className="text-xs text-foreground/50">{t.aucune}</p>}
+          <div className="mt-5 pt-4 border-t border-foreground/10">
+            <h4 className="font-display text-[9px] uppercase tracking-wider text-foreground/45 mb-1">{t.liens.titre}</h4>
+            <p className="text-[10px] text-foreground/45 mb-2">{t.liens.description}</p>
+            {liens.length ? <Barres lignes={liens} total={totalLiens} nb={nb} autres={t.autres} couleur="bg-[var(--tr-2)]" /> : <p className="text-xs text-foreground/50">{t.aucune}</p>}
+          </div>
           {d.appareils.length > 0 && (
             <div className="mt-5 pt-4 border-t border-foreground/10">
               <h4 className="font-display text-[9px] uppercase tracking-wider text-foreground/45 mb-2">{t.appareils}</h4>

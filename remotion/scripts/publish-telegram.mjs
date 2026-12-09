@@ -36,6 +36,9 @@ const caption = (fs.existsSync(captionPath)
   .replace(/^.*Sur Instagram les liens ne sont pas cliquables.*\n?/m, "")
   // …ni l'invitation à rejoindre le canal Telegram, puisqu'on y est déjà.
   .replace(/^.*t\.me\/goldealsclub.*\n?/m, "")
+  // Liens marqués : les visites venues du canal sont rattachées à Telegram dans le tableau de bord.
+  .replace(/(https?:\/\/(?:www\.)?goldealsclub\.com\/deal\/[^\s?#]+)(?![?#])/g, "$1?utm_source=telegram")
+  .replace(/https?:\/\/(?:www\.)?goldealsclub\.com\/?(?![\w/?#])/g, "https://goldealsclub.com/telegram")
   .replace(/\n{3,}/g, "\n\n")
   .trim();
 
