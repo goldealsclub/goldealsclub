@@ -38,7 +38,7 @@ PIECES = [  # pièces phares (hiver) : [motif, poids]
 EXCLUS = re.compile(r"chaussette|socquette|boxer|\bslip|culotte|brassi[eè]re|soutien|compression|manchon|coudi[eè]re|"
                     r"genouill|chevill|base ?layer|thermique|sous-v[eê]tement|collant|cuissard|lacet|semelle|gourde|"
                     r"bandeau|poignet|gant|athl[ée]tisme|pointes|spikes|lancer|throws|\bslides?\b|claquette|sandale", re.I)
-HIVER = re.compile(r"\bshorts?\b|débardeur|tank top|bermuda|brassière|\bjupe", re.I)
+HIVER = re.compile(r"\bshorts?\b|pantalons? courts?|maillot de bain|débardeur|tank top|bermuda|brassière|\bjupe", re.I)
 ENFANT = re.compile(r"enfant|junior|kids|b[ée]b[ée]|\b(gs|ps|td)\b", re.I)
 
 
