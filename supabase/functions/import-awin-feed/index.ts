@@ -187,6 +187,28 @@ export function directRunningRetenu(brand: string, category: string): boolean {
   return DR_MARQUES.has(m) && !DR_HORS_SUJET.test(category || "");
 }
 
+// Grosses remises (≥ 70 %) des généralistes : gardées si le prix barré est plausible pour
+// ce type d'article. Plafonds larges (prix public le plus haut des marques suivies),
+// pour écarter les prix de référence gonflés (short « 230 € », chaussettes « 89 € »)
+// sans perdre les vraies grosses promos (Ultraboost 180 € → 54 €).
+const PLAFONDS_PRIX: [RegExp, number][] = [
+  [/chaussette|socquette|\bsocks?\b/i, 40],
+  [/montre|bracelet|bijou|collier|bague|lunettes/i, 0], // hors périmètre : jamais de grosse remise
+  [/casquette|bonnet|\bcap\b|gant|bandeau|[ée]charpe|tour de cou/i, 80],
+  [/t-?shirt|\btee\b|d[ée]bardeur|maillot|polo|brassi[eè]re|top\b/i, 120],
+  [/short|bermuda|legging|collant|jupe/i, 120],
+  [/sweat|hoodie|pull|polaire|fleece|gilet/i, 250],
+  [/pantalon|jogging|jogger|jean|cargo|surv[eê]tement/i, 250],
+  [/\bsac\b|sacoche|banane|backpack/i, 250],
+  [/chaussure|basket|sneaker|running|trail|\bboots?\b|bottine/i, 350],
+  [/veste|doudoune|parka|manteau|blouson|anorak|coupe-?vent/i, 900],
+];
+export function prixReferenceCredible(title: string, category: string, originalPrice: number): boolean {
+  const texte = `${title} ${category}`;
+  for (const [re, max] of PLAFONDS_PRIX) if (re.test(texte)) return originalPrice <= max;
+  return originalPrice <= 400;
+}
+
 export function isOffTopic(title: string, category: string, description: string): boolean {
   const all = ` ${(title || "")} ${(category || "")} ${(description || "").slice(0, 300)} `;
   return OFF_TOPIC_RE.test(all) || OFF_TOPIC_RE2.test(all) || OFF_TOPIC_RE3.test(all) || OFF_TOPIC_RE4.test(all);
@@ -451,6 +473,8 @@ Deno.serve(async (req) => {
     let rowCount = 0;
     let kept = 0;
     let skippedNoImage = 0, skippedNoPrice = 0, skippedOutOfStock = 0, skippedNoTitle = 0, skippedOffTopic = 0;
+    let grossesRemisesGardees = 0, grossesRemisesEcartees = 0;
+    const exemplesGardes: string[] = [], exemplesEcartes: string[] = [];
     const importedIds = new Set<string>();
     let buffer: Record<string, any>[] = [];
     const BATCH_SIZE = 500;
@@ -559,8 +583,18 @@ Deno.serve(async (req) => {
       // Prix barrés gonflés : au-delà de 90 % de remise, le prix de référence
       // n'est pas crédible (constaté sur Sport Outlet). On neutralise le prix
       // barré plutôt que de supprimer l'offre.
-      // Direct Running : prix de référence parfois très gonflés (short à 27 € « au lieu de » 230 €, chaussettes à « 89 € »).
-      if (discount >= 90 || (GROS_GENERALISTES.has(r.merchant_id) && discount >= 70)) {
+            if (GROS_GENERALISTES.has(r.merchant_id) && discount >= 70 && discount < 90) {
+        if (prixReferenceCredible(r.product_name || "", r.merchant_product_category_path || r.merchant_category || "", originalPrice)) {
+          grossesRemisesGardees++;
+          if (exemplesGardes.length < 8) exemplesGardes.push(`${(r.product_name || "").slice(0, 60)} ${originalPrice}→${salePrice}`);
+        } else {
+          grossesRemisesEcartees++;
+          if (exemplesEcartes.length < 8) exemplesEcartes.push(`${(r.product_name || "").slice(0, 60)} ${originalPrice}→${salePrice}`);
+          originalPrice = null;
+          discount = 0;
+        }
+      }
+      if (discount >= 90) {
         originalPrice = null;
         discount = 0;
       }
@@ -678,6 +712,7 @@ Deno.serve(async (req) => {
       imported: kept,
       deleted_stale: deleted,
       skipped: { no_image: skippedNoImage, no_price: skippedNoPrice, out_of_stock: skippedOutOfStock, no_title: skippedNoTitle, off_topic: skippedOffTopic },
+      grosses_remises: { gardees: grossesRemisesGardees, ecartees: grossesRemisesEcartees, exemples_gardes: exemplesGardes, exemples_ecartes: exemplesEcartes },
     };
     console.log("🎉 Done:", JSON.stringify(result));
 
