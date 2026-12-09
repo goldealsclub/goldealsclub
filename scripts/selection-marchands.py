@@ -11,7 +11,7 @@ Usage : python3 scripts/selection-marchands.py chemin/deals.json   (réécrit le
 import json, re, sys, datetime
 from collections import Counter, defaultdict
 
-PLAFONDS = {"Direct Running FR": 1500}
+PLAFONDS = {"Direct Running FR": 1500, "Atmosfera Sport FR": 1500}
 COLORIS_MAX = 3
 SCORE_MIN = 8  # en dessous : article banal (t-shirt basique, legging, enfant à petite remise…)
 

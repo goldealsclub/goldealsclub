@@ -170,6 +170,11 @@ const OFF_TOPIC_RE4 =
 // ski, natation…) hors du périmètre sneakers / streetwear du site. On ne garde que les
 // marques sport et streetwear recherchées, hors chaussures de randonnée et matériel.
 export const DIRECT_RUNNING_ID = "65156";
+// Atmosfera Sport (annonceur 114822, ~70 000 produits) : même périmètre que Direct Running.
+export const ATMOSFERA_ID = "114822";
+const GROS_GENERALISTES = new Set([DIRECT_RUNNING_ID, ATMOSFERA_ID]);
+// Nom affiché du marchand quand le flux en donne un peu lisible (« AtmosferaSport_FR »).
+const NOMS_MARCHANDS: Record<string, string> = { [ATMOSFERA_ID]: "Atmosfera Sport FR" };
 const DR_MARQUES = new Set([
   "adidas", "adidas originals", "nike", "jordan", "puma", "asics", "new balance", "hoka", "hoka one one", "on", "on running",
   "saucony", "mizuno", "brooks", "under armour", "reebok", "salomon", "the north face", "napapijri", "helly hansen",
@@ -555,7 +560,7 @@ Deno.serve(async (req) => {
       // n'est pas crédible (constaté sur Sport Outlet). On neutralise le prix
       // barré plutôt que de supprimer l'offre.
       // Direct Running : prix de référence parfois très gonflés (short à 27 € « au lieu de » 230 €, chaussettes à « 89 € »).
-      if (discount >= 90 || (r.merchant_id === DIRECT_RUNNING_ID && discount >= 70)) {
+      if (discount >= 90 || (GROS_GENERALISTES.has(r.merchant_id) && discount >= 70)) {
         originalPrice = null;
         discount = 0;
       }
@@ -577,12 +582,12 @@ Deno.serve(async (req) => {
       }
 
 
-      if (r.merchant_id === DIRECT_RUNNING_ID && !directRunningRetenu(r.brand_name || "", r.merchant_product_category_path || r.merchant_category || "")) {
+      if (GROS_GENERALISTES.has(r.merchant_id) && !directRunningRetenu(r.brand_name || "", r.merchant_product_category_path || r.merchant_category || "")) {
         skippedOffTopic++;
         continue;
       }
 
-      const merchant = (r.merchant_name || "").trim() || "Awin";
+      const merchant = NOMS_MARCHANDS[r.merchant_id] || (r.merchant_name || "").trim() || "Awin";
       merchantNames.set(merchantId, merchant);
       const brand = cleanBrand(r.brand_name || "", merchant);
       const category = inferCategory(r.merchant_product_category_path || r.merchant_category || r.category_name || "", title);
