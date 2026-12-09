@@ -216,7 +216,7 @@ jobs:
         if: ${{ always() && github.event.inputs.test_fids != '' }}
         run: |
           docker exec $(docker ps -qf name=supabase_db) psql -U postgres -tAc "select string_agg(category||'='||n, ', ') from (select category, count(*) n from deals group by 1 order by 2 desc) t" | while IFS= read -r l; do echo "::notice::CAT $l"; done
-          docker exec $(docker ps -qf name=supabase_db) psql -U postgres -tAc "select split_part(id,'-',2)||' '||merchant||' n='||count(*)||' remise_moy='||round(avg(discount_percent))||' >=30%='||count(*) filter (where discount_percent>=30)||' images='||count(distinct image_url)||' marques='||count(distinct brand) from deals group by split_part(id,'-',2), merchant" | while IFS= read -r l; do echo "::notice::STAT $l"; done
+          docker exec $(docker ps -qf name=supabase_db) psql -U postgres -tAc "select split_part(id,'-',2)||' '||merchant||' n='||count(*)||' remise_moy='||round(avg(discount_percent))||' >=30%='||count(*) filter (where discount_percent>=30)||' images='||count(distinct image_url)||' marques='||count(distinct brand)||' ean='||count(ean)||' remise>=70='||count(*) filter (where discount_percent>=70) from deals group by split_part(id,'-',2), merchant" | while IFS= read -r l; do echo "::notice::STAT $l"; done
           docker exec $(docker ps -qf name=supabase_db) psql -U postgres -tAc "select string_agg(brand||'='||n, ', ') from (select brand, count(distinct image_url) n from deals group by 1 order by 2 desc limit 25) t" | while IFS= read -r l; do echo "::notice::MARQUES $l"; done
           docker exec $(docker ps -qf name=supabase_db) psql -U postgres -tAc "select title||' | '||sale_price||'/'||original_price||' -'||discount_percent||'% | '||category||' | '||left(product_url,60) from deals where category='sneakers' order by random() limit 6" | while IFS= read -r l; do echo "::notice::ECH $l"; done
           for N in $(echo "${{ github.event.inputs.test_fids }}" | tr ',' ' '); do [ -f /tmp/gfeeds/$N.csv ] && python3 -c "
@@ -244,6 +244,10 @@ jobs:
           M=$(jq -r '[.[].merchant] | group_by(.) | map("\(.[0]) \(length)") | join(", ")' /tmp/deals.json)
           echo "::notice::Catalogue : $N offres ($M)"
           [ "$N" -ge 3000 ] || { echo "::error::Catalogue trop petit ($N offres) : non publié"; exit 1; }
+          # Authenticité des remises : comparaison entre partenaires, autres coloris, historique.
+          curl -sSfL "https://raw.githubusercontent.com/${{ github.repository }}/data/deals-history.json.gz" -o /tmp/historique.json.gz || true
+          python3 scripts/test-verification-remises.py
+          python3 scripts/verification-remises.py /tmp/deals.json /tmp/historique.json.gz
           # Gros catalogues (Direct Running) : seulement le meilleur et le plus tendance.
           python3 scripts/selection-marchands.py /tmp/deals.json
           # Boutique absente cette nuit (flux ou lecture refusés) : ses offres de la veille

@@ -24,6 +24,8 @@ export interface Deal {
   promo_start_date: string;
   promo_end_date: string | null;
   is_super_deal: boolean;
+  /** Remise vérifiée (« partenaire ») ou prix barré corrigé (« corrige ») : scripts/verification-remises.py */
+  verif?: "partenaire" | "corrige";
   deal_level: DealLevel;
   flame_count: number;
   popularity: number;

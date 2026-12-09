@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Heart, ExternalLink, Star, Clock, GitCompareArrows } from "lucide-react";
+import { Heart, ExternalLink, Star, Clock, GitCompareArrows, BadgeCheck } from "lucide-react";
 import { Deal, isTrustedMerchant } from "@/lib/data";
 import { useI18n } from "@/lib/i18n";
 import { useFavorites } from "@/lib/favorites";
@@ -115,8 +115,10 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
         </div>
         {/* Discount badge */}
         {deal.discount_percent && deal.discount_percent > 0 && (
-          <div className="absolute top-3 left-3 bg-primary text-primary-foreground px-2.5 py-1 text-[11px] font-display tracking-wider">
+          <div className="absolute top-3 left-3 bg-primary text-primary-foreground px-2.5 py-1 text-[11px] font-display tracking-wider inline-flex items-center gap-1"
+            title={deal.verif === "partenaire" ? t.remiseVerifiee : undefined}>
             -{deal.discount_percent}%
+            {deal.verif === "partenaire" && <BadgeCheck className="w-3 h-3" strokeWidth={2} aria-label={t.remiseVerifiee} />}
           </div>
         )}
         {/* Super deal badge */}

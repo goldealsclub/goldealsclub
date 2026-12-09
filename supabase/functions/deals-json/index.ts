@@ -22,7 +22,7 @@ const corsHeaders = {
 const FIELDS = [
   "id", "title", "brand", "category", "gender", "gender_label",
   "sale_price", "original_price", "discount_percent",
-  "image_url", "product_url", "affiliate_url",
+  "image_url", "product_url", "affiliate_url", "ean",
   "merchant", "source", "currency",
   "promo_start_date", "promo_end_date",
   "is_super_deal", "deal_level", "flame_count", "popularity", "saved",

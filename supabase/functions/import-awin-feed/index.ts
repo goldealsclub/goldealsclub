@@ -187,28 +187,6 @@ export function directRunningRetenu(brand: string, category: string): boolean {
   return DR_MARQUES.has(m) && !DR_HORS_SUJET.test(category || "");
 }
 
-// Grosses remises (≥ 70 %), tous partenaires : gardées si le prix barré est plausible pour
-// ce type d'article. Plafonds larges (prix public le plus haut des marques suivies),
-// pour écarter les prix de référence gonflés (short « 230 € », chaussettes « 89 € »)
-// sans perdre les vraies grosses promos (Ultraboost 180 € → 54 €).
-const PLAFONDS_PRIX: [RegExp, number][] = [
-  [/chaussette|socquette|\bsocks?\b/i, 40],
-  [/montre|bracelet|bijou|collier|bague|lunettes/i, 0], // hors périmètre : jamais de grosse remise
-  [/casquette|bonnet|\bcap\b|gant|bandeau|[ée]charpe|tour de cou/i, 80],
-  [/t-?shirt|\btee\b|d[ée]bardeur|maillot|polo|brassi[eè]re|top\b/i, 120],
-  [/short|bermuda|legging|collant|jupe/i, 120],
-  [/sweat|hoodie|pull|polaire|fleece|gilet/i, 250],
-  [/pantalon|jogging|jogger|jean|cargo|surv[eê]tement/i, 250],
-  [/\bsac\b|sacoche|banane|backpack/i, 250],
-  [/chaussure|basket|sneaker|running|trail|\bboots?\b|bottine/i, 350],
-  [/veste|doudoune|parka|manteau|blouson|anorak|coupe-?vent/i, 900],
-];
-export function prixReferenceCredible(title: string, category: string, originalPrice: number): boolean {
-  const texte = `${title} ${category}`;
-  for (const [re, max] of PLAFONDS_PRIX) if (re.test(texte)) return originalPrice <= max;
-  return originalPrice <= 400;
-}
-
 export function isOffTopic(title: string, category: string, description: string): boolean {
   const all = ` ${(title || "")} ${(category || "")} ${(description || "").slice(0, 300)} `;
   return OFF_TOPIC_RE.test(all) || OFF_TOPIC_RE2.test(all) || OFF_TOPIC_RE3.test(all) || OFF_TOPIC_RE4.test(all);
@@ -381,6 +359,8 @@ Deno.serve(async (req) => {
       "in_stock","stock_status","large_image","valid_from","valid_to",
       // Some merchants ship the RRP only via product_price_old / base_price / saving
       "product_price_old","base_price","saving",
+      // Code-barres : sert à vérifier les remises en comparant le même produit entre partenaires
+      "ean","product_GTIN",
     ].join(",");
 
     const PUBLISHER_ID = Deno.env.get("AWIN_PUBLISHER_ID") || "2806680";
@@ -473,8 +453,6 @@ Deno.serve(async (req) => {
     let rowCount = 0;
     let kept = 0;
     let skippedNoImage = 0, skippedNoPrice = 0, skippedOutOfStock = 0, skippedNoTitle = 0, skippedOffTopic = 0;
-    let grossesRemisesGardees = 0, grossesRemisesEcartees = 0;
-    const exemplesGardes: string[] = [], exemplesEcartes: string[] = [];
     const importedIds = new Set<string>();
     let buffer: Record<string, any>[] = [];
     const BATCH_SIZE = 500;
@@ -532,7 +510,7 @@ Deno.serve(async (req) => {
           search_price: hasSale ? g.sale_price : g.price,
           rrp_price: hasSale ? g.price : (cmp != null ? String(cmp) : ""),
           brand_name: g.brand, aw_deep_link: g.aw_deep_link, merchant_deep_link: g.link,
-          large_image: g.image_link, gender: g.gender, currency: "EUR",
+          large_image: g.image_link, gender: g.gender, currency: "EUR", ean: g.gtin || "",
           in_stock: /out_of_stock/i.test(g.availability || "") ? "0" : "1",
         };
       }
@@ -583,22 +561,8 @@ Deno.serve(async (req) => {
       // Prix barrés gonflés : au-delà de 90 % de remise, le prix de référence
       // n'est pas crédible (constaté sur Sport Outlet). On neutralise le prix
       // barré plutôt que de supprimer l'offre.
-            // Tous les partenaires : une grosse remise n'est gardée que si le prix barré est plausible.
-      if (discount >= 70 && discount < 90) {
-        if (prixReferenceCredible(r.product_name || "", r.merchant_product_category_path || r.merchant_category || "", originalPrice)) {
-          grossesRemisesGardees++;
-          if (exemplesGardes.length < 8) exemplesGardes.push(`${(r.merchant_name || "").slice(0, 12)} | ${(r.product_name || "").slice(0, 60)} ${originalPrice}→${salePrice}`);
-        } else {
-          grossesRemisesEcartees++;
-          if (exemplesEcartes.length < 30) exemplesEcartes.push(`${(r.merchant_name || "").slice(0, 12)} | ${(r.product_name || "").slice(0, 60)} ${originalPrice}→${salePrice}`);
-          originalPrice = null;
-          discount = 0;
-        }
-      }
-      if (discount >= 90) {
-        originalPrice = null;
-        discount = 0;
-      }
+      // Aucune remise n'est écartée ici : leur authenticité est vérifiée sur le catalogue complet
+      // (scripts/verification-remises.py : autres partenaires, autres coloris, historique des prix).
       if (!originalPrice) { skippedNoPrice++; continue; }
 
       const merchantId = r.merchant_id || "0";
@@ -655,6 +619,7 @@ Deno.serve(async (req) => {
         deal_level: dealLevel,
         flame_count: flameCount,
         detected_at: runStartedAt,
+        ean: /^\d{8,14}$/.test((r.ean || r.product_GTIN || r.gtin || "").trim()) ? (r.ean || r.product_GTIN || r.gtin).trim().replace(/^0+(?=\d{12,13}$)/, "") : null,
       });
 
       if (buffer.length >= BATCH_SIZE) await flushBuffer();
@@ -713,7 +678,6 @@ Deno.serve(async (req) => {
       imported: kept,
       deleted_stale: deleted,
       skipped: { no_image: skippedNoImage, no_price: skippedNoPrice, out_of_stock: skippedOutOfStock, no_title: skippedNoTitle, off_topic: skippedOffTopic },
-      grosses_remises: { gardees: grossesRemisesGardees, ecartees: grossesRemisesEcartees, exemples_gardes: exemplesGardes, exemples_ecartes: exemplesEcartes },
     };
     console.log("🎉 Done:", JSON.stringify(result));
 
