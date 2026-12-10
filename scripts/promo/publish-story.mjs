@@ -33,6 +33,14 @@ if (checkOnly) {
   // Seules les stories VIDÉO comptent : les stories photo « Nouveau réel », publiées après
   // chaque réel, ne doivent pas empêcher la story de présentation du jour.
   const estVideo = (st) => !st.media_type || String(st.media_type).toLowerCase() === "video";
+  // Résumé lisible dans le journal : nombre de stories par type et âge de la dernière vidéo.
+  const resume = (liste, quand) => {
+    const types = {};
+    for (const st of liste) { const t = String(st.media_type || "?").toLowerCase(); types[t] = (types[t] || 0) + 1; }
+    const videos = liste.filter(estVideo).map(quand).filter(Number.isFinite);
+    const age = videos.length ? `${((Date.now() - Math.max(...videos)) / 3600000).toFixed(1)} h` : "aucune";
+    return `${liste.length} stories (${Object.entries(types).map(([t, n]) => `${t} ×${n}`).join(", ") || "aucune"}), dernière vidéo il y a ${age}`;
+  };
   const graphGet = async (q) => {
     const r = await fetch(`https://graph.facebook.com/${GRAPH}/${q}${q.includes("?") ? "&" : "?"}access_token=${encodeURIComponent(TOKEN)}`);
     const d = await r.json().catch(() => ({}));
@@ -41,8 +49,9 @@ if (checkOnly) {
   };
   try {
     const d = await graphGet(`${PAGE_ID}/stories?fields=creation_time,status,media_type&limit=25`);
-    const recent = (d.data || []).filter(estVideo).some((st) => Number(st.creation_time) * 1000 >= since || Date.parse(st.creation_time) >= since);
-    console.log(`Facebook : story récente ${recent ? "oui" : "non"}`);
+    const quand = (st) => (/^\d+$/.test(String(st.creation_time)) ? Number(st.creation_time) * 1000 : Date.parse(st.creation_time));
+    const recent = (d.data || []).filter(estVideo).some((st) => quand(st) >= since);
+    console.log(`Facebook : ${resume(d.data || [], quand)} → story vidéo récente ${recent ? "oui" : "non"}`);
     if (!recent) needed.push("facebook");
   } catch (e) { console.log(`Facebook : vérification impossible (${e.message}) → on publie`); needed.push("facebook"); }
   try {
@@ -50,7 +59,7 @@ if (checkOnly) {
     if (!igId) igId = (await graphGet(`${PAGE_ID}?fields=instagram_business_account`)).instagram_business_account?.id;
     const d = await graphGet(`${igId}/stories?fields=id,timestamp,media_type&limit=25`);
     const recent = (d.data || []).filter(estVideo).some((st) => Date.parse(st.timestamp) >= since);
-    console.log(`Instagram : story récente ${recent ? "oui" : "non"}`);
+    console.log(`Instagram : ${resume(d.data || [], (st) => Date.parse(st.timestamp))} → story vidéo récente ${recent ? "oui" : "non"}`);
     if (!recent) needed.push("instagram");
   } catch (e) { console.log(`Instagram : vérification impossible (${e.message}) → on publie`); needed.push("instagram"); }
   console.log(`À publier : ${needed.join(", ") || "rien (stories du jour déjà en ligne)"}`);
