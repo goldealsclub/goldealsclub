@@ -39,7 +39,10 @@ jobs:
         run: |
           cd /tmp/data
           printf "# Statistiques réseaux\n\nRelevé automatique (workflow « Statistiques réseaux »), lu par le tableau de bord /admin.\n" > README.md
+          # Vercel lit le vercel.json de la branche poussée : sans lui, il tente de construire
+          # le site à partir de cette branche de données et envoie un mail d'échec.
+          printf '{"git":{"deploymentEnabled":false}}\n' > vercel.json
           git init -q && git checkout -q --orphan data-reseaux
           git config user.name "goldeals-bot" && git config user.email "bot@goldealsclub.com"
-          git add reseaux.json README.md && git commit -qm "Statistiques réseaux $(date -u +%FT%H:%MZ)"
+          git add reseaux.json README.md vercel.json && git commit -qm "Statistiques réseaux $(date -u +%FT%H:%MZ)"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:data-reseaux

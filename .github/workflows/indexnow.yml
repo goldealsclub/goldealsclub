@@ -23,7 +23,8 @@ permissions:
 
 jobs:
   indexnow:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    # Les tests du catalogue (titre « Test du catalogue … ») ne publient rien : pas d'envoi.
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && !startsWith(github.event.workflow_run.display_title, 'Test du catalogue')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

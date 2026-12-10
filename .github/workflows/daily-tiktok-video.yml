@@ -48,9 +48,16 @@ jobs:
       - id: check
         env:
           GH_TOKEN: ${{ github.token }}
+          TITRE_CATALOGUE: ${{ github.event.workflow_run.display_title }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && { [ "${{ github.event.inputs.publish }}" = "false" ] || [ "${{ github.event.inputs.forcer }}" = "true" ]; }; then
             echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # Déclenché par un test du catalogue (test_fids : rien n'a été publié) : rien à faire.
+          # Les tests se terminent désormais en succès, il faut donc les écarter ici.
+          if [ "${{ github.event_name }}" = "workflow_run" ] && [[ "$TITRE_CATALOGUE" == "Test du catalogue"* ]]; then
+            echo "::notice::Test du catalogue : pas de vidéos."
+            echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
           # Déclenché par un catalogue arrêté par sa propre garde (catalogue déjà fait) : rien à faire.
           if [ "${{ github.event_name }}" = "workflow_run" ]; then
