@@ -26,6 +26,8 @@ export interface Deal {
   is_super_deal: boolean;
   /** Remise vérifiée (« partenaire ») ou prix barré corrigé (« corrige ») : scripts/verification-remises.py */
   verif?: "partenaire" | "corrige";
+  /** Tailles proposées par le marchand pour ce coloris (brutes ; voir src/lib/sizes.ts). */
+  sizes?: string[];
   deal_level: DealLevel;
   flame_count: number;
   popularity: number;

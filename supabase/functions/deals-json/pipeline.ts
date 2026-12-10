@@ -104,15 +104,24 @@ export function dedupePreservingColors(rows: DealRow[]): DealRow[] {
 
   const indexByKey = new Map<string, number>();
   const out: DealRow[] = [];
+  // Tailles : chaque ligne du flux est une taille d'un coloris → on les réunit par coloris.
+  const taillesParCle = new Map<string, Set<string>>();
+  const cleDe: string[] = [];
   for (const r of rows) {
     const merchant = norm(r.merchant);
     const img = (r.image_url || "").toString().trim();
     const k = img
       ? `${merchant}|img:${img}`
       : `${merchant}|t:${norm(r.brand)}|${norm(r.title)}`;
+    const taille = ((r as any).size ?? "").toString().trim();
+    if (taille) {
+      if (!taillesParCle.has(k)) taillesParCle.set(k, new Set());
+      taillesParCle.get(k)!.add(taille);
+    }
     const existingIdx = indexByKey.get(k);
     if (existingIdx === undefined) {
       indexByKey.set(k, out.length);
+      cleDe.push(k);
       out.push(r);
       continue;
     }
@@ -122,7 +131,11 @@ export function dedupePreservingColors(rows: DealRow[]): DealRow[] {
       out[existingIdx] = r;
     }
   }
-  return out;
+  return out.map((r, i) => {
+    const { size: _taille, ...reste } = r as any;
+    const tailles = taillesParCle.get(cleDe[i]);
+    return (tailles && tailles.size ? { ...reste, sizes: [...tailles].slice(0, 60) } : reste) as DealRow;
+  });
 }
 
 /**

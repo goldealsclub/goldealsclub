@@ -241,3 +241,15 @@ Deno.test("intégration: dataset multi-marchands → tous présents, tailles fus
   assertEquals(sneakin.length, 50);
   assertGreater(deals.length, 50, "Snipes ET Sneakin doivent coexister");
 });
+
+Deno.test("dedupePreservingColors réunit les tailles d'un même coloris", () => {
+  const rows = [
+    { id: "a", merchant: "Snipes EU", image_url: "img1", title: "Samba", brand: "adidas", size: "42", sale_price: 80, original_price: 100 },
+    { id: "b", merchant: "Snipes EU", image_url: "img1", title: "Samba", brand: "adidas", size: "43", sale_price: 80, original_price: 100 },
+    { id: "c", merchant: "Snipes EU", image_url: "img2", title: "Samba", brand: "adidas", size: null, sale_price: 80, original_price: 100 },
+  ] as any[];
+  const out = dedupePreservingColors(rows) as any[];
+  if (out.length !== 2) throw new Error("2 coloris attendus");
+  if (JSON.stringify(out[0].sizes) !== JSON.stringify(["42", "43"])) throw new Error("tailles " + JSON.stringify(out[0].sizes));
+  if ("size" in out[0] || "sizes" in out[1]) throw new Error("champs de taille inattendus");
+});
