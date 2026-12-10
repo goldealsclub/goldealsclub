@@ -1,4 +1,5 @@
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { useSearchParams } from "react-router-dom";
 import { vitrine } from "@/lib/trending";
 import { X, SlidersHorizontal, ChevronDown, Search, BadgeCheck } from "lucide-react";
@@ -99,7 +100,7 @@ const TXT = {
     noBrand: "Aucune marque trouvée", see: (n: number) => `Voir ${n} offre${n > 1 ? "s" : ""}`, results: (n: number) => `${n} offre${n > 1 ? "s" : ""}`,
     page: (a: number, b: number) => `page ${a}/${b}`, reset: "Effacer les filtres", under: (n: number) => `moins de ${n} €`, over: (n: number) => `${n} € et +`,
     from: (n: number) => `−${n} % et +`, sortMobile: "Trier", empty: "Aucune offre ne correspond à ces filtres.", emptyHint: "Essayez d'en retirer un :",
-    active: "Filtres actifs",
+    active: "Filtres actifs", clear: "Effacer", mySizes: "Mes tailles", discountShort: "Remise", level: "Niveau",
   },
   en: {
     gender: "Gender", all: "All", homme: "Men", femme: "Women", enfant: "Kids",
@@ -111,7 +112,7 @@ const TXT = {
     noBrand: "No brand found", see: (n: number) => `See ${n} offer${n > 1 ? "s" : ""}`, results: (n: number) => `${n} offer${n > 1 ? "s" : ""}`,
     page: (a: number, b: number) => `page ${a}/${b}`, reset: "Clear filters", under: (n: number) => `under €${n}`, over: (n: number) => `€${n} and up`,
     from: (n: number) => `−${n}% and more`, sortMobile: "Sort", empty: "No offer matches these filters.", emptyHint: "Try removing one:",
-    active: "Active filters",
+    active: "Active filters", clear: "Clear", mySizes: "My sizes", discountShort: "Discount", level: "Level",
   },
   es: {
     gender: "Género", all: "Todo", homme: "Hombre", femme: "Mujer", enfant: "Niños",
@@ -123,7 +124,7 @@ const TXT = {
     noBrand: "Ninguna marca encontrada", see: (n: number) => `Ver ${n} oferta${n > 1 ? "s" : ""}`, results: (n: number) => `${n} oferta${n > 1 ? "s" : ""}`,
     page: (a: number, b: number) => `página ${a}/${b}`, reset: "Borrar filtros", under: (n: number) => `menos de ${n} €`, over: (n: number) => `${n} € o más`,
     from: (n: number) => `−${n} % o más`, sortMobile: "Ordenar", empty: "Ninguna oferta coincide con estos filtros.", emptyHint: "Prueba a quitar uno:",
-    active: "Filtros activos",
+    active: "Filtros activos", clear: "Borrar", mySizes: "Mis tallas", discountShort: "Descuento", level: "Nivel",
   },
 };
 
@@ -205,6 +206,30 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance" }: DealF
   const [page, setPage] = useState(initial.page);
   const [showFilters, setShowFilters] = useState(false);
   const [brandQuery, setBrandQuery] = useState("");
+  const [ouvert, setOuvert] = useState<string | null>(null);
+  // « Mes tailles » : dernières tailles choisies, proposées à nouveau d'un clic (gardées sur cet appareil)
+  const [mesTailles, setMesTailles] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem("gdc:mes-tailles") || "[]"); } catch { return []; } });
+  useEffect(() => {
+    if (!filters.sizes.length) return;
+    setMesTailles(filters.sizes);
+    try { localStorage.setItem("gdc:mes-tailles", JSON.stringify(filters.sizes)); } catch { /* stockage indisponible */ }
+  }, [filters.sizes]);
+  // Hauteur de l'en-tête collant du site : la barre de filtres se colle juste dessous
+  const barreRef = useRef<HTMLDivElement>(null);
+  const [hautEntete, setHautEntete] = useState(0);
+  useEffect(() => {
+    const h = document.querySelector("header");
+    if (!h) return;
+    // Bas visible de l'en-tête (0 s'il est sorti de l'écran) : suit son repli au défilement.
+    let raf = 0;
+    const maj = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setHautEntete(Math.max(0, Math.round(h.getBoundingClientRect().bottom)))); };
+    maj();
+    const ro = new ResizeObserver(maj);
+    ro.observe(h);
+    window.addEventListener("scroll", maj, { passive: true, capture: true });
+    window.addEventListener("resize", maj);
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); window.removeEventListener("scroll", maj, true); window.removeEventListener("resize", maj); };
+  }, []);
   const [mobile, setMobile] = useState(() => typeof window !== "undefined" && !window.matchMedia("(min-width: 768px)").matches);
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px)");
@@ -387,28 +412,31 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance" }: DealF
     { key: "all", label: L.all }, { key: "homme", label: L.homme }, { key: "femme", label: L.femme }, { key: "enfant", label: L.enfant },
   ];
 
-  /* ── Contenu du panneau (le même sur ordinateur et mobile) ── */
-  const panneau = (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8">
-      <FilterSection title={L.gender} defaultOpen badge={gender !== "all" ? 1 : 0}>
-        <div className="flex flex-wrap gap-1.5">
-          {genres.map((g) => (
-            <FilterChip key={g.key} label={g.label} active={gender === g.key} onClick={() => { setGender(g.key); setPage(1); }} />
-          ))}
-        </div>
-      </FilterSection>
-
-      <FilterSection title={t.category} defaultOpen badge={filters.categories.length}>
-        <div className="flex flex-wrap gap-1.5">
-          {allCategories.filter((cat) => facettes.cat[cat] || filters.categories.includes(cat)).map((cat) => (
-            <FilterChip key={cat} label={categoryLabels[cat] || cat} count={facettes.cat[cat] || 0} active={filters.categories.includes(cat)}
-              disabled={!facettes.cat[cat]} onClick={() => setFilters((f) => ({ ...f, categories: toggle(f.categories, cat) }))} />
-          ))}
-        </div>
-      </FilterSection>
-
-      {(Object.values(tailles).some((v) => v.length) || filters.sizes.length > 0) && (
-      <FilterSection title={L.size} defaultOpen badge={filters.sizes.length}>
+  /* ── Contenus de chaque filtre : utilisés dans les listes déroulantes (ordinateur) et le panneau (mobile) ── */
+  const contenu: Record<string, React.ReactNode> = {
+    genre: (
+      <div className="flex flex-wrap gap-1.5">
+        {genres.map((g) => (
+          <FilterChip key={g.key} label={g.label} active={gender === g.key} onClick={() => { setGender(g.key); setPage(1); }} />
+        ))}
+      </div>
+    ),
+    cat: (
+      <div className="flex flex-wrap gap-1.5">
+        {allCategories.filter((cat) => facettes.cat[cat] || filters.categories.includes(cat)).map((cat) => (
+          <FilterChip key={cat} label={categoryLabels[cat] || cat} count={facettes.cat[cat] || 0} active={filters.categories.includes(cat)}
+            onClick={() => setFilters((f) => ({ ...f, categories: toggle(f.categories, cat) }))} />
+        ))}
+      </div>
+    ),
+    taille: (
+      <div>
+        {mesTailles.length > 0 && filters.sizes.join() !== mesTailles.join() && (
+          <button type="button" onClick={() => setFilters((f) => ({ ...f, sizes: mesTailles }))}
+            className="mb-3 w-full text-left text-[11px] font-body px-3 py-2 border border-dashed border-foreground/25 hover:border-foreground/50">
+            {L.mySizes} : <strong>{mesTailles.map((k) => libelleTaille(k, lang as "fr")).join(", ")}</strong>
+          </button>
+        )}
         {(["pointure", "vetement", "enfant", "unique"] as FamilleTaille[]).filter((fam) => tailles[fam].length).map((fam) => (
           <div key={fam} className="mb-3 last:mb-0">
             <p className="text-[9px] font-display uppercase tracking-widest text-foreground/40 mb-1.5">
@@ -416,8 +444,7 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance" }: DealF
             </p>
             <div className={fam === "pointure" ? "grid grid-cols-6 sm:grid-cols-8 gap-1" : "flex flex-wrap gap-1"}>
               {tailles[fam].map((k) => (
-                <button key={k} type="button" aria-pressed={filters.sizes.includes(k)}
-                  title={`${facettes.taille[k] || 0}`}
+                <button key={k} type="button" aria-pressed={filters.sizes.includes(k)} title={`${facettes.taille[k] || 0}`}
                   onClick={() => setFilters((f) => ({ ...f, sizes: toggle(f.sizes, k) }))}
                   className={`text-[11px] font-display tabular-nums px-2 py-1.5 border transition-colors min-w-9 ${
                     filters.sizes.includes(k) ? "bg-primary text-primary-foreground border-primary" : "border-foreground/10 text-foreground/70 hover:border-foreground/40"
@@ -431,13 +458,13 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance" }: DealF
         <p className="text-[10px] font-body text-foreground/45 mt-2 leading-snug">
           {L.sizeNote} {tailles.pointure.length > 0 && L.halfSizes}
         </p>
-      </FilterSection>
-      )}
-
-      <FilterSection title={t.brand} defaultOpen badge={filters.brands.length}>
+      </div>
+    ),
+    marque: (
+      <div>
         <div className="relative mb-2">
           <Search className="w-3.5 h-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-foreground/35" strokeWidth={1.5} />
-          <input type="search" value={brandQuery} onChange={(e) => setBrandQuery(e.target.value)} placeholder={L.searchBrand}
+          <input type="search" value={brandQuery} onChange={(e) => setBrandQuery(e.target.value)} placeholder={L.searchBrand} aria-label={L.searchBrand}
             className="w-full bg-transparent border border-foreground/15 pl-7 pr-2 py-1.5 text-[11px] font-body text-foreground placeholder:text-foreground/30 focus:outline-none focus:border-foreground/40" />
         </div>
         <div className={`flex flex-wrap gap-1.5 ${allBrandsOpen && !brandQuery ? "max-h-64 overflow-y-auto pr-1" : ""}`}>
@@ -451,9 +478,10 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance" }: DealF
             {allBrandsOpen ? L.lessBrands : L.moreBrands(nbMarquesDispo)}
           </button>
         )}
-      </FilterSection>
-
-      <FilterSection title={t.price} defaultOpen={filters.minPrice !== null || filters.maxPrice !== null} badge={filters.minPrice !== null || filters.maxPrice !== null ? 1 : 0}>
+      </div>
+    ),
+    prix: (
+      <div>
         <div className="flex flex-wrap gap-1.5 mb-3">
           {PRIX.map((p, i) => (
             <FilterChip key={i} label={prixLabel(p.min, p.max)} count={facettes.prix[i]}
@@ -467,9 +495,10 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance" }: DealF
           <PriceInput value={filters.maxPrice} placeholder={t.maxPrice} onChange={(v) => setFilters((f) => ({ ...f, maxPrice: v }))} />
           <span className="text-[10px] font-body text-foreground/30">€</span>
         </div>
-      </FilterSection>
-
-      <FilterSection title={t.discountPercent} defaultOpen={filters.minDiscount !== null || filters.verified} badge={(filters.minDiscount !== null ? 1 : 0) + (filters.verified ? 1 : 0)}>
+      </div>
+    ),
+    remise: (
+      <div>
         <div className="flex flex-wrap gap-1.5 mb-3">
           {REMISES.map((r, i) => (
             <FilterChip key={r} label={L.from(r)} count={facettes.remise[i]} active={filters.minDiscount === r}
@@ -479,84 +508,120 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance" }: DealF
         <FilterChip label={<><BadgeCheck className="w-3 h-3" strokeWidth={2} />{L.verified}</>} count={facettes.verifie} active={filters.verified}
           onClick={() => setFilters((f) => ({ ...f, verified: !f.verified }))} />
         <p className="text-[10px] font-body text-foreground/45 mt-1.5">{L.verifiedHint}</p>
-      </FilterSection>
+      </div>
+    ),
+    vendeur: (
+      <div className="flex flex-wrap gap-1.5">
+        {allMerchants.filter((m) => facettes.vendeur[m] || filters.merchants.includes(m)).map((m) => (
+          <FilterChip key={m} label={m.replace(/\s+(FR|EU)$/i, "")} count={facettes.vendeur[m] || 0} active={filters.merchants.includes(m)}
+            onClick={() => setFilters((f) => ({ ...f, merchants: toggle(f.merchants, m) }))} />
+        ))}
+      </div>
+    ),
+    niveau: (
+      <div className="flex flex-col gap-1.5 items-start">
+        {levelTabs.map((tab) => (
+          <FilterChip key={tab.key} active={filters.dealLevel === tab.key}
+            count={tab.key === "all" ? Object.values(facettes.niveau).reduce((a, b) => a + b, 0) : facettes.niveau[tab.key] || 0}
+            label={<>{tab.flames > 0 && <FlameIndicator count={tab.flames} className="scale-75" />}{tab.label}</>}
+            onClick={() => setFilters((f) => ({ ...f, dealLevel: tab.key }))} />
+        ))}
+      </div>
+    ),
+  };
 
-      <FilterSection title={t.seller} badge={filters.merchants.length}>
-        <div className="flex flex-wrap gap-1.5">
-          {allMerchants.filter((s) => facettes.vendeur[s] || filters.merchants.includes(s)).map((s) => (
-            <FilterChip key={s} label={s.replace(/\s+(FR|EU)$/i, "")} count={facettes.vendeur[s] || 0} active={filters.merchants.includes(s)}
-              disabled={!facettes.vendeur[s]} onClick={() => setFilters((f) => ({ ...f, merchants: toggle(f.merchants, s) }))} />
-          ))}
-        </div>
-      </FilterSection>
+  // Valeur affichée sur chaque bouton de liste quand un filtre est actif (« Taille · 42 », « Marque · 2 »)
+  const resume = (vals: string[]) => (vals.length === 0 ? "" : vals.length === 1 ? vals[0] : String(vals.length));
+  const familles: { cle: string; titre: string; valeur: string; effacer: () => void; large?: boolean; cache?: boolean }[] = [
+    { cle: "genre", titre: L.gender, valeur: gender !== "all" ? L[gender as "homme"] : "", effacer: () => { setGender("all"); setPage(1); } },
+    { cle: "cat", titre: t.category, valeur: resume(filters.categories.map((c) => categoryLabels[c] || c)), effacer: () => setFilters((f) => ({ ...f, categories: [] })) },
+    { cle: "taille", titre: L.size, valeur: resume(filters.sizes.map((k) => libelleTaille(k, lang as "fr"))), effacer: () => setFilters((f) => ({ ...f, sizes: [] })), large: true,
+      cache: !Object.values(tailles).some((v) => v.length) && !filters.sizes.length },
+    { cle: "marque", titre: t.brand, valeur: resume(filters.brands), effacer: () => setFilters((f) => ({ ...f, brands: [] })), large: true },
+    { cle: "prix", titre: t.price, valeur: filters.minPrice !== null || filters.maxPrice !== null ? prixLabel(filters.minPrice, filters.maxPrice) : "", effacer: () => setFilters((f) => ({ ...f, minPrice: null, maxPrice: null })) },
+    { cle: "remise", titre: L.discountShort, valeur: [filters.minDiscount !== null ? `−${filters.minDiscount} %` : "", filters.verified ? "✓" : ""].filter(Boolean).join(" "),
+      effacer: () => setFilters((f) => ({ ...f, minDiscount: null, verified: false })) },
+    { cle: "vendeur", titre: t.seller, valeur: resume(filters.merchants.map((m) => m.replace(/\s+(FR|EU)$/i, ""))), effacer: () => setFilters((f) => ({ ...f, merchants: [] })) },
+    { cle: "niveau", titre: L.level, valeur: filters.dealLevel !== "all" ? levelTabs.find((l) => l.key === filters.dealLevel)?.label || "" : "", effacer: () => setFilters((f) => ({ ...f, dealLevel: "all" })) },
+  ];
+
+  /* ── Panneau plein écran (mobile) ── */
+  const panneau = (
+    <div>
+      {familles.filter((fa) => !fa.cache).map((fa, i) => (
+        <FilterSection key={fa.cle} title={fa.titre} defaultOpen={i < 3 || !!fa.valeur} badge={fa.valeur ? 1 : 0}>
+          {contenu[fa.cle]}
+        </FilterSection>
+      ))}
     </div>
   );
 
+  const triLabel = sortOptions.find((o) => o.key === sort)?.label;
+
   return (
     <div>
-      {/* Niveaux de deal */}
-      <div className="flex items-center gap-2 mb-4 overflow-x-auto pb-2">
-        {levelTabs.map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            onClick={() => setFilters((f) => ({ ...f, dealLevel: tab.key }))}
-            className={`flex items-center gap-2 text-[10px] font-display uppercase tracking-wider px-4 py-2 border transition-all whitespace-nowrap ${
-              filters.dealLevel === tab.key ? "bg-primary text-primary-foreground border-primary" : "border-foreground/10 text-foreground/50 hover:text-foreground hover:border-foreground/30"
-            }`}
-          >
-            {tab.flames > 0 && <FlameIndicator count={tab.flames} className="scale-90" />}
-            {tab.label}
-            <span className={`text-[9px] ${filters.dealLevel === tab.key ? "text-primary-foreground/70" : "text-foreground/30"}`}>
-              ({tab.key === "all" ? Object.values(facettes.niveau).reduce((a, b) => a + b, 0) : facettes.niveau[tab.key] || 0})
-            </span>
-          </button>
-        ))}
-      </div>
-
-      {/* Raccourcis toujours visibles : genre, grosses remises, remises vérifiées */}
-      <div className="flex items-center gap-1.5 mb-4 overflow-x-auto pb-1 -mx-1 px-1">
-        {genres.map((g) => (
-          <FilterChip key={g.key} label={g.label} active={gender === g.key} onClick={() => { setGender(g.key); setPage(1); }} />
-        ))}
-        <span className="w-px h-5 bg-foreground/10 mx-1 shrink-0" />
-        <FilterChip label={L.big} active={filters.minDiscount === 50} onClick={() => setFilters((f) => ({ ...f, minDiscount: f.minDiscount === 50 ? null : 50 }))} />
-        <FilterChip label={<><BadgeCheck className="w-3 h-3" strokeWidth={2} />{L.verified}</>} active={filters.verified}
-          onClick={() => setFilters((f) => ({ ...f, verified: !f.verified }))} />
-      </div>
-
-      {/* Tri + bouton Filtres */}
-      <div className="flex items-center justify-between gap-3 border-b border-foreground/8 pb-4 mb-4">
-        <div className="hidden md:flex items-center gap-3 overflow-x-auto">
-          <span className="text-[10px] font-display uppercase tracking-widest text-foreground/40 whitespace-nowrap">{t.sortBy}</span>
-          {sortOptions.map((opt) => (
-            <button key={opt.key} type="button" onClick={() => setSort(opt.key)}
-              className={`text-[10px] font-display uppercase tracking-wider px-3 py-1.5 transition-colors whitespace-nowrap ${
-                sort === opt.key ? "bg-primary text-primary-foreground" : "text-foreground/40 hover:text-foreground"
-              }`}>
-              {opt.label}
+      {/* Barre de filtres collante, sous l'en-tête du site */}
+      <div ref={barreRef} className="sticky z-30 bg-background/95 backdrop-blur-sm -mx-4 px-4 md:-mx-6 md:px-6 py-3 border-b border-foreground/8 mb-4" style={{ top: hautEntete }}>
+        {!mobile ? (
+          <div className="flex items-center gap-2 flex-wrap">
+            <Popover open={ouvert === "tri"} onOpenChange={(o) => setOuvert(o ? "tri" : null)}>
+              <PopoverTrigger asChild>
+                <button type="button" className="inline-flex items-center gap-1.5 text-[10px] font-display uppercase tracking-wider px-3 py-2 border border-foreground/15 hover:border-foreground/40">
+                  {t.sortBy} : <span className="text-foreground">{triLabel}</span>
+                  <ChevronDown className={`w-3 h-3 transition-transform ${ouvert === "tri" ? "rotate-180" : ""}`} strokeWidth={1.5} />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="start" side="bottom" avoidCollisions={false} className="w-56 p-1 rounded-none">
+                {sortOptions.map((o) => (
+                  <button key={o.key} type="button" onClick={() => { setSort(o.key); setOuvert(null); }}
+                    className={`w-full text-left text-[11px] font-body px-3 py-2 hover:bg-foreground/5 ${sort === o.key ? "font-semibold" : "text-foreground/70"}`}>
+                    {o.label}
+                  </button>
+                ))}
+              </PopoverContent>
+            </Popover>
+            <span className="w-px h-6 bg-foreground/10 mx-1" />
+            {familles.filter((fa) => !fa.cache).map((fa) => (
+              <Popover key={fa.cle} open={ouvert === fa.cle} onOpenChange={(o) => setOuvert(o ? fa.cle : null)}>
+                <PopoverTrigger asChild>
+                  <button type="button"
+                    className={`inline-flex items-center gap-1.5 text-[10px] font-display uppercase tracking-wider px-3 py-2 border transition-colors ${
+                      fa.valeur ? "bg-primary text-primary-foreground border-primary" : "border-foreground/15 text-foreground/70 hover:border-foreground/40 hover:text-foreground"
+                    }`}>
+                    {fa.titre}{fa.valeur && <span className="normal-case tracking-normal font-body max-w-28 truncate">· {fa.valeur}</span>}
+                    <ChevronDown className={`w-3 h-3 transition-transform ${ouvert === fa.cle ? "rotate-180" : ""}`} strokeWidth={1.5} />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent align="start" side="bottom" avoidCollisions={false} className={`${fa.large ? "w-[26rem]" : "w-80"} p-0 rounded-none flex flex-col max-h-[min(70vh,var(--radix-popover-content-available-height))]`}>
+                  <div className="p-4 overflow-y-auto min-h-0">{contenu[fa.cle]}</div>
+                  <div className="flex items-center justify-between gap-2 border-t border-foreground/8 p-3">
+                    <button type="button" onClick={fa.effacer} disabled={!fa.valeur}
+                      className="text-[10px] font-display uppercase tracking-wider px-3 py-2 border border-foreground/15 disabled:opacity-30">{L.clear}</button>
+                    <button type="button" onClick={() => setOuvert(null)}
+                      className="text-[10px] font-display uppercase tracking-wider px-3 py-2 bg-primary text-primary-foreground">{L.see(filtered.length)}</button>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            ))}
+            <span className="ml-auto text-[11px] font-body text-foreground/50 tabular-nums">{L.results(filtered.length)}</span>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2">
+            <label className="flex-1 relative">
+              <span className="sr-only">{L.sortMobile}</span>
+              <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}
+                className="w-full appearance-none bg-transparent border border-foreground/15 pl-3 pr-7 py-2.5 text-[10px] font-display uppercase tracking-wider text-foreground focus:outline-none">
+                {sortOptions.map((o) => <option key={o.key} value={o.key}>{L.sortMobile} : {o.label}</option>)}
+              </select>
+              <ChevronDown className="w-3 h-3 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
+            </label>
+            <button type="button" onClick={() => setShowFilters(true)}
+              className="flex-1 flex items-center justify-center gap-2 text-[10px] font-display uppercase tracking-wider px-3 py-2.5 bg-primary text-primary-foreground">
+              <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.5} />
+              {t.filters}{activeCount > 0 && ` (${activeCount})`}
             </button>
-          ))}
-        </div>
-        <label className="md:hidden flex items-center gap-2 text-[10px] font-display uppercase tracking-wider text-foreground/50">
-          {L.sortMobile}
-          <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}
-            className="bg-transparent border border-foreground/15 px-2 py-1.5 text-[11px] font-body text-foreground normal-case tracking-normal focus:outline-none">
-            {sortOptions.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
-          </select>
-        </label>
-        <button
-          type="button"
-          onClick={() => setShowFilters(!showFilters)}
-          aria-expanded={showFilters}
-          className={`flex items-center gap-2 text-[10px] font-display uppercase tracking-wider px-4 py-2 border transition-colors shrink-0 ${
-            showFilters ? "border-foreground/40 text-foreground" : "border-foreground/10 text-foreground/60 hover:text-foreground hover:border-foreground/30"
-          }`}
-        >
-          <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.5} />
-          {t.filters}
-          {activeCount > 0 && <span className="bg-primary text-primary-foreground min-w-4 h-4 px-1 flex items-center justify-center text-[9px]">{activeCount}</span>}
-        </button>
+          </div>
+        )}
       </div>
 
       {/* Filtres actifs */}
@@ -573,47 +638,30 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance" }: DealF
         </div>
       )}
 
-      {/* Panneau : encart sur ordinateur, plein écran sur mobile */}
-      {showFilters && !mobile && (
-          <div className="border border-foreground/8 bg-background p-6 mb-8 animate-in slide-in-from-top-2 duration-200">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-display uppercase tracking-widest text-foreground/50">{t.filters}</span>
-              <div className="flex items-center gap-3">
-                <span className="text-[10px] font-body text-foreground/50">{L.results(filtered.length)}</span>
-                {activeCount > 0 && <button type="button" onClick={toutEffacer} className="text-[10px] font-body text-foreground/40 hover:text-foreground underline">{t.clearAll}</button>}
-                <button type="button" onClick={() => setShowFilters(false)} className="p-1 hover:bg-accent/50 transition-colors" aria-label="Fermer">
-                  <X className="w-3.5 h-3.5 text-foreground/40" strokeWidth={1.5} />
-                </button>
-              </div>
-            </div>
-            {panneau}
-          </div>
-      )}
+      {/* Panneau plein écran (mobile) */}
       {showFilters && mobile && (
-          <div className="fixed inset-0 z-[60] bg-background flex flex-col" role="dialog" aria-modal="true" aria-label={t.filters}>
-            <div className="flex items-center justify-between px-5 py-4 border-b border-foreground/8">
-              <span className="text-[11px] font-display uppercase tracking-widest">{t.filters}{activeCount > 0 && ` (${activeCount})`}</span>
-              <button type="button" onClick={() => setShowFilters(false)} className="p-2 -mr-2" aria-label="Fermer">
-                <X className="w-4 h-4" strokeWidth={1.5} />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto px-5">{panneau}</div>
-            <div className="border-t border-foreground/8 p-4 flex items-center gap-3 bg-background">
-              <button type="button" onClick={toutEffacer} disabled={!activeCount}
-                className="text-[10px] font-display uppercase tracking-wider px-4 py-3 border border-foreground/15 disabled:opacity-30">
-                {L.reset}
-              </button>
-              <button type="button" onClick={() => { setShowFilters(false); window.scrollTo({ top: 0 }); }}
-                className="flex-1 text-[10px] font-display uppercase tracking-wider px-4 py-3 bg-primary text-primary-foreground">
-                {L.see(filtered.length)}
-              </button>
-            </div>
+        <div className="fixed inset-0 z-[60] bg-background flex flex-col" role="dialog" aria-modal="true" aria-label={t.filters}>
+          <div className="flex items-center justify-between px-5 py-4 border-b border-foreground/8">
+            <span className="text-[11px] font-display uppercase tracking-widest">{t.filters}{activeCount > 0 && ` (${activeCount})`}</span>
+            <button type="button" onClick={() => setShowFilters(false)} className="p-2 -mr-2" aria-label="Fermer">
+              <X className="w-4 h-4" strokeWidth={1.5} />
+            </button>
           </div>
+          <div className="flex-1 overflow-y-auto px-5">{panneau}</div>
+          <div className="border-t border-foreground/8 p-4 flex items-center gap-3 bg-background">
+            <button type="button" onClick={toutEffacer} disabled={!activeCount}
+              className="text-[10px] font-display uppercase tracking-wider px-4 py-3 border border-foreground/15 disabled:opacity-30">
+              {L.reset}
+            </button>
+            <button type="button" onClick={() => { setShowFilters(false); window.scrollTo({ top: 0 }); }}
+              className="flex-1 text-[10px] font-display uppercase tracking-wider px-4 py-3 bg-primary text-primary-foreground">
+              {L.see(filtered.length)}
+            </button>
+          </div>
+        </div>
       )}
 
-      <p className="font-body text-xs text-foreground/50 mb-6">
-        {L.results(filtered.length)} — {L.page(currentPage, totalPages || 1)}
-      </p>
+      {mobile && <p className="font-body text-xs text-foreground/50 mb-4">{L.results(filtered.length)}</p>}
 
       {filtered.length === 0 ? (
         <div className="text-center py-16">

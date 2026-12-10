@@ -79,7 +79,9 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
     : "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 400px";
 
   return (
-    <div className={`group relative border border-foreground/8 bg-background transition-all duration-300 ${featured ? "col-span-2 row-span-2" : ""}`}>
+    <div className={`group relative border border-foreground/8 bg-background transition-all duration-300 ${featured ? "col-span-2 row-span-2" : ""}`}
+      data-offre={deal.id} data-marque={deal.brand} data-marchand={deal.merchant} data-prix={deal.sale_price} data-remise={deal.discount_percent ?? 0}
+      data-categorie={deal.category} data-genre={deal.gender || ""} data-verif={deal.verif || ""}>
       {/* Image */}
       <Link to={`/deal/${deal.id}`} className="block relative overflow-hidden aspect-square bg-photo">
         {/* Skeleton shimmer */}

@@ -108,11 +108,18 @@
     @apply border-border/15;
   }
 
+  /* Pas de défilement horizontal, sans casser les éléments « collants » (en-tête, barre de filtres) :
+     sur <html> le débordement passe au viewport ; sur <body>, « clip » ne crée pas de zone de défilement
+     (« hidden » en créait une, et position: sticky ne fonctionnait plus nulle part). */
+  html {
+    overflow-x: hidden;
+  }
+  body {
+    overflow-x: clip;
+  }
   html, body {
-    @apply overflow-x-hidden;
     min-height: 100%;
     height: auto;
-    overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
 
