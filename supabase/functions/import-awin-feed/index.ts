@@ -354,7 +354,7 @@ Deno.serve(async (req) => {
       "merchant_image_url","description","merchant_category","search_price",
       "merchant_name","merchant_id","category_name","aw_image_url","currency","gender","product_gender",
       // Genre fourni par le marchand (Snipes : Femmes/Hommes/Unisex)
-      "Fashion:suitable_for",
+      "Fashion:suitable_for","Fashion:size",
       "merchant_deep_link","brand_name","rrp_price","savings_percent",
       "in_stock","stock_status","large_image","valid_from","valid_to",
       // Some merchants ship the RRP only via product_price_old / base_price / saving
@@ -510,7 +510,7 @@ Deno.serve(async (req) => {
           search_price: hasSale ? g.sale_price : g.price,
           rrp_price: hasSale ? g.price : (cmp != null ? String(cmp) : ""),
           brand_name: g.brand, aw_deep_link: g.aw_deep_link, merchant_deep_link: g.link,
-          large_image: g.image_link, gender: g.gender, currency: "EUR", ean: g.gtin || "",
+          large_image: g.image_link, gender: g.gender, currency: "EUR", ean: g.gtin || "", "Fashion:size": g.size || "",
           in_stock: /out_of_stock/i.test(g.availability || "") ? "0" : "1",
         };
       }
@@ -619,6 +619,8 @@ Deno.serve(async (req) => {
         deal_level: dealLevel,
         flame_count: flameCount,
         detected_at: runStartedAt,
+        // Taille de cette ligne du flux (une ligne = une taille d'un coloris) ; regroupées par coloris dans deals-json.
+        size: ((r["Fashion:size"] || r.size || "").trim().slice(0, 24)) || null,
         ean: /^\d{8,14}$/.test((r.ean || r.product_GTIN || r.gtin || "").trim()) ? (r.ean || r.product_GTIN || r.gtin).trim().replace(/^0+(?=\d{12,13}$)/, "") : null,
       });
 
