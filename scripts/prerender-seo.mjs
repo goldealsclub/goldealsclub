@@ -6,13 +6,15 @@
  * même page vide « GOLDEALS CLUB », et les moteurs doivent exécuter tout le
  * JavaScript pour voir le contenu. Après `vite build`, on écrit une vraie page
  * HTML (titre, description, aperçu, données structurées, liste de produits) pour :
- *   - l'accueil, les catégories, les marques (≥ 5 offres),
+ *   - l'accueil, les catégories, les marques (≥ 5 offres), les sélections « Idées cadeaux »
+ *     et « Soldes » (src/lib/selections.js),
  *   - les meilleures offres (MAX_DEAL_PAGES) et celles listées sur l'accueil et les catégories ;
  *     les autres offres restent servies par la page générique, comme avant.
  * React remplace ce contenu au chargement : rien ne change pour les visiteurs.
  *
  * dist/spa.html garde la page générique, servie pour toutes les autres adresses
  * (voir vercel.json). dist/seo-pages.json liste les pages (utilisé par IndexNow).
+ * dist/pinterest/*.xml : flux RSS lus chaque jour par Pinterest, qui en fait des épingles.
  * En cas de problème, le script prévient et laisse le site tel quel (jamais d'échec du build).
  */
 import fs from "fs";
@@ -23,6 +25,9 @@ import {
   brandSeoTitle, brandSeoDescription, brandPath, dealName, dealSeoTitle, dealSeoDescription,
   dealJsonLd, formatPrice, merchantName, listStats,
 } from "../src/lib/seo-text.js";
+import {
+  SELECTIONS, offresSelection, nomSelection, titreSelection, descriptionSelection, introSelection,
+} from "../src/lib/selections.js";
 
 const DIST = process.argv[2] || "dist";
 const MAX_DEAL_PAGES = Number(process.env.SEO_MAX_DEAL_PAGES || 1500);
@@ -85,7 +90,7 @@ function layout(categoryCounts, main) {
     .join(" · ");
   return `<div class="min-h-screen bg-background">
 <header class="container mx-auto px-4 py-6"><a href="/" class="font-display text-xl tracking-wider">GOLDEALS CLUB</a>
-<nav class="font-body text-xs text-foreground/60 mt-2">${nav} · <a href="/sellers" class="hover:underline">Boutiques</a></nav></header>
+<nav class="font-body text-xs text-foreground/60 mt-2">${nav} · <a href="/cadeaux" class="hover:underline">Idées cadeaux</a> · <a href="/soldes" class="hover:underline">Soldes</a> · <a href="/sellers" class="hover:underline">Boutiques</a></nav></header>
 <main class="container mx-auto px-4 py-12">${main}</main>
 <footer class="container mx-auto px-4 py-6 font-body text-xs text-foreground/50">Goldeals Club regroupe les promos de boutiques en ligne fiables et peut percevoir une commission sur les achats faits via ses liens, sans surcoût pour toi. <a href="https://t.me/goldealsclub" class="hover:underline" rel="noopener">Canal Telegram</a> · <a href="/about" class="hover:underline">À propos</a> · <a href="/privacy" class="hover:underline">Confidentialité</a></footer>
 </div>`;
@@ -121,6 +126,66 @@ function writePage(urlPath, html) {
   if (!path.resolve(file).startsWith(path.resolve(DIST) + path.sep)) throw new Error(`chemin refusé : ${urlPath}`);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, html);
+}
+
+// ---------- flux Pinterest ----------
+
+// Un flux par tableau Pinterest. Pinterest lit chaque flux une fois par jour et fait une
+// épingle de chaque nouvel article (200 par jour au plus), avec un lien cliquable vers l'offre.
+const FLUX_PINTEREST = [
+  { fichier: "idees-cadeaux", titre: "Idées cadeaux en promo", selection: "/cadeaux", motCle: "Idée cadeau" },
+  { fichier: "sneakers", titre: "Sneakers en promo", filtre: (d) => d.category === "sneakers", motCle: "Sneakers en promo" },
+  { fichier: "mode", titre: "Streetwear en promo", filtre: (d) => ["hoodies", "vestes", "t-shirts", "pantalons", "accessoires"].includes(d.category), motCle: "Streetwear en promo" },
+];
+const ARTICLES_PAR_FLUX = 40;
+
+function articlePinterest(d, flux) {
+  const lien = `${SITE}${dealUrl(d)}?utm_source=pinterest&utm_medium=social&utm_campaign=${flux.fichier}&cat=${encodeURIComponent(d.category || "")}`;
+  const prix = `${formatPrice(d.sale_price, d.currency)}${Number(d.discount_percent) > 0 ? ` (-${Math.round(d.discount_percent)} %)` : ""}`;
+  const shop = merchantName(d.merchant);
+  const avant = Number(d.original_price) > Number(d.sale_price) ? ` au lieu de ${formatPrice(d.original_price, d.currency)}` : "";
+  const genre = d.gender === "homme" ? " homme" : d.gender === "femme" ? " femme" : d.gender === "enfant" ? " enfant" : "";
+  const description = `${flux.motCle}${genre} : ${dealName(d)} à ${formatPrice(d.sale_price, d.currency)}${avant}${shop ? ` chez ${shop}` : ""}. Toutes les promos sneakers et streetwear du jour sur goldealsclub.com`;
+  const date = new Date(d.detected_at || Date.now());
+  return `<item>
+<title>${esc(`${dealName(d)} à ${prix}`)}</title>
+<link>${esc(lien)}</link>
+<guid isPermaLink="false">goldeals-${esc(d.id)}</guid>
+<pubDate>${(Number.isNaN(date.getTime()) ? new Date() : date).toUTCString()}</pubDate>
+<description>${esc(description.slice(0, 480))}</description>
+<enclosure url="${esc(d.image_url)}" type="image/jpeg" length="0" />
+<media:content url="${esc(d.image_url)}" medium="image" type="image/jpeg" />
+</item>`;
+}
+
+function ecrireFluxPinterest(deals) {
+  const dossier = path.join(DIST, "pinterest");
+  fs.mkdirSync(dossier, { recursive: true });
+  const bilan = [];
+  for (const flux of FLUX_PINTEREST) {
+    const sel = flux.selection && SELECTIONS.find((s) => s.chemin === flux.selection);
+    const source = sel
+      ? offresSelection(sel, deals)
+      : offresSelection({ filtre: (d) => flux.filtre(d) && Number(d.discount_percent) >= 15 && !!d.image_url }, deals);
+    // Les plus anciennes d'abord : Pinterest publie les articles dans l'ordre du flux.
+    const articles = source.filter((d) => /^https:\/\//.test(d.image_url || "")).slice(0, ARTICLES_PAR_FLUX)
+      .sort((a, b) => String(a.detected_at || "").localeCompare(String(b.detected_at || "")));
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+<channel>
+<title>${esc(`Goldeals Club — ${flux.titre}`)}</title>
+<link>${SITE}/</link>
+<description>${esc(`${flux.titre} : les meilleures promos du jour repérées par Goldeals Club.`)}</description>
+<language>fr-fr</language>
+<lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+${articles.map((d) => articlePinterest(d, flux)).join("\n")}
+</channel>
+</rss>
+`;
+    fs.writeFileSync(path.join(dossier, `${flux.fichier}.xml`), xml);
+    bilan.push(`${flux.fichier} (${articles.length})`);
+  }
+  console.log(`📌 Flux Pinterest : ${bilan.join(", ")}.`);
 }
 
 function main() {
@@ -171,6 +236,8 @@ function main() {
       intro(`Goldeals Club regroupe sur un seul site ${deals.length} promos de boutiques en ligne fiables (${s.shops.join(", ")}…), jusqu'à -${s.max} %. Sneakers, vêtements, accessoires et enfants : la sélection est mise à jour chaque nuit, et tu commandes directement chez le vendeur.`) +
       chips(Object.keys(CATEGORY_LABELS).filter((c) => categoryCounts[c]).map((c) => [`/category/${c}`, `${categoryLabel(c)} (${categoryCounts[c]})`])) +
       `<h2 class="font-display text-lg tracking-wider mb-4">Les bons plans du moment</h2>` + dealList(top) +
+      `<h2 class="font-display text-lg tracking-wider mt-12 mb-4">Idées cadeaux et soldes</h2>` +
+      chips(SELECTIONS.map((sel) => [sel.chemin, nomSelection(sel)])) +
       `<h2 class="font-display text-lg tracking-wider mt-12 mb-4">Marques en promo</h2>` +
       chips(brands.slice(0, 40).map(([b, v]) => [brandPath(b), `${b} (${v.length})`])));
     writePage("/", renderPage(template, {
@@ -219,6 +286,26 @@ function main() {
     urls.push(url);
   }
 
+  // Sélections « Idées cadeaux » et « Soldes »
+  for (const sel of SELECTIONS) {
+    const list = offresSelection(sel, deals);
+    if (list.length === 0) continue;
+    const title = titreSelection(sel);
+    const voisines = SELECTIONS.filter((x) => x.groupe === sel.groupe && x.chemin !== sel.chemin);
+    const body = layout(categoryCounts,
+      h1(nomSelection(sel)) +
+      intro(introSelection(sel, list)) +
+      chips(voisines.map((x) => [x.chemin, nomSelection(x)])) +
+      dealList(listed(list.slice(0, LIST_SIZE))) +
+      `<h2 class="font-display text-lg tracking-wider mt-12 mb-4">Par catégorie</h2>` +
+      chips(Object.keys(CATEGORY_LABELS).filter((c) => categoryCounts[c]).map((c) => [`/category/${c}`, categoryLabel(c)])));
+    writePage(sel.chemin, renderPage(template, {
+      title, description: descriptionSelection(sel, list), canonical: SITE + sel.chemin,
+      image: list[0]?.image_url, jsonLd: itemListLd(title, SITE + sel.chemin, list), body,
+    }));
+    urls.push(sel.chemin);
+  }
+
   // Offres
   for (const d of dealPages.values()) {
     const url = dealUrl(d);
@@ -248,7 +335,13 @@ function main() {
 
   const catalogue = crypto.createHash("sha1").update(raw).digest("hex");
   fs.writeFileSync(path.join(DIST, "seo-pages.json"), JSON.stringify({ generated: new Date().toISOString(), catalogue, urls }));
-  console.log(`✅ Pages SEO : accueil, ${Object.keys(byCategory).filter((c) => CATEGORY_LABELS[c]).length} catégories, ${brands.length} marques, ${dealPages.size} offres.`);
+  console.log(`✅ Pages SEO : accueil, ${Object.keys(byCategory).filter((c) => CATEGORY_LABELS[c]).length} catégories, ${brands.length} marques, ${SELECTIONS.length} sélections, ${dealPages.size} offres.`);
+
+  try {
+    ecrireFluxPinterest(deals);
+  } catch (e) {
+    console.log(`⚠️  Flux Pinterest non générés (${e.message}).`);
+  }
 }
 
 // Page générique servie pour toutes les autres adresses (vercel.json) : toujours

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Heart, ArrowLeft, Eye, ExternalLink, Star, Clock } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { taillesTriees, afficherTaille, normaliserTaille, mesTaillesEnregistrees } from "@/lib/sizes";
@@ -9,7 +9,8 @@ import { useFavorites } from "@/lib/favorites";
 import { useGender } from "@/lib/gender-context";
 import { useRecentlyViewed } from "@/hooks/use-recently-viewed";
 import SEOHead from "@/components/SEOHead";
-import { SITE, dealSeoTitle, dealSeoDescription, dealJsonLd } from "@/lib/seo-text.js";
+import { SITE, dealSeoTitle, dealSeoDescription, dealJsonLd, categoryLabel } from "@/lib/seo-text.js";
+import { offresSelection } from "@/lib/selections.js";
 import { motion } from "framer-motion";
 import FlameIndicator from "@/components/FlameIndicator";
 import ShareMenu from "@/components/ShareMenu";
@@ -36,6 +37,7 @@ const DealPage = () => {
   const { id } = useParams<{ id: string }>();
   const { t, lang } = useI18n();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { toggle, isFav } = useFavorites();
   const { addViewed } = useRecentlyViewed();
 
@@ -73,10 +75,33 @@ const DealPage = () => {
   }
 
   if (!deal) {
+    // Offre terminée : on propose des offres du même rayon (« cat » est ajouté aux liens
+    // des épingles Pinterest, qui restent en ligne bien après la fin de la promo).
+    const cat = searchParams.get("cat") || "";
+    const proches = offresSelection(
+      { filtre: (d: { category?: string; discount_percent?: number | null }) => (!cat || d.category === cat) && (d.discount_percent ?? 0) >= 15 },
+      deals,
+    ).slice(0, 8) as typeof deals;
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 px-4 text-center">
-        <p className="font-body text-foreground/70">Cette offre n'est plus disponible (promo terminée ou stock épuisé).</p>
-        <Link to="/" className="font-body text-sm underline underline-offset-4">Voir les offres du moment</Link>
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="container mx-auto px-4 py-12">
+          <p className="font-body text-foreground/70 mb-2">Cette offre n'est plus disponible (promo terminée ou stock épuisé).</p>
+          <h1 className="font-display text-2xl md:text-3xl tracking-wider mb-6">
+            {cat ? `${categoryLabel(cat)} en promo en ce moment` : "Les bons plans du moment"}
+          </h1>
+          {proches.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8 mb-8">
+              {proches.map((d) => <DealCard key={d.id} deal={d} />)}
+            </div>
+          )}
+          <div className="flex flex-wrap gap-4 font-body text-sm">
+            {cat && <Link to={`/category/${cat}`} className="underline underline-offset-4">Toutes les offres {categoryLabel(cat).toLowerCase()}</Link>}
+            <Link to="/cadeaux" className="underline underline-offset-4">Idées cadeaux</Link>
+            <Link to="/" className="underline underline-offset-4">Toutes les offres du moment</Link>
+          </div>
+        </div>
+        <Footer />
       </div>
     );
   }

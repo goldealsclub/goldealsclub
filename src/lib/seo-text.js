@@ -2,6 +2,8 @@
 // Google et Bing (scripts/prerender-seo.mjs). Fichier en JavaScript simple pour
 // pouvoir être importé par les deux : garder les deux rendus identiques.
 
+import { soldesEnCours } from "./calendrier-promos.js";
+
 export const SITE = "https://www.goldealsclub.com";
 export const BRAND_SUFFIX = " | GOLDEALS CLUB";
 
@@ -78,7 +80,9 @@ export function categoryLabel(slug) {
   return CATEGORY_LABELS[slug] || slug;
 }
 
-export function categorySeoTitle(slug) {
+export function categorySeoTitle(slug, date = new Date()) {
+  // Pendant les soldes, « Soldes … » : c'est ce que tapent les gens à ce moment-là.
+  if (soldesEnCours(date)) return `Soldes ${categoryLabel(slug).toLowerCase()} : les meilleures réductions du jour${BRAND_SUFFIX}`;
   return `${categoryLabel(slug)} en promo : les meilleures réductions du jour${BRAND_SUFFIX}`;
 }
 
@@ -106,8 +110,8 @@ export function categorySeoDescription(slug, deals) {
   return `${count} ${label} en promo aujourd'hui${upTo}${where}. Offres de boutiques fiables, mises à jour chaque nuit par Goldeals Club.`;
 }
 
-export function brandSeoTitle(brand) {
-  return `Promo ${brand} : les meilleures réductions du jour${BRAND_SUFFIX}`;
+export function brandSeoTitle(brand, date = new Date()) {
+  return `${soldesEnCours(date) ? "Soldes" : "Promo"} ${brand} : les meilleures réductions du jour${BRAND_SUFFIX}`;
 }
 
 export function brandSeoDescription(brand, deals) {

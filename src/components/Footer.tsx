@@ -31,6 +31,8 @@ const Footer = () => {
             <div className="flex flex-col gap-2">
               <Link to="/" className="text-xs font-body text-background/60 hover:text-background transition-colors">{t.home}</Link>
               <Link to="/favorites" className="text-xs font-body text-background/60 hover:text-background transition-colors">{t.favorites}</Link>
+              <Link to="/cadeaux" className="text-xs font-body text-background/60 hover:text-background transition-colors">Idées cadeaux</Link>
+              <Link to="/soldes" className="text-xs font-body text-background/60 hover:text-background transition-colors">Soldes</Link>
               <Link to="/trends" className="text-xs font-body text-background/60 hover:text-background transition-colors">{t.trends}</Link>
               <Link to="/sellers" className="text-xs font-body text-background/60 hover:text-background transition-colors">{t.sellers}</Link>
               <Link to="/media-kit" className="text-xs font-body text-background/60 hover:text-background transition-colors">Marques & partenaires</Link>

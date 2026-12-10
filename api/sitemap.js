@@ -1,5 +1,7 @@
 // Sitemap dynamique : pages fixes + catégories + marques + offres du jour.
 // Servi sur /sitemap.xml (voir vercel.json), mis en cache 6 h par le CDN Vercel.
+import { CHEMINS_SELECTIONS } from "../src/lib/selections.js";
+
 const SITE = "https://www.goldealsclub.com";
 
 const STATIC = ["/", "/media-kit", "/trends", "/sellers", "/coupe-du-monde-2026", "/about", "/contact", "/privacy", "/terms"];
@@ -14,6 +16,8 @@ export default async function handler(req, res) {
   const entries = [
     ...STATIC.map((p) => url(p, today, p === "/" ? "daily" : "weekly", p === "/" ? "1.0" : "0.5")),
     ...CATEGORIES.map((c) => url(`/category/${c}`, today, "daily", "0.9")),
+    // Idées cadeaux et soldes : pages thématiques remplies chaque nuit.
+    ...CHEMINS_SELECTIONS.map((p) => url(p, today, "daily", "0.8")),
   ];
 
   try {

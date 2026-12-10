@@ -49,6 +49,7 @@ import MediaKitPage from "./pages/MediaKitPage";
 import OAuthConsent from "./pages/OAuthConsent";
 
 import WorldCup2026Page from "./pages/WorldCup2026Page";
+import SelectionPage from "./pages/SelectionPage";
 import InstallBanner from "./components/InstallBanner";
 import UpdateBanner from "./components/UpdateBanner";
 import HardRefreshButton from "./components/HardRefreshButton";
@@ -123,6 +124,11 @@ const App = () => (
                 <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
 
                 <Route path="/coupe-du-monde-2026" element={<WorldCup2026Page />} />
+                {/* Sélections « Idées cadeaux » et « Soldes » (src/lib/selections.js) */}
+                <Route path="/cadeaux" element={<SelectionPage />} />
+                <Route path="/cadeaux/:sous" element={<SelectionPage />} />
+                <Route path="/soldes" element={<SelectionPage />} />
+                <Route path="/soldes/:sous" element={<SelectionPage />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
               <GlobalOverlays />

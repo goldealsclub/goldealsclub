@@ -22,7 +22,7 @@ export const heureParis = (t) => fmtHeure.formatToParts(new Date(t)).find((x) =>
 
 const SOURCES = [
   ["instagram", /instagram\.com|^ig$|instagram/], ["tiktok", /tiktok\.com|tiktok/], ["facebook", /facebook\.com|fb\.|^fb$|facebook/],
-  ["youtube", /youtube\.com|youtu\.be|youtube/], ["telegram", /t\.me|telegram/], ["google", /google\./], ["bing", /bing\.com/],
+  ["youtube", /youtube\.com|youtu\.be|youtube/], ["telegram", /t\.me|telegram/], ["pinterest", /pinterest\.|pin\.it|pinterest/], ["google", /google\./], ["bing", /bing\.com/],
   ["autres moteurs", /duckduckgo|qwant|ecosia|yahoo|search\.brave/], ["awin", /awin/],
 ];
 
