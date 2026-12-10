@@ -35,4 +35,8 @@ assert not any(x["id"] == "i" for x in g)
 d = [offre("j", "Snipes EU", "Ultraboost 5", 180, 54, marque="adidas"), offre("k", "Sport Outlet FR", "Batte X", 400, 20, marque="adidas")]
 g, s, _ = v.verifier(d)
 assert [x["id"] for x in g] == ["j"] and g[0]["discount_percent"] == 70
-print("verification-remises : 4 tests OK")
+# 5. Même groupe (Direct Running / Basket Center) : pas une preuve
+d = [offre("l", "Direct Running FR", "Gazelle", 120, 40, "4066761000000", marque="adidas"), offre("m", "Basket Center FR", "Gazelle", 120, 40, "4066761000000", marque="adidas")]
+g, s, _ = v.verifier(d)
+assert all("verif" not in x for x in g), g
+print("verification-remises : 5 tests OK")

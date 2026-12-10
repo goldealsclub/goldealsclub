@@ -29,6 +29,11 @@ noir noire blanc blanche gris grise bleu bleue rouge vert verte beige rose marro
 black white grey gray blue red green pink brown navy multicolore kaki camel argent dore or""".split())
 
 
+# Marchands d'un même groupe (catalogue et prix partagés) : se comparer entre eux ne prouve rien.
+GROUPES = {"Direct Running FR": "groupe-dr", "Basket Center FR": "groupe-dr"}
+groupe = lambda m: GROUPES.get(m, m)
+
+
 def norm(t):
     return unicodedata.normalize("NFD", t or "").encode("ascii", "ignore").decode().lower()
 
@@ -90,8 +95,8 @@ def verifier(deals, hist=None, maintenant=None):
         o = d.get("original_price") or 0
         # 1. Autres partenaires. Même code-barres : preuve solide (confirme ou corrige).
         #    Même modèle (titre) : sert seulement à confirmer, jamais à corriger.
-        pairs_ean = [x for x in (par_ean.get(d.get("ean")) or []) if x.get("merchant") != d.get("merchant")]
-        pairs_mod = [x for x in par_modele[d["_k"]] if x.get("merchant") != d.get("merchant")] if d["_k"] else []
+        pairs_ean = [x for x in (par_ean.get(d.get("ean")) or []) if groupe(x.get("merchant")) != groupe(d.get("merchant"))]
+        pairs_mod = [x for x in par_modele[d["_k"]] if groupe(x.get("merchant")) != groupe(d.get("merchant"))] if d["_k"] else []
         pairs = pairs_ean or pairs_mod
         if pairs and o <= max(x["original_price"] for x in pairs) * 1.25:
             d["verif"] = "partenaire"
