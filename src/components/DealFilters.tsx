@@ -228,9 +228,14 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
     maj();
     const ro = new ResizeObserver(maj);
     ro.observe(h);
-    window.addEventListener("scroll", maj, { passive: true, capture: true });
+    // L'en-tête glisse hors de l'écran (animation) : on suit sa position pendant et après l'animation.
+    let suivi = 0;
+    const suivre = () => { const fin = performance.now() + 400; clearInterval(suivi); suivi = window.setInterval(() => { maj(); if (performance.now() > fin) clearInterval(suivi); }, 30); };
+    const surDefilement = () => { maj(); suivre(); };
+    window.addEventListener("scroll", surDefilement, { passive: true, capture: true });
     window.addEventListener("resize", maj);
-    return () => { ro.disconnect(); cancelAnimationFrame(raf); window.removeEventListener("scroll", maj, true); window.removeEventListener("resize", maj); };
+    h.addEventListener("transitionend", maj);
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); clearInterval(suivi); window.removeEventListener("scroll", surDefilement, true); window.removeEventListener("resize", maj); h.removeEventListener("transitionend", maj); };
   }, []);
   const [mobile, setMobile] = useState(() => typeof window !== "undefined" && !window.matchMedia("(min-width: 768px)").matches);
   useEffect(() => {
@@ -565,7 +570,7 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
   return (
     <div>
       {/* Barre de filtres collante, sous l'en-tête du site */}
-      <div ref={barreRef} className="sticky z-30 bg-background/95 backdrop-blur-sm -mx-4 px-4 md:-mx-6 md:px-6 py-3 border-b border-foreground/8 mb-4" style={{ top: hautEntete }}>
+      <div ref={barreRef} className="sticky z-30 bg-background/95 backdrop-blur-sm -mx-4 px-4 md:-mx-6 md:px-6 py-2 border-b border-foreground/8 mb-4 transition-[top] duration-300" style={{ top: hautEntete }}>
         {!mobile ? (
           <div className="flex items-center gap-2 flex-wrap">
             <Popover open={ouvert === "tri"} onOpenChange={(o) => setOuvert(o ? "tri" : null)}>

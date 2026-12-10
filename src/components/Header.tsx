@@ -45,6 +45,24 @@ const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // En-tête masqué quand on descend (plus de place pour les articles), réaffiché dès qu'on remonte.
+  const [masque, setMasque] = useState(false);
+  useEffect(() => {
+    let dernier = window.scrollY;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        if (y < 300) setMasque(false);
+        else if (y > dernier + 6) setMasque(true);
+        else if (y < dernier - 6) setMasque(false);
+        if (Math.abs(y - dernier) > 6) dernier = y;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
+  }, []);
 
   // Global ⌘K / Ctrl+K shortcut to open search
   useEffect(() => {
@@ -110,7 +128,10 @@ const Header = () => {
 
 
   return (
-    <header className="sticky top-0 z-50 bg-background border-b border-foreground/8 will-change-transform">
+    <header className={`sticky top-0 z-50 bg-background border-b border-foreground/8 will-change-transform transition-transform duration-300 ${
+      // Le logo dépasse un peu sous l'en-tête : on le fait sortir entièrement, et sans capter les clics.
+      masque && !menuOpen && !searchOpen ? "-translate-y-[calc(100%+4rem)] pointer-events-none" : ""
+    }`}>
       {/* Collapsible top bars */}
       <div
         className={`transition-all duration-300 overflow-hidden ${
@@ -365,8 +386,8 @@ const Header = () => {
         </div>
       )}
       {!isHomePage && (
-        // Sur mobile, la rangée des marques se replie au défilement pour laisser la place aux offres.
-        <div className={`transition-all duration-300 overflow-hidden md:max-h-none md:opacity-100 ${scrolled ? "max-h-0 opacity-0" : "max-h-24 opacity-100"}`}>
+        // La rangée des marques se replie au défilement pour laisser la place aux offres.
+        <div className={`transition-all duration-300 overflow-hidden ${scrolled ? "max-h-0 opacity-0" : "max-h-24 opacity-100"}`}>
           <BrandBanner deals={filteredDeals} />
         </div>
       )}
