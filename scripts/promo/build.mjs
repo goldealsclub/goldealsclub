@@ -168,7 +168,7 @@ function fontsCss() {
 // Piper a besoin d'une écriture « à la française » des mots anglais.
 const UNITS = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf", "vingt"];
 const PCT = { 30: "trente", 35: "trente-cinq", 40: "quarante", 45: "quarante-cinq", 50: "cinquante", 55: "cinquante-cinq", 60: "soixante", 65: "soixante-cinq", 70: "soixante-dix", 75: "soixante-quinze", 80: "quatre-vingts", 85: "quatre-vingt-cinq", 90: "quatre-vingt-dix" };
-const KNOWN_SHOPS = ["Snipes", "Kappa", "Sneakin", "Sport Outlet", "Sport Is Good", "PlanetFoot", "JD Sports", "Foot Store", "Training Fit", "Direct Running", "Atmosfera Sport"];
+const KNOWN_SHOPS = ["Snipes", "Kappa", "Sneakin", "Sport Outlet", "Sport Is Good", "PlanetFoot", "JD Sports", "Foot Store", "Training Fit", "Direct Running", "Atmosfera Sport", "Basket Center"];
 
 function voiceLines({ offers, maxPct, shops, piper }) {
   const k = Math.floor(offers / 1000);

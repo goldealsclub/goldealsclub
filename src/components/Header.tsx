@@ -17,6 +17,7 @@ import partnerPlanetFoot from "@/assets/partner-planetfoot.png";
 import partnerJdSports from "@/assets/partner-jdsports.png";
 import partnerDirectRunning from "@/assets/partner-directrunning.svg";
 import partnerAtmosfera from "@/assets/partner-atmosferasport.png";
+import partnerBasketCenter from "@/assets/partner-basketcenter.svg";
 import partnerDirectRunningDark from "@/assets/partner-directrunning-dark.svg";
 import BrandBanner from "@/components/BrandBanner";
 import SearchOverlay from "@/components/SearchOverlay";
@@ -170,6 +171,7 @@ const Header = () => {
                   { key: "sneakin", render: (a) => <img src={partnerSneakin} alt="Sneakin" className={`h-6 md:h-9 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
                   { key: "sport is good", render: (a) => <img src={partnerSportIsGood} alt="Sport Is Good" className={`h-5 md:h-8 w-auto object-contain shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
                   { key: "training fit", render: (a) => <span className={`font-display text-[11px] md:text-[15px] tracking-[0.16em] md:tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors ${a ? "text-foreground" : "text-foreground/50 hover:text-foreground"}`}>TRAINING FIT</span> },
+                  { key: "basket center", render: (a) => <img src={partnerBasketCenter} alt="Basket Center" className={`h-6 md:h-9 w-auto object-contain shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
                   { key: "atmosfera", render: (a) => <img src={partnerAtmosfera} alt="Atmosfera Sport" className={`h-5 md:h-7 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
                   { key: "direct running", render: (a) => (
                     <span className={`shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`}>
@@ -195,7 +197,7 @@ const Header = () => {
                 partners.push(...extras);
                 // PlanetFoot : logo affiché seulement quand ses offres sont au catalogue.
                 // Nouveaux partenaires : logo affiché seulement quand leurs offres sont au catalogue.
-                const AVEC_OFFRES: Record<string, string> = { planetfoot: "PlanetFoot", "jd sports": "JD Sports", "direct running": "Direct Running", atmosfera: "Atmosfera Sport" };
+                const AVEC_OFFRES: Record<string, string> = { planetfoot: "PlanetFoot", "jd sports": "JD Sports", "direct running": "Direct Running", atmosfera: "Atmosfera Sport", "basket center": "Basket Center" };
                 const visibles = partners.filter((p) => !AVEC_OFFRES[p.key] || (counts.get(AVEC_OFFRES[p.key]) || 0) > 0);
                 return visibles.map((p, i) => {
                   const active = merchant === p.key;

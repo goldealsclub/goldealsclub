@@ -172,7 +172,9 @@ const OFF_TOPIC_RE4 =
 export const DIRECT_RUNNING_ID = "65156";
 // Atmosfera Sport (annonceur 114822, ~70 000 produits) : même périmètre que Direct Running.
 export const ATMOSFERA_ID = "114822";
-const GROS_GENERALISTES = new Set([DIRECT_RUNNING_ID, ATMOSFERA_ID]);
+// Basket Center (annonceur 65154, ~130 000 lignes) : même groupe et même catalogue partagé que Direct Running.
+export const BASKET_CENTER_ID = "65154";
+const GROS_GENERALISTES = new Set([DIRECT_RUNNING_ID, ATMOSFERA_ID, BASKET_CENTER_ID]);
 // Nom affiché du marchand quand le flux en donne un peu lisible (« AtmosferaSport_FR »).
 const NOMS_MARCHANDS: Record<string, string> = { [ATMOSFERA_ID]: "Atmosfera Sport FR" };
 const DR_MARQUES = new Set([
@@ -180,6 +182,7 @@ const DR_MARQUES = new Set([
   "saucony", "mizuno", "brooks", "under armour", "reebok", "salomon", "the north face", "napapijri", "helly hansen",
   "columbia", "vans", "converse", "fila", "kappa", "champion", "ellesse", "lacoste", "timberland", "umbro",
   "le coq sportif", "diadora", "karhu", "new era", "carhartt", "carhartt wip", "patagonia", "arc'teryx", "veja",
+  "superdry", "kangol", "eastpak", "project x paris", "starter", "mitchell & ness", "mitchell and ness",
 ]);
 const DR_HORS_SUJET = /(randonn[ée]e\s*>\s*chaussures|natation|piscine|\bski\b|snowboard|v[ée]lo|cyclisme|nutrition|[ée]lectronique|cardio|gps|montre|mat[ée]riel|[ée]quipement|camping|tente|b[âa]ton)/i;
 export function directRunningRetenu(brand: string, category: string): boolean {

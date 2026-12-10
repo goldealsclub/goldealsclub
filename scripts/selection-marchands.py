@@ -11,7 +11,7 @@ Usage : python3 scripts/selection-marchands.py chemin/deals.json   (réécrit le
 import json, re, sys, datetime
 from collections import Counter, defaultdict
 
-PLAFONDS = {"Direct Running FR": 1500, "Atmosfera Sport FR": 1500}
+PLAFONDS = {"Direct Running FR": 1500, "Atmosfera Sport FR": 1500, "Basket Center FR": 1500}
 COLORIS_MAX = 3
 SCORE_MIN = 8  # en dessous : article banal (t-shirt basique, legging, enfant à petite remise…)
 
@@ -19,6 +19,7 @@ MARQUES = {
     "adidas": 3, "adidas originals": 3, "nike": 3, "jordan": 3, "new balance": 3, "asics": 3, "salomon": 3,
     "the north face": 3, "napapijri": 2.5, "hoka": 2.5, "on": 2.5, "puma": 2, "reebok": 2, "saucony": 2,
     "helly hansen": 2, "columbia": 2, "le coq sportif": 2, "veja": 2, "patagonia": 2.5, "carhartt": 3,
+    "superdry": 1.5, "kangol": 1.5, "project x paris": 1.5, "mitchell & ness": 2, "starter": 1.5,
     "under armour": 1.5, "mizuno": 1.5, "diadora": 1.5, "kappa": 1.5, "fila": 1.5, "umbro": 1.5,
 }
 MODELES = [  # [motif, poids] : 3 = incontournable du moment, 2 = valeur sûre

@@ -14,6 +14,7 @@ export const PROTECTED_MERCHANTS = [
   "JD Sports FR",
   "Direct Running FR",
   "Atmosfera Sport FR",
+  "Basket Center FR",
 ];
 
 export const PER_MERCHANT_CAP = 2500;
@@ -33,6 +34,7 @@ export const MERCHANT_CAPS: Record<string, number> = {
   // ~27 000 lignes (une par taille) pour ~7 500 produits après filtrage des marques.
   "Direct Running FR": 9000,
   "Atmosfera Sport FR": 9000,
+  "Basket Center FR": 9000,
 };
 export const PAGE = 1000;
 export const RECENT_DISCOVERY_LIMIT = 5000;
