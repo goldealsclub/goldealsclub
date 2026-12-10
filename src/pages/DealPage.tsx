@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Heart, ArrowLeft, Eye, ExternalLink, Star, Clock } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { taillesTriees, afficherTaille, normaliserTaille, mesTaillesEnregistrees } from "@/lib/sizes";
 import { deals, isTrustedMerchant } from "@/lib/data";
 import { useFavorites } from "@/lib/favorites";
 import { useGender } from "@/lib/gender-context";
@@ -33,7 +34,7 @@ function formatCurrency(price: number | null, currency: string): string {
 
 const DealPage = () => {
   const { id } = useParams<{ id: string }>();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const { toggle, isFav } = useFavorites();
   const { addViewed } = useRecentlyViewed();
@@ -82,6 +83,17 @@ const DealPage = () => {
 
   const saved = isFav(deal.id);
   const trusted = isTrustedMerchant(deal.merchant);
+  // Tailles proposées par le marchand (dernier relevé) et celles du visiteur (« Mes tailles »)
+  const tailles = taillesTriees(deal);
+  const mesCles = mesTaillesEnregistrees();
+  const maTaille = deal.sizes?.length
+    ? [...new Set((deal.sizes || []).filter((b) => normaliserTaille(b, deal.category).some((k) => mesCles.includes(k))).map(afficherTaille))]
+    : [];
+  const T = {
+    fr: { tailles: "Tailles disponibles chez", dispo: (t: string) => `Disponible dans votre taille (${t})`, releve: "Disponibilité indiquée par le marchand lors de notre dernier relevé : à confirmer sur son site." },
+    en: { tailles: "Sizes available at", dispo: (t: string) => `Available in your size (${t})`, releve: "Availability given by the merchant at our last check: confirm on their site." },
+    es: { tailles: "Tallas disponibles en", dispo: (t: string) => `Disponible en tu talla (${t})`, releve: "Disponibilidad indicada por el comercio en nuestra última revisión: confírmala en su web." },
+  }[(lang as "fr") in { fr: 1, en: 1, es: 1 } ? (lang as "fr") : "fr"];
   const promoCodes = getPromoCodesForMerchant(deal.merchant);
   const bestPromo = getBestPromoForMerchant(deal.merchant);
   const promoPrice = applyPromoToPrice(deal.sale_price, bestPromo);
@@ -196,6 +208,25 @@ const DealPage = () => {
               <div className="flex items-center gap-2 mb-4 text-foreground/50">
                 <Clock className="w-4 h-4" strokeWidth={1.5} />
                 <span className="text-xs font-body">Fin de promo : {endDate}</span>
+              </div>
+            )}
+
+            {tailles.length > 0 && (
+              <div className="mb-8">
+                <p className="text-[10px] font-display uppercase tracking-widest text-foreground/50 mb-2">
+                  {T.tailles} {deal.merchant.replace(/\s+(FR|EU)$/i, "")}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {tailles.map((tl) => (
+                    <span key={tl} className={`text-[11px] font-display tabular-nums px-2.5 py-1.5 border ${
+                      maTaille.includes(tl) ? "bg-primary text-primary-foreground border-primary" : "border-foreground/15 text-foreground/70"
+                    }`}>{tl}</span>
+                  ))}
+                </div>
+                {maTaille.length > 0 && (
+                  <p className="text-[11px] font-body text-foreground/70 mt-2">✓ {T.dispo(maTaille.join(", "))}</p>
+                )}
+                <p className="text-[10px] font-body text-foreground/40 mt-1.5">{T.releve}</p>
               </div>
             )}
 

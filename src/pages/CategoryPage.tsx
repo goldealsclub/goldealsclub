@@ -99,7 +99,7 @@ const CategoryPage = () => {
             </div>
           </>
         ) : (
-          <DealFilters sourceDeals={categoryDeals}>
+          <DealFilters sourceDeals={categoryDeals} masquer={isAll ? [] : ["cat"]}>
             {(filtered) => (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-foreground/8">
                 {filtered.map((deal, i) => (

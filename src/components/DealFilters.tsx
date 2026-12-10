@@ -193,9 +193,11 @@ interface DealFiltersProps {
   sourceDeals: Deal[];
   children: (filtered: Deal[]) => React.ReactNode;
   defaultSort?: SortKey;
+  /** Familles de filtres à ne pas proposer (ex. « cat » sur une page catégorie : doublon des onglets). */
+  masquer?: string[];
 }
 
-const DealFilters = ({ sourceDeals, children, defaultSort = "relevance" }: DealFiltersProps) => {
+const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer = [] }: DealFiltersProps) => {
   const { t, lang } = useI18n();
   const L = TXT[(lang as keyof typeof TXT) in TXT ? (lang as keyof typeof TXT) : "fr"];
   const { gender, setGender } = useGender();
@@ -544,6 +546,8 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance" }: DealF
     { cle: "vendeur", titre: t.seller, valeur: resume(filters.merchants.map((m) => m.replace(/\s+(FR|EU)$/i, ""))), effacer: () => setFilters((f) => ({ ...f, merchants: [] })) },
     { cle: "niveau", titre: L.level, valeur: filters.dealLevel !== "all" ? levelTabs.find((l) => l.key === filters.dealLevel)?.label || "" : "", effacer: () => setFilters((f) => ({ ...f, dealLevel: "all" })) },
   ];
+
+  for (const fa of familles) if (masquer.includes(fa.cle)) fa.cache = true;
 
   /* ── Panneau plein écran (mobile) ── */
   const panneau = (

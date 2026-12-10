@@ -364,7 +364,12 @@ const Header = () => {
           </nav>
         </div>
       )}
-      {!isHomePage && <BrandBanner deals={filteredDeals} />}
+      {!isHomePage && (
+        // Sur mobile, la rangée des marques se replie au défilement pour laisser la place aux offres.
+        <div className={`transition-all duration-300 overflow-hidden md:max-h-none md:opacity-100 ${scrolled ? "max-h-0 opacity-0" : "max-h-24 opacity-100"}`}>
+          <BrandBanner deals={filteredDeals} />
+        </div>
+      )}
     </header>
   );
 };

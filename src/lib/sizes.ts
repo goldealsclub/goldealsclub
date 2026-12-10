@@ -78,3 +78,34 @@ export function libelleTaille(cle: string, lang: "fr" | "en" | "es" = "fr"): str
   }
   return v;
 }
+
+/** Taille brute mise en forme pour l'affichage (« 42 2/3 » → « 42⅔ », « 40.5 » → « 40½ », « 2XL » → « XXL »). */
+export function afficherTaille(brut: string): string {
+  const s = (brut || "").trim().replace(/^(EU|FR)\s*/i, "");
+  const m = s.match(/^(\d{2})(?:[.,](\d+)|\s+(\d)\/(\d))$/);
+  if (m) {
+    const frac = m[2] !== undefined ? Number("0." + m[2]) : Number(m[3]) / Number(m[4]);
+    const sym = frac > 0.6 ? "⅔" : frac > 0.4 ? "½" : frac > 0.2 ? "⅓" : "";
+    return m[1] + sym;
+  }
+  const u = s.toUpperCase();
+  return ALIAS[u] || (/^(ONE ?SIZE|TU|OS)$/.test(u) ? "Taille unique" : s);
+}
+
+/** Tailles brutes d'une offre, sans doublon d'affichage, dans l'ordre naturel (pointures, XS→3XL, âges). */
+export function taillesTriees(d: Pick<Deal, "sizes" | "category">): string[] {
+  const vues = new Map<string, number>();
+  for (const brut of d.sizes || []) {
+    const lib = afficherTaille(brut);
+    if (vues.has(lib)) continue;
+    const cle = normaliserTaille(brut, d.category)[0];
+    const fr = parseFloat(brut.replace(",", ".")) || 0;
+    vues.set(lib, cle ? ordreTaille(cle) + (fr % 1) : 9000);
+  }
+  return [...vues.entries()].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0])).map(([l]) => l);
+}
+
+/** Tailles mémorisées du visiteur (« Mes tailles », choisies dans le filtre). */
+export function mesTaillesEnregistrees(): string[] {
+  try { return JSON.parse(localStorage.getItem("gdc:mes-tailles") || "[]"); } catch { return []; }
+}

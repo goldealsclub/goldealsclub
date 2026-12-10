@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { normaliserTaille as n, taillesDe, ordreTaille, libelleTaille } from "@/lib/sizes";
+import { normaliserTaille as n, taillesDe, ordreTaille, libelleTaille, afficherTaille, taillesTriees } from "@/lib/sizes";
 
 describe("tailles — normalisation", () => {
   it("pointures (chaussures)", () => {
@@ -33,5 +33,14 @@ describe("tailles — normalisation", () => {
     expect(["t:XL", "t:S", "p:41", "e:7"].sort((a, b) => ordreTaille(a) - ordreTaille(b))).toEqual(["p:41", "t:S", "t:XL", "e:7"]);
     expect(libelleTaille("e:7")).toBe("7-8 ans");
     expect(libelleTaille("u", "en")).toBe("One size");
+  });
+  it("affichage et tri des tailles brutes", () => {
+    expect(afficherTaille("42 2/3")).toBe("42⅔");
+    expect(afficherTaille("36.666")).toBe("36⅔");
+    expect(afficherTaille("40.5")).toBe("40½");
+    expect(afficherTaille("2XL")).toBe("XXL");
+    expect(afficherTaille("ONE SIZE")).toBe("Taille unique");
+    expect(taillesTriees({ category: "sneakers", sizes: ["43", "41.5", "42 2/3", "41"] })).toEqual(["41", "41½", "42⅔", "43"]);
+    expect(taillesTriees({ category: "hoodies", sizes: ["XL", "S", "2XL", "M"] })).toEqual(["S", "M", "XL", "XXL"]);
   });
 });

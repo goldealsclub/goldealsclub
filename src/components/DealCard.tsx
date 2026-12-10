@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { normaliserTaille, afficherTaille } from "@/lib/sizes";
 import { Heart, ExternalLink, Star, Clock, GitCompareArrows, BadgeCheck } from "lucide-react";
 import { Deal, isTrustedMerchant } from "@/lib/data";
 import { useI18n } from "@/lib/i18n";
@@ -53,6 +54,13 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
 
   // image_url is already normalized in src/lib/data.ts (HD upgrades, productserve→sportspar fix)
   const enhancedImageUrl = deal.image_url;
+
+  // Filtre par taille actif : « Dispo en 42 » (tailles de l'offre qui correspondent au filtre)
+  const [sp] = useSearchParams();
+  const tailleFiltre = (sp.get("taille") || "").split("~").filter(Boolean);
+  const dispoEn = tailleFiltre.length && deal.sizes?.length
+    ? [...new Set(deal.sizes.filter((b) => normaliserTaille(b, deal.category).some((k) => tailleFiltre.includes(k))).map(afficherTaille))]
+    : [];
 
   // Detect broken / low-res images. We hide the entire card instead of
   // rendering an ugly placeholder so users never see "deals without photos".
@@ -131,6 +139,11 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
           </div>
         )}
         {/* Category & Gender badges */}
+        {dispoEn.length > 0 && (
+          <div className="absolute bottom-3 left-3 bg-background/95 text-foreground px-2 py-1 text-[9px] font-display uppercase tracking-wider border border-foreground/15">
+            {t.dispoEn} {dispoEn.slice(0, 3).join(", ")}
+          </div>
+        )}
         <div className="absolute bottom-3 right-3 flex items-center gap-1.5">
           {deal.category && (
             <div className="bg-primary/80 backdrop-blur-sm text-primary-foreground px-2 py-0.5 text-[9px] font-body uppercase tracking-wider">
