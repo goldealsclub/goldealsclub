@@ -88,6 +88,9 @@ const day = Math.floor(Date.now() / 86400000);
 const videos = ORDER.map((_, i) => ORDER[(i + day) % ORDER.length]).filter((t) => entries.has(t)).map((t) => entries.get(t));
 const manifest = { updatedAt: new Date().toISOString(), branch: BRANCH, videos };
 fs.writeFileSync(path.join(out, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+// Vercel lit le vercel.json de la branche poussée : sans lui, il tente de construire le
+// site à partir de cette branche (qui n'a que des vidéos) et envoie un mail d'échec.
+fs.writeFileSync(path.join(out, "vercel.json"), JSON.stringify({ git: { deploymentEnabled: false } }) + "\n");
 
 // 4. Branche sans historique (force-push d'un seul commit)
 git(out, "init", "-q", "-b", BRANCH);

@@ -131,6 +131,9 @@ jobs:
           D=$(mktemp -d)
           cp promo-out/goldeals-club-presentation.mp4 promo-out/voix-off.wav promo-out/voix-off.txt promo-out/still-*.png promo-out/promo-data.json "$D"/
           cp promo-out/site-*.jpg "$D"/ 2>/dev/null || true
+          # Vercel lit le vercel.json de la branche poussée : sans lui, il tente de construire
+          # le site à partir de cette branche de résultats et envoie un mail d'échec.
+          printf '{"git":{"deploymentEnabled":false}}\n' > "$D/vercel.json"
           cd "$D" && git init -q -b video-presentation
           git -c user.name="goldeals-bot" -c user.email="bot@goldealsclub.com" add -A
           git -c user.name="goldeals-bot" -c user.email="bot@goldealsclub.com" commit -q -m "Vidéo de présentation — run ${{ github.run_id }}"

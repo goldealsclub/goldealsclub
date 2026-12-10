@@ -64,6 +64,9 @@ jobs:
       - name: Publier les résultats
         run: |
           cd /tmp/diag
+          # Vercel lit le vercel.json de la branche poussée : sans lui, il tente de construire
+          # le site à partir de cette branche de résultats et envoie un mail d'échec.
+          printf '{"git":{"deploymentEnabled":false}}\n' > vercel.json
           git init -q && git checkout -q --orphan diag-detourage
           git config user.name "goldeals-bot" && git config user.email "bot@goldealsclub.com"
           git add -A && git commit -qm "Diag détourage"
