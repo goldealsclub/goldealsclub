@@ -31,10 +31,11 @@
   .flake { position: absolute; border-radius: 50%; }
 
   /* 1. Accroche */
-  #n1 .logo { left: 50%; top: 300px; width: 440px; transform: translateX(-50%); }
-  #n1 .kicker { left: 100px; top: 600px; }
-  #n1 .rule { left: 100px; top: 656px; height: 6px; background: var(--gold); }
-  #n1 .head { left: 100px; top: 700px; font-size: 150px; line-height: 1.22; white-space: nowrap; }
+  #n1 .logo { display: none; }
+  #n1 .snowman { left: 50%; top: 222px; width: 450px; height: 585px; margin-left: -225px; transform-origin: 50% 100%; }
+  #n1 .kicker { left: 100px; top: 842px; }
+  #n1 .rule { left: 100px; top: 892px; height: 6px; background: var(--gold); }
+  #n1 .head { left: 100px; top: 924px; font-size: 112px; line-height: 1.22; white-space: nowrap; }
   #n1 .head .gold { color: var(--gold); }
   #n1 .sub { left: 100px; width: 820px; font-size: 44px; line-height: 1.4; color: var(--taupe); }
 
@@ -84,7 +85,37 @@
   <section class="scene" id="n1">
     <div class="snow" id="n1snow"></div>
     <img class="abs logo" id="n1logo" alt="">
-    <div class="abs kicker" id="n1kick">Spécial fêtes</div>
+    <!-- Bonhomme de neige maison (dessin original) : son bonnet de Père Noël lui glisse sur les yeux. -->
+    <svg class="abs snowman" id="n1snow-man" viewBox="0 0 400 520" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="neige" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f4f1ec"/><stop offset="1" stop-color="#dcd6cc"/></radialGradient>
+        <linearGradient id="rouge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8283b"/><stop offset="1" stop-color="#a5121f"/></linearGradient>
+      </defs>
+      <ellipse cx="200" cy="506" rx="150" ry="14" fill="#111" opacity=".10"/>
+      <g id="smArmL"><path d="M118 262 L52 214 M78 233 L62 200 M78 233 L44 236" stroke="#5a3d2b" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+      <g id="smArmR"><path d="M282 262 L348 214 M322 233 L338 200 M322 233 L356 236" stroke="#5a3d2b" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+      <circle cx="200" cy="398" r="112" fill="url(#neige)"/>
+      <circle cx="200" cy="262" r="84" fill="url(#neige)"/>
+      <circle cx="200" cy="246" r="8" fill="#1d1d1d"/><circle cx="200" cy="278" r="8" fill="#1d1d1d"/><circle cx="200" cy="310" r="8" fill="#1d1d1d"/>
+      <circle cx="200" cy="378" r="9" fill="#1d1d1d"/><circle cx="200" cy="414" r="9" fill="#1d1d1d"/>
+      <g id="smHead">
+        <circle cx="200" cy="136" r="66" fill="url(#neige)"/>
+        <g id="smEyes"><circle cx="177" cy="122" r="8" fill="#1d1d1d"/><circle cx="223" cy="122" r="8" fill="#1d1d1d"/>
+          <circle cx="179.5" cy="119.5" r="2.4" fill="#fff"/><circle cx="225.5" cy="119.5" r="2.4" fill="#fff"/></g>
+        <g fill="#1d1d1d"><circle cx="172" cy="168" r="4.2"/><circle cx="184" cy="175" r="4.2"/><circle cx="198" cy="178" r="4.2"/><circle cx="212" cy="176" r="4.2"/><circle cx="225" cy="169" r="4.2"/></g>
+        <g id="smHat">
+          <path d="M130 104 C 140 40, 220 6, 296 50 C 270 62, 262 80, 270 100 Z" fill="url(#rouge)"/>
+          <circle id="smPompon" cx="300" cy="56" r="17" fill="#fbf9f5" stroke="#e8e2d8" stroke-width="2"/>
+          <rect x="120" y="92" width="160" height="30" rx="15" fill="#fbf9f5" stroke="#e8e2d8" stroke-width="2"/>
+        </g>
+        <!-- Nez dessiné après le bonnet : il dépasse quand le bonnet tombe sur les yeux. -->
+        <path d="M200 140 L262 152 L200 156 Z" fill="#f08a24"/><path d="M200 147 L262 152 L200 156 Z" fill="#d66f10"/>
+      </g>
+      <path d="M130 204 Q200 232 270 204 L272 222 Q200 250 128 222 Z" fill="url(#rouge)"/>
+      <path d="M232 220 L246 290 L222 292 L214 226 Z" fill="#a5121f"/>
+      <path d="M140 212 Q200 236 260 212" stroke="#d9b878" stroke-width="5" fill="none" opacity=".9"/>
+    </svg>
+    <div class="abs kicker" id="n1kick">Goldeals Club · Spécial fêtes</div>
     <div class="abs rule" id="n1rule"></div>
     <div class="abs head display" id="n1head">
       <div class="mask"><span>Cadeaux</span></div>
@@ -182,12 +213,12 @@ window.setup = (P) => {
   const textW = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
   const fit = (el, max) => { let f = parseFloat(getComputedStyle(el).fontSize); while (textW(el) > max && f > 20) { f -= 2; el.style.fontSize = f + "px"; } return f; };
   const heads = [...document.querySelectorAll("#n1 .head .mask > span")];
-  const f1 = Math.min(...heads.map((el) => fit(el, 860)));
+  const f1 = Math.min(...heads.map((el) => fit(el, 860)), 112);
   heads.forEach((el) => (el.style.fontSize = f1 + "px"));
   $("n1head").style.fontSize = f1 + "px"; // sinon les lignes se calent sur 150 px et le bas des lettres est coupé
   const lh = Math.round(f1 * 1.22);
   document.querySelectorAll("#n1 .head .mask").forEach((m) => (m.style.height = lh + "px"));
-  $("n1sub").style.top = (700 + heads.length * lh + 40) + "px";
+  $("n1sub").style.top = (924 + heads.length * lh + 30) + "px";
   // Titre de la scène 2 : la plus longue tranche de prix fixe la taille commune.
   const t2 = $("n2title"); let f2 = 104;
   for (const d of P.deals) { t2.textContent = d.band; t2.style.fontSize = f2 + "px"; f2 = Math.min(f2, fit(t2, 860)); }
@@ -206,6 +237,25 @@ window.setup = (P) => {
   fit($("n4url"), 900); fit($("n4cta"), 760);
   for (const sc of SCENES) $(sc.id).style.display = "none";
 };
+
+// Bonhomme de neige : il surgit, salue, puis son bonnet lui glisse sur les yeux ;
+// il le remonte d'un coup de tête… et le bonnet retombe aussitôt.
+const backOut = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+function renderSnowman(lt) {
+  const pop = backOut(prog(lt, 0.05, 0.55));
+  const wob = Math.sin(lt * 5.2) * 2.2 * prog(lt, 0.5, 0.9);
+  $("n1snow-man").style.opacity = prog(lt, 0.05, 0.2);
+  $("n1snow-man").style.transform = `scale(${0.6 + 0.4 * pop}) rotate(${wob}deg)`;
+  const wave = Math.sin(lt * 14) * 14 * prog(lt, 0.4, 0.6) * (1 - prog(lt, 1.0, 1.2));
+  $("smArmR").setAttribute("transform", `rotate(${-wave} 282 262)`);
+  // Glissades du bonnet (0 = en place, 1 = sur les yeux) : 1,2 s → descend ; 2,1 s → remonte ; 2,5 s → retombe.
+  const slide = easeInOut(prog(lt, 1.2, 1.55)) * (1 - easeOut(prog(lt, 2.1, 2.3))) + backOut(prog(lt, 2.5, 2.85)) * prog(lt, 2.5, 2.52);
+  const k = Math.max(0, slide);
+  $("smHat").setAttribute("transform", `translate(${-6 * k} ${33 * k}) rotate(${-6 * k} 200 104)`);
+  const jiggle = Math.sin(lt * 18) * 6 * (prog(lt, 1.5, 1.6) * (1 - prog(lt, 1.6, 2.0)) + prog(lt, 2.8, 2.9) * (1 - prog(lt, 2.9, 3.3)));
+  $("smPompon").setAttribute("transform", `translate(${jiggle} ${Math.abs(jiggle) * 0.6})`);
+  $("smHead").setAttribute("transform", `rotate(${-5 * easeOut(prog(lt, 1.95, 2.1)) * (1 - prog(lt, 2.2, 2.4))} 200 200)`);
+}
 
 window.prepare = async () => {};
 
@@ -227,6 +277,7 @@ window.render = (t) => {
     });
     const s = easeOut(prog(lt, 1.05, 1.6));
     $("n1sub").style.opacity = s; $("n1sub").style.transform = `translateY(${(1 - s) * 30}px)`;
+    renderSnowman(lt);
   }
 
   // 2. Une idée par budget : une carte par créneau égal, le titre suit la carte.

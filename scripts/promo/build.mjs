@@ -329,12 +329,25 @@ async function buildVoice() {
 // ---------- Musique ----------
 // --music=lyria : musique originale générée par Lyria (Gemini API, facturation requise) ;
 // --music=<fichier> : fichier fourni ; sinon la musique habituelle du projet.
+// Pub de Noël : « Jingle Bells » (domaine public) arrangé et synthétisé par musique-noel.py,
+// sans enregistrement tiers ; ou, avec --music=lyria, un morceau de Noël original généré par Lyria.
+function noelSynth(total) {
+  const file = path.join(OUT, "musique-noel.wav");
+  execFileSync("python3", [path.join(here, "musique-noel.py"), file, `--duree=${Math.ceil(total + 1)}`], { stdio: "inherit" });
+  return { file, start: 0, name: "Jingle Bells (arrangement original synthétisé)" };
+}
+
 async function buildMusic(total) {
   const choice = arg("music", "");
-  const fallback = { file: path.join(root, "remotion/public/audio/lofi-bg.mp3"), start: 9.3, name: "lofi du projet" };
+  const fallback = NOEL ? noelSynth(total) : { file: path.join(root, "remotion/public/audio/lofi-bg.mp3"), start: 9.3, name: "lofi du projet" };
+  if (NOEL && choice !== "lyria") return fallback;
   if (choice === "lyria" && process.env.GEMINI_API_KEY) {
     try {
-      const prompt = "Instrumental only, no vocals. Modern upbeat urban beat for a stylish streetwear and sneakers advert: "
+      const prompt = NOEL
+        ? "Instrumental only, no vocals. Festive Christmas hip-hop beat for a streetwear and sneakers holiday advert: "
+          + "around 90 BPM half-time groove, sleigh bells, glockenspiel and celesta melody, warm bass, soft Rhodes chords, "
+          + "joyful, cosy and premium mood, clean mix that leaves room for a voice-over, energetic from the first second, 30 seconds."
+        : "Instrumental only, no vocals. Modern upbeat urban beat for a stylish streetwear and sneakers advert: "
         + "around 100 BPM, punchy hip-hop drums, deep warm bass, catchy minimal synth hook, confident, fresh and premium mood, "
         + "clean mix that leaves room for a voice-over, energetic from the first second, 30 seconds.";
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.LYRIA_MODEL || "lyria-3-clip-preview"}:generateContent`, {
@@ -465,7 +478,7 @@ if (arg("video")) {
   const per = (s3.end - s3.start) / Math.max(1, deals.length);
   const cuts = [...scenes.slice(1).map((x) => x.start), ...deals.slice(1).map((_, i) => s3.start + (i + 1) * per)].sort((a, b) => a - b);
   const inputs = ["-i", silent, "-i", music.file];
-  const musicVol = voiceWav ? 0.19 : 0.6;
+  const musicVol = voiceWav ? (NOEL ? 0.24 : 0.19) : 0.6; // Noël : grelots et mélodie bien audibles sous la voix
   const parts = [`[1:a]aformat=channel_layouts=stereo,atrim=${music.start}:${(music.start + total).toFixed(2)},asetpts=PTS-STARTPTS,volume=${musicVol},afade=t=in:st=0:d=0.4,afade=t=out:st=${(total - 2.2).toFixed(2)}:d=2.2[m]`];
   cuts.forEach((c, i) => {
     inputs.push("-i", path.join(audio, "whoosh.mp3"));
