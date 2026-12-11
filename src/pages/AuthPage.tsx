@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
@@ -10,10 +10,12 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { ArrowLeft, Heart, Ruler, Send, Shield } from "lucide-react";
 import { messageErreurAuth } from "@/lib/auth-erreurs";
+import { connexionSociale, traiterRetourConnexionSociale } from "@/lib/connexion-sociale";
 import { Link } from "react-router-dom";
 
-// Google/Apple : activer avec VITE_ENABLE_SOCIAL_LOGIN=true une fois les fournisseurs configurés côté Supabase Auth.
-const SOCIAL_LOGIN_ENABLED = import.meta.env.VITE_ENABLE_SOCIAL_LOGIN === "true";
+// Google/Apple via le service de connexion Lovable Cloud (voir src/lib/connexion-sociale.ts).
+// Mettre VITE_ENABLE_SOCIAL_LOGIN=false pour masquer les boutons en cas de panne.
+const SOCIAL_LOGIN_ENABLED = import.meta.env.VITE_ENABLE_SOCIAL_LOGIN !== "false";
 
 // Uniquement des avantages qui existent vraiment (pas d'alertes e-mail tant qu'elles ne partent pas).
 const benefits = [
@@ -39,17 +41,28 @@ const AuthPage = () => {
   const stored = typeof sessionStorage !== "undefined" ? sessionStorage.getItem("auth:next") : null;
   const from = safeNext || (location.state as any)?.from || (stored && /^\/(?!\/)/.test(stored) ? stored : "/");
 
+  // Retour du service de connexion Google/Apple : ouvre la session puis redirige.
+  const [retourSocial, setRetourSocial] = useState(false);
+  useEffect(() => {
+    let annule = false;
+    traiterRetourConnexionSociale().then((r) => {
+      if (annule || !r) return;
+      if (r.statut === "erreur") toast.error(r.message);
+      else {
+        toast.success("Connexion réussie !");
+        setRetourSocial(true);
+        navigate(r.suite, { replace: true });
+      }
+    });
+    return () => { annule = true; };
+  }, [navigate]);
+
   // Redirect if already logged in
-  if (user) {
+  if (user && !retourSocial) {
     if (typeof sessionStorage !== "undefined") sessionStorage.removeItem("auth:next");
     navigate(from, { replace: true });
     return null;
   }
-
-  const socialRedirect = () => {
-    if (safeNext && typeof sessionStorage !== "undefined") sessionStorage.setItem("auth:next", safeNext);
-    return `${window.location.origin}/auth`;
-  };
 
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -147,13 +160,8 @@ const AuthPage = () => {
             {SOCIAL_LOGIN_ENABLED && (<>
             <div className="space-y-3">
               <button
-                onClick={async () => {
-                  const { error } = await supabase.auth.signInWithOAuth({
-                    provider: "google",
-                    options: { redirectTo: socialRedirect() },
-                  });
-                  if (error) toast.error(error.message);
-                }}
+                type="button"
+                onClick={() => connexionSociale("google", from)}
                 className="w-full flex items-center justify-center gap-3 border border-foreground/15 py-3 text-sm font-body text-foreground/70 hover:border-foreground/30 hover:text-foreground transition-colors"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -166,13 +174,8 @@ const AuthPage = () => {
               </button>
 
               <button
-                onClick={async () => {
-                  const { error } = await supabase.auth.signInWithOAuth({
-                    provider: "apple",
-                    options: { redirectTo: socialRedirect() },
-                  });
-                  if (error) toast.error(error.message);
-                }}
+                type="button"
+                onClick={() => connexionSociale("apple", from)}
                 className="w-full flex items-center justify-center gap-3 border border-foreground/15 py-3 text-sm font-body text-foreground/70 hover:border-foreground/30 hover:text-foreground transition-colors"
               >
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">

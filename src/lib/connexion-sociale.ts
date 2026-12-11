@@ -1,0 +1,74 @@
+// Connexion Google / Apple.
+// Les comptes sont hébergés par Lovable Cloud : les identifiants Google/Apple n'existent que dans
+// le service de connexion de Lovable (« broker »), pas dans Supabase directement
+// (un appel direct renvoie « missing OAuth secret »). On passe donc par ce broker,
+// puis on ouvre la session Supabase avec les jetons qu'il renvoie.
+import { supabase } from "@/integrations/supabase/client";
+
+const BROKER = "https://goldealsclub.lovable.app/~oauth/initiate";
+const CLE_ETAT = "gdc:oauth-etat";
+const CLE_SUITE = "gdc:oauth-suite";
+
+export type Fournisseur = "google" | "apple";
+
+function etatAleatoire(): string {
+  const octets = new Uint8Array(16);
+  crypto.getRandomValues(octets);
+  return [...octets].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function connexionSociale(fournisseur: Fournisseur, suite = "/") {
+  const etat = etatAleatoire();
+  try {
+    sessionStorage.setItem(CLE_ETAT, etat);
+    sessionStorage.setItem(CLE_SUITE, suite.startsWith("/") && !suite.startsWith("//") ? suite : "/");
+  } catch { /* navigation privée stricte : l'état sera vérifié sans stockage */ }
+  const params = new URLSearchParams({
+    provider: fournisseur,
+    redirect_uri: `${window.location.origin}/auth`,
+    state: etat,
+  });
+  window.location.href = `${BROKER}?${params.toString()}`;
+}
+
+export type ResultatRetour = { statut: "connecte"; suite: string } | { statut: "erreur"; message: string } | null;
+
+/** À appeler au chargement : traite le retour du broker (jetons ou erreur dans l'URL). */
+export async function traiterRetourConnexionSociale(): Promise<ResultatRetour> {
+  const brut = new URLSearchParams(window.location.search);
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const lire = (k: string) => brut.get(k) ?? hash.get(k);
+
+  const etatRecu = lire("state");
+  let etatAttendu: string | null = null;
+  let suite = "/";
+  try {
+    etatAttendu = sessionStorage.getItem(CLE_ETAT);
+    suite = sessionStorage.getItem(CLE_SUITE) ?? "/";
+  } catch { /* ignoré */ }
+  if (!etatAttendu || !etatRecu) return null; // pas un retour de connexion sociale
+  if (etatRecu !== etatAttendu) return { statut: "erreur", message: "La connexion a expiré. Réessayez." };
+
+  const nettoyer = () => {
+    try { sessionStorage.removeItem(CLE_ETAT); sessionStorage.removeItem(CLE_SUITE); } catch { /* ignoré */ }
+    window.history.replaceState(null, "", window.location.pathname);
+  };
+
+  const erreur = lire("error_description") ?? lire("error");
+  if (erreur) {
+    nettoyer();
+    return { statut: "erreur", message: /cancel|denied/i.test(erreur) ? "Connexion annulée." : "La connexion a échoué. Réessayez ou utilisez votre e-mail." };
+  }
+
+  const access_token = lire("access_token");
+  const refresh_token = lire("refresh_token");
+  if (!access_token || !refresh_token) {
+    // Le client Supabase a peut-être déjà ouvert la session à partir de l'URL.
+    const { data } = await supabase.auth.getSession();
+    nettoyer();
+    return data.session ? { statut: "connecte", suite } : { statut: "erreur", message: "La connexion a échoué. Réessayez ou utilisez votre e-mail." };
+  }
+  const { error } = await supabase.auth.setSession({ access_token, refresh_token });
+  nettoyer();
+  return error ? { statut: "erreur", message: "La connexion a échoué. Réessayez ou utilisez votre e-mail." } : { statut: "connecte", suite };
+}
