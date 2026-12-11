@@ -16,6 +16,8 @@ import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
+import { ALERTES_EMAIL_ACTIVES } from "@/lib/fonctionnalites";
+import { TELEGRAM_URL } from "@/components/TelegramJoin";
 
 const CLOTHING_SIZES = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL"];
 const SHOE_SIZES = ["35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47"];
@@ -149,11 +151,19 @@ const ProfilePage = () => {
             <p className="font-display text-xl tracking-wider">{favorites.size}</p>
             <p className="text-[10px] font-display uppercase tracking-widest text-foreground/40 mt-1">Favoris</p>
           </div>
-          <div className="p-4 border border-foreground/8 bg-muted/20 text-center">
-            <Bell className="w-5 h-5 mx-auto mb-2 text-primary/60" strokeWidth={1.5} />
-            <p className="font-display text-xl tracking-wider">{alertEnabled ? "Actives" : "Inactives"}</p>
-            <p className="text-[10px] font-display uppercase tracking-widest text-foreground/40 mt-1">Alertes</p>
-          </div>
+          {ALERTES_EMAIL_ACTIVES ? (
+            <div className="p-4 border border-foreground/8 bg-muted/20 text-center">
+              <Bell className="w-5 h-5 mx-auto mb-2 text-primary/60" strokeWidth={1.5} />
+              <p className="font-display text-xl tracking-wider">{alertEnabled ? "Actives" : "Inactives"}</p>
+              <p className="text-[10px] font-display uppercase tracking-widest text-foreground/40 mt-1">Alertes</p>
+            </div>
+          ) : (
+            <a href={TELEGRAM_URL} target="_blank" rel="noopener" className="p-4 border border-foreground/8 bg-muted/20 text-center hover:border-foreground/25 transition-colors">
+              <Bell className="w-5 h-5 mx-auto mb-2 text-primary/60" strokeWidth={1.5} />
+              <p className="font-display text-sm tracking-wider mt-2">Telegram</p>
+              <p className="text-[10px] font-display uppercase tracking-widest text-foreground/40 mt-1">Bons plans en direct</p>
+            </a>
+          )}
         </div>
 
         {/* Profile form */}

@@ -8,18 +8,19 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { ArrowLeft, Heart, Bell, Smartphone, Shield, Zap, Star } from "lucide-react";
+import { ArrowLeft, Heart, Ruler, Send, Shield } from "lucide-react";
+import { messageErreurAuth } from "@/lib/auth-erreurs";
 import { Link } from "react-router-dom";
 
 // Google/Apple : activer avec VITE_ENABLE_SOCIAL_LOGIN=true une fois les fournisseurs configurés côté Supabase Auth.
 const SOCIAL_LOGIN_ENABLED = import.meta.env.VITE_ENABLE_SOCIAL_LOGIN === "true";
 
+// Uniquement des avantages qui existent vraiment (pas d'alertes e-mail tant qu'elles ne partent pas).
 const benefits = [
   { icon: Heart, label: "Favoris synchronisés sur tous vos appareils" },
-  { icon: Bell, label: "Alertes email des meilleurs deals quotidiens" },
-  { icon: Zap, label: "Notifications en temps réel des Hot Deals" },
-  { icon: Star, label: "Expérience personnalisée selon vos goûts" },
-  { icon: Shield, label: "100% gratuit, sans engagement" },
+  { icon: Ruler, label: "Vos tailles et marques préférées enregistrées dans votre profil" },
+  { icon: Send, label: "Les meilleurs bons plans en direct sur notre canal Telegram" },
+  { icon: Shield, label: "100 % gratuit, sans engagement" },
 ];
 
 const AuthPage = () => {
@@ -62,16 +63,27 @@ const AuthPage = () => {
         toast.success("Bienvenue sur GOLDEALS CLUB ! 🎉");
         navigate(from, { replace: true });
       } else {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: { emailRedirectTo: `${window.location.origin}${safeNext ?? "/"}` },
         });
         if (error) throw error;
-        toast.success("Vérifiez votre email pour confirmer votre inscription.");
+        // Adresse déjà inscrite : Supabase ne renvoie pas d'erreur mais un utilisateur sans identité.
+        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          toast.error("Un compte existe déjà avec cette adresse. Connectez-vous ou utilisez « Mot de passe oublié ».");
+          setIsLogin(true);
+          return;
+        }
+        if (data.session) {
+          toast.success("Bienvenue sur GOLDEALS CLUB ! 🎉");
+          navigate(from, { replace: true });
+          return;
+        }
+        toast.success("Inscription enregistrée ! Cliquez sur le lien reçu par e-mail pour activer votre compte (pensez aux spams).");
       }
     } catch (err: any) {
-      toast.error(err.message);
+      toast.error(messageErreurAuth(err));
     } finally {
       setLoading(false);
     }
@@ -79,16 +91,16 @@ const AuthPage = () => {
 
   const handleForgotPassword = async () => {
     if (!email) {
-      toast.error("Entrez votre email d'abord.");
+      toast.error("Saisissez d'abord votre adresse e-mail ci-dessus.");
       return;
     }
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     if (error) {
-      toast.error(error.message);
+      toast.error(messageErreurAuth(error));
     } else {
-      toast.success("Email de réinitialisation envoyé !");
+      toast.success("Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d'être envoyé.");
     }
   };
 
@@ -98,7 +110,7 @@ const AuthPage = () => {
       <main className="flex-1 flex items-center justify-center py-12 px-4">
         <div className="w-full max-w-4xl flex flex-col md:flex-row gap-12 md:gap-16 items-center">
           {/* Benefits panel */}
-          <div className="w-full md:w-1/2 md:pr-8">
+          <div className="w-full md:w-1/2 md:pr-8 order-2 md:order-1">
             <h2 className="font-display text-xl md:text-2xl uppercase tracking-wider mb-2">
               Rejoignez le club
             </h2>
@@ -115,18 +127,10 @@ const AuthPage = () => {
                 </li>
               ))}
             </ul>
-            <div className="mt-8 p-4 border border-foreground/8 bg-muted/30">
-              <p className="text-[10px] font-display uppercase tracking-widest text-foreground/40 mb-1">
-                Déjà membres
-              </p>
-              <p className="text-2xl font-display tracking-wider text-foreground">
-                2 500+ <span className="text-sm font-body text-foreground/40">chasseurs de deals</span>
-              </p>
-            </div>
           </div>
 
           {/* Auth form */}
-          <div className="w-full md:w-1/2 max-w-sm">
+          <div className="w-full md:w-1/2 max-w-sm order-1 md:order-2">
             <Link to="/" className="inline-flex items-center gap-1 text-[10px] font-display uppercase tracking-[0.2em] text-foreground/50 hover:text-foreground transition-colors mb-8">
               <ArrowLeft className="w-3 h-3" strokeWidth={1.5} />
               {t.backToHome}

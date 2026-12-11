@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { messageErreurAuth } from "@/lib/auth-erreurs";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
@@ -13,12 +14,22 @@ const ResetPasswordPage = () => {
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
 
+  const [verifie, setVerifie] = useState(false);
+
   useEffect(() => {
-    // Check for recovery token in URL
-    const hash = window.location.hash;
-    if (hash.includes("type=recovery")) {
-      setReady(true);
-    }
+    // Le client Supabase peut consommer le jeton du lien (et nettoyer l'URL) avant ce rendu :
+    // on accepte donc le jeton dans l'URL, l'événement PASSWORD_RECOVERY ou une session déjà ouverte.
+    const url = window.location.hash + window.location.search;
+    if (/type=recovery|[?&]code=/.test(url)) setReady(true);
+    const { data: abo } = supabase.auth.onAuthStateChange((evenement, session) => {
+      if (evenement === "PASSWORD_RECOVERY" || (session && evenement === "SIGNED_IN")) setReady(true);
+    });
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) setReady(true);
+      setVerifie(true);
+    });
+    const minuterie = setTimeout(() => setVerifie(true), 4000);
+    return () => { abo.subscription.unsubscribe(); clearTimeout(minuterie); };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -26,7 +37,7 @@ const ResetPasswordPage = () => {
     setLoading(true);
     const { error } = await supabase.auth.updateUser({ password });
     if (error) {
-      toast.error(error.message);
+      toast.error(messageErreurAuth(error));
     } else {
       toast.success("Mot de passe mis à jour !");
       navigate("/");
@@ -39,7 +50,14 @@ const ResetPasswordPage = () => {
       <div className="min-h-screen bg-background flex flex-col">
         <Header />
         <main className="flex-1 flex items-center justify-center">
-          <p className="font-body text-foreground/50">Lien invalide ou expiré.</p>
+          <div className="text-center px-4">
+            <p className="font-body text-foreground/50">{verifie ? "Lien invalide ou expiré." : "Vérification du lien…"}</p>
+            {verifie && (
+              <a href="/auth" className="inline-block mt-4 text-xs font-body underline text-foreground/60 hover:text-foreground">
+                Redemander un e-mail via « Mot de passe oublié »
+              </a>
+            )}
+          </div>
         </main>
         <Footer />
       </div>

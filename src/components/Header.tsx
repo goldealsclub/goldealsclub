@@ -22,6 +22,7 @@ import partnerDirectRunningDark from "@/assets/partner-directrunning-dark.svg";
 import BrandBanner from "@/components/BrandBanner";
 import SearchOverlay from "@/components/SearchOverlay";
 import AlertPreferences from "@/components/AlertPreferences";
+import { ALERTES_EMAIL_ACTIVES } from "@/lib/fonctionnalites";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useAdmin } from "@/hooks/use-admin";
@@ -298,7 +299,8 @@ const Header = () => {
 
             {user ? (
               <>
-                <AlertPreferences />
+                {/* Alertes e-mail masquées tant que daily-alerts n'envoie rien (voir supabase/functions/daily-alerts). */}
+                {ALERTES_EMAIL_ACTIVES && <AlertPreferences />}
                 {isAdmin && (
                   <Link to="/admin" className="p-1.5 md:p-2" title="Dashboard admin">
                     <TrendingUp className="w-4 h-4 text-foreground/60 hover:text-foreground transition-colors" strokeWidth={1.5} />

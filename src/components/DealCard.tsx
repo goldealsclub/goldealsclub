@@ -210,7 +210,8 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
             <button
               onClick={() => toggle(deal.id)}
               className="p-2 hover:bg-accent/50 rounded-sm transition-colors"
-              aria-label={t.save}
+              aria-label={saved ? "Retirer des favoris" : "Ajouter aux favoris"}
+              aria-pressed={saved}
             >
               <motion.div whileTap={{ scale: 1.4 }} transition={{ type: "spring", stiffness: 400 }}>
                 <Heart

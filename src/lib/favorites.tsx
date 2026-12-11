@@ -118,18 +118,20 @@ export const FavoritesProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       toast({ title: wasAdded ? "Ajouté aux favoris ♥" : "Retiré des favoris" });
       trackEvent(wasAdded ? "favorite_add" : "favorite_remove", { dealId: id });
 
-      // Sync to DB for authenticated users
+      // Sync to DB for authenticated users — en cas d'échec, on annule et on prévient.
       if (user) {
-        if (wasAdded) {
-          await supabase
-            .from("favorites")
-            .insert({ user_id: user.id, deal_id: id });
-        } else {
-          await supabase
-            .from("favorites")
-            .delete()
-            .eq("user_id", user.id)
-            .eq("deal_id", id);
+        const { error } = wasAdded
+          ? await supabase.from("favorites").insert({ user_id: user.id, deal_id: id })
+          : await supabase.from("favorites").delete().eq("user_id", user.id).eq("deal_id", id);
+        // 23505 = déjà en favori (autre onglet/appareil) : rien à annuler.
+        if (error && (error as { code?: string }).code !== "23505") {
+          setFavorites((prev) => {
+            const next = new Set(prev);
+            if (wasAdded) next.delete(id);
+            else next.add(id);
+            return next;
+          });
+          toast({ title: "Favori non enregistré", description: "Problème de connexion : réessayez dans un instant." });
         }
       }
     },
