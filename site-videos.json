@@ -1,38 +1,38 @@
 {
-  "updatedAt": "2026-12-10T03:13:45.843Z",
+  "updatedAt": "2026-12-11T03:36:31.890Z",
   "branch": "site-videos",
   "videos": [
     {
-      "theme": "vetements",
-      "label": "Vêtements",
-      "date": "2026-12-10",
-      "style": "nike",
-      "video": "vetements-2026-12-10.mp4",
-      "poster": "vetements-2026-12-10.jpg"
-    },
-    {
       "theme": "accessoires",
       "label": "Accessoires",
-      "date": "2026-12-10",
-      "style": "adidas",
-      "video": "accessoires-2026-12-10.mp4",
-      "poster": "accessoires-2026-12-10.jpg"
+      "date": "2026-12-11",
+      "style": "zara",
+      "video": "accessoires-2026-12-11.mp4",
+      "poster": "accessoires-2026-12-11.jpg"
     },
     {
       "theme": "enfants",
       "label": "Enfants",
-      "date": "2026-12-10",
-      "style": "zara",
-      "video": "enfants-2026-12-10.mp4",
-      "poster": "enfants-2026-12-10.jpg"
+      "date": "2026-12-11",
+      "style": "nike",
+      "video": "enfants-2026-12-11.mp4",
+      "poster": "enfants-2026-12-11.jpg"
     },
     {
       "theme": "sneakers",
       "label": "Sneakers",
-      "date": "2026-12-10",
-      "style": "zara",
-      "video": "sneakers-2026-12-10.mp4",
-      "poster": "sneakers-2026-12-10.jpg"
+      "date": "2026-12-11",
+      "style": "nike",
+      "video": "sneakers-2026-12-11.mp4",
+      "poster": "sneakers-2026-12-11.jpg"
+    },
+    {
+      "theme": "vetements",
+      "label": "Vêtements",
+      "date": "2026-12-11",
+      "style": "adidas",
+      "video": "vetements-2026-12-11.mp4",
+      "poster": "vetements-2026-12-11.jpg"
     }
   ]
 }
