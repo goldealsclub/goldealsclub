@@ -73,7 +73,7 @@ function pickSlots(all) {
   if (NOEL) {
     // Une idée cadeau par budget, adulte, d'une marque connue : accessoire ou haut sous 30 €,
     // sweat ou veste sous 50 €, sneakers sous 100 €.
-    const SPORT = /bayern|munich|psg|paris saint|madrid|juventus|arsenal|chelsea|liverpool|manchester|milan|marseille|barcelon|baseball|crampon|viss[ée]|moul[ée]|football|rugby|handball|volley|padel|tennis|golf|natation|gardien|prot[èe]ge|chaussette|maillot|compression/i;
+    const SPORT = /soccer|jersey|nigeria|bayern|munich|psg|paris saint|madrid|juventus|arsenal|chelsea|liverpool|manchester|milan|marseille|barcelon|baseball|crampon|viss[ée]|moul[ée]|football|rugby|handball|volley|padel|tennis|golf|natation|gardien|prot[èe]ge|chaussette|maillot|compression/i;
     const adulte = (d) => d.gender !== "enfant" && d.discount_percent >= 30 && !SPORT.test(d.title || "");
     return [
       ["Moins de 30 €", (d) => d.sale_price < 30 && ["accessoires", "t-shirts", "hoodies"].includes(d.category)],
