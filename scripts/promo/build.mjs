@@ -17,6 +17,7 @@ import path from "path";
 import { spawn, execFileSync } from "child_process";
 import { fileURLToPath } from "url";
 import { chromium } from "playwright";
+import { expandDeals } from "../../src/lib/catalogue-compact.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
@@ -33,11 +34,15 @@ fs.mkdirSync(OUT, { recursive: true });
 
 // ---------- Catalogue et choix des offres ----------
 async function loadDeals() {
-  const src = arg("deals", "https://www.goldealsclub.com/deals.json");
+  // Par défaut, le catalogue complet du dépôt (le workflow part de main, qui a celui du
+  // jour) : le /deals.json du site est compact (images finales, liens déduits) et chaque
+  // téléchargement compte dans le quota de transfert Vercel.
+  const local = path.join(root, "public/deals.json");
+  const src = arg("deals", fs.existsSync(local) ? local : "https://www.goldealsclub.com/deals.json");
   if (/^https?:/.test(src) && !OFFLINE) {
     const r = await fetch(src, { cache: "no-store" });
     if (!r.ok) throw new Error(`catalogue ${src} → HTTP ${r.status}`);
-    return r.json();
+    return expandDeals(await r.json());
   }
   const file = /^https?:/.test(src) ? path.join(root, "public/deals.json") : src;
   return JSON.parse(fs.readFileSync(file, "utf8"));

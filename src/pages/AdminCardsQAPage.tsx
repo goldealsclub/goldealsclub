@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import DealCard from "@/components/DealCard";
 import type { Deal } from "@/lib/data";
+import { expandDeals } from "@/lib/catalogue-compact.js";
 
 type AnyDeal = Record<string, any>;
 
@@ -80,7 +81,7 @@ export default function AdminCardsQAPage() {
     (async () => {
       try {
         const res = await fetch("/deals.json", { cache: "no-store" });
-        const all: AnyDeal[] = await res.json();
+        const all: AnyDeal[] = expandDeals(await res.json());
         const chosen = pickEdgeCases(all);
         setDeals(chosen);
         setStatus(`${chosen.length} deals · edge cases (titres longs, super-deals, promo codes, sans prix barré, gros discount)`);

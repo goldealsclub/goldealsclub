@@ -13,6 +13,7 @@ const AWIN_BASE = "https://www.awin1.com/cread.php";
 /** Known Awin merchant IDs (advertiser → ID). */
 const AWIN_MERCHANT_IDS = {
   sportisgood: "61919",
+  snipes: "122628",
 } as const;
 
 export type AwinMerchantKey = keyof typeof AWIN_MERCHANT_IDS;
