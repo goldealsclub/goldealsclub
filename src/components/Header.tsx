@@ -197,7 +197,8 @@ const Header = () => {
                 partners.push(...extras);
                 // PlanetFoot : logo affiché seulement quand ses offres sont au catalogue.
                 // Nouveaux partenaires : logo affiché seulement quand leurs offres sont au catalogue.
-                const AVEC_OFFRES: Record<string, string> = { planetfoot: "PlanetFoot", "jd sports": "JD Sports", "direct running": "Direct Running", atmosfera: "Atmosfera Sport", "basket center": "Basket Center" };
+                // Kappa : boutique verrouillée le 11/12/2026, offres retirées tant qu'elle est fermée.
+                const AVEC_OFFRES: Record<string, string> = { kappa: "Kappa", planetfoot: "PlanetFoot", "jd sports": "JD Sports", "direct running": "Direct Running", atmosfera: "Atmosfera Sport", "basket center": "Basket Center" };
                 const visibles = partners.filter((p) => !AVEC_OFFRES[p.key] || (counts.get(AVEC_OFFRES[p.key]) || 0) > 0);
                 return visibles.map((p, i) => {
                   const active = merchant === p.key;

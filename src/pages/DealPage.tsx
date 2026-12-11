@@ -4,7 +4,7 @@ import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom"
 import { Heart, ArrowLeft, Eye, ExternalLink, Star, Clock } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { taillesTriees, afficherTaille, normaliserTaille, mesTaillesEnregistrees } from "@/lib/sizes";
-import { deals, isTrustedMerchant } from "@/lib/data";
+import { deals, dealsHorsListe, isTrustedMerchant } from "@/lib/data";
 import { useFavorites } from "@/lib/favorites";
 import { useGender } from "@/lib/gender-context";
 import { useRecentlyViewed } from "@/hooks/use-recently-viewed";
@@ -45,7 +45,7 @@ const DealPage = () => {
   // Re-rendu quand le catalogue est chargé : sans ça, un lien direct vers
   // /deal/:id affichait « introuvable » avant même la fin du chargement.
   const { loading } = useGender();
-  const deal = deals.find((d) => d.id === id);
+  const deal = deals.find((d) => d.id === id) ?? (id ? dealsHorsListe.get(id) : undefined);
   // `description` est exclue du payload deals-json (perf : -35 % de payload).
   // On la charge à la demande ici, pour la seule page qui l'affiche.
   const [description, setDescription] = useState<string>("");

@@ -275,6 +275,10 @@ jobs:
               print(f"::notice::Offres de la veille conservées : {len(gardes)} ({', '.join(noms)})")
               json.dump(new + gardes, open("/tmp/deals.json", "w"), ensure_ascii=False)
           PY
+          # Boutique verrouillée (page « mot de passe », ex. Kappa FR le 11/12/2026) :
+          # ses offres sont retirées jusqu'à sa réouverture (après le report de la veille).
+          python3 scripts/verification-boutiques.py --test
+          python3 scripts/verification-boutiques.py /tmp/deals.json
           cp /tmp/deals.json public/deals.json
 
       - name: Chiffres du site (page Media kit)

@@ -205,7 +205,10 @@ const AUTRES_KEEP = /\b(robes?|jupes?|jupe-short|combinaisons?|combi|tenues?|ens
 
 // Équipement de sport, accessoires techniques, animaux… : hors du périmètre mode/streetwear,
 // quelle que soit la catégorie du flux (contrôle du 20/10/2026).
-const EQUIPEMENT = /\b(ballons?|prot[eè]ge[s-]?\w*|coquilles?|gants? de (boxe|gardien|frappe|musculation)|casques?|bouteilles?|gourdes?|gobelets?|tapis|sacs? de frappe|semelles?|cr[eè]mes?|trousses?|flocages?|appareils?|disques?|mat[eé]riel|halt[eè]res?|kettlebells?|raquettes?|plots?|cerceaux?|filets?|chevaux|cheval|[eé]quitation|chiens?|jibbitz|kimonos?|judogi|karategi|dobok|rashguards?|bandes?|chevill[eè]res?|genouill[eè]res?|bandages?)\b/i;
+// « Crème » et « bandes » ne comptent que comme produits (crème chauffante, bandes de
+// boxe) : JD Sports écrit le coloris « - Crème, Crème » et adidas parle de « 3 bandes »
+// (11/12/2026 : 13 sneakers et vêtements JD masqués à tort).
+const EQUIPEMENT = /\b(ballons?(?!\s+court)|prot[eè]ge[s-]?\w*|coquilles?|gants? de (boxe|gardien|frappe|musculation)|casques?|bouteilles?|gourdes?|gobelets?|tapis|sacs? de frappe|semelles?|cr[eè]mes? (chauffantes?|de|pour|hydratantes?|solaires?|nettoyantes?|apaisantes?|anti-?\w+)|trousses?|flocages?|appareils?|disques?|mat[eé]riel|halt[eè]res?|kettlebells?|raquettes?|plots?|cerceaux?|filets?|chevaux|cheval|[eé]quitation|chiens?|jibbitz|kimonos?|judogi|karategi|dobok|rashguards?|bandes? (de (boxe|judo|r[eé]sistance|kin[eé]siologie|support|couleur)|[eé]lastiques?)|chevill[eè]res?|genouill[eè]res?|bandages?)\b/i;
 
 export function isNonFashion(title: string, category: string): boolean {
   if (EQUIPEMENT.test(title || "")) return true;
@@ -216,8 +219,12 @@ export function isNonFashion(title: string, category: string): boolean {
  *  Dedupe strategy: collapse SKU/size variants but PRESERVE color variants.
  *  → primary key = merchant + image_url (different colors = different images)
  *  → fallback   = merchant + brand + normalized title (when image is missing) */
-export function normalizeDeals(raw: any[]): Deal[] {
+export function normalizeDeals(raw: any[], horsListe?: Map<string, Deal>): Deal[] {
   const uniqueDeals = new Map<string, any>();
+  // Offres du catalogue absentes de la liste (autre taille d'un même article,
+  // équipement, sans prix barré) : gardées à part pour que leur page s'ouvre quand
+  // même, car Pinterest, Telegram, les pages SEO et Google y renvoient (11/12/2026).
+  const ecartees: any[] = [];
 
   for (const item of raw) {
     // /deals.json est servi en version compacte (voir src/lib/catalogue-compact.js).
@@ -252,14 +259,22 @@ export function normalizeDeals(raw: any[]): Deal[] {
 
     if (!uniqueDeals.has(dedupeKey)) {
       uniqueDeals.set(dedupeKey, d);
+    } else if (horsListe) {
+      ecartees.push(d);
     }
   }
 
-  return Array.from(uniqueDeals.values()).filter((d) =>
+  const listee = (d: any) =>
     // Site de promos : un article sans prix barré (aucune remise) n'est pas affiché.
     d.original_price !== null &&
-    !isNonFashion(d.title || "", inferCategory(d.category || "autres", d.title || "")),
-  ).map((d, i) => {
+    !isNonFashion(d.title || "", inferCategory(d.category || "autres", d.title || ""));
+  const gardees: any[] = [];
+  for (const d of uniqueDeals.values()) {
+    if (listee(d)) gardees.push(d);
+    else if (horsListe) ecartees.push(d);
+  }
+
+  const enrichir = (d: any, i: number): Deal => {
     const brand = inferBrand(d.brand || "", d.title || "");
     const gender = inferGender(d.gender || "", d.description || "", d.title || "");
     const category = inferCategory(d.category || "autres", d.title || "");
@@ -292,9 +307,17 @@ export function normalizeDeals(raw: any[]): Deal[] {
       deal_level: dealLevel as DealLevel,
       flame_count: flameCount,
     };
-  });
+  };
+
+  if (horsListe) {
+    horsListe.clear();
+    ecartees.forEach((d, i) => { if (d.id) horsListe.set(d.id, enrichir(d, i)); });
+  }
+  return gardees.map(enrichir);
 }
 export const deals: Deal[] = [];
+/** Pages d'offres hors liste (voir normalizeDeals) : ouvertes par lien direct seulement. */
+export const dealsHorsListe = new Map<string, Deal>();
 let _loading = false;
 let _loaded = false;
 let _listeners: Array<() => void> = [];
@@ -401,7 +424,7 @@ async function fetchBundled(): Promise<any[] | null> {
 }
 
 function applyDeals(raw: any[]) {
-  const normalized = normalizeDeals(raw);
+  const normalized = normalizeDeals(raw, dealsHorsListe);
   deals.length = 0;
   deals.push(...normalized);
 }
