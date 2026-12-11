@@ -81,11 +81,15 @@ function pickSlots(all) {
     const STAR = (d) => /^(new balance|asics)$/i.test(d.brand || "")
       && /\b(1906r?|9060|530|2002r|550|740|1000)\b|gel-?(nyc|1130|kayano 14)|gt-?2160/i.test(d.title || "");
     const TENDANCE = /dunk|air max|air force|jordan|samba|gazelle|campus|spezial|handball|superstar|stan smith|forum|\b(550|530|9060|2002r|1906r?|327|574|480|740)\b|gel-?(nyc|1130|kayano 14)|gt-?2160|club c|classic leather|old skool|chuck|suede|speedcat|palermo|cortez|p-?6000|killshot|blazer|court/i;
-    const rang = (d) => (STAR(d) ? 0 : TENDANCE.test(d.title || "") ? 1 : 2);
+    // Accessoires : Jordan, Nike, The North Face, Carhartt d'abord, puis adidas et New Era.
+    const ACCESSOIRE_TENDANCE = /^(jordan|nike|the north face|carhartt( wip)?|adidas|new era)$/i;
+    const ACCESSOIRE_VEDETTE = /^(jordan|nike|the north face|carhartt( wip)?)$/i;
+    const rang = (d) => (d.category === "accessoires" ? (ACCESSOIRE_VEDETTE.test(d.brand || "") ? 0 : 1)
+      : STAR(d) ? 0 : TENDANCE.test(d.title || "") ? 1 : 2);
     return [
-      // Sous 30 € : un accessoire de marque (bonnet, casquette, sac…), photographié seul, sans mannequin ;
-      // pas de New Balance ni d'Asics, gardées pour les deux paires de sneakers.
-      ["Moins de 30 €", (d) => d.sale_price < 30 && d.category === "accessoires" && !/^(new balance|asics)$/i.test(d.brand || "")
+      // Sous 30 € : un accessoire d'une marque très demandée (Goldy, 11/12 : pas de Karl Kani), photographié
+      // seul, sans mannequin ; pas de New Balance ni d'Asics, gardées pour les deux paires de sneakers.
+      ["Moins de 30 €", (d) => d.sale_price < 30 && d.category === "accessoires" && ACCESSOIRE_TENDANCE.test(d.brand || "")
         && /bonnet|beanie|casquette|\bcap\b|\bbob\b|bucket|sac à dos|sacoche|banane|tote|écharpe|tour de cou|portefeuille|gants?\b(?! de)/i.test(d.title || "")],
       ["Moins de 70 €", (d) => d.sale_price >= 40 && d.sale_price < 70 && d.category === "sneakers"],
       ["Moins de 100 €", (d) => d.sale_price >= 70 && d.sale_price < 100 && d.category === "sneakers"],
@@ -213,7 +217,7 @@ function voiceLines({ offers, maxPct, shops, piper, cartes = [] }) {
     const montants = cartes.map((c) => Number((String(c.band).match(/\d+/) || [])[0])).filter(Boolean);
     const budgets = montants.length >= 2 ? `${montants.slice(0, -1).join(", ")} ou ${montants.at(-1)} euros` : "30, 70 ou 100 euros";
     const nomMarque = (b) => (/^asics$/i.test(b) ? "Asics" : b);
-    const marques = [...new Set(cartes.filter((c) => c.rang === 0).map((c) => nomMarque(c.brand)))];
+    const marques = [...new Set(cartes.filter((c) => c.rang === 0 && !/^moins de 30/i.test(c.band)).map((c) => nomMarque(c.brand)))];
     const vedettes = marques.length ? marques.map((m) => `les ${m}`).join(" et ") : "";
     // Goldy (11/12) : préciser qu'il n'y a pas que ces enseignes.
     const et = shops.length >= 2 ? `${shops.join(", ")} et bien d'autres` : "grandes enseignes";
