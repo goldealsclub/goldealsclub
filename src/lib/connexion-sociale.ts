@@ -1,9 +1,15 @@
-// Connexion Google / Apple.
-// Les comptes sont hébergés par Lovable Cloud : les identifiants Google/Apple n'existent que dans
-// le service de connexion de Lovable (« broker »), pas dans Supabase directement
-// (un appel direct renvoie « missing OAuth secret »). On passe donc par ce broker,
-// puis on ouvre la session Supabase avec les jetons qu'il renvoie.
+// Connexion Google / Apple — deux modes, choisis automatiquement :
+// 1. Comptes sur Lovable Cloud (projet yyqgxhuzobmqygksbaze) : les identifiants Google/Apple
+//    n'existent que dans le service de connexion de Lovable (« broker ») ; un appel direct à
+//    Supabase renvoie « missing OAuth secret ». On passe par ce broker puis on ouvre la session.
+// 2. Comptes sur notre propre projet Supabase : connexion standard Supabase (fournisseur Google
+//    configuré dans Authentication → Sign In / Providers).
 import { supabase } from "@/integrations/supabase/client";
+
+const PROJET_LOVABLE = "yyqgxhuzobmqygksbaze";
+export const MODE_LOVABLE = String(import.meta.env.VITE_SUPABASE_URL ?? "").includes(PROJET_LOVABLE);
+/** Apple : disponible via Lovable ; sur notre projet, seulement si un compte développeur Apple est configuré. */
+export const APPLE_DISPONIBLE = MODE_LOVABLE || import.meta.env.VITE_ENABLE_APPLE_LOGIN === "true";
 
 const BROKER = "https://goldealsclub.lovable.app/~oauth/initiate";
 const CLE_ETAT = "gdc:oauth-etat";
@@ -18,10 +24,19 @@ function etatAleatoire(): string {
 }
 
 export function connexionSociale(fournisseur: Fournisseur, suite = "/") {
+  const suiteSure = suite.startsWith("/") && !suite.startsWith("//") ? suite : "/";
+  if (!MODE_LOVABLE) {
+    try { sessionStorage.setItem("auth:next", suiteSure); } catch { /* ignoré */ }
+    void supabase.auth.signInWithOAuth({
+      provider: fournisseur,
+      options: { redirectTo: `${window.location.origin}/auth` },
+    });
+    return;
+  }
   const etat = etatAleatoire();
   try {
     sessionStorage.setItem(CLE_ETAT, etat);
-    sessionStorage.setItem(CLE_SUITE, suite.startsWith("/") && !suite.startsWith("//") ? suite : "/");
+    sessionStorage.setItem(CLE_SUITE, suiteSure);
   } catch { /* navigation privée stricte : l'état sera vérifié sans stockage */ }
   const params = new URLSearchParams({
     provider: fournisseur,

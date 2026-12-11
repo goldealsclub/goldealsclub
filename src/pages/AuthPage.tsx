@@ -10,7 +10,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { ArrowLeft, Heart, Ruler, Send, Shield } from "lucide-react";
 import { messageErreurAuth } from "@/lib/auth-erreurs";
-import { connexionSociale, traiterRetourConnexionSociale } from "@/lib/connexion-sociale";
+import { connexionSociale, traiterRetourConnexionSociale, APPLE_DISPONIBLE } from "@/lib/connexion-sociale";
 import { Link } from "react-router-dom";
 
 // Google/Apple via le service de connexion Lovable Cloud (voir src/lib/connexion-sociale.ts).
@@ -173,6 +173,7 @@ const AuthPage = () => {
                 Continuer avec Google
               </button>
 
+              {APPLE_DISPONIBLE && (
               <button
                 type="button"
                 onClick={() => connexionSociale("apple", from)}
@@ -183,6 +184,7 @@ const AuthPage = () => {
                 </svg>
                 Continuer avec Apple
               </button>
+              )}
             </div>
 
             <div className="flex items-center gap-3 my-6">
