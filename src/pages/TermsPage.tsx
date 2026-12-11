@@ -1,5 +1,6 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { EDITEUR } from "@/lib/editeur";
 
 const TermsPage = () => (
   <div className="min-h-screen bg-background">
@@ -8,6 +9,11 @@ const TermsPage = () => (
       <h1 className="font-display text-3xl md:text-4xl tracking-wider mb-8">Conditions d'Utilisation</h1>
       
       <div className="space-y-8 font-body text-sm text-foreground/70 leading-relaxed">
+        <section>
+          <h2 className="font-display text-base uppercase tracking-wider mb-3 text-foreground">Éditeur</h2>
+          <p>Le site est édité par {EDITEUR.raisonSociale}, SAS au capital de {EDITEUR.capital}, SIREN {EDITEUR.siren} ({EDITEUR.rcs}), {EDITEUR.adresse}. Détails dans les <a href="/mentions-legales" className="underline hover:text-foreground">mentions légales</a>.</p>
+        </section>
+
         <section>
           <h2 className="font-display text-base uppercase tracking-wider mb-3 text-foreground">Objet</h2>
           <p>GOLDEALS CLUB est un service de curation de bons plans mode. Nous ne vendons aucun produit directement. Les liens mènent vers des sites marchands tiers.</p>
@@ -25,10 +31,10 @@ const TermsPage = () => (
 
         <section>
           <h2 className="font-display text-base uppercase tracking-wider mb-3 text-foreground">Liens affiliés</h2>
-          <p>Certains liens présents sur le site peuvent être des liens affiliés. Cela n'affecte en rien le prix pour vous et nous aide à maintenir le service.</p>
+          <p>Les liens vers les boutiques sont des liens affiliés : nous pouvons toucher une commission si vous achetez. Cela n'affecte en rien le prix pour vous et nous aide à maintenir le service.</p>
         </section>
 
-        <p className="text-xs text-foreground/40">Dernière mise à jour : mars 2026</p>
+        <p className="text-xs text-foreground/40">Dernière mise à jour : décembre 2026</p>
       </div>
     </div>
     <Footer />

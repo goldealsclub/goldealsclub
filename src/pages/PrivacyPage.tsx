@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useCookieConsent } from "@/lib/cookie-consent";
 import { toast } from "sonner";
+import { EDITEUR } from "@/lib/editeur";
 
 const PrivacyPage = () => {
   const { state, accept, reject, reset } = useCookieConsent();
@@ -83,10 +84,10 @@ const PrivacyPage = () => {
 
           <section>
             <h2 className="font-display text-base uppercase tracking-wider mb-3 text-foreground">Vos droits</h2>
-            <p>Conformément au RGPD, vous disposez d'un droit d'accès, de rectification et de suppression de vos données. Contactez-nous à tout moment.</p>
+            <p>Conformément au RGPD, vous disposez d'un droit d'accès, de rectification et de suppression de vos données. Responsable du traitement : {EDITEUR.raisonSociale} (SIREN {EDITEUR.siren}), {EDITEUR.adresse}. Écrivez-nous à <a href={`mailto:${EDITEUR.email}`} className="underline hover:text-foreground">{EDITEUR.email}</a>. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>
           </section>
 
-          <p className="text-xs text-foreground/40">Dernière mise à jour : avril 2026</p>
+          <p className="text-xs text-foreground/40">Dernière mise à jour : décembre 2026</p>
         </div>
       </div>
       <Footer />

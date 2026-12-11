@@ -24,6 +24,7 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
 import PrivacyPage from "./pages/PrivacyPage";
+import MentionsLegalesPage from "./pages/MentionsLegalesPage";
 import TermsPage from "./pages/TermsPage";
 import ScrollToTop from "./components/ScrollToTop";
 import NewDealNotifier from "./components/NewDealNotifier";
@@ -105,6 +106,7 @@ const App = () => (
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/privacy" element={<PrivacyPage />} />
                 <Route path="/terms" element={<TermsPage />} />
+                <Route path="/mentions-legales" element={<MentionsLegalesPage />} />
                 <Route path="/admin" element={<AdminKpiPage />} />
                 <Route path="/admin/ancien" element={<AdminDashboard />} />
                 <Route path="/admin/video" element={<Navigate to="/admin/videos" replace />} />
