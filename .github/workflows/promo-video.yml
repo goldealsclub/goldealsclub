@@ -29,6 +29,9 @@ on:
       musique:
         description: "Musique : pixabay (Urban Hip Hop Beat), lyria (générée par Google, payant) ou lofi"
         default: pixabay
+      theme:
+        description: "Vidéo : presentation (stories du jour) ou noel (pub « Idées cadeaux de Noël », jamais publiée en story)"
+        default: presentation
 
 permissions:
   contents: write
@@ -106,7 +109,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_VOICE: ${{ inputs.voix_gemini || 'Puck' }}
         run: |
-          OPTS="--site --cutout --voice=$HOME/voix/fr_FR-siwis-medium.onnx --stills=auto --video --out=promo-out"
+          OPTS="--theme=${{ inputs.theme || 'presentation' }} --site --cutout --voice=$HOME/voix/fr_FR-siwis-medium.onnx --stills=auto --video --out=promo-out"
           if [ "${{ inputs.voix }}" = "piper" ]; then OPTS="$OPTS --no-gemini"; else OPTS="$OPTS --require-gemini"; fi
           case "${{ inputs.musique }}" in
             lyria) OPTS="$OPTS --music=lyria" ;;
@@ -129,17 +132,19 @@ jobs:
         if: ${{ env.skip != 'true' }}
         run: |
           D=$(mktemp -d)
-          cp promo-out/goldeals-club-presentation.mp4 promo-out/voix-off.wav promo-out/voix-off.txt promo-out/still-*.png promo-out/promo-data.json "$D"/
+          F=goldeals-club-presentation.mp4; B=video-presentation
+          if [ "${{ inputs.theme }}" = "noel" ]; then F=goldeals-club-noel.mp4; B=video-noel; fi
+          cp promo-out/$F promo-out/voix-off.wav promo-out/voix-off.txt promo-out/still-*.png promo-out/promo-data.json "$D"/
           cp promo-out/site-*.jpg "$D"/ 2>/dev/null || true
           # Vercel lit le vercel.json de la branche poussée : sans lui, il tente de construire
           # le site à partir de cette branche de résultats et envoie un mail d'échec.
           printf '{"git":{"deploymentEnabled":false}}\n' > "$D/vercel.json"
-          cd "$D" && git init -q -b video-presentation
+          cd "$D" && git init -q -b "$B"
           git -c user.name="goldeals-bot" -c user.email="bot@goldealsclub.com" add -A
-          git -c user.name="goldeals-bot" -c user.email="bot@goldealsclub.com" commit -q -m "Vidéo de présentation — run ${{ github.run_id }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:video-presentation
+          git -c user.name="goldeals-bot" -c user.email="bot@goldealsclub.com" commit -q -m "Vidéo $B — run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:$B
       - name: Story Facebook et Instagram
-        if: ${{ env.skip != 'true' && (github.event_name != 'workflow_dispatch' || inputs.publier == 'stories') }}
+        if: ${{ env.skip != 'true' && inputs.theme != 'noel' && (github.event_name != 'workflow_dispatch' || inputs.publier == 'stories') }}
         env:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
@@ -152,5 +157,6 @@ jobs:
           name: promo-video
           path: |
             promo-out/goldeals-club-presentation.mp4
+            promo-out/goldeals-club-noel.mp4
             promo-out/voix-off.wav
             promo-out/still-*.png

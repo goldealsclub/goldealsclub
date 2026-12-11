@@ -5,7 +5,8 @@
  *   node scripts/promo/build.mjs --stills=1.6,7,11,18.6,23 --out=out   # images de contrôle
  *   node scripts/promo/build.mjs --video --out=out                      # vidéo finale
  *
- * Options : --site (capture le vrai site en version mobile), --offline (images factices,
+ * Options : --theme=noel (pub « Idées cadeaux de Noël », promo-noel.html, ~19 s, sans le site filmé),
+ * --site (capture le vrai site en version mobile), --offline (images factices,
  * pour tester la mise en page sans réseau), --chrome=<chemin> (navigateur à utiliser),
  * --deals=<url ou fichier> (catalogue ; par défaut celui du site).
  *
@@ -30,6 +31,9 @@ const OUT = path.resolve(arg("out", "promo-out"));
 const OFFLINE = !!arg("offline");
 const CHROME = arg("chrome");
 const FPS = 30;
+// Thème : « presentation » (vidéo de présentation, stories du jour) ou « noel » (pub des fêtes).
+const NOEL = arg("theme", "presentation") === "noel";
+const CARDS = NOEL ? "n2" : "s3"; // scène des cartes d'offres
 fs.mkdirSync(OUT, { recursive: true });
 
 // ---------- Catalogue et choix des offres ----------
@@ -61,11 +65,22 @@ const cleanTitle = (d) => {
 function pickSlots(all) {
   const ok = all.filter((d) => d.image_url && d.sale_price > 0 && d.original_price > d.sale_price && brandRank(d.brand) < 99);
   const score = (d) => (d.discount_percent || 0) - brandRank(d.brand) * 3 + (/productserve/.test(d.image_url) ? 5 : 0);
-  const best = (f) => ok.filter(f).sort((a, b) => score(b) - score(a)).slice(0, 12);
-  const toCard = (d) => ({
-    brand: d.brand, title: cleanTitle(d), price: d.sale_price, was: d.original_price,
+  const best = (f) => ok.filter(f).sort((a, b) => score(b) - score(a)).slice(0, NOEL ? 40 : 12);
+  const toCard = (d, band) => ({
+    brand: d.brand, title: cleanTitle(d), price: d.sale_price, was: d.original_price, band,
     pct: Math.round(d.discount_percent || (100 * (1 - d.sale_price / d.original_price))), image_url: d.image_url, merchant: d.merchant,
   });
+  if (NOEL) {
+    // Une idée cadeau par budget, adulte, d'une marque connue : accessoire ou haut sous 30 €,
+    // sweat ou veste sous 50 €, sneakers sous 100 €.
+    const SPORT = /bayern|munich|psg|paris saint|madrid|juventus|arsenal|chelsea|liverpool|manchester|milan|marseille|barcelon|baseball|crampon|viss[ée]|moul[ée]|football|rugby|handball|volley|padel|tennis|golf|natation|gardien|prot[èe]ge|chaussette|maillot|compression/i;
+    const adulte = (d) => d.gender !== "enfant" && d.discount_percent >= 30 && !SPORT.test(d.title || "");
+    return [
+      ["Moins de 30 €", (d) => d.sale_price < 30 && ["accessoires", "t-shirts", "hoodies"].includes(d.category)],
+      ["Moins de 50 €", (d) => d.sale_price >= 30 && d.sale_price < 50 && ["hoodies", "vestes"].includes(d.category)],
+      ["Moins de 100 €", (d) => d.sale_price >= 50 && d.sale_price < 100 && d.category === "sneakers"],
+    ].map(([band, f]) => best((d) => adulte(d) && f(d)).map((d) => toCard(d, band)));
+  }
   return [
     best((d) => d.category === "sneakers" && d.gender !== "enfant" && d.discount_percent >= 40 && d.sale_price <= 130),
     best((d) => ["vestes", "hoodies"].includes(d.category) && d.gender !== "enfant" && d.discount_percent >= 35),
@@ -179,6 +194,21 @@ function voiceLines({ offers, maxPct, shops, piper }) {
   const k = Math.floor(offers / 1000);
   const p = Math.min(90, Math.floor(maxPct / 5) * 5);
   const list = shops.length >= 2 ? `${shops.slice(0, -1).join(", ")} ou ${shops[shops.length - 1]}` : "";
+  if (NOEL) {
+    const et = shops.length >= 2 ? `${shops.slice(0, -1).join(", ")} et ${shops[shops.length - 1]}` : "grandes enseignes";
+    if (piper) return [
+      { id: "n1", text: "Tu cherches un cadeau de Noël ? Des sniqueurz et du stritwèr, à prix cassés !" },
+      { id: "n2", text: `Des idées cadeaux à moins de trente, cinquante ou cent euros${p >= 30 ? `, jusqu'à moins ${PCT[p]} pour cent` : ""} !` },
+      { id: "n3", text: `Les promos de ${et.replace(/Sneakin/g, "Sniquine")}, vérifiées chaque matin.` },
+      { id: "n4", text: "Rendez-vous sur Golde Dilz Kleub point com, et commande tôt pour recevoir tes cadeaux à temps !" },
+    ];
+    return [
+      { id: "n1", text: "Tu cherches un cadeau de Noël ? Des sneakers et du streetwear, à prix cassés !" },
+      { id: "n2", text: `Des idées cadeaux à moins de 30, 50 ou 100 euros${p >= 30 ? `, jusqu'à moins ${p} %` : ""} !` },
+      { id: "n3", text: `Les promos de ${et}, vérifiées chaque matin.` },
+      { id: "n4", text: "Rendez-vous sur Gold Deals Club point com, et commande tôt pour recevoir tes cadeaux à temps !" },
+    ];
+  }
   if (piper) {
     const offersTxt = k >= 1 && k <= 20 ? `Plus de ${k === 1 ? "mille" : UNITS[k] + " mille"} offres` : "Des milliers d'offres";
     return [
@@ -240,7 +270,7 @@ async function geminiSpeak(text, wav) {
 }
 
 // Durées de base des scènes (s) ; chaque scène s'allonge si sa phrase est plus longue.
-const MIN = { s1: 3.2, s2: 6.0, s3: 7.2, s4: 4.4, s5: 4.0 };
+const MIN = NOEL ? { n1: 3.4, n2: 8.4, n3: 3.8, n4: 3.8 } : { s1: 3.2, s2: 6.0, s3: 7.2, s4: 4.4, s5: 4.0 };
 const LEAD = 0.3, TAIL = 0.55;
 
 async function buildVoice() {
@@ -324,26 +354,29 @@ const slots = pickSlots(all);
 const shortName = (m) => (m || "").replace(/\s+(FR|EU|France)$/i, "").trim();
 const merchantSet = new Set(all.map((d) => shortName(d.merchant)).filter(Boolean));
 const merchants = merchantSet.size;
-const shops = KNOWN_SHOPS.filter((n) => [...merchantSet].some((m) => m.toLowerCase() === n.toLowerCase())).slice(0, 4);
+const SHOP_ORDER = NOEL ? ["JD Sports", "Snipes", "Basket Center", "PlanetFoot", "Sneakin", "Atmosfera Sport"] : KNOWN_SHOPS;
+const shops = SHOP_ORDER.filter((n) => [...merchantSet].some((m) => m.toLowerCase() === n.toLowerCase())).slice(0, 4);
 const offers = Math.floor(all.length / 100) * 100;
 
 const browser = await chromium.launch({ executablePath: CHROME || undefined, args: ["--disable-web-security"] });
-const siteFrames = arg("site") && !OFFLINE ? await captureSite(browser) : [placeholder("site", 780, 1688)];
+const siteFrames = arg("site") && !OFFLINE && !NOEL ? await captureSite(browser) : [placeholder("site", 780, 1688)];
 const deals = [];
-const usedBrands = new Set();
+const usedBrands = new Set(), usedShops = new Set();
 for (const list of slots) {
-  // D'abord une marque pas encore montrée ; sinon, n'importe quelle offre du thème.
-  const ordered = [...list.filter((d) => !usedBrands.has(d.brand.toLowerCase())), ...list.filter((d) => usedBrands.has(d.brand.toLowerCase()))];
+  // D'abord une marque pas encore montrée (et, pour la pub de Noël, une autre boutique) ;
+  // sinon, n'importe quelle offre du thème.
+  const fresh = (d) => !usedBrands.has(d.brand.toLowerCase()) && (!NOEL || !usedShops.has(d.merchant));
+  const ordered = [...list.filter(fresh), ...list.filter((d) => !fresh(d) && !usedBrands.has(d.brand.toLowerCase())), ...list.filter((d) => usedBrands.has(d.brand.toLowerCase()))];
   for (const d of ordered) {
     let img;
     try { img = OFFLINE ? placeholder(d.brand) : await fetchImage(d.image_url); }
     catch (e) { console.warn(`⚠️  image ${d.brand} indisponible (${e.message}) : offre suivante`); continue; }
     deals.push({ ...d, img });
-    usedBrands.add(d.brand.toLowerCase());
+    usedBrands.add(d.brand.toLowerCase()); usedShops.add(d.merchant);
     break;
   }
 }
-if (deals.length < 4) console.warn(`⚠️  ${deals.length} offres seulement pour la vidéo`);
+if (deals.length < (NOEL ? 3 : 4)) console.warn(`⚠️  ${deals.length} offres seulement pour la vidéo`);
 
 const { scenes: plannedScenes, wav: voiceWav } = arg("video") ? await buildVoice() : await (async () => {
   let t = 0; return { scenes: Object.entries(MIN).map(([id, d]) => { const s = { id, start: t, end: t + d }; t += d; return s; }), wav: null };
@@ -360,7 +393,7 @@ fs.writeFileSync(path.join(OUT, "promo-data.json"), JSON.stringify({ ...P, logo:
 console.log(`Offres : ${offers} · boutiques : ${merchants} (${shops.join(", ")}) · cartes : ${deals.map((d) => d.brand).join(", ")}`);
 
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
-await page.goto("file://" + path.join(here, "promo.html"));
+await page.goto("file://" + path.join(here, NOEL ? "promo-noel.html" : "promo.html"));
 await page.evaluate((css) => { document.getElementById("fonts").textContent = css; }, fontsCss());
 // Polices chargées AVANT la mise en place : les textes larges sont ajustés avec la vraie police.
 await page.evaluate(async () => { await Promise.all(["700 100px Syne", "800 100px Syne", "400 40px Sora", "600 40px Sora"].map((f) => document.fonts.load(f))); });
@@ -375,7 +408,7 @@ if (stills === "auto") {
   const ts = [];
   for (const sc of scenes) {
     const d = sc.end - sc.start;
-    if (sc.id === "s3") P.deals.forEach((_, i) => ts.push(sc.start + (i + 0.6) * d / Math.max(1, P.deals.length)));
+    if (sc.id === CARDS) P.deals.forEach((_, i) => ts.push(sc.start + (i + 0.6) * d / Math.max(1, P.deals.length)));
     else ts.push(sc.start + d * 0.45, sc.end - 0.15);
   }
   stills = ts.map((t) => t.toFixed(1)).join(",");
@@ -419,7 +452,7 @@ if (arg("video")) {
   const total = scenes[scenes.length - 1].end;
   const music = await buildMusic(total);
   console.log(`Musique : ${music.name}`);
-  const s3 = scenes.find((x) => x.id === "s3");
+  const s3 = scenes.find((x) => x.id === CARDS);
   const per = (s3.end - s3.start) / Math.max(1, deals.length);
   const cuts = [...scenes.slice(1).map((x) => x.start), ...deals.slice(1).map((_, i) => s3.start + (i + 1) * per)].sort((a, b) => a - b);
   const inputs = ["-i", silent, "-i", music.file];
@@ -436,7 +469,7 @@ if (arg("video")) {
     labels.push("[v]");
   }
   parts.push(`${labels.join("")}amix=inputs=${labels.length}:normalize=0:duration=first,alimiter=limit=0.95[a]`);
-  const final = path.join(OUT, "goldeals-club-presentation.mp4");
+  const final = path.join(OUT, NOEL ? "goldeals-club-noel.mp4" : "goldeals-club-presentation.mp4");
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...inputs, "-filter_complex", parts.join(";"),
     "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", final]);
   console.log(`Vidéo : ${final} (${total.toFixed(1)} s)`);
