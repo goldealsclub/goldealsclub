@@ -18,6 +18,7 @@
  * bloquer un build local hors-ligne — la CI doit forcer le réseau.
  */
 import { describe, it, expect, beforeAll } from "vitest";
+import { chargerCataloguePublie } from "./catalogue-publie";
 import { inferBrand, UNCLASSIFIED_BRAND } from "@/lib/brand-normalization";
 
 const SUPABASE_URL =
@@ -66,19 +67,11 @@ const norm = (s: string | null | undefined) =>
 const merchantHas = (d: Deal, key: string) =>
   norm(d.merchant).includes(norm(key)) || norm(d.source).includes(norm(key));
 
-beforeAll(async () => {
-  try {
-    // Délai borné : un backend lent ou en panne ne doit pas bloquer la mise en ligne du site.
-    const res = await fetch(`${SUPABASE_URL}/functions/v1/deals-json`, {
-      headers: { apikey: PUBLISHABLE_KEY, Authorization: `Bearer ${PUBLISHABLE_KEY}` },
-      signal: AbortSignal.timeout(40_000),
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    deals = (await res.json()) as Deal[];
-  } catch (e) {
-    networkError = e as Error;
-  }
-}, 60_000);
+beforeAll(() => {
+  const catalogue = chargerCataloguePublie<Deal>();
+  if (catalogue) deals = catalogue;
+  else networkError = new Error("public/deals.json absent");
+});
 
 const skipIfOffline = () => {
   if (networkError) {

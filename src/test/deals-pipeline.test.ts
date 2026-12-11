@@ -19,6 +19,7 @@
  * (offline, CI sans accès réseau) afin de ne pas casser les builds isolés.
  */
 import { describe, it, expect } from "vitest";
+import { chargerCataloguePublie } from "./catalogue-publie";
 
 const SUPABASE_URL =
   (import.meta as any).env?.VITE_SUPABASE_URL ??
@@ -73,23 +74,9 @@ let fetchError: Error | null = null;
 
 async function fetchLiveDeals(): Promise<RawDeal[] | null> {
   if (cachedDeals || fetchError) return cachedDeals;
-  try {
-    const resp = await fetch(`${SUPABASE_URL}/functions/v1/deals-json`, {
-      headers: {
-        apikey: PUBLISHABLE_KEY,
-        Authorization: `Bearer ${PUBLISHABLE_KEY}`,
-      },
-    });
-    if (!resp.ok) {
-      fetchError = new Error(`deals-json returned HTTP ${resp.status}`);
-      return null;
-    }
-    cachedDeals = (await resp.json()) as RawDeal[];
-    return cachedDeals;
-  } catch (e) {
-    fetchError = e as Error;
-    return null;
-  }
+  cachedDeals = chargerCataloguePublie<RawDeal>();
+  if (!cachedDeals) fetchError = new Error("public/deals.json absent");
+  return cachedDeals;
 }
 
 const norm = (s: string | null | undefined) =>
