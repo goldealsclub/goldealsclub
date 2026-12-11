@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { categoryList } from "@/lib/data";
 import TelegramJoin from "@/components/TelegramJoin";
+import SuivezNous from "@/components/SuivezNous";
 import AvisInvitation from "@/components/AvisInvitation";
 import { EDITEUR } from "@/lib/editeur";
 
@@ -25,6 +26,7 @@ const Footer = () => {
           <div>
             <h3 className="font-display text-lg text-background mb-3 tracking-wider">GOLDEALS CLUB</h3>
             <p className="text-xs font-body leading-relaxed text-background/50">{t.footerTagline}</p>
+            <SuivezNous variant="footer" />
           </div>
 
           {/* Nav */}

@@ -6,7 +6,7 @@ import { redisDisponible, pipeline } from "./_lib/redis.js";
 import { source, appareil, robot, page, heureParis } from "./_lib/trafic.js";
 import { jourParis } from "./_lib/periodes.js";
 
-const TYPES = new Set(["deal_view", "favorite_add", "favorite_remove", "share_open", "share_action", "merchant_redirect", "promo_code_copy", "compare_add", "search_query"]);
+const TYPES = new Set(["deal_view", "favorite_add", "favorite_remove", "share_open", "share_action", "merchant_redirect", "promo_code_copy", "compare_add", "search_query", "social_follow"]);
 const ID = /^[\w.:-]{1,160}$/;
 
 export default async function handler(req, res) {

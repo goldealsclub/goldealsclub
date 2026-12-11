@@ -14,23 +14,46 @@ function generateClickRef(dealId: string): string {
  * Append clickref parameter to Awin affiliate URLs for conversion tracking.
  * This allows correlating Awin conversions back to specific deals and clicks.
  */
+const SOURCE_KEY = "goldeals_source";
+
+/**
+ * Source de la visite (utm_source de la page d'arrivée : pub_meta, pub_tiktok, instagram…),
+ * gardée le temps de la session. Elle accompagne les clics vers Awin (clickref2) pour que
+ * les ventes soient rattachées au réseau ou à la pub qui a amené le visiteur.
+ */
+export function sourceVisite(): string {
+  try {
+    const brut = new URLSearchParams(window.location.search).get("utm_source");
+    const s = (brut || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30);
+    if (s) {
+      sessionStorage.setItem(SOURCE_KEY, s);
+      return s;
+    }
+    return sessionStorage.getItem(SOURCE_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
 export function buildAwinUrl(url: string, dealId: string): string {
   if (!url) return url;
 
   const clickRef = generateClickRef(dealId);
+  const source = sourceVisite();
 
   try {
     const u = new URL(url);
     // Awin URLs support clickref parameter
     if (u.hostname.includes("awin1.com") || u.hostname.includes("awin.com")) {
       u.searchParams.set("clickref", clickRef);
+      if (source) u.searchParams.set("clickref2", source);
       return u.toString();
     }
   } catch {
     // If URL parsing fails, try simple append
     if (url.includes("awin1.com") || url.includes("awin.com")) {
       const separator = url.includes("?") ? "&" : "?";
-      return `${url}${separator}clickref=${encodeURIComponent(clickRef)}`;
+      return `${url}${separator}clickref=${encodeURIComponent(clickRef)}${source ? `&clickref2=${encodeURIComponent(source)}` : ""}`;
     }
   }
 

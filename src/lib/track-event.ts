@@ -12,7 +12,8 @@ export type EventType =
   | "merchant_redirect"
   | "promo_code_copy"
   | "compare_add"
-  | "search_query";
+  | "search_query"
+  | "social_follow";
 
 function getSessionId(): string {
   try {

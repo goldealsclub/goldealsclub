@@ -88,7 +88,7 @@ describe("trafic — liens du site sur les réseaux", () => {
     expect(calculer({}, P, "jour", null).liensReseaux).toEqual([]);
   });
 
-  it("compte le passage puis renvoie vers l'accueil avec utm_source", async () => {
+  it("compte le passage puis renvoie vers le site avec utm_source", async () => {
     const { default: handler, destination } = await import("../../api/lien.js");
     const appel = async (r: string, ua = "Mozilla/5.0 (iPhone) Mobile Instagram") => {
       const res = { code: 0, h: {} as Record<string, string>, setHeader(k: string, v: string) { this.h[k] = v; }, status(c: number) { this.code = c; return this; }, end() { return this; } };
@@ -98,7 +98,9 @@ describe("trafic — liens du site sur les réseaux", () => {
     const ok = await appel("TikTok");
     expect(ok.code).toBe(302);
     expect(ok.h.Location).toBe(destination("tiktok"));
-    expect(ok.h.Location).toBe("/?utm_source=tiktok&utm_medium=social&utm_campaign=bio");
+    // Idées cadeaux jusqu'au 24 décembre 2026 au soir (heure de Paris), puis l'accueil.
+    expect(destination("tiktok", Date.parse("2026-12-24T22:59:00Z"))).toBe("/cadeaux?utm_source=tiktok&utm_medium=social&utm_campaign=bio");
+    expect(destination("tiktok", Date.parse("2026-12-24T23:00:00Z"))).toBe("/?utm_source=tiktok&utm_medium=social&utm_campaign=bio");
     expect((await appel("inconnu")).h.Location).toBe("/");
   });
 });

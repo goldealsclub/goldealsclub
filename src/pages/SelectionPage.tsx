@@ -11,6 +11,7 @@ import DealFilters from "@/components/DealFilters";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
+import SuivezNous from "@/components/SuivezNous";
 import NotFound from "@/pages/NotFound";
 import { useLoadVotes } from "@/hooks/use-deal-votes";
 import { SITE } from "@/lib/seo-text.js";
@@ -71,6 +72,8 @@ const SelectionPage = () => {
             </Link>
           )}
         </div>
+
+        <SuivezNous variant="bandeau" />
 
         {loading ? (
           <>

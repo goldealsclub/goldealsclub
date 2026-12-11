@@ -11,8 +11,13 @@ import { jourParis } from "./_lib/periodes.js";
 
 export const RESEAUX = ["instagram", "tiktok", "facebook", "youtube", "telegram"];
 
+// Pendant les fêtes, les liens des bios mènent à la page Idées cadeaux (jusqu'au 24 décembre
+// 2026 inclus, heure de Paris), puis de nouveau à l'accueil.
+export const FIN_CADEAUX = Date.parse("2026-12-24T23:00:00Z");
+
 /** Adresse d'arrivée sur le site pour un réseau. */
-export const destination = (r) => `/?utm_source=${r}&utm_medium=social&utm_campaign=bio`;
+export const destination = (r, maintenant = Date.now()) =>
+  `${maintenant < FIN_CADEAUX ? "/cadeaux" : "/"}?utm_source=${r}&utm_medium=social&utm_campaign=bio`;
 
 export default async function handler(req, res) {
   const r = String(req.query?.r || "").toLowerCase();
