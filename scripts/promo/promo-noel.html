@@ -7,7 +7,8 @@
      puis appelle window.render(t) pour chaque image ; tout est calculé à partir de t.
      Base : charte du site (Ivoire, Sable, Taupe, Noir ; Syne et Sora ; logo), storyboard validé le 11/12/2026.
      Touches de Noël rouge et vert demandées par Goldy le 11/12 : bonnet, écharpe, cadeau, ruban des cartes,
-     houx, boules, fond sapin de la scène des enseignes et bouton final.
+     houx, boules, fond sapin de la scène des enseignes et bouton final ; puis un peu d'or champagne
+     (l'ancien accent de la marque) : étincelles, flocons, ruban du cadeau, nœud des cartes, une boule.
      Zones sûres TikTok / Reels : rien d'important au-dessus de 180 px, sous 1560 px
      ni à droite de 960 px. Pas d'emoji (police absente des machines de rendu). -->
 <style id="fonts"></style>
@@ -22,7 +23,10 @@
     --rouge-fonce: #7E1219;
     --vert: #1E6B45;
     --sapin: #0F3A27;
+    --or: #C9A876;
+    --or-fonce: #A9844A;
   }
+  .spark { position: absolute; transform-origin: 50% 50%; }
   .rouge { color: var(--rouge); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ivoire); }
@@ -47,7 +51,7 @@
 
   /* 2. Idées par budget */
   #n2 .kicker { left: 100px; top: 196px; color: var(--rouge); }
-  #n2 .count { right: 120px; top: 190px; font-size: 35px; font-family: "Syne"; font-weight: 700; }
+  #n2 .count { right: 120px; top: 190px; font-size: 35px; font-family: "Syne"; font-weight: 700; color: var(--or-fonce); }
   #n2 .title { left: 100px; top: 240px; font-size: 96px; line-height: 1.1; white-space: nowrap; }
   #n2 .card { left: 100px; top: 430px; width: 880px; height: 1030px; background: var(--ivoire); border: 3px solid var(--taupe);
               border-top: 10px solid var(--rouge); border-radius: 19px; }
@@ -70,7 +74,7 @@
   #n3 { background: var(--sapin); color: var(--ivoire); }
   #n3 .baubles { left: 0; top: 0; width: 1080px; height: 420px; }
   #n3 .list { left: 90px; width: 880px; top: 500px; }
-  #n3 .kicker { color: var(--sable); position: static; margin-bottom: 44px; }
+  #n3 .kicker { color: var(--or); position: static; margin-bottom: 44px; }
   #n3 .shop { font-family: "Syne"; font-weight: 800; font-size: 95px; line-height: 1; padding: 34px 0; border-top: 3px solid rgba(248,245,241,.28);
               white-space: nowrap; overflow: hidden; }
   #n3 .shop:last-child { border-bottom: 3px solid rgba(248,245,241,.28); }
@@ -121,9 +125,9 @@
       <path d="M115 128L127 127M117 140L129 139M93 113L94 124M104 116L105 127" stroke="#B3202B" stroke-width="2.6" stroke-linecap="round"/>
       <g class="gift">
         <rect x="156" y="228" width="44" height="36" fill="#B3202B" stroke="#000" stroke-width="2"/>
-        <rect x="174" y="228" width="8" height="36" fill="#1E6B45"/>
-        <rect x="156" y="242" width="44" height="7" fill="#1E6B45"/>
-        <path d="M178 228q-14-16-20-4q8 6 20 4q14-16 20-4q-8 6-20 4" fill="none" stroke="#1E6B45" stroke-width="3.2"/>
+        <rect x="174" y="228" width="8" height="36" fill="#C9A876"/>
+        <rect x="156" y="242" width="44" height="7" fill="#C9A876"/>
+        <path d="M178 228q-14-16-20-4q8 6 20 4q14-16 20-4q-8 6-20 4" fill="none" stroke="#A9844A" stroke-width="3.2"/>
       </g>
     </svg>
   </template>
@@ -132,6 +136,9 @@
     <div class="snow" id="n1snow"></div>
     <div class="abs kicker center" id="n1kick">Goldeals Club · Spécial fêtes</div>
     <div class="abs snowman" id="n1man"></div>
+    <div class="spark" id="n1s0" style="left:205px;top:330px;width:70px;height:70px"><svg viewBox="-10 -10 20 20" width="100%" height="100%"><path d="M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z" fill="#C9A876"/></svg></div>
+    <div class="spark" id="n1s1" style="left:835px;top:270px;width:52px;height:52px"><svg viewBox="-10 -10 20 20" width="100%" height="100%"><path d="M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z" fill="#C9A876"/></svg></div>
+    <div class="spark" id="n1s2" style="left:880px;top:860px;width:40px;height:40px"><svg viewBox="-10 -10 20 20" width="100%" height="100%"><path d="M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z" fill="#C9A876"/></svg></div>
     <div class="abs head display" id="n1head">
       <div class="mask"><span>Tes cadeaux de</span></div>
       <div class="mask"><span><span class="rouge">Noël</span> à prix</span></div>
@@ -157,7 +164,7 @@
       <g id="b0"><path d="M718 0V171" stroke="hsl(36 33% 96%)" stroke-width="3"/><rect x="705" y="165" width="26" height="16" rx="3" fill="hsl(30 15% 78%)"/>
         <circle cx="718" cy="216" r="41" fill="#B3202B"/><path d="M686 210q32 18 64 0" stroke="hsl(36 33% 96%)" stroke-width="4.5" fill="none"/><circle cx="704" cy="200" r="8" fill="hsl(36 33% 96%)" opacity=".45"/></g>
       <g id="b1"><path d="M851 0V292" stroke="hsl(36 33% 96%)" stroke-width="3"/><rect x="838" y="286" width="26" height="16" rx="3" fill="hsl(30 15% 78%)"/>
-        <circle cx="851" cy="343" r="48" fill="hsl(36 33% 96%)"/><path d="M813 337q38 20 76 0" stroke="#B3202B" stroke-width="5" fill="none"/><path d="M816 355q35 16 70 0" stroke="#1E6B45" stroke-width="5" fill="none"/></g>
+        <circle cx="851" cy="343" r="48" fill="#C9A876"/><path d="M813 337q38 20 76 0" stroke="hsl(36 33% 96%)" stroke-width="4.5" fill="none"/><circle cx="835" cy="325" r="9" fill="hsl(36 33% 96%)" opacity=".5"/></g>
       <g id="b2"><path d="M966 0V210" stroke="hsl(36 33% 96%)" stroke-width="3"/><rect x="953" y="204" width="26" height="16" rx="3" fill="hsl(30 15% 78%)"/>
         <circle cx="966" cy="252" r="38" fill="#B3202B"/><path d="M936 246q30 16 60 0" stroke="hsl(36 33% 96%)" stroke-width="4.5" fill="none"/><circle cx="954" cy="238" r="7" fill="hsl(36 33% 96%)" opacity=".45"/></g>
     </svg>
@@ -165,7 +172,7 @@
       <div class="kicker" id="n3kick">Les promos de</div>
       <div id="n3shops"></div>
     </div>
-    <div class="abs check" id="n3check"><svg width="50" height="50" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" stroke="hsl(30 15% 78%)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Vérifiées chaque matin</div>
+    <div class="abs check" id="n3check"><svg width="50" height="50" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" stroke="#C9A876" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Vérifiées chaque matin</div>
   </section>
 
   <section class="scene" id="n4">
@@ -177,6 +184,8 @@
       <g fill="#B3202B" stroke="#7E1219" stroke-width="1.4"><circle cx="53" cy="41" r="7"/><circle cx="67" cy="41" r="7"/><circle cx="60" cy="30" r="7"/></g>
       <g fill="hsl(36 33% 96%)" opacity=".6"><circle cx="51" cy="38.5" r="1.8"/><circle cx="65" cy="38.5" r="1.8"/><circle cx="58" cy="27.5" r="1.8"/></g>
     </svg>
+    <div class="spark" id="n4s0" style="left:360px;top:200px;width:46px;height:46px"><svg viewBox="-10 -10 20 20" width="100%" height="100%"><path d="M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z" fill="#C9A876"/></svg></div>
+    <div class="spark" id="n4s1" style="left:676px;top:188px;width:60px;height:60px"><svg viewBox="-10 -10 20 20" width="100%" height="100%"><path d="M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z" fill="#C9A876"/></svg></div>
     <div class="abs logo" id="n4logo"><img id="n4logoimg" alt=""></div>
     <div class="abs head display" id="n4head">Tes idées cadeaux t'attendent</div>
     <div class="abs cta" id="n4cta">Voir les idées cadeaux</div>
@@ -213,21 +222,30 @@ const FLAKES = Array.from({ length: 30 }, (_, i) => ({ x: rnd() * 1080, y: rnd()
 const flakeSvg = (f, c) => f.star
   ? `<svg width="${f.s * 2}" height="${f.s * 2}" viewBox="-10 -10 20 20"><path d="M0-8v16M-6.9-4l13.8 8M-6.9 4l13.8-8" stroke="${c}" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg>`
   : `<svg width="${f.s * 0.5}" height="${f.s * 0.5}" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="${c}"/></svg>`;
-function makeSnow(id, color) { $(id).innerHTML = FLAKES.map((f, i) => `<div class="flake" id="${id}f${i}">${flakeSvg(f, color)}</div>`).join(""); }
+function makeSnow(id, color, gold = "#C9A876") {
+  $(id).innerHTML = FLAKES.map((f, i) => `<div class="flake" id="${id}f${i}">${flakeSvg(f, i % 4 === 1 ? gold : color)}</div>`).join("");
+}
+// Étincelle : apparaît en tournant puis scintille doucement.
+function twinkle(id, lt, t0, ph) {
+  const a = backOut(prog(lt, t0, t0 + 0.5));
+  const k = Math.max(0, a) * (0.8 + 0.2 * Math.sin(lt * 4.2 + ph));
+  $(id).style.opacity = prog(lt, t0, t0 + 0.15);
+  $(id).style.transform = `scale(${k.toFixed(3)}) rotate(${((1 - prog(lt, t0, t0 + 0.5)) * 90 + Math.sin(lt * 1.5 + ph) * 8).toFixed(1)}deg)`;
+}
 function renderSnow(id, t) {
   FLAKES.forEach((f, i) => {
     const y = (f.y + t * f.v) % 1990 - 50, x = f.x + Math.sin(t * 0.7 + f.w) * 20;
     $(`${id}f${i}`).style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(t * f.spin + f.w * 40).toFixed(1)}deg)`;
   });
 }
-const BOW = `<svg class="bow" viewBox="0 0 52 26"><path d="M26 18C14 2 2 4 6 14C9 20 20 20 26 18C32 20 43 20 46 14C50 4 38 2 26 18Z" fill="#B3202B" stroke="#7E1219" stroke-width="2.6" stroke-linejoin="round"/><circle cx="26" cy="18" r="4.5" fill="#7E1219"/></svg>`;
+const BOW = `<svg class="bow" viewBox="0 0 52 26"><path d="M26 18C14 2 2 4 6 14C9 20 20 20 26 18C32 20 43 20 46 14C50 4 38 2 26 18Z" fill="#C9A876" stroke="#A9844A" stroke-width="2.6" stroke-linejoin="round"/><circle cx="26" cy="18" r="4.5" fill="#A9844A"/></svg>`;
 
 window.setup = (P) => {
   window.__P = P;
   $("n4logoimg").src = P.logo;
   for (const id of ["n1man", "n4man"]) $(id).innerHTML = $("snowmanTpl").innerHTML;
   $("n4man").querySelector(".gift").style.display = "none";
-  makeSnow("n1snow", SABLE); makeSnow("n2snow", SABLE); makeSnow("n3snow", "rgba(248,245,241,.38)"); makeSnow("n4snow", SABLE);
+  makeSnow("n1snow", SABLE); makeSnow("n2snow", SABLE); makeSnow("n3snow", "rgba(248,245,241,.38)", "rgba(201,168,118,.75)"); makeSnow("n4snow", SABLE);
   $("n2cards").innerHTML = P.deals.map((d, i) => `
     <div class="abs card" id="card${i}">
       ${BOW}
@@ -330,6 +348,7 @@ window.render = (t) => {
     $("n1sub").style.opacity = s; $("n1sub").style.transform = `translateY(${(1 - s) * 30}px)`;
     $("n1url").style.opacity = easeOut(prog(lt, 1.3, 1.8));
     renderSnowman1(lt);
+    twinkle("n1s0", lt, 0.5, 0); twinkle("n1s1", lt, 0.7, 2); twinkle("n1s2", lt, 1.6, 4);
   }
 
   // 2. Une idée par budget : une carte par créneau égal, le titre suit la carte.
@@ -400,6 +419,7 @@ window.render = (t) => {
     $("n4url").style.opacity = easeOut(prog(lt, 0.8, 1.2));
     $("n4sub").style.opacity = easeOut(prog(lt, 1.0, 1.4));
     renderSnowman4(lt);
+    twinkle("n4s0", lt, 0.35, 1); twinkle("n4s1", lt, 0.5, 3);
   }
 };
 </script>
