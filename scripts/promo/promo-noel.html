@@ -5,128 +5,135 @@
 <!-- Pub « Idées cadeaux de Noël » Goldeals Club (1080×1920, 9:16), pour Facebook, Instagram et TikTok.
      Même mécanique que promo.html : build.mjs (--theme=noel) injecte les polices et les données,
      puis appelle window.render(t) pour chaque image ; tout est calculé à partir de t.
+     Charte stricte du site : Ivoire, Sable, Taupe, Noir ; Syne (titres) et Sora (textes) ; logo.
+     Ni rouge ni or. Storyboard validé le 11/12/2026 (artifact « Pub Noël 2026 — proposition visuelle »).
      Zones sûres TikTok / Reels : rien d'important au-dessus de 180 px, sous 1560 px
      ni à droite de 960 px. Pas d'emoji (police absente des machines de rendu). -->
 <style id="fonts"></style>
 <style>
   :root {
-    --ivory: hsl(36 33% 96%);
-    --ink: #111111;
-    --taupe: hsl(20 5% 32%);
-    --sand: hsl(30 15% 78%);
-    --line: #e0d5c7;
-    --gold: #b48a3c;
-    --gold-soft: #d9b878;
+    --ivoire: hsl(36 33% 96%);
+    --sable: hsl(30 15% 78%);
+    --taupe: hsl(20 5% 27%);
+    --muted: hsl(20 5% 40%);
+    --noir: #000;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ivory); }
-  body { font-family: "Sora", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
-  .scene { position: absolute; inset: 0; display: none; overflow: hidden; }
-  .display { font-family: "Syne", sans-serif; font-weight: 800; letter-spacing: 0.005em; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ivoire); }
+  body { font-family: "Sora", sans-serif; color: var(--noir); -webkit-font-smoothing: antialiased; }
+  .scene { position: absolute; inset: 0; display: none; overflow: hidden; background: var(--ivoire); }
+  .display { font-family: "Syne", sans-serif; font-weight: 800; }
   .abs { position: absolute; }
   .mask { overflow: hidden; }
   .mask > span { display: inline-block; will-change: transform; }
-  .kicker { font-size: 28px; letter-spacing: .28em; text-transform: uppercase; color: var(--gold); font-weight: 600; white-space: nowrap; }
+  .kicker { font-size: 28px; letter-spacing: .24em; text-transform: uppercase; color: var(--taupe); font-weight: 600; white-space: nowrap; }
   .snow { position: absolute; inset: 0; pointer-events: none; }
-  .flake { position: absolute; border-radius: 50%; }
+  .flake { position: absolute; left: 0; top: 0; }
+  .center { left: 0; right: 0; text-align: center; }
 
   /* 1. Accroche */
-  #n1 .logo { display: none; }
-  #n1 .snowman { left: 50%; top: 222px; width: 450px; height: 585px; margin-left: -225px; transform-origin: 50% 100%; }
-  #n1 .kicker { left: 100px; top: 842px; }
-  #n1 .rule { left: 100px; top: 892px; height: 6px; background: var(--gold); }
-  #n1 .head { left: 100px; top: 924px; font-size: 112px; line-height: 1.22; white-space: nowrap; }
-  #n1 .head .gold { color: var(--gold); }
-  #n1 .sub { left: 100px; width: 820px; font-size: 44px; line-height: 1.4; color: var(--taupe); }
+  #n1 .kicker { top: 186px; }
+  #n1 .snowman { left: 220px; top: 236px; width: 640px; height: 815px; transform-origin: 50% 100%; }
+  #n1 .head { left: 60px; right: 60px; top: 1092px; text-align: center; line-height: 1.04; }
+  #n1 .head .mask > span { white-space: nowrap; }
+  #n1 .sub { font-size: 41px; color: var(--taupe); }
+  #n1 .url { font-size: 35px; font-weight: 600; letter-spacing: .08em; }
 
   /* 2. Idées par budget */
   #n2 .kicker { left: 100px; top: 196px; }
-  #n2 .count { right: 120px; top: 200px; font-size: 28px; color: var(--taupe); letter-spacing: .2em; font-weight: 600; }
-  #n2 .title { left: 100px; top: 244px; font-size: 104px; line-height: 1.1; white-space: nowrap; }
-  #n2 .card { left: 100px; top: 420px; width: 880px; height: 1060px; background: #fff; border: 2px solid var(--line);
-              border-radius: 32px; overflow: hidden; }
-  #n2 .card .img { position: absolute; left: 0; top: 0; width: 880px; height: 640px; display: flex; align-items: center; justify-content: center;
-                   background: radial-gradient(ellipse at 50% 45%, #ffffff 0%, hsl(36 33% 96%) 60%, hsl(32 22% 90%) 100%); }
-  #n2 .card .img img { max-width: 700px; max-height: 520px; object-fit: contain; filter: drop-shadow(0 34px 34px rgba(17,17,17,.16)); }
-  #n2 .card .badge { position: absolute; left: 44px; top: 44px; background: var(--ink); color: var(--ivory); font-family: "Syne"; font-weight: 800;
-                     font-size: 46px; padding: 12px 30px; border-radius: 999px; }
-  #n2 .card .shop { position: absolute; right: 44px; top: 50px; background: #fff; border: 2px solid var(--ink); border-radius: 999px;
-    font-size: 28px; font-weight: 600; padding: 10px 24px; white-space: nowrap; max-width: 420px; overflow: hidden; text-overflow: ellipsis; }
-  #n2 .card .info { position: absolute; left: 60px; right: 60px; top: 690px; }
-  #n2 .card .brand { font-family: "Syne"; font-weight: 800; font-size: 46px; text-transform: uppercase; letter-spacing: .06em; }
-  #n2 .card .name { margin-top: 12px; font-size: 34px; line-height: 1.35; color: var(--taupe); height: 92px; overflow: hidden; }
-  #n2 .card .prices { margin-top: 30px; display: flex; align-items: baseline; gap: 28px; }
-  #n2 .card .now { font-family: "Syne"; font-weight: 800; font-size: 92px; line-height: 1; white-space: nowrap; }
-  #n2 .card .was { font-size: 42px; color: var(--taupe); text-decoration: line-through; white-space: nowrap; }
-  #n2 .note { left: 100px; width: 860px; top: 1508px; font-size: 25px; line-height: 1.4; color: var(--taupe); }
+  #n2 .count { right: 120px; top: 190px; font-size: 35px; font-family: "Syne"; font-weight: 700; }
+  #n2 .title { left: 100px; top: 240px; font-size: 96px; line-height: 1.1; white-space: nowrap; }
+  #n2 .card { left: 100px; top: 430px; width: 880px; height: 1030px; background: var(--ivoire); border: 3px solid var(--taupe);
+              border-top: 10px solid var(--noir); border-radius: 19px; }
+  #n2 .card .bow { position: absolute; left: 50%; top: -62px; width: 166px; height: 83px; margin-left: -83px; transform-origin: 50% 70%; }
+  #n2 .card .img { position: absolute; left: 0; right: 0; top: 34px; height: 620px; display: flex; align-items: center; justify-content: center; }
+  #n2 .card .img img { max-width: 680px; max-height: 540px; object-fit: contain; mix-blend-mode: multiply; filter: drop-shadow(0 26px 26px rgba(0,0,0,.12)); }
+  #n2 .card .badge { position: absolute; left: 38px; top: 50px; background: var(--noir); color: var(--ivoire); font-family: "Syne"; font-weight: 800;
+                     font-size: 46px; padding: 10px 28px; border-radius: 19px; }
+  #n2 .card .shop { position: absolute; right: 38px; top: 58px; border: 3px solid var(--taupe); border-radius: 19px;
+    font-size: 30px; font-weight: 600; padding: 8px 24px; white-space: nowrap; max-width: 440px; overflow: hidden; text-overflow: ellipsis; background: var(--ivoire); }
+  #n2 .card .info { position: absolute; left: 50px; right: 50px; top: 690px; }
+  #n2 .card .brand { font-family: "Syne"; font-weight: 800; font-size: 48px; text-transform: uppercase; letter-spacing: .04em; }
+  #n2 .card .name { margin-top: 10px; font-size: 36px; line-height: 1.35; color: var(--taupe); height: 97px; overflow: hidden; }
+  #n2 .card .prices { margin-top: 26px; display: flex; align-items: baseline; gap: 30px; }
+  #n2 .card .now { font-family: "Syne"; font-weight: 800; font-size: 95px; line-height: 1; white-space: nowrap; }
+  #n2 .card .was { font-size: 38px; color: var(--muted); text-decoration: line-through; white-space: nowrap; }
+  #n2 .note { left: 100px; width: 860px; top: 1500px; font-size: 28px; line-height: 1.45; color: var(--muted); }
 
-  /* 3. Les enseignes */
-  #n3 .kicker { left: 100px; top: 300px; }
-  #n3 .title { left: 100px; top: 350px; font-size: 96px; line-height: 1.15; white-space: nowrap; }
-  #n3 .title > div { white-space: nowrap; }
-  #n3 .shops { left: 100px; top: 640px; width: 860px; }
-  #n3 .shop { display: block; width: max-content; max-width: 860px; font-family: "Syne"; font-weight: 800; font-size: 64px; line-height: 1;
-              padding: 22px 40px; border: 3px solid var(--ink); border-radius: 999px; background: #fff; margin-bottom: 26px; white-space: nowrap; }
-  #n3 .shop.more { font-family: "Sora"; font-weight: 600; font-size: 40px; border-color: var(--sand); color: var(--taupe); background: transparent; }
-  #n3 .check { left: 100px; width: 860px; font-size: 42px; line-height: 1.45; color: var(--ink); }
-  #n3 .check b { color: var(--gold); font-weight: 600; }
+  /* 3. Les enseignes (fond noir) */
+  #n3 { background: var(--noir); color: var(--ivoire); }
+  #n3 .baubles { left: 0; top: 0; width: 1080px; height: 420px; }
+  #n3 .list { left: 90px; width: 880px; top: 500px; }
+  #n3 .kicker { color: var(--sable); position: static; margin-bottom: 44px; }
+  #n3 .shop { font-family: "Syne"; font-weight: 800; font-size: 95px; line-height: 1; padding: 34px 0; border-top: 3px solid var(--taupe);
+              white-space: nowrap; overflow: hidden; }
+  #n3 .shop:last-child { border-bottom: 3px solid var(--taupe); }
+  #n3 .shop > span { display: inline-block; }
+  #n3 .check { left: 90px; width: 880px; font-size: 41px; color: var(--sable); display: flex; align-items: center; gap: 22px; }
 
   /* 4. Fin */
-  #n4 { background: var(--ink); color: var(--ivory); }
-  #n4 .logo { left: 50%; top: 470px; width: 640px; transform: translateX(-50%); filter: invert(1); }
-  #n4 .kicker { left: 0; right: 0; top: 860px; text-align: center; color: var(--gold-soft); }
-  #n4 .url { left: 0; right: 0; top: 920px; text-align: center; font-size: 72px; white-space: nowrap; }
-  #n4 .cta { left: 50%; top: 1090px; transform: translateX(-50%); background: var(--gold-soft); color: var(--ink); font-family: "Syne";
-             font-weight: 800; font-size: 52px; padding: 26px 60px; border-radius: 999px; white-space: nowrap; }
-  #n4 .sub { left: 140px; right: 140px; top: 1290px; text-align: center; font-size: 40px; line-height: 1.4; color: var(--sand); text-wrap: balance; }
+  #n4 .logo { left: 175px; top: 300px; width: 730px; height: 96px; overflow: hidden; }
+  #n4 .logo img { position: absolute; width: 1041px; left: -155px; top: -276px; }
+  #n4 .head { left: 90px; right: 90px; top: 456px; text-align: center; font-size: 83px; line-height: 1.05; text-wrap: balance; }
+  #n4 .cta { left: 50%; background: var(--noir); color: var(--ivoire); font-weight: 600; font-size: 41px; padding: 44px 70px;
+             border-radius: 19px; white-space: nowrap; transform-origin: 50% 50%; }
+  #n4 .url { font-size: 41px; font-weight: 600; }
+  #n4 .sub { font-size: 35px; color: var(--muted); }
+  #n4 .snowman { left: 640px; top: 1150px; width: 306px; height: 390px; transform-origin: 50% 100%; }
 </style>
 </head>
 <body>
+  <!-- Bonhomme de neige au trait (dessin original), repris du storyboard validé.
+       Le groupe .hat glisse sur les yeux (scène 1) puis reste en place (scène 4). -->
+  <template id="snowmanTpl">
+    <svg viewBox="0 0 220 280" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="110" cy="264" rx="74" ry="7" fill="hsl(30 15% 78%)"/>
+      <path d="M74 146L30 122M44 130L36 112" stroke="hsl(20 5% 27%)" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <g class="armR"><path d="M146 144L186 106M176 115L192 116" stroke="hsl(20 5% 27%)" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
+      <circle cx="110" cy="212" r="52" fill="hsl(36 33% 96%)" stroke="#000" stroke-width="2.6"/>
+      <path d="M146 180A48 48 0 0 1 132 252" stroke="hsl(30 15% 78%)" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="110" cy="140" r="38" fill="hsl(36 33% 96%)" stroke="#000" stroke-width="2.6"/>
+      <path d="M138 120A34 34 0 0 1 132 168" stroke="hsl(30 15% 78%)" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <g fill="#000"><circle cx="110" cy="132" r="3.5"/><circle cx="110" cy="152" r="3.5"/><circle cx="110" cy="200" r="3.5"/><circle cx="110" cy="222" r="3.5"/></g>
+      <g class="head">
+        <circle cx="110" cy="80" r="30" fill="hsl(36 33% 96%)" stroke="#000" stroke-width="2.6"/>
+        <g fill="#000"><circle cx="100" cy="74" r="3.6"/><circle cx="120" cy="74" r="3.6"/></g>
+        <g fill="#000"><circle cx="97" cy="97" r="1.8"/><circle cx="103" cy="100" r="1.8"/><circle cx="110" cy="101" r="1.8"/><circle cx="117" cy="100" r="1.8"/><circle cx="123" cy="97" r="1.8"/></g>
+        <g class="hat">
+          <path d="M84 52Q94 6 126 4Q150 6 166 32L158 38Q146 24 134 26Q140 40 136 52Z" fill="#000"/>
+          <g class="pompon"><circle cx="164" cy="38" r="9" fill="hsl(36 33% 96%)" stroke="#000" stroke-width="2.6"/></g>
+          <rect x="76" y="46" width="68" height="17" rx="8.5" fill="hsl(36 33% 96%)" stroke="#000" stroke-width="2.6"/>
+        </g>
+        <!-- Nez après le bonnet : il dépasse quand le bonnet tombe sur les yeux. -->
+        <path d="M112 84L142 89L112 94Z" fill="hsl(30 15% 78%)" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+        <g class="swoosh" opacity="0"><path d="M62 52q-6 9 0 18M54 56q-4 6 0 12" stroke="hsl(20 5% 27%)" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>
+      </g>
+      <path d="M80 106Q110 120 140 106L141 117Q110 131 79 117Z" fill="hsl(20 5% 27%)"/>
+      <path d="M122 116L130 152L118 153L113 119Z" fill="hsl(20 5% 27%)"/>
+      <g class="gift">
+        <rect x="156" y="228" width="44" height="36" fill="#000"/>
+        <rect x="174" y="228" width="8" height="36" fill="hsl(30 15% 78%)"/>
+        <rect x="156" y="242" width="44" height="7" fill="hsl(30 15% 78%)"/>
+        <path d="M178 228q-14-16-20-4q8 6 20 4q14-16 20-4q-8 6-20 4" fill="none" stroke="hsl(30 15% 78%)" stroke-width="3"/>
+      </g>
+    </svg>
+  </template>
+
   <section class="scene" id="n1">
     <div class="snow" id="n1snow"></div>
-    <img class="abs logo" id="n1logo" alt="">
-    <!-- Bonhomme de neige maison (dessin original) : son bonnet de Père Noël lui glisse sur les yeux. -->
-    <svg class="abs snowman" id="n1snow-man" viewBox="0 0 400 520" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <radialGradient id="neige" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f4f1ec"/><stop offset="1" stop-color="#dcd6cc"/></radialGradient>
-        <linearGradient id="rouge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8283b"/><stop offset="1" stop-color="#a5121f"/></linearGradient>
-      </defs>
-      <ellipse cx="200" cy="506" rx="150" ry="14" fill="#111" opacity=".10"/>
-      <g id="smArmL"><path d="M118 262 L52 214 M78 233 L62 200 M78 233 L44 236" stroke="#5a3d2b" stroke-width="7" stroke-linecap="round" fill="none"/></g>
-      <g id="smArmR"><path d="M282 262 L348 214 M322 233 L338 200 M322 233 L356 236" stroke="#5a3d2b" stroke-width="7" stroke-linecap="round" fill="none"/></g>
-      <circle cx="200" cy="398" r="112" fill="url(#neige)"/>
-      <circle cx="200" cy="262" r="84" fill="url(#neige)"/>
-      <circle cx="200" cy="246" r="8" fill="#1d1d1d"/><circle cx="200" cy="278" r="8" fill="#1d1d1d"/><circle cx="200" cy="310" r="8" fill="#1d1d1d"/>
-      <circle cx="200" cy="378" r="9" fill="#1d1d1d"/><circle cx="200" cy="414" r="9" fill="#1d1d1d"/>
-      <g id="smHead">
-        <circle cx="200" cy="136" r="66" fill="url(#neige)"/>
-        <g id="smEyes"><circle cx="177" cy="122" r="8" fill="#1d1d1d"/><circle cx="223" cy="122" r="8" fill="#1d1d1d"/>
-          <circle cx="179.5" cy="119.5" r="2.4" fill="#fff"/><circle cx="225.5" cy="119.5" r="2.4" fill="#fff"/></g>
-        <g fill="#1d1d1d"><circle cx="172" cy="168" r="4.2"/><circle cx="184" cy="175" r="4.2"/><circle cx="198" cy="178" r="4.2"/><circle cx="212" cy="176" r="4.2"/><circle cx="225" cy="169" r="4.2"/></g>
-        <g id="smHat">
-          <path d="M130 104 C 140 40, 220 6, 296 50 C 270 62, 262 80, 270 100 Z" fill="url(#rouge)"/>
-          <circle id="smPompon" cx="300" cy="56" r="17" fill="#fbf9f5" stroke="#e8e2d8" stroke-width="2"/>
-          <rect x="120" y="92" width="160" height="30" rx="15" fill="#fbf9f5" stroke="#e8e2d8" stroke-width="2"/>
-        </g>
-        <!-- Nez dessiné après le bonnet : il dépasse quand le bonnet tombe sur les yeux. -->
-        <path d="M200 140 L262 152 L200 156 Z" fill="#f08a24"/><path d="M200 147 L262 152 L200 156 Z" fill="#d66f10"/>
-      </g>
-      <path d="M130 204 Q200 232 270 204 L272 222 Q200 250 128 222 Z" fill="url(#rouge)"/>
-      <path d="M232 220 L246 290 L222 292 L214 226 Z" fill="#a5121f"/>
-      <path d="M140 212 Q200 236 260 212" stroke="#d9b878" stroke-width="5" fill="none" opacity=".9"/>
-    </svg>
-    <div class="abs kicker" id="n1kick">Goldeals Club · Spécial fêtes</div>
-    <div class="abs rule" id="n1rule"></div>
+    <div class="abs kicker center" id="n1kick">Goldeals Club · Spécial fêtes</div>
+    <div class="abs snowman" id="n1man"></div>
     <div class="abs head display" id="n1head">
-      <div class="mask"><span>Cadeaux</span></div>
-      <div class="mask"><span>de Noël</span></div>
-      <div class="mask"><span class="gold">à prix</span></div>
-      <div class="mask"><span class="gold">cassés</span></div>
+      <div class="mask"><span>Tes cadeaux de</span></div>
+      <div class="mask"><span>Noël à prix</span></div>
+      <div class="mask"><span>cassés</span></div>
     </div>
-    <div class="abs sub" id="n1sub">Sneakers et streetwear en promo, chez les grandes enseignes.</div>
+    <div class="abs sub center" id="n1sub">Sneakers &amp; streetwear en promo</div>
+    <div class="abs url center" id="n1url">goldealsclub.com</div>
   </section>
 
   <section class="scene" id="n2">
+    <div class="snow" id="n2snow"></div>
     <div class="abs kicker" id="n2kick">Idées cadeaux</div>
     <div class="abs count" id="n2count"></div>
     <div class="abs title display" id="n2title"></div>
@@ -136,19 +143,30 @@
 
   <section class="scene" id="n3">
     <div class="snow" id="n3snow"></div>
-    <div class="abs kicker" id="n3kick">Où acheter ?</div>
-    <div class="abs title display" id="n3title"><div id="n3t1">Chez les</div><div id="n3t2">grandes enseignes</div></div>
-    <div class="abs shops" id="n3shops"></div>
-    <div class="abs check" id="n3check"><b>Promos vérifiées chaque matin.</b><br>Tu commandes directement chez le vendeur.</div>
+    <!-- Trois boules de Noël au trait sable, accrochées en haut à droite. -->
+    <svg class="abs baubles" viewBox="0 0 1080 420" xmlns="http://www.w3.org/2000/svg">
+      <g id="b0"><path d="M718 0V171" stroke="hsl(30 15% 78%)" stroke-width="4"/><rect x="705" y="165" width="26" height="16" rx="3" fill="hsl(30 15% 78%)"/>
+        <circle cx="718" cy="216" r="41" stroke="hsl(30 15% 78%)" stroke-width="4.5" fill="none"/><path d="M686 210q32 18 64 0" stroke="hsl(30 15% 78%)" stroke-width="4.5" fill="none"/></g>
+      <g id="b1"><path d="M851 0V292" stroke="hsl(30 15% 78%)" stroke-width="4"/><rect x="838" y="286" width="26" height="16" rx="3" fill="hsl(30 15% 78%)"/>
+        <circle cx="851" cy="343" r="48" stroke="hsl(30 15% 78%)" stroke-width="4.5" fill="none"/><path d="M813 337q38 20 76 0" stroke="hsl(30 15% 78%)" stroke-width="4.5" fill="none"/></g>
+      <g id="b2"><path d="M966 0V210" stroke="hsl(30 15% 78%)" stroke-width="4"/><rect x="953" y="204" width="26" height="16" rx="3" fill="hsl(30 15% 78%)"/>
+        <circle cx="966" cy="252" r="38" stroke="hsl(30 15% 78%)" stroke-width="4.5" fill="none"/><path d="M936 246q30 16 60 0" stroke="hsl(30 15% 78%)" stroke-width="4.5" fill="none"/></g>
+    </svg>
+    <div class="abs list" id="n3list">
+      <div class="kicker" id="n3kick">Les promos de</div>
+      <div id="n3shops"></div>
+    </div>
+    <div class="abs check" id="n3check"><svg width="50" height="50" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" stroke="hsl(30 15% 78%)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Vérifiées chaque matin</div>
   </section>
 
   <section class="scene" id="n4">
     <div class="snow" id="n4snow"></div>
-    <img class="abs logo" id="n4logo" alt="">
-    <div class="abs kicker" id="n4kick">Idées cadeaux de Noël</div>
-    <div class="abs url display" id="n4url">goldealsclub.com</div>
+    <div class="abs logo" id="n4logo"><img id="n4logoimg" alt=""></div>
+    <div class="abs head display" id="n4head">Tes idées cadeaux t'attendent</div>
     <div class="abs cta" id="n4cta">Voir les idées cadeaux</div>
-    <div class="abs sub" id="n4sub">Commande tôt pour recevoir tes cadeaux à temps.</div>
+    <div class="abs url center" id="n4url">goldealsclub.com</div>
+    <div class="abs sub center" id="n4sub">Commande tôt pour être livré à temps</div>
+    <div class="abs snowman" id="n4man"></div>
   </section>
 
 <script>
@@ -164,38 +182,39 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const prog = (t, a, b) => clamp((t - a) / (b - a));
 const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const backOut = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 const $ = (id) => document.getElementById(id);
 const fr = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const SABLE = "hsl(30 15% 78%)", TAUPE = "hsl(20 5% 27%)";
 
-// Neige dorée : positions tirées une fois (graine fixe), mouvement calculé à partir de t.
-let seed = 7;
+// Flocons au trait (étoiles à six branches) et petits points, couleur de la charte :
+// sable sur fond ivoire, taupe sur fond noir. Positions tirées une fois (graine fixe).
+let seed = 11;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-const FLAKES = Array.from({ length: 46 }, () => ({ x: rnd() * 1080, y: rnd() * 1920, r: 3 + rnd() * 8, v: 40 + rnd() * 70, a: 0.25 + rnd() * 0.5, w: rnd() * 6.28 }));
-// Sur fond clair : flocons plus petits, flous et discrets (sinon on dirait des taches) ;
-// sur le fond noir de la fin : neige dorée bien visible.
-function makeSnow(id, dark) {
-  $(id).dataset.dark = dark ? "1" : "";
-  $(id).innerHTML = FLAKES.map((f, i) => {
-    const r = dark ? f.r : f.r * 0.7;
-    return `<div class="flake" id="${id}f${i}" style="width:${r * 2}px;height:${r * 2}px;background:${dark ? "#e8d4a6" : "#d4b676"};${dark ? "" : "filter:blur(1.5px);"}"></div>`;
-  }).join("");
-}
+const FLAKES = Array.from({ length: 30 }, (_, i) => ({ x: rnd() * 1080, y: rnd() * 1920, star: i % 3 !== 2, s: 18 + rnd() * 26,
+  v: 38 + rnd() * 52, w: rnd() * 6.28, spin: (rnd() - 0.5) * 50 }));
+const flakeSvg = (f, c) => f.star
+  ? `<svg width="${f.s * 2}" height="${f.s * 2}" viewBox="-10 -10 20 20"><path d="M0-8v16M-6.9-4l13.8 8M-6.9 4l13.8-8" stroke="${c}" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg>`
+  : `<svg width="${f.s * 0.5}" height="${f.s * 0.5}" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="${c}"/></svg>`;
+function makeSnow(id, color) { $(id).innerHTML = FLAKES.map((f, i) => `<div class="flake" id="${id}f${i}">${flakeSvg(f, color)}</div>`).join(""); }
 function renderSnow(id, t) {
-  const dark = !!$(id).dataset.dark;
   FLAKES.forEach((f, i) => {
-    const y = (f.y + t * f.v) % 1960 - 20, x = f.x + Math.sin(t * 0.8 + f.w) * 18;
-    const el = $(`${id}f${i}`);
-    el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; el.style.opacity = dark ? f.a : f.a * 0.55;
+    const y = (f.y + t * f.v) % 1990 - 50, x = f.x + Math.sin(t * 0.7 + f.w) * 20;
+    $(`${id}f${i}`).style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(t * f.spin + f.w * 40).toFixed(1)}deg)`;
   });
 }
+const BOW = `<svg class="bow" viewBox="0 0 52 26"><path d="M26 18C14 2 2 4 6 14C9 20 20 20 26 18C32 20 43 20 46 14C50 4 38 2 26 18Z" fill="hsl(36 33% 96%)" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/><circle cx="26" cy="18" r="4" fill="#000"/></svg>`;
 
 window.setup = (P) => {
   window.__P = P;
-  $("n1logo").src = P.logo; $("n4logo").src = P.logo;
-  makeSnow("n1snow", false); makeSnow("n3snow", false); makeSnow("n4snow", true);
+  $("n4logoimg").src = P.logo;
+  for (const id of ["n1man", "n4man"]) $(id).innerHTML = $("snowmanTpl").innerHTML;
+  $("n4man").querySelector(".gift").style.display = "none";
+  makeSnow("n1snow", SABLE); makeSnow("n2snow", SABLE); makeSnow("n3snow", TAUPE); makeSnow("n4snow", SABLE);
   $("n2cards").innerHTML = P.deals.map((d, i) => `
     <div class="abs card" id="card${i}">
+      ${BOW}
       <div class="img"><img src="${d.img}" alt=""></div>
       <div class="badge">-${d.pct} %</div>
       ${d.merchant ? `<div class="shop">chez ${esc(String(d.merchant).replace(/\s+(FR|EU|France)$/i, "").trim())}</div>` : ""}
@@ -206,55 +225,73 @@ window.setup = (P) => {
       </div>
     </div>`).join("");
   $("n2note").textContent = `Exemples d'offres relevées le ${P.dateLabel}. Les prix peuvent évoluer.`;
-  $("n3shops").innerHTML = [...(P.shops || []).map((n) => `<span class="shop">${esc(n)}</span>`), `<span class="shop more">et d'autres boutiques fiables</span>`].join("");
+  $("n3shops").innerHTML = (P.shops || []).map((n) => `<div class="shop"><span>${esc(n)}</span></div>`).join("");
 
   // Tailles ajustées à la police réelle : rien ne dépasse la zone sûre.
   for (const sc of SCENES) $(sc.id).style.display = "block";
   const textW = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
-  const fit = (el, max) => { let f = parseFloat(getComputedStyle(el).fontSize); while (textW(el) > max && f > 20) { f -= 2; el.style.fontSize = f + "px"; } return f; };
+  const fit = (el, max, start) => { let f = start || parseFloat(getComputedStyle(el).fontSize); el.style.fontSize = f + "px";
+    while (textW(el) > max && f > 20) { f -= 2; el.style.fontSize = f + "px"; } return f; };
+  // Accroche : trois lignes à la même taille (la plus large fixe la taille), puis le sous-titre et l'adresse dessous.
   const heads = [...document.querySelectorAll("#n1 .head .mask > span")];
-  const f1 = Math.min(...heads.map((el) => fit(el, 860)), 112);
+  const f1 = Math.min(...heads.map((el) => fit(el, 900, 96)));
   heads.forEach((el) => (el.style.fontSize = f1 + "px"));
-  $("n1head").style.fontSize = f1 + "px"; // sinon les lignes se calent sur 150 px et le bas des lettres est coupé
-  const lh = Math.round(f1 * 1.22);
+  $("n1head").style.fontSize = f1 + "px";
+  const lh = Math.round(f1 * 1.06);
   document.querySelectorAll("#n1 .head .mask").forEach((m) => (m.style.height = lh + "px"));
-  $("n1sub").style.top = (924 + heads.length * lh + 30) + "px";
+  const subTop = 1092 + heads.length * lh + 34;
+  $("n1sub").style.top = subTop + "px";
+  $("n1url").style.top = (subTop + 92) + "px";
   // Titre de la scène 2 : la plus longue tranche de prix fixe la taille commune.
-  const t2 = $("n2title"); let f2 = 104;
-  for (const d of P.deals) { t2.textContent = d.band; t2.style.fontSize = f2 + "px"; f2 = Math.min(f2, fit(t2, 860)); }
+  const t2 = $("n2title"); let f2 = 96;
+  for (const d of P.deals) { t2.textContent = d.band; f2 = Math.min(f2, fit(t2, 860, f2)); }
   t2.style.fontSize = f2 + "px";
   document.querySelectorAll("#n2 .card").forEach((card) => {
     const now = card.querySelector(".now"), was = card.querySelector(".was"), row = card.querySelector(".prices");
-    for (let f = 92; f > 40 && row.scrollWidth > 760; f -= 2) { now.style.fontSize = f + "px"; was.style.fontSize = Math.max(28, f * 0.45) + "px"; }
+    for (let f = 95; f > 40 && row.scrollWidth > row.clientWidth + 1; f -= 2) { now.style.fontSize = f + "px"; was.style.fontSize = Math.max(28, f * 0.4) + "px"; }
   });
-  document.querySelectorAll("#n3 .shop").forEach((el) => fit(el, 780));
-  const f3 = Math.min(fit($("n3t1"), 860), fit($("n3t2"), 860));
-  $("n3t1").style.fontSize = f3 + "px"; $("n3t2").style.fontSize = f3 + "px";
-  const shopsTop = 350 + $("n3title").offsetHeight + 70;
-  $("n3shops").style.top = shopsTop + "px";
-  const shopsBottom = shopsTop + $("n3shops").offsetHeight;
-  $("n3check").style.top = Math.min(1380, shopsBottom + 50) + "px";
-  fit($("n4url"), 900); fit($("n4cta"), 760);
+  // Enseignes : même taille pour toutes, la plus large fixe la taille.
+  const shopEls = [...document.querySelectorAll("#n3 .shop > span")];
+  const f3 = Math.min(95, ...shopEls.map((el) => fit(el, 860, 95)));
+  shopEls.forEach((el) => (el.style.fontSize = f3 + "px"));
+  $("n3check").style.top = Math.min(1440, 500 + $("n3list").offsetHeight + 70) + "px";
+  // Fin : titre, puis bouton, adresse et mention empilés sous le titre.
+  const h4 = $("n4head"); for (let f = 83; f > 50 && h4.offsetHeight > 270; f -= 2) h4.style.fontSize = f + "px";
+  const ctaTop = 456 + h4.offsetHeight + 64;
+  $("n4cta").style.top = ctaTop + "px";
+  const urlTop = ctaTop + $("n4cta").offsetHeight + 52;
+  $("n4url").style.top = urlTop + "px";
+  $("n4sub").style.top = (urlTop + 70) + "px";
   for (const sc of SCENES) $(sc.id).style.display = "none";
 };
 
-// Bonhomme de neige : il surgit, salue, puis son bonnet lui glisse sur les yeux ;
-// il le remonte d'un coup de tête… et le bonnet retombe aussitôt.
-const backOut = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
-function renderSnowman(lt) {
+// Bonhomme de la scène 1 : il surgit, salue ; à 1,2 s le bonnet glisse sur ses yeux,
+// il le remonte d'un coup de tête à 2,1 s… et le bonnet retombe à 2,5 s.
+function renderSnowman1(lt) {
+  const man = $("n1man");
   const pop = backOut(prog(lt, 0.05, 0.55));
-  const wob = Math.sin(lt * 5.2) * 2.2 * prog(lt, 0.5, 0.9);
-  $("n1snow-man").style.opacity = prog(lt, 0.05, 0.2);
-  $("n1snow-man").style.transform = `scale(${0.6 + 0.4 * pop}) rotate(${wob}deg)`;
-  const wave = Math.sin(lt * 14) * 14 * prog(lt, 0.4, 0.6) * (1 - prog(lt, 1.0, 1.2));
-  $("smArmR").setAttribute("transform", `rotate(${-wave} 282 262)`);
-  // Glissades du bonnet (0 = en place, 1 = sur les yeux) : 1,2 s → descend ; 2,1 s → remonte ; 2,5 s → retombe.
+  man.style.opacity = prog(lt, 0.05, 0.2);
+  man.style.transform = `scale(${0.6 + 0.4 * pop}) rotate(${Math.sin(lt * 5.2) * 1.8 * prog(lt, 0.5, 0.9)}deg)`;
+  const wave = Math.sin(lt * 14) * 16 * prog(lt, 0.35, 0.55) * (1 - prog(lt, 1.0, 1.2));
+  man.querySelector(".armR").setAttribute("transform", `rotate(${-wave} 146 144)`);
   const slide = easeInOut(prog(lt, 1.2, 1.55)) * (1 - easeOut(prog(lt, 2.1, 2.3))) + backOut(prog(lt, 2.5, 2.85)) * prog(lt, 2.5, 2.52);
   const k = Math.max(0, slide);
-  $("smHat").setAttribute("transform", `translate(${-6 * k} ${33 * k}) rotate(${-6 * k} 200 104)`);
-  const jiggle = Math.sin(lt * 18) * 6 * (prog(lt, 1.5, 1.6) * (1 - prog(lt, 1.6, 2.0)) + prog(lt, 2.8, 2.9) * (1 - prog(lt, 2.9, 3.3)));
-  $("smPompon").setAttribute("transform", `translate(${jiggle} ${Math.abs(jiggle) * 0.6})`);
-  $("smHead").setAttribute("transform", `rotate(${-5 * easeOut(prog(lt, 1.95, 2.1)) * (1 - prog(lt, 2.2, 2.4))} 200 200)`);
+  man.querySelector(".hat").setAttribute("transform", `translate(${-1 * k} ${15 * k}) rotate(${4 * k} 110 52)`);
+  const sw = prog(lt, 1.25, 1.4) * (1 - prog(lt, 1.6, 1.8)) + prog(lt, 2.55, 2.65) * (1 - prog(lt, 2.85, 3.05));
+  man.querySelector(".swoosh").setAttribute("opacity", sw.toFixed(2));
+  const jig = Math.sin(lt * 18) * 3 * (prog(lt, 1.5, 1.6) * (1 - prog(lt, 1.6, 2.0)) + prog(lt, 2.8, 2.9) * (1 - prog(lt, 2.9, 3.3)));
+  man.querySelector(".pompon").setAttribute("transform", `translate(${jig} ${Math.abs(jig) * 0.6})`);
+  man.querySelector(".head").setAttribute("transform", `rotate(${-6 * easeOut(prog(lt, 1.95, 2.1)) * (1 - prog(lt, 2.2, 2.4))} 110 110)`);
+}
+// Bonhomme de la fin : il remonte depuis le bas, bonnet bien en place, et fait coucou.
+function renderSnowman4(lt) {
+  const man = $("n4man");
+  const p = backOut(prog(lt, 0.7, 1.2));
+  man.style.opacity = prog(lt, 0.7, 0.85);
+  man.style.transform = `translateY(${(1 - p) * 160}px)`;
+  const wave = Math.sin(lt * 12) * 18 * prog(lt, 1.1, 1.3);
+  man.querySelector(".armR").setAttribute("transform", `rotate(${-wave} 146 144)`);
+  man.querySelector(".head").setAttribute("transform", `rotate(${Math.sin(lt * 3) * 3 * prog(lt, 1.2, 1.5)} 110 110)`);
 }
 
 window.prepare = async () => {};
@@ -267,22 +304,21 @@ window.render = (t) => {
   if (t < S.n1.end) {
     const lt = t - S.n1.start;
     renderSnow("n1snow", t);
-    const a = easeOut(prog(lt, 0, 0.6));
-    $("n1logo").style.opacity = a; $("n1logo").style.transform = `translateX(-50%) translateY(${(1 - a) * -30}px)`;
-    $("n1kick").style.opacity = easeOut(prog(lt, 0.15, 0.6));
-    $("n1rule").style.width = `${easeOut(prog(lt, 0.2, 0.8)) * 150}px`;
+    $("n1kick").style.opacity = easeOut(prog(lt, 0.1, 0.5));
     document.querySelectorAll("#n1 .mask > span").forEach((el, i) => {
-      const p = easeOut(prog(lt, 0.25 + i * 0.13, 0.85 + i * 0.13));
+      const p = easeOut(prog(lt, 0.3 + i * 0.13, 0.9 + i * 0.13));
       el.style.transform = `translateY(${(1 - p) * 110}%)`;
     });
-    const s = easeOut(prog(lt, 1.05, 1.6));
+    const s = easeOut(prog(lt, 1.0, 1.5));
     $("n1sub").style.opacity = s; $("n1sub").style.transform = `translateY(${(1 - s) * 30}px)`;
-    renderSnowman(lt);
+    $("n1url").style.opacity = easeOut(prog(lt, 1.3, 1.8));
+    renderSnowman1(lt);
   }
 
   // 2. Une idée par budget : une carte par créneau égal, le titre suit la carte.
   if (t >= S.n2.start && t < S.n2.end) {
     const lt = t - S.n2.start, n = P.deals.length, per = (S.n2.end - S.n2.start) / n;
+    renderSnow("n2snow", t);
     const a = easeOut(prog(lt, 0, 0.4));
     $("n2kick").style.opacity = a; $("n2count").style.opacity = a; $("n2note").style.opacity = a;
     const cur = Math.min(n - 1, Math.floor(lt / per));
@@ -297,10 +333,12 @@ window.render = (t) => {
       const inP = easeOut(prog(k, 0, 0.5));
       const outP = i === n - 1 ? 0 : easeInOut(prog(k, per - 0.32, per));
       el.style.display = k > -0.01 && (i === n - 1 || k < per) ? "block" : "none";
-      el.style.transform = `translateX(${(1 - inP) * 1000 - outP * 1100}px) rotate(${(1 - inP) * 4}deg)`;
-      el.style.opacity = 1 - outP * 0.6;
+      el.style.transform = `translateX(${(1 - inP) * 1000 - outP * 1100}px) rotate(${(1 - inP) * 3}deg)`;
       const im = el.querySelector(".img img");
       im.style.transform = `scale(${0.9 + 0.1 * easeOut(prog(k, 0.1, 0.9)) + 0.03 * prog(k, 0.9, per)})`;
+      // Le nœud du ruban se pose quand la carte arrive.
+      const bw = backOut(prog(k, 0.35, 0.7));
+      el.querySelector(".bow").style.transform = `scale(${Math.max(0, bw)}) rotate(${(1 - prog(k, 0.35, 0.7)) * -12}deg)`;
       const pr = el.querySelector(".prices"), bd = el.querySelector(".badge");
       const p2 = easeOut(prog(k, 0.4, 0.75));
       pr.style.opacity = p2; pr.style.transform = `translateY(${(1 - p2) * 24}px)`;
@@ -309,17 +347,23 @@ window.render = (t) => {
     }
   }
 
-  // 3. Les enseignes
+  // 3. Les enseignes, sur fond noir, avec les boules qui se balancent.
   if (t >= S.n3.start && t < S.n3.end) {
     const lt = t - S.n3.start;
     renderSnow("n3snow", t);
-    const a = easeOut(prog(lt, 0, 0.45));
-    $("n3kick").style.opacity = a; $("n3title").style.opacity = a; $("n3title").style.transform = `translateY(${(1 - a) * 40}px)`;
-    document.querySelectorAll("#n3 .shop").forEach((el, i) => {
-      const p = easeOut(prog(lt, 0.35 + i * 0.16, 0.8 + i * 0.16));
-      el.style.opacity = p; el.style.transform = `translateX(${(1 - p) * -80}px)`;
+    [[718, 1.6, 0], [851, 1.3, 1.1], [966, 1.8, 2.3]].forEach(([x, sp, ph], i) => {
+      const drop = backOut(prog(lt, 0.1 + i * 0.12, 0.6 + i * 0.12));
+      $("b" + i).setAttribute("transform", `translate(0 ${((1 - drop) * -420).toFixed(1)}) rotate(${(Math.sin(lt * sp + ph) * 4).toFixed(2)} ${x} 0)`);
     });
-    const c = easeOut(prog(lt, 1.4, 1.9));
+    $("n3kick").style.opacity = easeOut(prog(lt, 0, 0.4));
+    const shops = [...document.querySelectorAll("#n3 .shop")];
+    const span = Math.max(0.3, Math.min(0.6, (S.n3.end - S.n3.start - 2.2) / Math.max(1, shops.length)));
+    shops.forEach((el, i) => {
+      const p = easeOut(prog(lt, 0.3 + i * span, 0.75 + i * span));
+      el.style.borderTopColor = `hsl(20 5% ${(27 * p).toFixed(1)}%)`;
+      el.querySelector("span").style.transform = `translateY(${((1 - p) * 110).toFixed(1)}%)`;
+    });
+    const c = easeOut(prog(lt, 0.3 + shops.length * span + 0.2, 0.3 + shops.length * span + 0.7));
     $("n3check").style.opacity = c; $("n3check").style.transform = `translateY(${(1 - c) * 24}px)`;
   }
 
@@ -328,14 +372,15 @@ window.render = (t) => {
     const lt = t - S.n4.start;
     renderSnow("n4snow", t);
     const a = easeOut(prog(lt, 0, 0.6));
-    $("n4logo").style.opacity = a; $("n4logo").style.transform = `translateX(-50%) scale(${0.92 + 0.08 * a})`;
-    $("n4kick").style.opacity = easeOut(prog(lt, 0.2, 0.7));
-    const u = easeOut(prog(lt, 0.3, 0.9));
-    $("n4url").style.opacity = u; $("n4url").style.transform = `translateY(${(1 - u) * 30}px)`;
-    const c = easeOut(prog(lt, 0.6, 1.1));
-    const pulse = 1 + 0.035 * Math.sin(Math.max(0, lt - 1.2) * Math.PI * 1.6) * prog(lt, 1.2, 1.5);
-    $("n4cta").style.opacity = c; $("n4cta").style.transform = `translateX(-50%) scale(${(0.85 + 0.15 * c) * pulse})`;
-    $("n4sub").style.opacity = easeOut(prog(lt, 0.9, 1.4));
+    $("n4logo").style.opacity = a; $("n4logo").style.transform = `scale(${0.94 + 0.06 * a})`;
+    const h = easeOut(prog(lt, 0.2, 0.7));
+    $("n4head").style.opacity = h; $("n4head").style.transform = `translateY(${(1 - h) * 30}px)`;
+    const c = easeOut(prog(lt, 0.5, 1.0));
+    const pulse = 1 + 0.03 * Math.sin(Math.max(0, lt - 1.3) * Math.PI * 1.6) * prog(lt, 1.3, 1.6);
+    $("n4cta").style.opacity = c; $("n4cta").style.transform = `translateX(-50%) scale(${(0.88 + 0.12 * c) * pulse})`;
+    $("n4url").style.opacity = easeOut(prog(lt, 0.8, 1.2));
+    $("n4sub").style.opacity = easeOut(prog(lt, 1.0, 1.4));
+    renderSnowman4(lt);
   }
 };
 </script>

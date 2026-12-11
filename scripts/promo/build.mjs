@@ -337,8 +337,34 @@ function noelSynth(total) {
   return { file, start: 0, name: "Jingle Bells (arrangement original synthétisé)" };
 }
 
+// Début du morceau : là où il « démarre » vraiment (première fenêtre de 0,25 s qui atteint
+// 55 % du niveau habituel du morceau), pour ne pas ouvrir la pub sur une intro trop calme.
+function autoStart(file, total) {
+  const pcm = execFileSync("ffmpeg", ["-v", "error", "-i", file, "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], { maxBuffer: 256 << 20 });
+  const samples = new Int16Array(pcm.buffer, pcm.byteOffset, Math.floor(pcm.length / 2));
+  const win = 2000, rms = [];
+  for (let i = 0; i + win <= samples.length; i += win) {
+    let s = 0; for (let j = i; j < i + win; j++) s += samples[j] * samples[j];
+    rms.push(Math.sqrt(s / win) / 32768);
+  }
+  const dur = samples.length / 8000;
+  const p80 = [...rms].sort((a, b) => a - b)[Math.floor(rms.length * 0.8)] || 0;
+  let start = Math.max(0, rms.findIndex((r) => r >= 0.55 * p80) * 0.25 - 0.05);
+  if (start + total > dur - 0.3) start = Math.max(0, dur - total - 0.3);
+  const db = (r) => (r > 0 ? Math.round(20 * Math.log10(r)) : -99);
+  const perSec = [];
+  for (let s = 0; s < Math.min(dur, 40); s++) perSec.push(db(Math.max(...rms.slice(s * 4, s * 4 + 4))));
+  console.log(`Musique : ${dur.toFixed(1)} s, début retenu ${start.toFixed(2)} s ; niveau par seconde (dB) : ${perSec.join(" ")}`);
+  return start;
+}
+
 async function buildMusic(total) {
   const choice = arg("music", "");
+  if (NOEL && choice && choice !== "lyria" && fs.existsSync(choice)) {
+    // Pub de Noël : morceau Pixabay choisi par Goldy (voir MUSIQUE.md), sinon la version synthétisée.
+    const start = arg("music-start", "auto") === "auto" ? autoStart(choice, total) : Number(arg("music-start", 0));
+    return { file: path.resolve(choice), start, name: path.basename(choice), ducking: true };
+  }
   const fallback = NOEL ? noelSynth(total) : { file: path.join(root, "remotion/public/audio/lofi-bg.mp3"), start: 9.3, name: "lofi du projet" };
   if (NOEL && choice !== "lyria") return fallback;
   if (choice === "lyria" && process.env.GEMINI_API_KEY) {
@@ -478,8 +504,12 @@ if (arg("video")) {
   const per = (s3.end - s3.start) / Math.max(1, deals.length);
   const cuts = [...scenes.slice(1).map((x) => x.start), ...deals.slice(1).map((_, i) => s3.start + (i + 1) * per)].sort((a, b) => a - b);
   const inputs = ["-i", silent, "-i", music.file];
-  const musicVol = voiceWav ? (NOEL ? 0.24 : 0.19) : 0.6; // Noël : grelots et mélodie bien audibles sous la voix
-  const parts = [`[1:a]aformat=channel_layouts=stereo,atrim=${music.start}:${(music.start + total).toFixed(2)},asetpts=PTS-STARTPTS,volume=${musicVol},afade=t=in:st=0:d=0.4,afade=t=out:st=${(total - 2.2).toFixed(2)}:d=2.2[m]`];
+  // Morceau du commerce (Noël) : ramené à un niveau fixe, plus présent entre les phrases et
+  // baissé automatiquement sous la voix (compression déclenchée par la voix off).
+  const duck = !!(music.ducking && voiceWav);
+  const musicVol = voiceWav ? (duck ? 1 : NOEL ? 0.24 : 0.19) : 0.6;
+  const level = duck ? "loudnorm=I=-22:TP=-3:LRA=11,aresample=44100," : "";
+  const parts = [`[1:a]aformat=channel_layouts=stereo,atrim=${music.start}:${(music.start + total).toFixed(2)},asetpts=PTS-STARTPTS,${level}volume=${musicVol},afade=t=in:st=0:d=0.3,afade=t=out:st=${(total - 2.2).toFixed(2)}:d=2.2[m${duck ? "0" : ""}]`];
   cuts.forEach((c, i) => {
     inputs.push("-i", path.join(audio, "whoosh.mp3"));
     parts.push(`[${i + 2}:a]volume=${voiceWav ? 0.22 : 0.45},adelay=${Math.round((c - 0.12) * 1000)}:all=1[w${i}]`);
@@ -487,7 +517,10 @@ if (arg("video")) {
   const labels = ["[m]", ...cuts.map((_, i) => `[w${i}]`)];
   if (voiceWav) {
     inputs.push("-i", voiceWav);
-    parts.push(`[${cuts.length + 2}:a]volume=1.0[v]`);
+    if (duck) {
+      parts.push(`[${cuts.length + 2}:a]volume=1.0,asplit=2[v][vk]`);
+      parts.push(`[m0][vk]sidechaincompress=threshold=0.02:ratio=6:attack=15:release=450:knee=4[m]`);
+    } else parts.push(`[${cuts.length + 2}:a]volume=1.0[v]`);
     labels.push("[v]");
   }
   parts.push(`${labels.join("")}amix=inputs=${labels.length}:normalize=0:duration=first,alimiter=limit=0.95[a]`);

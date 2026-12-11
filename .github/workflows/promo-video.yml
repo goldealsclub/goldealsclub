@@ -27,7 +27,7 @@ on:
         description: "Voix Gemini (Puck, Kore, Zephyr, Laomedeia, Sadachbia, Achird…)"
         default: Puck
       musique:
-        description: "Musique : pixabay (Urban Hip Hop Beat), lyria (générée par Google, payant) ou lofi"
+        description: "Musique : pixabay (Urban Hip Hop Beat ; Noël : Christmas Event Upbeat), lyria (générée par Google, payant) ou lofi"
         default: pixabay
       theme:
         description: "Vidéo : presentation (stories du jour) ou noel (pub « Idées cadeaux de Noël », jamais publiée en story)"
@@ -79,7 +79,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/musique
-          key: promo-music-urban-hip-hop-beat-523746
+          key: promo-music-v2-523746-638761
       - name: Outils
         if: ${{ env.skip != 'true' }}
         run: |
@@ -103,6 +103,12 @@ jobs:
             -e "https://pixabay.com/" -o urban-hip-hop-beat.mp3 \
             "https://cdn.pixabay.com/download/audio/2026/04/23/audio_8593d985e3.mp3?filename=prettyjohn1-urban-hip-hop-beat-523746.mp3"
           ffprobe -v error -show_entries format=duration -of csv=p=0 urban-hip-hop-beat.mp3
+          # Pub de Noël : « Christmas Event Upbeat (Once Upon a Christmas) » de BombinSound — licence
+          # Pixabay, non enregistrée Content ID ; choisie par Goldy le 11/12/2026 (piste D du storyboard).
+          [ -s christmas-event-upbeat.mp3 ] || curl -sSfL -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36" \
+            -e "https://pixabay.com/" -o christmas-event-upbeat.mp3 \
+            "https://cdn.pixabay.com/download/audio/2026/11/18/audio_b23dd22997.mp3?filename=bombinsound-christmas-event-upbeat-once-upon-a-christmas-638761.mp3"
+          ffprobe -v error -show_entries format=duration -of csv=p=0 christmas-event-upbeat.mp3
       - name: Images de contrôle et vidéo
         if: ${{ env.skip != 'true' }}
         env:
@@ -114,7 +120,14 @@ jobs:
           case "${{ inputs.musique }}" in
             lyria) OPTS="$OPTS --music=lyria" ;;
             lofi) ;;
-            *) [ -s "$HOME/musique/urban-hip-hop-beat.mp3" ] && OPTS="$OPTS --music=$HOME/musique/urban-hip-hop-beat.mp3 --music-start=2.2" ;;
+            *)
+              if [ "${{ inputs.theme }}" = "noel" ]; then
+                # La musique choisie pour la pub de Noël est obligatoire : pas de repli silencieux.
+                [ -s "$HOME/musique/christmas-event-upbeat.mp3" ] || { echo "::error::Musique de Noël (Pixabay 638761) introuvable"; exit 1; }
+                OPTS="$OPTS --music=$HOME/musique/christmas-event-upbeat.mp3"
+              else
+                [ -s "$HOME/musique/urban-hip-hop-beat.mp3" ] && OPTS="$OPTS --music=$HOME/musique/urban-hip-hop-beat.mp3 --music-start=2.2"
+              fi ;;
           esac
           node scripts/promo/build.mjs $OPTS
       - name: Contrôle de la voix (transcription automatique)
