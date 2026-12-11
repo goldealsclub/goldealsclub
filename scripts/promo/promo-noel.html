@@ -5,8 +5,9 @@
 <!-- Pub « Idées cadeaux de Noël » Goldeals Club (1080×1920, 9:16), pour Facebook, Instagram et TikTok.
      Même mécanique que promo.html : build.mjs (--theme=noel) injecte les polices et les données,
      puis appelle window.render(t) pour chaque image ; tout est calculé à partir de t.
-     Charte stricte du site : Ivoire, Sable, Taupe, Noir ; Syne (titres) et Sora (textes) ; logo.
-     Ni rouge ni or. Storyboard validé le 11/12/2026 (artifact « Pub Noël 2026 — proposition visuelle »).
+     Base : charte du site (Ivoire, Sable, Taupe, Noir ; Syne et Sora ; logo), storyboard validé le 11/12/2026.
+     Touches de Noël rouge et vert demandées par Goldy le 11/12 : bonnet, écharpe, cadeau, ruban des cartes,
+     houx, boules, fond sapin de la scène des enseignes et bouton final.
      Zones sûres TikTok / Reels : rien d'important au-dessus de 180 px, sous 1560 px
      ni à droite de 960 px. Pas d'emoji (police absente des machines de rendu). -->
 <style id="fonts"></style>
@@ -17,7 +18,12 @@
     --taupe: hsl(20 5% 27%);
     --muted: hsl(20 5% 40%);
     --noir: #000;
+    --rouge: #B3202B;
+    --rouge-fonce: #7E1219;
+    --vert: #1E6B45;
+    --sapin: #0F3A27;
   }
+  .rouge { color: var(--rouge); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ivoire); }
   body { font-family: "Sora", sans-serif; color: var(--noir); -webkit-font-smoothing: antialiased; }
@@ -32,7 +38,7 @@
   .center { left: 0; right: 0; text-align: center; }
 
   /* 1. Accroche */
-  #n1 .kicker { top: 186px; }
+  #n1 .kicker { top: 186px; color: var(--rouge); }
   #n1 .snowman { left: 220px; top: 236px; width: 640px; height: 815px; transform-origin: 50% 100%; }
   #n1 .head { left: 60px; right: 60px; top: 1092px; text-align: center; line-height: 1.04; }
   #n1 .head .mask > span { white-space: nowrap; }
@@ -40,15 +46,15 @@
   #n1 .url { font-size: 35px; font-weight: 600; letter-spacing: .08em; }
 
   /* 2. Idées par budget */
-  #n2 .kicker { left: 100px; top: 196px; }
+  #n2 .kicker { left: 100px; top: 196px; color: var(--rouge); }
   #n2 .count { right: 120px; top: 190px; font-size: 35px; font-family: "Syne"; font-weight: 700; }
   #n2 .title { left: 100px; top: 240px; font-size: 96px; line-height: 1.1; white-space: nowrap; }
   #n2 .card { left: 100px; top: 430px; width: 880px; height: 1030px; background: var(--ivoire); border: 3px solid var(--taupe);
-              border-top: 10px solid var(--noir); border-radius: 19px; }
+              border-top: 10px solid var(--rouge); border-radius: 19px; }
   #n2 .card .bow { position: absolute; left: 50%; top: -62px; width: 166px; height: 83px; margin-left: -83px; transform-origin: 50% 70%; }
   #n2 .card .img { position: absolute; left: 0; right: 0; top: 34px; height: 620px; display: flex; align-items: center; justify-content: center; }
   #n2 .card .img img { max-width: 680px; max-height: 540px; object-fit: contain; mix-blend-mode: multiply; filter: drop-shadow(0 26px 26px rgba(0,0,0,.12)); }
-  #n2 .card .badge { position: absolute; left: 38px; top: 50px; background: var(--noir); color: var(--ivoire); font-family: "Syne"; font-weight: 800;
+  #n2 .card .badge { position: absolute; left: 38px; top: 50px; background: var(--rouge); color: var(--ivoire); font-family: "Syne"; font-weight: 800;
                      font-size: 46px; padding: 10px 28px; border-radius: 19px; }
   #n2 .card .shop { position: absolute; right: 38px; top: 58px; border: 3px solid var(--taupe); border-radius: 19px;
     font-size: 30px; font-weight: 600; padding: 8px 24px; white-space: nowrap; max-width: 440px; overflow: hidden; text-overflow: ellipsis; background: var(--ivoire); }
@@ -61,13 +67,14 @@
   #n2 .note { left: 100px; width: 860px; top: 1500px; font-size: 28px; line-height: 1.45; color: var(--muted); }
 
   /* 3. Les enseignes (fond noir) */
-  #n3 { background: var(--noir); color: var(--ivoire); }
+  #n3 { background: var(--sapin); color: var(--ivoire); }
   #n3 .baubles { left: 0; top: 0; width: 1080px; height: 420px; }
   #n3 .list { left: 90px; width: 880px; top: 500px; }
   #n3 .kicker { color: var(--sable); position: static; margin-bottom: 44px; }
-  #n3 .shop { font-family: "Syne"; font-weight: 800; font-size: 95px; line-height: 1; padding: 34px 0; border-top: 3px solid var(--taupe);
+  #n3 .shop { font-family: "Syne"; font-weight: 800; font-size: 95px; line-height: 1; padding: 34px 0; border-top: 3px solid rgba(248,245,241,.28);
               white-space: nowrap; overflow: hidden; }
-  #n3 .shop:last-child { border-bottom: 3px solid var(--taupe); }
+  #n3 .shop:last-child { border-bottom: 3px solid rgba(248,245,241,.28); }
+  #n3 .shop.more { font-family: "Sora"; font-weight: 600; font-size: 52px; padding: 30px 0; color: var(--sable); }
   #n3 .shop > span { display: inline-block; }
   #n3 .check { left: 90px; width: 880px; font-size: 41px; color: var(--sable); display: flex; align-items: center; gap: 22px; }
 
@@ -75,7 +82,7 @@
   #n4 .logo { left: 175px; top: 300px; width: 730px; height: 96px; overflow: hidden; }
   #n4 .logo img { position: absolute; width: 1041px; left: -155px; top: -276px; }
   #n4 .head { left: 90px; right: 90px; top: 456px; text-align: center; font-size: 83px; line-height: 1.05; text-wrap: balance; }
-  #n4 .cta { left: 50%; background: var(--noir); color: var(--ivoire); font-weight: 600; font-size: 41px; padding: 44px 70px;
+  #n4 .cta { left: 50%; background: var(--rouge); color: var(--ivoire); font-weight: 600; font-size: 41px; padding: 44px 70px;
              border-radius: 19px; white-space: nowrap; transform-origin: 50% 50%; }
   #n4 .url { font-size: 41px; font-weight: 600; }
   #n4 .sub { font-size: 35px; color: var(--muted); }
@@ -100,7 +107,8 @@
         <g fill="#000"><circle cx="100" cy="74" r="3.6"/><circle cx="120" cy="74" r="3.6"/></g>
         <g fill="#000"><circle cx="97" cy="97" r="1.8"/><circle cx="103" cy="100" r="1.8"/><circle cx="110" cy="101" r="1.8"/><circle cx="117" cy="100" r="1.8"/><circle cx="123" cy="97" r="1.8"/></g>
         <g class="hat">
-          <path d="M84 52Q94 6 126 4Q150 6 166 32L158 38Q146 24 134 26Q140 40 136 52Z" fill="#000"/>
+          <path d="M84 52Q94 6 126 4Q150 6 166 32L158 38Q146 24 134 26Q140 40 136 52Z" fill="#B3202B" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M100 48Q106 20 124 12" stroke="#7E1219" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
           <g class="pompon"><circle cx="164" cy="38" r="9" fill="hsl(36 33% 96%)" stroke="#000" stroke-width="2.6"/></g>
           <rect x="76" y="46" width="68" height="17" rx="8.5" fill="hsl(36 33% 96%)" stroke="#000" stroke-width="2.6"/>
         </g>
@@ -108,13 +116,14 @@
         <path d="M112 84L142 89L112 94Z" fill="hsl(30 15% 78%)" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
         <g class="swoosh" opacity="0"><path d="M62 52q-6 9 0 18M54 56q-4 6 0 12" stroke="hsl(20 5% 27%)" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>
       </g>
-      <path d="M80 106Q110 120 140 106L141 117Q110 131 79 117Z" fill="hsl(20 5% 27%)"/>
-      <path d="M122 116L130 152L118 153L113 119Z" fill="hsl(20 5% 27%)"/>
+      <path d="M80 106Q110 120 140 106L141 117Q110 131 79 117Z" fill="#1E6B45" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M122 116L130 152L118 153L113 119Z" fill="#1E6B45" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M115 128L127 127M117 140L129 139M93 113L94 124M104 116L105 127" stroke="#B3202B" stroke-width="2.6" stroke-linecap="round"/>
       <g class="gift">
-        <rect x="156" y="228" width="44" height="36" fill="#000"/>
-        <rect x="174" y="228" width="8" height="36" fill="hsl(30 15% 78%)"/>
-        <rect x="156" y="242" width="44" height="7" fill="hsl(30 15% 78%)"/>
-        <path d="M178 228q-14-16-20-4q8 6 20 4q14-16 20-4q-8 6-20 4" fill="none" stroke="hsl(30 15% 78%)" stroke-width="3"/>
+        <rect x="156" y="228" width="44" height="36" fill="#B3202B" stroke="#000" stroke-width="2"/>
+        <rect x="174" y="228" width="8" height="36" fill="#1E6B45"/>
+        <rect x="156" y="242" width="44" height="7" fill="#1E6B45"/>
+        <path d="M178 228q-14-16-20-4q8 6 20 4q14-16 20-4q-8 6-20 4" fill="none" stroke="#1E6B45" stroke-width="3.2"/>
       </g>
     </svg>
   </template>
@@ -125,7 +134,7 @@
     <div class="abs snowman" id="n1man"></div>
     <div class="abs head display" id="n1head">
       <div class="mask"><span>Tes cadeaux de</span></div>
-      <div class="mask"><span>Noël à prix</span></div>
+      <div class="mask"><span><span class="rouge">Noël</span> à prix</span></div>
       <div class="mask"><span>cassés</span></div>
     </div>
     <div class="abs sub center" id="n1sub">Sneakers &amp; streetwear en promo</div>
@@ -145,12 +154,12 @@
     <div class="snow" id="n3snow"></div>
     <!-- Trois boules de Noël au trait sable, accrochées en haut à droite. -->
     <svg class="abs baubles" viewBox="0 0 1080 420" xmlns="http://www.w3.org/2000/svg">
-      <g id="b0"><path d="M718 0V171" stroke="hsl(30 15% 78%)" stroke-width="4"/><rect x="705" y="165" width="26" height="16" rx="3" fill="hsl(30 15% 78%)"/>
-        <circle cx="718" cy="216" r="41" stroke="hsl(30 15% 78%)" stroke-width="4.5" fill="none"/><path d="M686 210q32 18 64 0" stroke="hsl(30 15% 78%)" stroke-width="4.5" fill="none"/></g>
-      <g id="b1"><path d="M851 0V292" stroke="hsl(30 15% 78%)" stroke-width="4"/><rect x="838" y="286" width="26" height="16" rx="3" fill="hsl(30 15% 78%)"/>
-        <circle cx="851" cy="343" r="48" stroke="hsl(30 15% 78%)" stroke-width="4.5" fill="none"/><path d="M813 337q38 20 76 0" stroke="hsl(30 15% 78%)" stroke-width="4.5" fill="none"/></g>
-      <g id="b2"><path d="M966 0V210" stroke="hsl(30 15% 78%)" stroke-width="4"/><rect x="953" y="204" width="26" height="16" rx="3" fill="hsl(30 15% 78%)"/>
-        <circle cx="966" cy="252" r="38" stroke="hsl(30 15% 78%)" stroke-width="4.5" fill="none"/><path d="M936 246q30 16 60 0" stroke="hsl(30 15% 78%)" stroke-width="4.5" fill="none"/></g>
+      <g id="b0"><path d="M718 0V171" stroke="hsl(36 33% 96%)" stroke-width="3"/><rect x="705" y="165" width="26" height="16" rx="3" fill="hsl(30 15% 78%)"/>
+        <circle cx="718" cy="216" r="41" fill="#B3202B"/><path d="M686 210q32 18 64 0" stroke="hsl(36 33% 96%)" stroke-width="4.5" fill="none"/><circle cx="704" cy="200" r="8" fill="hsl(36 33% 96%)" opacity=".45"/></g>
+      <g id="b1"><path d="M851 0V292" stroke="hsl(36 33% 96%)" stroke-width="3"/><rect x="838" y="286" width="26" height="16" rx="3" fill="hsl(30 15% 78%)"/>
+        <circle cx="851" cy="343" r="48" fill="hsl(36 33% 96%)"/><path d="M813 337q38 20 76 0" stroke="#B3202B" stroke-width="5" fill="none"/><path d="M816 355q35 16 70 0" stroke="#1E6B45" stroke-width="5" fill="none"/></g>
+      <g id="b2"><path d="M966 0V210" stroke="hsl(36 33% 96%)" stroke-width="3"/><rect x="953" y="204" width="26" height="16" rx="3" fill="hsl(30 15% 78%)"/>
+        <circle cx="966" cy="252" r="38" fill="#B3202B"/><path d="M936 246q30 16 60 0" stroke="hsl(36 33% 96%)" stroke-width="4.5" fill="none"/><circle cx="954" cy="238" r="7" fill="hsl(36 33% 96%)" opacity=".45"/></g>
     </svg>
     <div class="abs list" id="n3list">
       <div class="kicker" id="n3kick">Les promos de</div>
@@ -161,6 +170,13 @@
 
   <section class="scene" id="n4">
     <div class="snow" id="n4snow"></div>
+    <svg class="abs" id="n4holly" style="left:430px;top:168px;width:220px;height:128px" viewBox="0 0 120 70">
+      <path d="M60 40C48 26 30 22 8 28C14 32 12 38 18 40C14 44 18 50 22 50C34 54 50 50 60 40Z" fill="#1E6B45" stroke="#0F3A27" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M60 40C72 26 90 22 112 28C106 32 108 38 102 40C106 44 102 50 98 50C86 54 70 50 60 40Z" fill="#1E6B45" stroke="#0F3A27" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M58 40Q36 34 14 31M62 40Q84 34 106 31" stroke="#0F3A27" stroke-width="1.4" fill="none"/>
+      <g fill="#B3202B" stroke="#7E1219" stroke-width="1.4"><circle cx="53" cy="41" r="7"/><circle cx="67" cy="41" r="7"/><circle cx="60" cy="30" r="7"/></g>
+      <g fill="hsl(36 33% 96%)" opacity=".6"><circle cx="51" cy="38.5" r="1.8"/><circle cx="65" cy="38.5" r="1.8"/><circle cx="58" cy="27.5" r="1.8"/></g>
+    </svg>
     <div class="abs logo" id="n4logo"><img id="n4logoimg" alt=""></div>
     <div class="abs head display" id="n4head">Tes idées cadeaux t'attendent</div>
     <div class="abs cta" id="n4cta">Voir les idées cadeaux</div>
@@ -204,14 +220,14 @@ function renderSnow(id, t) {
     $(`${id}f${i}`).style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(t * f.spin + f.w * 40).toFixed(1)}deg)`;
   });
 }
-const BOW = `<svg class="bow" viewBox="0 0 52 26"><path d="M26 18C14 2 2 4 6 14C9 20 20 20 26 18C32 20 43 20 46 14C50 4 38 2 26 18Z" fill="hsl(36 33% 96%)" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/><circle cx="26" cy="18" r="4" fill="#000"/></svg>`;
+const BOW = `<svg class="bow" viewBox="0 0 52 26"><path d="M26 18C14 2 2 4 6 14C9 20 20 20 26 18C32 20 43 20 46 14C50 4 38 2 26 18Z" fill="#B3202B" stroke="#7E1219" stroke-width="2.6" stroke-linejoin="round"/><circle cx="26" cy="18" r="4.5" fill="#7E1219"/></svg>`;
 
 window.setup = (P) => {
   window.__P = P;
   $("n4logoimg").src = P.logo;
   for (const id of ["n1man", "n4man"]) $(id).innerHTML = $("snowmanTpl").innerHTML;
   $("n4man").querySelector(".gift").style.display = "none";
-  makeSnow("n1snow", SABLE); makeSnow("n2snow", SABLE); makeSnow("n3snow", TAUPE); makeSnow("n4snow", SABLE);
+  makeSnow("n1snow", SABLE); makeSnow("n2snow", SABLE); makeSnow("n3snow", "rgba(248,245,241,.38)"); makeSnow("n4snow", SABLE);
   $("n2cards").innerHTML = P.deals.map((d, i) => `
     <div class="abs card" id="card${i}">
       ${BOW}
@@ -225,7 +241,8 @@ window.setup = (P) => {
       </div>
     </div>`).join("");
   $("n2note").textContent = `Exemples d'offres relevées le ${P.dateLabel}. Les prix peuvent évoluer.`;
-  $("n3shops").innerHTML = (P.shops || []).map((n) => `<div class="shop"><span>${esc(n)}</span></div>`).join("");
+  $("n3shops").innerHTML = (P.shops || []).map((n) => `<div class="shop"><span>${esc(n)}</span></div>`).join("")
+    + `<div class="shop more"><span>et bien d'autres</span></div>`;
 
   // Tailles ajustées à la police réelle : rien ne dépasse la zone sûre.
   for (const sc of SCENES) $(sc.id).style.display = "block";
@@ -251,7 +268,7 @@ window.setup = (P) => {
     for (let f = 95; f > 40 && row.scrollWidth > row.clientWidth + 1; f -= 2) { now.style.fontSize = f + "px"; was.style.fontSize = Math.max(28, f * 0.4) + "px"; }
   });
   // Enseignes : même taille pour toutes, la plus large fixe la taille.
-  const shopEls = [...document.querySelectorAll("#n3 .shop > span")];
+  const shopEls = [...document.querySelectorAll("#n3 .shop:not(.more) > span")];
   const f3 = Math.min(95, ...shopEls.map((el) => fit(el, 860, 95)));
   shopEls.forEach((el) => (el.style.fontSize = f3 + "px"));
   $("n3check").style.top = Math.min(1440, 500 + $("n3list").offsetHeight + 70) + "px";
@@ -360,7 +377,7 @@ window.render = (t) => {
     const span = Math.max(0.3, Math.min(0.6, (S.n3.end - S.n3.start - 2.2) / Math.max(1, shops.length)));
     shops.forEach((el, i) => {
       const p = easeOut(prog(lt, 0.3 + i * span, 0.75 + i * span));
-      el.style.borderTopColor = `hsl(20 5% ${(27 * p).toFixed(1)}%)`;
+      el.style.borderTopColor = `rgba(248,245,241,${(0.28 * p).toFixed(3)})`;
       el.querySelector("span").style.transform = `translateY(${((1 - p) * 110).toFixed(1)}%)`;
     });
     const c = easeOut(prog(lt, 0.3 + shops.length * span + 0.2, 0.3 + shops.length * span + 0.7));
@@ -373,6 +390,8 @@ window.render = (t) => {
     renderSnow("n4snow", t);
     const a = easeOut(prog(lt, 0, 0.6));
     $("n4logo").style.opacity = a; $("n4logo").style.transform = `scale(${0.94 + 0.06 * a})`;
+    const ho = backOut(prog(lt, 0.15, 0.6));
+    $("n4holly").style.opacity = prog(lt, 0.15, 0.3); $("n4holly").style.transform = `scale(${Math.max(0, ho)}) rotate(${(1 - prog(lt, 0.15, 0.6)) * -15}deg)`;
     const h = easeOut(prog(lt, 0.2, 0.7));
     $("n4head").style.opacity = h; $("n4head").style.transform = `translateY(${(1 - h) * 30}px)`;
     const c = easeOut(prog(lt, 0.5, 1.0));

@@ -204,7 +204,8 @@ function voiceLines({ offers, maxPct, shops, piper }) {
   const p = Math.min(90, Math.floor(maxPct / 5) * 5);
   const list = shops.length >= 2 ? `${shops.slice(0, -1).join(", ")} ou ${shops[shops.length - 1]}` : "";
   if (NOEL) {
-    const et = shops.length >= 2 ? `${shops.slice(0, -1).join(", ")} et ${shops[shops.length - 1]}` : "grandes enseignes";
+    // Goldy (11/12) : préciser qu'il n'y a pas que ces enseignes.
+    const et = shops.length >= 2 ? `${shops.join(", ")} et bien d'autres` : "grandes enseignes";
     if (piper) return [
       { id: "n1", text: "Tu cherches un cadeau de Noël ? Des sniqueurz et du stritwèr, à prix cassés !" },
       { id: "n2", text: `Des idées cadeaux à moins de trente, cinquante ou cent euros${p >= 30 ? `, jusqu'à moins ${PCT[p]} pour cent` : ""} !` },
