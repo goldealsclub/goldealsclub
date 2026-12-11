@@ -1,0 +1,71 @@
+{
+  "logo": "(png)",
+  "siteFrames": "(1 images)",
+  "deals": [
+    {
+      "brand": "Nike",
+      "title": "Apex Bucket Swoosh",
+      "price": 15,
+      "was": 27.99,
+      "band": "Moins de 30 €",
+      "pct": 46,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Aasset.snipes.com%2Fimage%2Fupload%2Ff_jpg%2F02227125_1&feedId=112989&k=58d304f9c46d9fc884bd3543a446d33332cdb040",
+      "merchant": "Snipes EU",
+      "rang": 0
+    },
+    {
+      "brand": "New Balance",
+      "title": "New Balance 1906",
+      "price": 60,
+      "was": 159.99,
+      "band": "Moins de 70 €",
+      "pct": 62,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Aasset.snipes.com%2Fimage%2Fupload%2Ff_jpg%2F02545924_1&feedId=112989&k=5e240122a4644fa93471354f8d652486bdbdcc9c",
+      "merchant": "Snipes EU",
+      "rang": 0
+    },
+    {
+      "brand": "ASICS",
+      "title": "ASICS GEL-NYC - Marron",
+      "price": 90,
+      "was": 150,
+      "band": "Moins de 100 €",
+      "pct": 40,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.media.amplience.net%2Ft%2Fjpl%2Fjd_product_list%3Fplu%3Djd_790240_a&feedId=80991&k=84bc3326bea15dc73dcb129c803660637ef21fc5",
+      "merchant": "JD Sports FR",
+      "rang": 0
+    }
+  ],
+  "merchants": 10,
+  "offers": 17700,
+  "shops": [
+    "JD Sports",
+    "Snipes",
+    "Basket Center",
+    "PlanetFoot"
+  ],
+  "offersLabel": "17 700+",
+  "dateLabel": "11 décembre 2026",
+  "scenes": [
+    {
+      "id": "n1",
+      "start": 0,
+      "end": 5.532
+    },
+    {
+      "id": "n2",
+      "start": 5.532,
+      "end": 13.932
+    },
+    {
+      "id": "n3",
+      "start": 13.932,
+      "end": 21.431
+    },
+    {
+      "id": "n4",
+      "start": 21.431,
+      "end": 26.884
+    }
+  ]
+}
