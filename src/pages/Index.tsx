@@ -13,6 +13,7 @@ import RecentlyViewed from "@/components/RecentlyViewed";
 import PublishedVideos from "@/components/PublishedVideos";
 import BrandBanner from "@/components/BrandBanner";
 import WorldCupBanner from "@/components/WorldCupBanner";
+import OffrePartenaireBanner from "@/components/OffrePartenaireBanner";
 import hero1 from "@/assets/hero-1.jpg";
 import hero2 from "@/assets/hero-2.jpg";
 import hero3 from "@/assets/hero-3.jpg";
@@ -144,6 +145,9 @@ const Index = () => {
 
       {/* Brand Banner - only on homepage, below hero */}
       <BrandBanner deals={deals} />
+
+      {/* Offres partenaires datées (ex. Snipes -20 %) : visibles seulement pendant l'opération */}
+      <OffrePartenaireBanner />
 
       {/* Scroll target for gender filter */}
       <div id="deals-section" />

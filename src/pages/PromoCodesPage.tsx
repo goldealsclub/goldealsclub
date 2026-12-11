@@ -5,9 +5,11 @@ import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import PromoCodeBadge from "@/components/PromoCodeBadge";
 import { getAllActivePromos } from "@/lib/promo-codes";
+import { OffrePartenaireCard, useOffresEnCours } from "@/components/OffrePartenaireBanner";
 
 const PromoCodesPage = () => {
   const promos = getAllActivePromos();
+  const offres = useOffresEnCours();
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -39,6 +41,20 @@ const PromoCodesPage = () => {
             code pour le copier, puis collez-le au moment du paiement.
           </p>
         </header>
+
+        {offres.length > 0 && (
+          <section className="mb-12">
+            <div className="flex items-baseline justify-between mb-4 pb-3 border-b border-foreground/10">
+              <h2 className="font-display text-xl tracking-wider">Offres du moment</h2>
+              <span className="text-[10px] font-body uppercase tracking-wider text-foreground/40">Sans code</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {offres.map((o) => (
+                <OffrePartenaireCard key={o.id} offre={o} variante="carte" />
+              ))}
+            </div>
+          </section>
+        )}
 
         {promos.length === 0 ? (
           <p className="font-body text-sm text-foreground/50">

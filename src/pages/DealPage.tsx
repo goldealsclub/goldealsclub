@@ -23,7 +23,8 @@ import RecentlyViewed from "@/components/RecentlyViewed";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PromoCodeBadge from "@/components/PromoCodeBadge";
-import { getPromoCodesForMerchant, getBestPromoForMerchant, applyPromoToPrice } from "@/lib/promo-codes";
+import { getPromoCodesForMerchant, getBestPromoForMerchant, applyPromoToPrice, getOffrePourMarchand } from "@/lib/promo-codes";
+import { OffrePartenaireCard } from "@/components/OffrePartenaireBanner";
 
 function formatCurrency(price: number | null, currency: string): string {
   if (price === null) return "";
@@ -122,6 +123,7 @@ const DealPage = () => {
   const promoCodes = getPromoCodesForMerchant(deal.merchant);
   const bestPromo = getBestPromoForMerchant(deal.merchant);
   const promoPrice = applyPromoToPrice(deal.sale_price, bestPromo);
+  const offrePartenaire = getOffrePourMarchand(deal.merchant);
   // Improved similar deals: prioritize same brand+category, then same brand, then same category
   const similar = deals
     .filter((d) => d.id !== deal.id)
@@ -264,6 +266,12 @@ const DealPage = () => {
                 {promoCodes.map((code) => (
                   <PromoCodeBadge key={code.code} code={code} variant="full" />
                 ))}
+              </div>
+            )}
+
+            {offrePartenaire && (
+              <div className="mb-8">
+                <OffrePartenaireCard offre={offrePartenaire} variante="fiche" />
               </div>
             )}
 
