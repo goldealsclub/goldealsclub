@@ -73,13 +73,22 @@ function pickSlots(all) {
   if (NOEL) {
     // Une idée cadeau par budget, adulte, d'une marque connue : accessoire ou haut sous 30 €,
     // sweat ou veste sous 50 €, sneakers sous 100 €.
-    const SPORT = /soccer|jersey|nigeria|bayern|munich|psg|paris saint|madrid|juventus|arsenal|chelsea|liverpool|manchester|milan|marseille|barcelon|baseball|crampon|viss[ée]|moul[ée]|football|rugby|handball|volley|padel|tennis|golf|natation|gardien|prot[èe]ge|chaussette|maillot|compression/i;
-    const adulte = (d) => d.gender !== "enfant" && d.discount_percent >= 30 && !SPORT.test(d.title || "");
+    const SPORT = /soccer|jersey|chaussures de foot|\bfg\b|\bsg\b|\bag\b|futsal|indoor|hyperace|volley|running|trail|spikes|pointes|nigeria|bayern|munich|psg|paris saint|madrid|juventus|arsenal|chelsea|liverpool|manchester|milan|marseille|barcelon|baseball|crampon|viss[ée]|moul[ée]|football|rugby|handball|volley|padel|tennis|golf|natation|gardien|prot[èe]ge|chaussette|maillot|compression/i;
+    const ENFANT = /enfant|junior|kids?\b|gar[çc]on|fille|b[ée]b[ée]|\b(gs|ps|td)\b/i;
+    const adulte = (d) => d.gender !== "enfant" && d.discount_percent >= 30 && !SPORT.test(d.title || "") && !ENFANT.test(d.title || "");
     return [
-      ["Moins de 30 €", (d) => d.sale_price < 30 && ["accessoires", "t-shirts", "hoodies"].includes(d.category)],
+      // Sous 30 € : un accessoire (bonnet, casquette, sac…), photographié seul, sans mannequin.
+      ["Moins de 30 €", (d) => d.sale_price < 30 && d.category === "accessoires"
+        && /bonnet|beanie|casquette|\bcap\b|\bbob\b|sac à dos|sacoche|banane|tote|écharpe|tour de cou|portefeuille|gants?\b(?! de)/i.test(d.title || "")],
       ["Moins de 50 €", (d) => d.sale_price >= 30 && d.sale_price < 50 && ["hoodies", "vestes"].includes(d.category)],
       ["Moins de 100 €", (d) => d.sale_price >= 50 && d.sale_price < 100 && d.category === "sneakers"],
-    ].map(([band, f]) => best((d) => adulte(d) && f(d)).map((d) => toCard(d, band)));
+    ].map(([band, f]) => {
+      // Modèles lifestyle tendance d'abord (pas de chaussures de volley ou de running technique), puis le reste.
+      const TENDANCE = /dunk|air max|air force|jordan|samba|gazelle|campus|spezial|handball|superstar|stan smith|forum|\b(550|530|9060|2002r|1906|327|574|480)\b|gel-?(nyc|1130|kayano 14)|club c|classic leather|old skool|chuck|suede|speedcat|palermo|cortez|p-?6000|killshot|blazer|court/i;
+      const all = best((d) => adulte(d) && f(d));
+      const ordered = [...all.filter((d) => TENDANCE.test(d.title || "")), ...all.filter((d) => !TENDANCE.test(d.title || ""))];
+      return ordered.map((d) => toCard(d, band));
+    });
   }
   return [
     best((d) => d.category === "sneakers" && d.gender !== "enfant" && d.discount_percent >= 40 && d.sale_price <= 130),
