@@ -144,6 +144,25 @@ const checkLink = async (url) => {
     return `erreur ${e.cause?.code || e.name}`;
   }
 };
+/** Lien Awin bien formé pour Goldeals (éditeur 2806680), sans l'ouvrir. Renvoie le problème, ou "". */
+function lienAffilieInvalide(lien, produit) {
+  let u;
+  try { u = new URL(lien); } catch { return "illisible"; }
+  if (!/(^|\.)awin1\.com$/.test(u.hostname)) return `hors Awin (${u.hostname})`;
+  const q = u.searchParams;
+  const editeur = q.get("a") || q.get("awinaffid");
+  if (editeur !== "2806680") return `avec un mauvais identifiant éditeur (${editeur || "absent"})`;
+  if (!(q.get("m") || q.get("awinmid"))) return "sans identifiant de marque";
+  if (/pclick/.test(u.pathname) && !q.get("p")) return "sans identifiant de produit";
+  const ued = q.get("ued");
+  if (ued && produit) {
+    try {
+      const h = (x) => new URL(x).hostname.replace(/^www\./, "");
+      if (h(ued) !== h(produit)) return `vers ${h(ued)} au lieu de ${h(produit)}`;
+    } catch { return "avec une adresse de destination illisible"; }
+  }
+  return "";
+}
 for (const [i, d] of deals.entries()) {
   const label = `offre ${i + 1} (${d.brand} ${String(d.title).slice(0, 40)})`;
   const sale = Number(d.salePrice), orig = Number(d.originalPrice);
@@ -159,27 +178,27 @@ for (const [i, d] of deals.entries()) {
     // Le prix affiché vient de la page marchand (vérifiée à la génération) ; écart > 2 % avec le catalogue = suspect.
     else if (Math.abs(Number(now.sale_price) - sale) > Math.max(0.5, sale * 0.02)) fail(`${label} : prix changé (${sale} € → ${now.sale_price} €)`);
   }
-  // Le bouton « Voir l'offre » du site passe par le lien affilié : il doit arriver chez le bon marchand.
-  if (d.affiliateUrl && d.productUrl) {
-    try {
-      const r = await fetch(d.affiliateUrl, { redirect: "follow", headers: { "User-Agent": UA, Accept: "text/html" }, signal: AbortSignal.timeout(20000) });
-      const want = new URL(d.productUrl).hostname.replace(/^www\./, "");
-      const got = new URL(r.url).hostname.replace(/^www\./, "");
-      // Boutiques hébergées sur Shopify : kappafrance.myshopify.com = kappa.fr.
-      const root = want.split(".")[0];
-      const sameShop = got === want || (got.endsWith(".myshopify.com") && root.length >= 4 && got.includes(root));
-      if (sameShop) ok(`${label} : « Voir l'offre » mène bien chez ${got}`);
-      else if (/awin/.test(got)) warn(`${label} : lien affilié resté sur ${got} (HTTP ${r.status})`);
-      else fail(`${label} : « Voir l'offre » mène sur ${got} au lieu de ${want}`);
-    } catch (e) {
-      warn(`${label} : redirection du lien affilié non vérifiable (${e.cause?.code || e.name})`);
-    }
+  // Le bouton « Voir l'offre » du site passe par le lien affilié. On le vérifie SANS
+  // l'ouvrir : chaque ouverture compte comme un clic chez Awin (≈ 10 faux clics par
+  // vidéo jusqu'au 11/12/2026, sans aucune vente possible, ce qui fausse le taux de
+  // conversion vu par les marques). On contrôle donc sa forme, puis on ouvre la fiche
+  // produit directe (sans Awin) : bon marchand, boutique ouverte, pas de 404.
+  if (!d.affiliateUrl) warn(`${label} : pas de lien affilié`);
+  else {
+    const pb = lienAffilieInvalide(d.affiliateUrl, d.productUrl);
+    if (pb) fail(`${label} : lien affilié ${pb}`);
   }
-  for (const [kind, url] of [["lien produit", d.productUrl], ["lien affilié", d.affiliateUrl]]) {
-    if (!url) { if (kind === "lien affilié") warn(`${label} : pas de lien affilié`); continue; }
-    const st = await checkLink(url);
-    if (st === 404 || st === 410) fail(`${label} : ${kind} cassé (HTTP ${st})`);
-    else if (typeof st !== "number" || st >= 400) warn(`${label} : ${kind} non vérifiable (${st})`);
+  if (d.productUrl) {
+    try {
+      const r = await fetch(d.productUrl, { redirect: "follow", headers: { "User-Agent": UA, Accept: "text/html" }, signal: AbortSignal.timeout(20000) });
+      const finale = new URL(r.url);
+      if (/\/password\/?$/i.test(finale.pathname)) fail(`${label} : boutique verrouillée (${finale.hostname}/password), achat impossible`);
+      else if (r.status === 404 || r.status === 410) fail(`${label} : lien produit cassé (HTTP ${r.status})`);
+      else if (r.status >= 400) warn(`${label} : lien produit non vérifiable (${r.status})`);
+      else ok(`${label} : fiche produit ouverte chez ${finale.hostname}`);
+    } catch (e) {
+      warn(`${label} : lien produit non vérifiable (${e.cause?.code || e.name})`);
+    }
   }
 }
 if (deals.length === 5 && !errors.some((e) => e.startsWith("offre"))) ok("offres : prix cohérents, toujours en ligne, liens produits valides");
