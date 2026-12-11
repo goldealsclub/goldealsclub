@@ -8,17 +8,15 @@
 - Code : la connexion Google bascule toute seule en mode Supabase standard quand `VITE_SUPABASE_URL` pointe vers notre projet ; Apple est masqué sauf `VITE_ENABLE_APPLE_LOGIN=true`.
 - Modèles d'e-mails en français : `supabase/templates/confirmation.html` et `reinitialisation.html`.
 
-## À faire par Goldy (mots de passe / clés : jamais saisis par Claude)
-1. **Brevo** (envoi des e-mails, gratuit 300/jour) : créer le compte, vérifier l'expéditeur contact@goldealsclub.com,
-   puis dans Supabase → Authentication → Emails → SMTP Settings : hôte `smtp-relay.brevo.com`, port `587`,
-   identifiant et clé SMTP Brevo, expéditeur « GOLDEALS CLUB » <contact@goldealsclub.com>.
-2. **Google** : Google Cloud Console → identifiants OAuth « Application Web », URI de redirection autorisée
-   `https://wyfqswrhlupauvwutlla.supabase.co/auth/v1/callback` ; coller l'ID client et le secret dans
-   Supabase → Sign In / Providers → Google.
+## Fait le 11/12/2026 (avec Goldy)
+- Brevo (offre gratuite) : domaine goldealsclub.com authentifié (DKIM via IONOS), expéditeur « GOLDEALS CLUB » <contact@goldealsclub.com> vérifié, clé SMTP « Supabase » créée.
+- Supabase → SMTP personnalisé activé (smtp-relay.brevo.com:587) ; modèles « Confirm sign up » et « Reset password » en français installés.
+- Google Cloud : projet « Goldeals Club » (goldeals-club), écran de consentement GOLDEALS CLUB publié en production (accueil, /privacy, /terms, domaines goldealsclub.com + supabase.co), client OAuth Web avec redirection `https://wyfqswrhlupauvwutlla.supabase.co/auth/v1/callback` ; ID + secret collés par Goldy dans Supabase (Google activé).
+- À surveiller : DMARC (IONOS, p=none) sans balise rua — non bloquant.
 
 ## Le jour de la bascule (après le 20/12, blocage levé)
 1. Vérifier que `https://wyfqswrhlupauvwutlla.supabase.co/auth/v1/health` répond 200 (et non 402).
-2. Coller les modèles d'e-mails (objets indiqués en tête de fichier).
+2. (Modèles d'e-mails déjà installés.)
 3. Vercel → goldealsclub → Environment Variables (Production) : `VITE_SUPABASE_URL` =
    `https://wyfqswrhlupauvwutlla.supabase.co`, `VITE_SUPABASE_PUBLISHABLE_KEY` = clé publique du projet
    (Supabase → Project Settings → API), `VITE_SUPABASE_PROJECT_ID` = `wyfqswrhlupauvwutlla`. Redéployer.
