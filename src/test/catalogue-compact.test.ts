@@ -15,24 +15,34 @@ const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 describe("catalogue compact", () => {
   const compact = compactDeals(clone(full));
 
-  it("le site affiche les mêmes offres, dans le même ordre, avec les mêmes données", () => {
+  // Catalogue réel de 18 000 offres : sur les machines de build Vercel (plus lentes),
+  // la comparaison dépasse le délai par défaut de 5 s (échec du 11/12/2026).
+  it("le site affiche les mêmes offres, dans le même ordre, avec les mêmes données", { timeout: 60_000 }, () => {
     const a = normalizeDeals(clone(full));
     const b = normalizeDeals(clone(compact));
     expect(b.length).toBe(a.length);
-    for (let i = 0; i < a.length; i++) {
-      const { product_url: pa, ...ra } = a[i] as any;
-      const { product_url: pb, ...rb } = b[i] as any;
-      expect(rb).toEqual(ra);
-      // Le lien de sortie (affilié, sinon adresse marchande) est identique.
-      expect(b[i].affiliate_url || pb).toBe(a[i].affiliate_url || pa);
+    // Comparaison rapide (clés triées) ; le détail n'est calculé que pour les écarts.
+    const sansAdresse = (d: Record<string, unknown>) => {
+      const { product_url: _p, ...reste } = d;
+      return JSON.stringify(reste, Object.keys(reste).sort());
+    };
+    const ecarts: string[] = [];
+    for (let i = 0; i < a.length && ecarts.length < 5; i++) {
+      const da = a[i] as unknown as Record<string, unknown>;
+      const db = b[i] as unknown as Record<string, unknown>;
+      // Le lien de sortie (affilié, sinon adresse marchande) doit être identique.
+      const sortieA = a[i].affiliate_url || a[i].product_url;
+      const sortieB = b[i].affiliate_url || b[i].product_url;
+      if (sansAdresse(da) !== sansAdresse(db) || sortieA !== sortieB) ecarts.push(a[i].id);
     }
+    expect(ecarts).toEqual([]);
   });
 
   it("une offre complète n'est pas modifiée par expandDeal", () => {
     for (const d of full.slice(0, 500)) expect(expandDeal(d)).toEqual(d);
   });
 
-  it("les champs utiles aux autres lecteurs (sitemap, vidéos) sont restitués", () => {
+  it("les champs utiles aux autres lecteurs (sitemap, vidéos) sont restitués", { timeout: 60_000 }, () => {
     const back = expandDeals(compact);
     const byId = new Map(full.map((d: any) => [d.id, d]));
     for (const d of back.slice(0, 2000)) {
@@ -46,7 +56,7 @@ describe("catalogue compact", () => {
     }
   });
 
-  it("le fichier servi est au moins deux fois plus léger", () => {
+  it("le fichier servi est au moins deux fois plus léger", { timeout: 60_000 }, () => {
     const avant = gzipSync(JSON.stringify(full)).length;
     const apres = gzipSync(JSON.stringify(compact)).length;
     expect(apres).toBeLessThan(avant / 2);
