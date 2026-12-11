@@ -17,6 +17,7 @@ import {
   pickBadgeContrast,
   getBadgeSampleRect,
 } from "@/lib/video-tokens";
+import { expandDeals } from "@/lib/catalogue-compact.js";
 
 type Swatch = { label: string; kind: "solid" | "gradient" | "noise" | "image"; value: string };
 
@@ -142,7 +143,7 @@ export default function AdminBadgeQAPage() {
     (async () => {
       try {
         const res = await fetch("/deals.json", { cache: "no-store" });
-        const all = await res.json();
+        const all = expandDeals(await res.json());
         const valid = all.filter((d: any) => d.image_url);
         const pick = (n: number) => {
           const out: any[] = [];

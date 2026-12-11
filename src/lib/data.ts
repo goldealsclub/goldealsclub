@@ -1,4 +1,5 @@
 import { inferBrand } from "@/lib/brand-normalization";
+import { expandDeal, upgradeImageUrl } from "@/lib/catalogue-compact.js";
 
 export type DealLevel = "hot-deal" | "bon-deal" | "promo-normale";
 export type Category = "sneakers" | "jackets" | "hoodies" | "tshirts" | "t-shirts" | "pants" | "pantalons" | "accessories" | "accessoires" | "vestes" | "autres";
@@ -80,49 +81,7 @@ function isValidImage(url: string): boolean {
   return !!url && url.trim() !== "";
 }
 
-/** Upgrade Nike/Adidas thumbnail URLs to high-res, fix JD Sports framing,
- *  and repair Sport Outlet's productserve.com proxy (returns 403 → fallback to sportspar direct). */
-function upgradeImageUrl(url: string): string {
-  // Awin's images2.productserve.com proxy returns 403 on hotlink for many merchants.
-  // Always extract the upstream URL and prefer the direct CDN (sportspar, blazimg, shopify, etc.).
-  if (url.includes("productserve.com")) {
-    try {
-      const u = new URL(url);
-      let upstream = decodeURIComponent(u.searchParams.get("url") || "")
-        .replace(/^ssl:/, "https://")
-        .replace(/^http:/, "https:");
-      if (upstream && !upstream.startsWith("http")) upstream = "https://" + upstream.replace(/^\/+/, "");
-      // sportspar: rewrite any size suffix (_1200x, _200x200, …) to a guaranteed _600x600 variant.
-      const m = upstream.match(/sportspar\.de\/media\/image\/([0-9a-f]{2})\/([0-9a-f]{2})\/([0-9a-f]{2})\/([^?"'\s]+?)(?:_\d+x\d*)?\.(jpg|jpeg|png|webp)/i);
-      if (m) {
-        const [, a, b, c, name, ext] = m;
-        return `https://www.sportspar.de/media/image/${a}/${b}/${c}/${name}_600x600.${ext}`;
-      }
-      // blazimg / shopify / other CDNs: returning the direct upstream is faster and avoids the 403 proxy.
-      return upstream || url;
-    } catch {
-      return url;
-    }
-  }
-  if (url.includes("static.nike.com") && url.includes("t_PDP_144")) {
-    return url.replace("t_PDP_144_v1", "t_PDP_864_v1");
-  }
-  if (url.includes("assets.adidas.com") && url.includes("w_600")) {
-    return url.replace("w_600", "w_960");
-  }
-  if (url.includes("amplience.net")) {
-    return url;
-  }
-  if (url.includes("asset.snipes.com")) {
-    return url
-      .replace(/w_\d+/, "w_800")
-      .replace(/h_\d+/, "h_800")
-      .replace("c_pad", "c_fill")
-      .replace(/,bo_\d+px_solid_rgb:[a-fA-F0-9]+/, "")
-      .replace(/,b_rgb:[a-fA-F0-9]+/, "");
-  }
-  return url;
-}
+// upgradeImageUrl : partagée avec la compaction du catalogue servi (src/lib/catalogue-compact.js).
 
 /** Infer gender from description, falling back to the gender field */
 function inferGender(genderField: string, description: string, title: string): Gender {
@@ -260,7 +219,9 @@ export function isNonFashion(title: string, category: string): boolean {
 export function normalizeDeals(raw: any[]): Deal[] {
   const uniqueDeals = new Map<string, any>();
 
-  for (const d of raw) {
+  for (const item of raw) {
+    // /deals.json est servi en version compacte (voir src/lib/catalogue-compact.js).
+    const d = expandDeal(item);
     if (!isValidImage(d.image_url || "")) continue;
 
     const originalPrice = Number(d.original_price);

@@ -12,6 +12,7 @@ import {
   type Deal,
   type BgPreset,
 } from "./AdminVideoPage";
+import { expandDeals } from "@/lib/catalogue-compact.js";
 
 type AnyDeal = Record<string, any>;
 
@@ -47,7 +48,7 @@ export default function AdminVideoQAPage() {
     (async () => {
       try {
         const res = await fetch("/deals.json", { cache: "no-store" });
-        const all: AnyDeal[] = await res.json();
+        const all: AnyDeal[] = expandDeals(await res.json());
         const valid = all.filter((d) => d.image_url && d.brand && d.sale_price);
         const lights = valid.filter((d) => LIGHT_RX.test(d.title || ""));
         const darks = valid.filter((d) => DARK_RX.test(d.title || ""));
