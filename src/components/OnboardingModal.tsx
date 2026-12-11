@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { deals as allDeals, Category } from "@/lib/data";
 import { useI18n } from "@/lib/i18n";
 import { X, Sparkles, ArrowRight } from "lucide-react";
@@ -49,16 +50,29 @@ const OnboardingModal = () => {
 
   // N'ouvrir qu'une fois le catalogue chargé : sinon la liste des marques est vide
   // (le chargement des offres du jour prend ~3 s).
+  // Ne pas gêner un visiteur qui arrive d'une pub ou d'un lien : uniquement sur l'accueil,
+  // et seulement après qu'il a parcouru les offres (défilement) ou passé 25 s sur la page.
   const { loading } = useGender();
+  const { pathname } = useLocation();
   useEffect(() => {
-    if (loading) return;
+    if (loading || pathname !== "/") return;
     let done: string | null = null;
     try { done = localStorage.getItem(STORAGE_KEY); } catch { /* stockage indisponible */ }
-    if (!done) {
-      const timer = setTimeout(() => setVisible(true), 2000);
-      return () => clearTimeout(timer);
-    }
-  }, [loading]);
+    if (done) return;
+    let ouvert = false;
+    const ouvrir = () => {
+      if (ouvert) return;
+      ouvert = true;
+      setVisible(true);
+    };
+    const surDefilement = () => { if (window.scrollY > 1500) ouvrir(); };
+    const timer = setTimeout(ouvrir, 25000);
+    window.addEventListener("scroll", surDefilement, { passive: true });
+    return () => { clearTimeout(timer); window.removeEventListener("scroll", surDefilement); };
+  }, [loading, pathname]);
+
+  // Si le visiteur quitte l'accueil, on referme sans marquer comme vu.
+  useEffect(() => { if (pathname !== "/") setVisible(false); }, [pathname]);
 
   const finish = () => {
     const prefs: UserPrefs = { brands: selectedBrands, categories: selectedCategories };
