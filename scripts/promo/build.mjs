@@ -55,7 +55,8 @@ async function loadDeals() {
 const TOP = ["nike", "jordan", "adidas", "new balance", "asics", "puma", "the north face", "carhartt", "karl kani", "lacoste", "new era", "vans", "converse"];
 const brandRank = (b) => { const i = TOP.indexOf((b || "").toLowerCase()); return i < 0 ? 99 : i; };
 const cleanTitle = (d) => {
-  let t = (d.title || "").replace(/\s+/g, " ").trim();
+  // « ASICS GEL-NYC - Marron, Marron » (titres JD Sports) → « ASICS GEL-NYC - Marron ».
+  let t = (d.title || "").replace(/\s+/g, " ").trim().replace(/ - ([^,]+), \1$/i, " - $1");
   if (t.length < 12 && !t.toLowerCase().includes((d.brand || "").toLowerCase())) t = `${d.brand} ${t}`;
   return t.length > 70 ? t.slice(0, 67).trim() + "…" : t;
 };
@@ -71,23 +72,27 @@ function pickSlots(all) {
     pct: Math.round(d.discount_percent || (100 * (1 - d.sale_price / d.original_price))), image_url: d.image_url, merchant: d.merchant,
   });
   if (NOEL) {
-    // Une idée cadeau par budget, adulte, d'une marque connue : accessoire ou haut sous 30 €,
-    // sweat ou veste sous 50 €, sneakers sous 100 €.
+    // Une idée cadeau par budget, adulte : un accessoire de marque sous 30 €, puis deux paires de
+    // sneakers très demandées (Goldy, 11/12 : New Balance et Asics en tête) sous 70 € et sous 100 €.
     const SPORT = /soccer|jersey|chaussures de foot|\bfg\b|\bsg\b|\bag\b|futsal|indoor|hyperace|volley|running|trail|spikes|pointes|nigeria|bayern|munich|psg|paris saint|madrid|juventus|arsenal|chelsea|liverpool|manchester|milan|marseille|barcelon|baseball|crampon|viss[ée]|moul[ée]|football|rugby|handball|volley|padel|tennis|golf|natation|gardien|prot[èe]ge|chaussette|maillot|compression/i;
     const ENFANT = /enfant|junior|kids?\b|gar[çc]on|fille|b[ée]b[ée]|\b(gs|ps|td)\b/i;
     const adulte = (d) => d.gender !== "enfant" && d.discount_percent >= 30 && !SPORT.test(d.title || "") && !ENFANT.test(d.title || "");
+    // Modèles les plus recherchés : New Balance et Asics d'abord, puis les autres modèles lifestyle tendance.
+    const STAR = (d) => /^(new balance|asics)$/i.test(d.brand || "")
+      && /\b(1906r?|9060|530|2002r|550|740|1000)\b|gel-?(nyc|1130|kayano 14)|gt-?2160/i.test(d.title || "");
+    const TENDANCE = /dunk|air max|air force|jordan|samba|gazelle|campus|spezial|handball|superstar|stan smith|forum|\b(550|530|9060|2002r|1906r?|327|574|480|740)\b|gel-?(nyc|1130|kayano 14)|gt-?2160|club c|classic leather|old skool|chuck|suede|speedcat|palermo|cortez|p-?6000|killshot|blazer|court/i;
+    const rang = (d) => (STAR(d) ? 0 : TENDANCE.test(d.title || "") ? 1 : 2);
     return [
-      // Sous 30 € : un accessoire (bonnet, casquette, sac…), photographié seul, sans mannequin.
-      ["Moins de 30 €", (d) => d.sale_price < 30 && d.category === "accessoires"
-        && /bonnet|beanie|casquette|\bcap\b|\bbob\b|sac à dos|sacoche|banane|tote|écharpe|tour de cou|portefeuille|gants?\b(?! de)/i.test(d.title || "")],
-      ["Moins de 50 €", (d) => d.sale_price >= 30 && d.sale_price < 50 && ["hoodies", "vestes"].includes(d.category)],
-      ["Moins de 100 €", (d) => d.sale_price >= 50 && d.sale_price < 100 && d.category === "sneakers"],
+      // Sous 30 € : un accessoire de marque (bonnet, casquette, sac…), photographié seul, sans mannequin ;
+      // pas de New Balance ni d'Asics, gardées pour les deux paires de sneakers.
+      ["Moins de 30 €", (d) => d.sale_price < 30 && d.category === "accessoires" && !/^(new balance|asics)$/i.test(d.brand || "")
+        && /bonnet|beanie|casquette|\bcap\b|\bbob\b|bucket|sac à dos|sacoche|banane|tote|écharpe|tour de cou|portefeuille|gants?\b(?! de)/i.test(d.title || "")],
+      ["Moins de 70 €", (d) => d.sale_price >= 40 && d.sale_price < 70 && d.category === "sneakers"],
+      ["Moins de 100 €", (d) => d.sale_price >= 70 && d.sale_price < 100 && d.category === "sneakers"],
     ].map(([band, f]) => {
-      // Modèles lifestyle tendance d'abord (pas de chaussures de volley ou de running technique), puis le reste.
-      const TENDANCE = /dunk|air max|air force|jordan|samba|gazelle|campus|spezial|handball|superstar|stan smith|forum|\b(550|530|9060|2002r|1906|327|574|480)\b|gel-?(nyc|1130|kayano 14)|club c|classic leather|old skool|chuck|suede|speedcat|palermo|cortez|p-?6000|killshot|blazer|court/i;
-      const all = best((d) => adulte(d) && f(d));
-      const ordered = [...all.filter((d) => TENDANCE.test(d.title || "")), ...all.filter((d) => !TENDANCE.test(d.title || ""))];
-      return ordered.map((d) => toCard(d, band));
+      // Le rang (vedette, tendance, reste) passe avant le score, AVANT de garder les 40 premières.
+      const liste = ok.filter((d) => adulte(d) && f(d)).sort((a, b) => rang(a) - rang(b) || score(b) - score(a)).slice(0, 40);
+      return liste.map((d) => ({ ...toCard(d, band), rang: rang(d) }));
     });
   }
   return [
@@ -199,22 +204,28 @@ const UNITS = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", 
 const PCT = { 30: "trente", 35: "trente-cinq", 40: "quarante", 45: "quarante-cinq", 50: "cinquante", 55: "cinquante-cinq", 60: "soixante", 65: "soixante-cinq", 70: "soixante-dix", 75: "soixante-quinze", 80: "quatre-vingts", 85: "quatre-vingt-cinq", 90: "quatre-vingt-dix" };
 const KNOWN_SHOPS = ["Snipes", "Kappa", "Sneakin", "Sport Outlet", "Sport Is Good", "PlanetFoot", "JD Sports", "Foot Store", "Training Fit", "Direct Running", "Atmosfera Sport", "Basket Center"];
 
-function voiceLines({ offers, maxPct, shops, piper }) {
+function voiceLines({ offers, maxPct, shops, piper, cartes = [] }) {
   const k = Math.floor(offers / 1000);
   const p = Math.min(90, Math.floor(maxPct / 5) * 5);
   const list = shops.length >= 2 ? `${shops.slice(0, -1).join(", ")} ou ${shops[shops.length - 1]}` : "";
   if (NOEL) {
+    // « 30, 70 ou 100 euros » et « les New Balance et les Asics », d'après les cartes retenues.
+    const montants = cartes.map((c) => Number((String(c.band).match(/\d+/) || [])[0])).filter(Boolean);
+    const budgets = montants.length >= 2 ? `${montants.slice(0, -1).join(", ")} ou ${montants.at(-1)} euros` : "30, 70 ou 100 euros";
+    const nomMarque = (b) => (/^asics$/i.test(b) ? "Asics" : b);
+    const marques = [...new Set(cartes.filter((c) => c.rang === 0).map((c) => nomMarque(c.brand)))];
+    const vedettes = marques.length ? marques.map((m) => `les ${m}`).join(" et ") : "";
     // Goldy (11/12) : préciser qu'il n'y a pas que ces enseignes.
     const et = shops.length >= 2 ? `${shops.join(", ")} et bien d'autres` : "grandes enseignes";
     if (piper) return [
       { id: "n1", text: "Tu cherches un cadeau de Noël ? Des sniqueurz et du stritwèr, à prix cassés !" },
-      { id: "n2", text: `Des idées cadeaux à moins de trente, cinquante ou cent euros${p >= 30 ? `, jusqu'à moins ${PCT[p]} pour cent` : ""} !` },
+      { id: "n2", text: `Des idées cadeaux à moins de ${budgets}${vedettes ? `, comme ${vedettes}` : ""}${p >= 30 ? `, jusqu'à moins ${PCT[p]} pour cent` : ""} !` },
       { id: "n3", text: `Les promos de ${et.replace(/Sneakin/g, "Sniquine")}, vérifiées chaque matin.` },
       { id: "n4", text: "Rendez-vous sur Golde Dilz Kleub point com, et commande tôt pour recevoir tes cadeaux à temps !" },
     ];
     return [
       { id: "n1", text: "Tu cherches un cadeau de Noël ? Des sneakers et du streetwear, à prix cassés !" },
-      { id: "n2", text: `Des idées cadeaux à moins de 30, 50 ou 100 euros${p >= 30 ? `, jusqu'à moins ${p} %` : ""} !` },
+      { id: "n2", text: `Des idées cadeaux à moins de ${budgets}${vedettes ? `, comme ${vedettes}` : ""}${p >= 30 ? `, jusqu'à moins ${p} %` : ""} !` },
       { id: "n3", text: `Les promos de ${et}, vérifiées chaque matin.` },
       { id: "n4", text: "Rendez-vous sur Gold Deals Club point com, et commande tôt pour recevoir tes cadeaux à temps !" },
     ];
@@ -291,7 +302,7 @@ async function buildVoice() {
   let engine = null, durs = {}, lines = null;
   if (process.env.GEMINI_API_KEY && !arg("no-gemini")) {
     try {
-      lines = voiceLines({ offers, maxPct, shops, piper: false });
+      lines = voiceLines({ offers, maxPct, shops, piper: false, cartes: deals });
       for (const l of lines) durs[l.id] = await geminiSpeak(l.text, path.join(dir, `${l.id}.wav`));
       engine = `Gemini (${process.env.GEMINI_VOICE || "Puck"})`;
     } catch (e) {
@@ -300,7 +311,7 @@ async function buildVoice() {
     }
   } else if (arg("require-gemini")) throw new Error("GEMINI_API_KEY manquant : ajoute la clé Gemini dans les secrets GitHub");
   if (!engine && arg("voice")) {
-    lines = voiceLines({ offers, maxPct, shops, piper: true });
+    lines = voiceLines({ offers, maxPct, shops, piper: true, cartes: deals });
     durs = JSON.parse(execFileSync("python3", [path.join(here, "tts.py"), arg("voice"), dir, "0.95"], { input: JSON.stringify(lines) }).toString());
     engine = "Piper (siwis)";
   }
@@ -415,7 +426,15 @@ for (const list of slots) {
   // D'abord une marque pas encore montrée (et, pour la pub de Noël, une autre boutique) ;
   // sinon, n'importe quelle offre du thème.
   const fresh = (d) => !usedBrands.has(d.brand.toLowerCase()) && (!NOEL || !usedShops.has(d.merchant));
-  const ordered = [...list.filter(fresh), ...list.filter((d) => !fresh(d) && !usedBrands.has(d.brand.toLowerCase())), ...list.filter((d) => usedBrands.has(d.brand.toLowerCase()))];
+  let ordered = [...list.filter(fresh), ...list.filter((d) => !fresh(d) && !usedBrands.has(d.brand.toLowerCase())), ...list.filter((d) => usedBrands.has(d.brand.toLowerCase()))];
+  // Pub de Noël : les modèles vedettes (New Balance, Asics) d'abord, jamais deux fois la même marque
+  // si une autre est disponible ; une autre boutique vaut 10 points de réduction, pas davantage
+  // (une New Balance 1906 à -62 % chez Snipes passe avant une Asics à -35 % ailleurs).
+  if (NOEL) {
+    const note = (d) => (d.pct || 0) + (fresh(d) ? 10 : 0);
+    ordered = list.filter((d) => !usedBrands.has(d.brand.toLowerCase())).sort((a, b) => a.rang - b.rang || note(b) - note(a))
+      .concat(list.filter((d) => usedBrands.has(d.brand.toLowerCase())));
+  }
   for (const d of ordered) {
     let img;
     try { img = OFFLINE ? placeholder(d.brand) : await fetchImage(d.image_url); }
