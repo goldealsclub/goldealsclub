@@ -16,7 +16,7 @@ par Google Lyria via la clé Gemini — facturation Google activée requise, env
 
 Téléchargée par le workflow quand `theme=noel` ; le rendu échoue si elle manque (pas de repli silencieux).
 Le début du morceau est choisi automatiquement (`--music-start=auto`, là où il démarre vraiment) ;
-la musique est ramenée à -22 LUFS puis baissée automatiquement sous la voix off (compression déclenchée par la voix).
+la musique est ramenée à -20 LUFS puis baissée d'environ 9 dB sous la voix off (compression déclenchée par la voix).
 
 Ancienne version, abandonnée (qualité sonore jugée insuffisante) : « Jingle Bells » synthétisé par
 `scripts/promo/musique-noel.py`, encore utilisé en secours local quand aucun fichier n'est fourni.

@@ -508,7 +508,7 @@ if (arg("video")) {
   // baissé automatiquement sous la voix (compression déclenchée par la voix off).
   const duck = !!(music.ducking && voiceWav);
   const musicVol = voiceWav ? (duck ? 1 : NOEL ? 0.24 : 0.19) : 0.6;
-  const level = duck ? "loudnorm=I=-22:TP=-3:LRA=11,aresample=44100," : "";
+  const level = duck ? "loudnorm=I=-20:TP=-2:LRA=11,aresample=44100," : "";
   const parts = [`[1:a]aformat=channel_layouts=stereo,atrim=${music.start}:${(music.start + total).toFixed(2)},asetpts=PTS-STARTPTS,${level}volume=${musicVol},afade=t=in:st=0:d=0.3,afade=t=out:st=${(total - 2.2).toFixed(2)}:d=2.2[m${duck ? "0" : ""}]`];
   cuts.forEach((c, i) => {
     inputs.push("-i", path.join(audio, "whoosh.mp3"));
@@ -519,7 +519,7 @@ if (arg("video")) {
     inputs.push("-i", voiceWav);
     if (duck) {
       parts.push(`[${cuts.length + 2}:a]volume=1.0,asplit=2[v][vk]`);
-      parts.push(`[m0][vk]sidechaincompress=threshold=0.02:ratio=6:attack=15:release=450:knee=4[m]`);
+      parts.push(`[m0][vk]sidechaincompress=threshold=0.04:ratio=3:attack=20:release=500:knee=4[m]`);
     } else parts.push(`[${cuts.length + 2}:a]volume=1.0[v]`);
     labels.push("[v]");
   }
