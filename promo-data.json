@@ -1,0 +1,83 @@
+{
+  "logo": "(png)",
+  "siteFrames": "(150 images)",
+  "deals": [
+    {
+      "brand": "Nike",
+      "title": "Air Superfly",
+      "price": 25,
+      "was": 99.99,
+      "band": 0,
+      "pct": 75,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Aasset.snipes.com%2Fimage%2Fupload%2Ff_jpg%2F02549113_1&feedId=112989&k=9b576f9e09b90a76813a140e10c574b65ec942bf",
+      "merchant": "Snipes EU"
+    },
+    {
+      "brand": "Adidas",
+      "title": "Doudoune femme adidas Terrex Multi",
+      "price": 55.7,
+      "was": 140,
+      "band": 4,
+      "pct": 60,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fa%2Fd%2Fadidas_im7668_2_apparel_photography_front_center_view_white.webp&feedId=89055&k=edc9430e590a31acf91cee8ee084899bb15733a9",
+      "merchant": "Direct Running FR"
+    },
+    {
+      "brand": "Jordan",
+      "title": "Apex Bucket - PSG",
+      "price": 10,
+      "was": 32.99,
+      "band": 4,
+      "pct": 70,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Aasset.snipes.com%2Fimage%2Fupload%2Ff_jpg%2F02550137_1&feedId=112989&k=267724bd84d3a9749b6260c4f93042969e54511d",
+      "merchant": "Snipes EU"
+    },
+    {
+      "brand": "New Balance",
+      "title": "Football New Balance Enfant Bottes de Furon DispatchFg V7+ White",
+      "price": 28,
+      "was": 70,
+      "band": 10,
+      "pct": 60,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Amedia.atmosferasport.es%2F348459-thickbox_default%2Fbottes-de-football-new-balance-furon-dispatchfg-v7-enfant-white.jpg&feedId=101797&k=494d6c4fec7ffb112fb18c27283b4fd13df1ddfc",
+      "merchant": "Atmosfera Sport FR"
+    }
+  ],
+  "merchants": 10,
+  "offers": 12100,
+  "shops": [
+    "Snipes",
+    "Sneakin",
+    "Sport Outlet",
+    "Sport Is Good"
+  ],
+  "offersLabel": "12 100+",
+  "dateLabel": "12 décembre 2026",
+  "scenes": [
+    {
+      "id": "s1",
+      "start": 0,
+      "end": 3.328
+    },
+    {
+      "id": "s2",
+      "start": 3.328,
+      "end": 11.81
+    },
+    {
+      "id": "s3",
+      "start": 11.81,
+      "end": 20.91
+    },
+    {
+      "id": "s4",
+      "start": 20.91,
+      "end": 26.842
+    },
+    {
+      "id": "s5",
+      "start": 26.842,
+      "end": 32.042
+    }
+  ]
+}
