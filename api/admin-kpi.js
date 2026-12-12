@@ -103,9 +103,17 @@ async function videosData() {
 
 async function videosDataBrut() {
   try {
-    const runs = (await getJson(`https://api.github.com/repos/${REPO}/actions/workflows/daily-tiktok-video.yml/runs?per_page=100`, {
-      headers: GH,
-    })).workflow_runs || [];
+    // Des dizaines de passages par jour (la plupart arrêtés par la garde) : on lit toutes les
+    // pages des 7 derniers jours, et pas seulement les derniers passages.
+    const depuis = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+    const runs = [];
+    for (let page = 1; page <= 5; page++) {
+      const lot = (await getJson(`https://api.github.com/repos/${REPO}/actions/workflows/daily-tiktok-video.yml/runs?per_page=100&page=${page}&created=%3E%3D${depuis}`, {
+        headers: GH,
+      })).workflow_runs || [];
+      runs.push(...lot);
+      if (lot.length < 100) break;
+    }
     // Plusieurs passages par jour sont possibles, mais la garde n'en laisse
     // publier qu'un : pour chaque jour (heure de Paris), on retient le passage
     // qui a réellement généré des vidéos (le plus de publications réussies).
@@ -120,7 +128,8 @@ async function videosDataBrut() {
     // 100 passages : la plupart sont arrêtés par la garde, il en faut beaucoup pour couvrir 7 jours.
     for (const [jour, liste] of [...parJour.entries()].slice(0, 7)) {
       let meilleur = null;
-      for (const r of liste.slice(0, 5)) {
+      // Du plus ancien au plus récent : la publication du jour est en général le premier passage.
+      for (const r of [...liste].reverse().slice(0, 6)) {
         const jobs = (await getJson(`https://api.github.com/repos/${REPO}/actions/runs/${r.id}/jobs?per_page=30`, {
           headers: GH,
         })).jobs || [];
