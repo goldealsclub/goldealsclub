@@ -47,8 +47,11 @@ const MediaKitPage = () => {
   ];
   const fb = stats?.reseaux?.facebook;
   const ig = stats?.reseaux?.instagram;
-  if (typeof ig?.abonnes === "number") chiffres.push({ valeur: fmt(ig.abonnes), libelle: "abonnés Instagram" });
-  if (typeof fb?.abonnes === "number") chiffres.push({ valeur: fmt(fb.abonnes), libelle: "abonnés Facebook" });
+  // Les compteurs d'abonnés ne s'affichent qu'à partir d'un seuil significatif :
+  // en dessous, ils n'apprennent rien d'utile à une enseigne.
+  const SEUIL_ABONNES = 1000;
+  if (typeof ig?.abonnes === "number" && ig.abonnes >= SEUIL_ABONNES) chiffres.push({ valeur: fmt(ig.abonnes), libelle: "abonnés Instagram" });
+  if (typeof fb?.abonnes === "number" && fb.abonnes >= SEUIL_ABONNES) chiffres.push({ valeur: fmt(fb.abonnes), libelle: "abonnés Facebook" });
 
   const majTexte = stats?.maj
     ? new Date(stats.maj).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })
@@ -142,7 +145,9 @@ const MediaKitPage = () => {
               <li>· Vitrines « Tendances » et « Hot deals » en page d'accueil</li>
               <li>· Pages marque, catégorie et enseigne</li>
               <li>· Logo dans la barre « En partenariat avec »</li>
-              <li>· Vidéos quotidiennes Facebook & Instagram</li>
+              <li>· Vidéos quotidiennes sur Instagram, Facebook, TikTok, YouTube et Telegram</li>
+              <li>· Épingles Pinterest (idées cadeaux, sneakers, streetwear)</li>
+              <li>· Campagnes sponsorisées Meta & TikTok sur les temps forts (Noël, soldes)</li>
               <li>· Mise en avant de lancements et collections sur demande</li>
             </ul>
           </div>
