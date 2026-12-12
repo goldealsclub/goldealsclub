@@ -108,10 +108,8 @@ describe("pixel Meta", () => {
     expect(q.length).toBe(avant);
   });
 
-  it("sans identifiant de pixel, rien n'est chargé", async () => {
-    const { consent, pixel } = await charger("");
-    consent.saveConsent({ analytics: true, marketing: true });
-    pixel.metaPageView("/");
-    expect(scriptsMeta()).toHaveLength(0);
+  it("utilise par défaut le pixel « Goldeals Club - site web »", async () => {
+    const { pixel } = await charger("");
+    expect(pixel.META_PIXEL_ID).toBe("2527237964752417");
   });
 });
