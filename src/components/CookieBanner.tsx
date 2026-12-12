@@ -1,15 +1,58 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Cookie, X } from "lucide-react";
-import { useCookieConsent } from "@/lib/cookie-consent";
+import { Cookie } from "lucide-react";
+import { consentPending, useCookieConsent } from "@/lib/cookie-consent";
 
 /**
- * GDPR-style consent banner. Appears when consent is "unset".
- * Editorial styling consistent with the luxury minimal aesthetic.
+ * Bandeau de consentement (règles CNIL) :
+ *  - « Tout refuser » aussi visible et aussi simple que « Tout accepter » ;
+ *  - choix détaillé par finalité (mesure d'audience / publicité Meta) via « Personnaliser » ;
+ *  - rien n'est déposé avant un choix ; le choix se modifie à tout moment (pied de page → Cookies).
  */
-const CookieBanner = () => {
-  const { state, accept, reject } = useCookieConsent();
+const bouton =
+  "px-4 md:px-5 py-2.5 text-[10px] font-display uppercase tracking-[0.2em] transition-colors";
+const principal = `${bouton} bg-foreground text-background hover:bg-foreground/85`;
 
-  if (state.analytics !== "unset") return null;
+const Interrupteur = ({
+  id,
+  titre,
+  texte,
+  actif,
+  onChange,
+}: {
+  id: string;
+  titre: string;
+  texte: string;
+  actif: boolean;
+  onChange: (v: boolean) => void;
+}) => (
+  <label htmlFor={id} className="flex items-start gap-3 py-2 cursor-pointer">
+    <input
+      id={id}
+      type="checkbox"
+      checked={actif}
+      onChange={(e) => onChange(e.target.checked)}
+      className="mt-0.5 h-4 w-4 accent-foreground"
+    />
+    <span>
+      <span className="block font-display text-[10px] uppercase tracking-[0.2em] text-foreground">{titre}</span>
+      <span className="block font-body text-xs text-foreground/60 leading-relaxed">{texte}</span>
+    </span>
+  </label>
+);
+
+const CookieBanner = () => {
+  const { state, accept, reject, save } = useCookieConsent();
+  const [detail, setDetail] = useState(false);
+  const [mesure, setMesure] = useState(state.analytics === "accepted");
+  const [pub, setPub] = useState(state.marketing === "accepted");
+
+  useEffect(() => {
+    setMesure(state.analytics === "accepted");
+    setPub(state.marketing === "accepted");
+  }, [state.analytics, state.marketing]);
+
+  if (!consentPending(state)) return null;
 
   return (
     <div
@@ -24,42 +67,59 @@ const CookieBanner = () => {
             <Cookie className="w-4 h-4 mt-1 shrink-0 text-foreground/50" strokeWidth={1.5} />
             <div className="flex-1">
               <p className="font-display text-[11px] uppercase tracking-[0.22em] text-foreground mb-2">
-                Cookies & mesure d'audience
+                Cookies, mesure d'audience & publicité
               </p>
               <p className="font-body text-xs md:text-[13px] text-foreground/60 leading-relaxed max-w-2xl">
-                Nous utilisons des cookies de mesure pour suivre les clics sortants vers nos
-                partenaires (Awin) et améliorer la sélection. Les cookies strictement nécessaires au
-                fonctionnement du site sont toujours actifs.{" "}
-                <Link
-                  to="/privacy"
-                  className="underline underline-offset-2 hover:text-foreground transition-colors"
-                >
+                Avec votre accord, nous mesurons la fréquentation et les clics vers nos boutiques
+                partenaires (Awin), et nous utilisons le pixel Meta pour mesurer nos publicités sur
+                Facebook et Instagram et vous y montrer des promos qui vous correspondent. Vous pouvez
+                accepter, refuser ou choisir, et changer d'avis à tout moment (lien « Cookies » en bas
+                de page). Les cookies nécessaires au site restent actifs.{" "}
+                <Link to="/privacy#cookies" className="underline underline-offset-2 hover:text-foreground transition-colors">
                   En savoir plus
                 </Link>
                 .
               </p>
+
+              {detail && (
+                <div className="mt-3 border-t border-foreground/10 pt-2 max-w-2xl">
+                  <Interrupteur
+                    id="consent-mesure"
+                    titre="Mesure d'audience"
+                    texte="Pages vues et clics vers les boutiques, comptés sans identifiant, pour améliorer la sélection."
+                    actif={mesure}
+                    onChange={setMesure}
+                  />
+                  <Interrupteur
+                    id="consent-pub"
+                    titre="Publicité (Meta)"
+                    texte="Pixel Meta : mesure de nos pubs Facebook / Instagram et promos adaptées à vos visites. Données transmises à Meta."
+                    actif={pub}
+                    onChange={setPub}
+                  />
+                </div>
+              )}
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              onClick={reject}
-              className="px-4 md:px-5 py-2.5 border border-foreground/15 text-[10px] font-display uppercase tracking-[0.2em] text-foreground/70 hover:text-foreground hover:border-foreground/40 transition-colors"
-            >
-              Refuser
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button onClick={reject} className={principal}>
+              Tout refuser
             </button>
-            <button
-              onClick={accept}
-              className="px-4 md:px-6 py-2.5 bg-foreground text-background text-[10px] font-display uppercase tracking-[0.2em] hover:bg-foreground/85 transition-colors"
-            >
-              Accepter
-            </button>
-            <button
-              onClick={reject}
-              aria-label="Fermer (équivaut à refuser)"
-              className="hidden md:inline-flex p-2 text-foreground/40 hover:text-foreground transition-colors"
-            >
-              <X className="w-4 h-4" strokeWidth={1.5} />
+            {detail ? (
+              <button onClick={() => save({ analytics: mesure, marketing: pub })} className={principal}>
+                Enregistrer mes choix
+              </button>
+            ) : (
+              <button
+                onClick={() => setDetail(true)}
+                className={`${bouton} border border-foreground/15 text-foreground/70 hover:text-foreground hover:border-foreground/40`}
+              >
+                Personnaliser
+              </button>
+            )}
+            <button onClick={accept} className={principal}>
+              Tout accepter
             </button>
           </div>
         </div>

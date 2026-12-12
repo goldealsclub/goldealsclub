@@ -1,18 +1,23 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useCookieConsent } from "@/lib/cookie-consent";
 import { toast } from "sonner";
 import { EDITEUR } from "@/lib/editeur";
 
-const PrivacyPage = () => {
-  const { state, accept, reject, reset } = useCookieConsent();
+const libelle = (v: string, oui: string, non: string) => (v === "accepted" ? oui : v === "rejected" ? non : "Pas encore choisi");
 
-  const statusLabel =
-    state.analytics === "accepted"
-      ? "Mesure d'audience activée"
-      : state.analytics === "rejected"
-      ? "Mesure d'audience refusée"
-      : "Choix non défini";
+const PrivacyPage = () => {
+  const { state, accept, reject, save, reset } = useCookieConsent();
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (hash === "#cookies") document.getElementById("cookies")?.scrollIntoView({ block: "start" });
+  }, [hash]);
+
+  const mesure = state.analytics === "accepted";
+  const pub = state.marketing === "accepted";
 
   return (
     <div className="min-h-screen bg-background">
@@ -23,56 +28,90 @@ const PrivacyPage = () => {
         <div className="space-y-8 font-body text-sm text-foreground/70 leading-relaxed">
           <section>
             <h2 className="font-display text-base uppercase tracking-wider mb-3 text-foreground">Données collectées</h2>
-            <p>Nous collectons uniquement les données nécessaires au bon fonctionnement du service : adresse email pour la newsletter, données de navigation anonymisées.</p>
+            <p>Nous collectons uniquement les données nécessaires au service : adresse email pour la newsletter et les alertes, préférences enregistrées sur votre compte, et — seulement avec votre accord — des mesures de fréquentation et le pixel Meta décrits ci-dessous.</p>
           </section>
 
           <section>
             <h2 className="font-display text-base uppercase tracking-wider mb-3 text-foreground">Utilisation</h2>
-            <p>Vos données sont utilisées exclusivement pour vous envoyer des offres pertinentes et améliorer notre service. Nous ne vendons ni ne partageons vos informations personnelles.</p>
+            <p>Vos données servent à vous envoyer les offres demandées, à améliorer la sélection et, si vous l'acceptez, à mesurer nos publicités sur Facebook et Instagram. Nous ne vendons pas vos informations personnelles.</p>
           </section>
 
-          <section>
-            <h2 className="font-display text-base uppercase tracking-wider mb-3 text-foreground">Cookies & mesure d'audience</h2>
+          <section id="cookies" className="scroll-mt-24">
+            <h2 className="font-display text-base uppercase tracking-wider mb-3 text-foreground">Cookies, mesure d'audience & publicité</h2>
             <p className="mb-3">
-              <strong className="text-foreground">Cookies essentiels</strong> (toujours actifs) : authentification,
-              mémorisation des préférences (langue, favoris, thème).
+              <strong className="text-foreground">Cookies nécessaires</strong> (toujours actifs) : connexion,
+              mémorisation des préférences (langue, favoris, thème) et de votre choix sur les cookies.
             </p>
-            <p className="mb-4">
-              <strong className="text-foreground">Mesure d'audience (opt-in)</strong> : enregistrement des clics sortants
-              vers nos partenaires (Awin) pour mesurer la performance des offres et améliorer la sélection. Aucun
-              suivi publicitaire tiers.
+            <p className="mb-3">
+              <strong className="text-foreground">Mesure d'audience</strong> (avec votre accord) : pages vues et clics
+              vers nos boutiques partenaires, comptés sans identifiant, et référence de clic transmise à Awin pour
+              attribuer les ventes. Sert à améliorer la sélection.
             </p>
+            <p className="mb-3">
+              <strong className="text-foreground">Publicité – pixel Meta</strong> (avec votre accord) : le pixel de
+              Meta Platforms Ireland Ltd. enregistre les pages vues, les offres consultées et les clics vers les
+              boutiques, et dépose les cookies <code>_fbp</code> / <code>_fbc</code> (durée maximale 13 mois). Meta
+              s'en sert pour mesurer nos publicités sur Facebook et Instagram et vous y montrer des promos liées à vos
+              visites. Meta peut transférer ces données hors de l'Union européenne ; voir la politique de
+              confidentialité de Meta (facebook.com/privacy/policy). Sans votre accord, aucun script Meta n'est chargé.
+            </p>
+            <p className="mb-4">Votre choix est conservé 6 mois ; nous vous le redemandons ensuite. Vous pouvez le changer ici à tout moment.</p>
 
-            <div className="border border-foreground/10 p-4 mt-4">
-              <p className="text-[10px] font-display uppercase tracking-[0.2em] text-foreground/40 mb-2">
-                État actuel
-              </p>
-              <p className="text-foreground mb-4">{statusLabel}</p>
-              <div className="flex flex-wrap gap-2">
+            <div className="border border-foreground/10 p-4 mt-4 space-y-4">
+              <p className="text-[10px] font-display uppercase tracking-[0.2em] text-foreground/40">Vos choix actuels</p>
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="mt-1 h-4 w-4 accent-foreground"
+                  checked={mesure}
+                  onChange={(e) => {
+                    save({ analytics: e.target.checked, marketing: pub });
+                    toast.success(e.target.checked ? "Mesure d'audience activée" : "Mesure d'audience refusée");
+                  }}
+                />
+                <span>
+                  <span className="block text-foreground">Mesure d'audience</span>
+                  <span className="block text-xs text-foreground/50">{libelle(state.analytics, "Activée", "Refusée")}</span>
+                </span>
+              </label>
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="mt-1 h-4 w-4 accent-foreground"
+                  checked={pub}
+                  onChange={(e) => {
+                    save({ analytics: mesure, marketing: e.target.checked });
+                    toast.success(e.target.checked ? "Pixel Meta activé" : "Pixel Meta refusé");
+                  }}
+                />
+                <span>
+                  <span className="block text-foreground">Publicité (pixel Meta)</span>
+                  <span className="block text-xs text-foreground/50">{libelle(state.marketing, "Activée", "Refusée")}</span>
+                </span>
+              </label>
+              <div className="flex flex-wrap gap-2 pt-1">
                 <button
                   onClick={() => {
                     accept();
-                    toast.success("Mesure d'audience activée");
+                    toast.success("Tout est accepté");
                   }}
-                  disabled={state.analytics === "accepted"}
-                  className="px-4 py-2 bg-foreground text-background text-[10px] font-display uppercase tracking-[0.2em] hover:bg-foreground/85 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="px-4 py-2 bg-foreground text-background text-[10px] font-display uppercase tracking-[0.2em] hover:bg-foreground/85 transition-colors"
                 >
-                  Accepter
+                  Tout accepter
                 </button>
                 <button
                   onClick={() => {
                     reject();
-                    toast.success("Mesure d'audience refusée");
+                    toast.success("Tout est refusé");
                   }}
-                  disabled={state.analytics === "rejected"}
-                  className="px-4 py-2 border border-foreground/15 text-[10px] font-display uppercase tracking-[0.2em] text-foreground/70 hover:text-foreground hover:border-foreground/40 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="px-4 py-2 bg-foreground text-background text-[10px] font-display uppercase tracking-[0.2em] hover:bg-foreground/85 transition-colors"
                 >
-                  Refuser
+                  Tout refuser
                 </button>
                 <button
                   onClick={() => {
                     reset();
-                    toast.info("Préférences réinitialisées — la bannière va réapparaître");
+                    toast.info("Choix effacés — le bandeau va réapparaître");
                   }}
                   className="px-4 py-2 text-[10px] font-display uppercase tracking-[0.2em] text-foreground/50 hover:text-foreground transition-colors"
                 >

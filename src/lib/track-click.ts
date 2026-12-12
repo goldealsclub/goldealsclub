@@ -1,4 +1,5 @@
 import { hasAnalyticsConsent } from "@/lib/cookie-consent";
+import { metaClicBoutique } from "@/lib/meta-pixel";
 
 /**
  * Generate a unique click reference for Awin conversion tracking.
@@ -74,8 +75,10 @@ export function envoyerEvenement(payload: Record<string, unknown>) {
 }
 
 // Clic vers un marchand : compteur anonyme par offre et par jour (aucun identifiant),
-// seulement si le visiteur a accepté la mesure d'audience.
+// seulement si le visiteur a accepté la mesure d'audience. Le pixel Meta, lui, dépend
+// du choix « publicité » (il ne fait rien sans cet accord).
 export function trackOutboundClick(dealId: string, _destinationUrl: string) {
+  metaClicBoutique(dealId);
   if (!hasAnalyticsConsent()) return;
   envoyerEvenement({ type: "click", deal_id: dealId });
 }

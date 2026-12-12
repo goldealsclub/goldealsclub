@@ -18,6 +18,7 @@ import PriceAlertButton from "@/components/PriceAlertButton";
 import TelegramJoin from "@/components/TelegramJoin";
 import DealCard from "@/components/DealCard";
 import { trackOutboundClick, buildAwinUrl } from "@/lib/track-click";
+import { metaViewContent } from "@/lib/meta-pixel";
 import { trackEvent } from "@/lib/track-event";
 import RecentlyViewed from "@/components/RecentlyViewed";
 import Header from "@/components/Header";
@@ -54,6 +55,7 @@ const DealPage = () => {
     if (deal) {
       addViewed(deal.id);
       trackEvent("deal_view", { dealId: deal.id, metadata: { brand: deal.brand, merchant: deal.merchant, category: deal.category } });
+      metaViewContent({ id: deal.id, title: deal.title, brand: deal.brand, category: deal.category, merchant: deal.merchant, sale_price: deal.sale_price, currency: deal.currency });
     }
   }, [deal?.id]);
 

@@ -26,7 +26,7 @@ import {
   dealJsonLd, formatPrice, merchantName, listStats,
 } from "../src/lib/seo-text.js";
 import {
-  SELECTIONS, offresSelection, nomSelection, titreSelection, descriptionSelection, introSelection,
+  SELECTIONS, offresSelection, nomSelection, titreSelection, descriptionSelection, introSelection, marquePhare,
 } from "../src/lib/selections.js";
 
 const DIST = process.argv[2] || "dist";
@@ -188,6 +188,84 @@ ${articles.map((d) => articlePinterest(d, flux)).join("\n")}
   console.log(`📌 Flux Pinterest : ${bilan.join(", ")}.`);
 }
 
+// ---------- catalogue produits Meta ----------
+
+// Fichier lu chaque jour par le catalogue Meta (Commerce Manager) : il alimente les pubs
+// « catalogue » qui montrent les vraies promos du jour, et le reciblage des visiteurs
+// (les identifiants sont ceux envoyés par le pixel dans ViewContent / ClicBoutique).
+export const CATALOGUE_META_MAX = 3000;
+
+const csvCellule = (v) => {
+  const t = String(v ?? "").replace(/[\r\n\t]+/g, " ").trim();
+  return /[",]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+};
+const prixMeta = (n, cur) => `${Number(n).toFixed(2)} ${cur || "EUR"}`;
+const GENRE_META = { homme: "male", femme: "female", enfant: "unisex", mixte: "unisex", unisexe: "unisex" };
+
+export function ligneCatalogueMeta(d) {
+  const vente = Number(d.sale_price);
+  const origine = Number(d.original_price);
+  if (!d.id || !/^https:\/\//.test(d.image_url || "") || !(vente > 0)) return null;
+  const promo = origine > vente;
+  const shop = merchantName(d.merchant);
+  const remise = Math.round(Number(d.discount_percent) || (promo ? (1 - vente / origine) * 100 : 0));
+  const titre = dealName(d).slice(0, 200);
+  const description = `${titre} à ${formatPrice(vente, d.currency)}${promo ? ` au lieu de ${formatPrice(origine, d.currency)} (-${remise} %)` : ""}${shop ? ` chez ${shop}` : ""}. Promo vérifiée par Goldeals Club : toutes les promos sneakers et streetwear du jour sur goldealsclub.com.`;
+  const lien = `${SITE}${dealUrl(d)}?utm_source=meta&utm_medium=paid&utm_campaign=catalogue`;
+  return {
+    id: d.id,
+    title: titre,
+    description: description.slice(0, 5000),
+    availability: "in stock",
+    condition: "new",
+    price: prixMeta(promo ? origine : vente, d.currency),
+    sale_price: promo ? prixMeta(vente, d.currency) : "",
+    link: lien,
+    image_link: d.image_url,
+    brand: String(d.brand || shop || "Goldeals Club").slice(0, 100),
+    product_type: categoryLabel(d.category) || d.category || "",
+    gender: GENRE_META[String(d.gender || "").toLowerCase()] || "unisex",
+    age_group: String(d.gender || "").toLowerCase() === "enfant" ? "kids" : "adult",
+    custom_label_0: shop || "",
+    custom_label_1: d.category || "",
+    custom_label_2: remise >= 50 ? "-50 % et plus" : remise >= 30 ? "-30 à -49 %" : remise >= 15 ? "-15 à -29 %" : "moins de -15 %",
+    custom_label_3: vente < 30 ? "moins de 30 €" : vente < 70 ? "30 à 70 €" : vente < 100 ? "70 à 100 €" : "100 € et plus",
+  };
+}
+
+export function catalogueMetaCsv(deals, max = CATALOGUE_META_MAX) {
+  // Seulement de vraies promos de mode (pas la catégorie « autres »), les grandes marques
+  // d'abord, puis la remise. Meta choisit ensuite les produits à montrer à chaque personne.
+  const remiseOk = (d) => { const r = Number(d.discount_percent) || 0; return r >= 15 && r <= 85; };
+  const tries = deals
+    .filter((d) => d.category && d.category !== "autres" && remiseOk(d) && Number(d.sale_price) >= 10)
+    .sort((a, b) =>
+      (marquePhare(b) ? 1 : 0) - (marquePhare(a) ? 1 : 0) ||
+      (Number(b.popularity) || 0) - (Number(a.popularity) || 0) ||
+      (Number(b.discount_percent) || 0) - (Number(a.discount_percent) || 0));
+  const lignes = [];
+  const vus = new Set();
+  for (const d of tries) {
+    if (lignes.length >= max) break;
+    if (vus.has(d.id)) continue;
+    const l = ligneCatalogueMeta(d);
+    if (!l) continue;
+    vus.add(d.id);
+    lignes.push(l);
+  }
+  const colonnes = Object.keys(lignes[0] || ligneCatalogueMeta({ id: "x", image_url: "https://x", sale_price: 1 }));
+  const csv = [colonnes.join(","), ...lignes.map((l) => colonnes.map((c) => csvCellule(l[c])).join(","))].join("\n") + "\n";
+  return { csv, n: lignes.length };
+}
+
+function ecrireCatalogueMeta(deals) {
+  const dossier = path.join(DIST, "meta");
+  fs.mkdirSync(dossier, { recursive: true });
+  const { csv, n } = catalogueMetaCsv(deals);
+  fs.writeFileSync(path.join(dossier, "catalogue.csv"), csv);
+  console.log(`🛍️  Catalogue Meta : ${n} offres (meta/catalogue.csv).`);
+}
+
 function main() {
   const templatePath = path.join(DIST, "index.html");
   const dealsPath = path.join(DIST, "deals.json");
@@ -341,6 +419,11 @@ function main() {
     ecrireFluxPinterest(deals);
   } catch (e) {
     console.log(`⚠️  Flux Pinterest non générés (${e.message}).`);
+  }
+  try {
+    ecrireCatalogueMeta(deals);
+  } catch (e) {
+    console.log(`⚠️  Catalogue Meta non généré (${e.message}).`);
   }
 }
 
