@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       style:
-        description: "Forcer l'habillage (vide = rotation du jour) : adidas, zara ou nike"
+        description: "Forcer l'habillage (vide = zara, le style unique choisi le 12/12/2026) : adidas, zara ou nike"
         required: false
         default: ""
       publish:
@@ -126,7 +126,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        style: [adidas, zara, nike]
+        # Un seul habillage publié depuis le 12/12/2026 (choix de Goldy) : on ne contrôle que celui-là.
+        style: [zara]
     defaults:
       run:
         working-directory: remotion
@@ -162,7 +163,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 4 vidéos par jour ; l'habillage (adidas/zara/nike) tourne chaque jour.
+        # 4 vidéos par jour, toutes avec l'habillage zara (style unique depuis le 12/12/2026).
         theme: [sneakers, vetements, accessoires, enfants]
 
     steps:
@@ -171,10 +172,8 @@ jobs:
 
       - name: Style graphique du jour pour ce thème
         run: |
-          THEMES=(sneakers vetements accessoires enfants); STYLES=(adidas zara nike)
-          for i in "${!THEMES[@]}"; do [ "${THEMES[$i]}" = "${{ matrix.theme }}" ] && IDX=$i; done
-          DAY=$(( $(date -u +%s) / 86400 ))
-          STYLE=${STYLES[$(( (IDX + DAY) % 3 ))]}
+          # Style unique pour un profil homogène sur tous les réseaux (choix du 12/12/2026).
+          STYLE=zara
           [ -n "${{ github.event.inputs.style }}" ] && STYLE="${{ github.event.inputs.style }}"
           echo "STYLE=$STYLE" >> $GITHUB_ENV
           echo "Thème ${{ matrix.theme }} → style $STYLE"

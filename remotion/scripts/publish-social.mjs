@@ -11,7 +11,7 @@
  *   IG_USER_ID     — (facultatif) compte Instagram ; sinon lu depuis la page.
  * Sans FB_PAGE_ID / FB_PAGE_TOKEN, le script ne fait rien (sortie 0).
  *
- * Une seule vidéo par jour : le style publié tourne (adidas → zara → nike).
+ * Une vidéo par thème et par jour, toutes avec le style zara depuis le 12/12/2026.
  * Un échec sur un réseau n'empêche ni l'autre réseau ni la publication sur le site.
  * Après chaque réel publié : story « Nouveau réel » sur le même réseau (lib/story-annonce.mjs).
  *

@@ -37,7 +37,7 @@ execFileSync(process.execPath, [path.join(__dirname, "qa-cutout.mjs")], { cwd: r
 const positional = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const styleArg = process.argv.find((a) => a.startsWith("--style="));
 const preset = (positional[0] || "top").toLowerCase();
-const STYLE_ID = (styleArg ? styleArg.split("=")[1] : "adidas").toLowerCase();
+const STYLE_ID = (styleArg ? styleArg.split("=")[1] : "zara").toLowerCase();
 const validPresets = ["top", "nike", "budget", "adidas"];
 const validStyles = ["adidas", "zara", "nike"];
 if (!validPresets.includes(preset)) {
@@ -391,6 +391,7 @@ deals.forEach((d, i) => console.log(`   #${i + 1} ${d.brand} — ${d.title.slice
 fs.writeFileSync(outputPath.replace(/\.mp4$/, ".deals.json"), JSON.stringify(manifest, null, 2));
 fs.writeFileSync(outputPath.replace(/\.mp4$/, ".offers-audit.json"), JSON.stringify(offerAudit, null, 2));
 // Historique des produits montrés (évite de les remontrer les jours suivants).
-saveHistory(HISTORY_DIR, STYLE_ID, today, manifest);
+// Un fichier par thème (.history/<thème>.json) : c'est ce fichier que le workflow met en cache.
+saveHistory(HISTORY_DIR, THEME, today, manifest);
 fs.writeFileSync(outputPath.replace(/\.mp4$/, ".layout.json"), JSON.stringify(layoutQA, null, 2));
 console.log(`🧪 Contrôle de mise en page : ${layoutQA.length} instants mesurés`);

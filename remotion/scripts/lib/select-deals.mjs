@@ -298,10 +298,10 @@ export function loadRecentKeys(dir, today, days = 3) {
   return keys;
 }
 
-export function saveHistory(dir, style, today, deals) {
+export function saveHistory(dir, name, today, deals) {
   if (!dir) return;
   fs.mkdirSync(dir, { recursive: true });
-  const file = path.join(dir, `${style}.json`);
+  const file = path.join(dir, `${name}.json`); // name = thème de la vidéo (fichier mis en cache par le workflow)
   let entries = [];
   try { entries = JSON.parse(fs.readFileSync(file, "utf8")); } catch { /* nouveau */ }
   entries = entries.filter((e) => e.date !== today).slice(-30);
