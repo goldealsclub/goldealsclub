@@ -103,7 +103,7 @@ async function videosData() {
 
 async function videosDataBrut() {
   try {
-    const runs = (await getJson(`https://api.github.com/repos/${REPO}/actions/workflows/daily-tiktok-video.yml/runs?per_page=20`, {
+    const runs = (await getJson(`https://api.github.com/repos/${REPO}/actions/workflows/daily-tiktok-video.yml/runs?per_page=100`, {
       headers: GH,
     })).workflow_runs || [];
     // Plusieurs passages par jour sont possibles, mais la garde n'en laisse
@@ -117,6 +117,7 @@ async function videosDataBrut() {
       parJour.get(jour).push(r);
     }
     const detail = [];
+    // 100 passages : la plupart sont arrêtés par la garde, il en faut beaucoup pour couvrir 7 jours.
     for (const [jour, liste] of [...parJour.entries()].slice(0, 7)) {
       let meilleur = null;
       for (const r of liste.slice(0, 5)) {
@@ -153,7 +154,7 @@ async function catalogueData() {
 
 async function catalogueRuns() {
   try {
-    const runs = (await getJson(`https://api.github.com/repos/${REPO}/actions/workflows/catalogue-quotidien.yml/runs?per_page=15`, {
+    const runs = (await getJson(`https://api.github.com/repos/${REPO}/actions/workflows/catalogue-quotidien.yml/runs?per_page=50`, {
       headers: GH,
     })).workflow_runs || [];
     // Seuls les passages de la nuit comptent : les lancements manuels servent

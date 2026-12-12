@@ -14,6 +14,8 @@ const DEDUP_MS = 1500;
  */
 export function trackPageView(path: string) {
   if (!hasAnalyticsConsent()) return;
+  // Les pages d'administration ne sont pas de l'audience : elles faussaient les statistiques.
+  if (path === "/admin" || path.startsWith("/admin/")) return;
   let nouvelle = false;
   try {
     const lastPath = sessionStorage.getItem(LAST_PATH_KEY);
