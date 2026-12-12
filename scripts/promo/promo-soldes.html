@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- Pubs « Soldes d'hiver » Goldeals Club (1080×1920, 9:16) pour Facebook, Instagram et TikTok.
+     Deux montages dans le même fichier (P.mode) :
+       - "teaser" : « Les soldes arrivent » (1er au 5 janvier), sans prix, pour gagner des abonnés ;
+       - "soldes" : « C'est les soldes » (à partir du 6 janvier), avec de vraies offres relevées le jour du rendu.
+     Même mécanique que promo-noel.html : build.mjs injecte les polices et les données (window.setup),
+     puis appelle window.render(t) pour chaque image ; tout est calculé à partir de t.
+     Charte du site (Ivoire, Sable, Taupe, Noir ; Syne et Sora ; logo) + or champagne + rouge « soldes ».
+     Zones sûres TikTok / Reels : rien d'important au-dessus de 180 px, sous 1560 px ni à droite de 960 px.
+     Pas d'emoji (police absente des machines de rendu). -->
+<style id="fonts"></style>
+<style>
+  :root {
+    --ivoire: hsl(36 33% 96%);
+    --sable: hsl(30 15% 78%);
+    --taupe: hsl(20 5% 27%);
+    --muted: hsl(20 5% 40%);
+    --noir: #000;
+    --rouge: #B3202B;
+    --or: #C9A876;
+    --or-fonce: #A9844A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ivoire); }
+  body { font-family: "Sora", sans-serif; color: var(--noir); -webkit-font-smoothing: antialiased; }
+  .scene { position: absolute; inset: 0; display: none; overflow: hidden; background: var(--ivoire); }
+  .display { font-family: "Syne", sans-serif; font-weight: 800; }
+  .abs { position: absolute; }
+  .mask { overflow: hidden; display: block; }
+  .mask > span { display: inline-block; will-change: transform; white-space: nowrap; }
+  .kicker { font-size: 28px; letter-spacing: .24em; text-transform: uppercase; color: var(--or-fonce); font-weight: 600; white-space: nowrap; }
+  .center { left: 0; right: 0; text-align: center; }
+  .pill { display: inline-block; background: var(--noir); color: var(--ivoire); border-radius: 999px; font-weight: 600;
+          font-size: 40px; padding: 22px 46px; white-space: nowrap; }
+  .pill b { color: var(--or); font-weight: 600; }
+  /* Étiquette de prix (forme commune) */
+  .tag { position: absolute; transform-origin: 50% 0%; }
+  .tag svg { display: block; }
+  .tag .lbl { position: absolute; left: 0; right: 0; text-align: center; color: var(--ivoire); font-family: "Syne"; font-weight: 800; white-space: nowrap; }
+  .rule { height: 3px; background: var(--taupe); }
+
+  /* ---------- TEASER ---------- */
+  #a1 .kicker { top: 200px; }
+  #a1 .tag { left: 606px; top: 236px; }
+  #a1 .head { left: 90px; top: 620px; width: 900px; line-height: .98; }
+  #a1 .l1 { font-size: 88px; color: var(--taupe); }
+  #a1 .l2 { font-size: 250px; letter-spacing: -.02em; }
+  #a1 .l3 { font-size: 88px; color: var(--taupe); }
+  #a1 .when { left: 90px; top: 1180px; }
+  #a1 .sub { left: 90px; width: 860px; top: 1330px; font-size: 38px; line-height: 1.4; color: var(--taupe); }
+
+  #a2 { background: var(--noir); color: var(--ivoire); }
+  #a2 .kicker { top: 200px; color: var(--or); }
+  #a2 .big { top: 300px; font-size: 300px; line-height: 1; color: var(--ivoire); letter-spacing: -.03em; white-space: nowrap; }
+  #a2 .big .pct { color: var(--rouge); }
+  #a2 .plus { top: 640px; font-size: 64px; color: var(--or); white-space: nowrap; }
+  #a2 .cats { left: 90px; width: 900px; top: 790px; }
+  #a2 .cat { font-family: "Syne"; font-weight: 800; font-size: 92px; line-height: 1; padding: 24px 0; border-top: 3px solid rgba(248,245,241,.25); white-space: nowrap; overflow: hidden; }
+  #a2 .cat:last-child { border-bottom: 3px solid rgba(248,245,241,.25); }
+  #a2 .cat > span { display: inline-block; }
+  #a2 .band { left: 0; right: 0; top: 1452px; height: 96px; background: var(--or); color: var(--noir); overflow: hidden; white-space: nowrap; }
+  #a2 .band .track { position: absolute; top: 22px; left: 0; font-family: "Syne"; font-weight: 800; font-size: 46px; letter-spacing: .06em; }
+
+  #a3 .logo { left: 175px; top: 300px; width: 730px; height: 96px; overflow: hidden; }
+  #a3 .logo img { position: absolute; }
+  #a3 .head { left: 90px; width: 900px; top: 500px; font-size: 86px; line-height: 1.05; }
+  #a3 .list { left: 90px; width: 880px; top: 830px; }
+  #a3 .item { display: flex; gap: 26px; align-items: flex-start; font-size: 38px; line-height: 1.35; color: var(--taupe); padding: 22px 0; border-top: 3px solid var(--sable); }
+  #a3 .item:last-child { border-bottom: 3px solid var(--sable); }
+  #a3 .item svg { flex: 0 0 auto; margin-top: 6px; }
+  #a3 .cta { left: 50%; top: 1290px; transform: translateX(-50%); display: flex; align-items: center; gap: 22px;
+             background: var(--noir); color: var(--ivoire); border-radius: 999px; padding: 30px 60px; font-family: "Syne"; font-weight: 800; font-size: 54px; white-space: nowrap; }
+  #a3 .handle { top: 1440px; font-size: 36px; font-weight: 600; letter-spacing: .06em; color: var(--taupe); }
+
+  /* ---------- SOLDES ---------- */
+  #b1 .kicker { top: 200px; }
+  #b1 .tag { left: 606px; top: 236px; }
+  #b1 .head { left: 90px; top: 830px; width: 900px; line-height: .96; }
+  #b1 .l1 { font-size: 110px; color: var(--taupe); }
+  #b1 .l2 { font-size: 196px; letter-spacing: -.02em; }
+  #b1 .sub { left: 90px; width: 860px; top: 1170px; font-size: 44px; line-height: 1.35; color: var(--taupe); }
+  #b1 .when { left: 90px; top: 1380px; }
+
+  #b2 .kicker { left: 100px; top: 196px; color: var(--rouge); }
+  #b2 .count { right: 120px; top: 190px; font-size: 35px; font-family: "Syne"; font-weight: 700; color: var(--or-fonce); }
+  #b2 .title { left: 100px; top: 240px; font-size: 96px; line-height: 1.1; white-space: nowrap; }
+  #b2 .card { left: 100px; top: 430px; width: 880px; height: 1030px; background: var(--ivoire); border: 3px solid var(--taupe);
+              border-top: 10px solid var(--rouge); border-radius: 19px; }
+  #b2 .card .img { position: absolute; left: 0; right: 0; top: 34px; height: 620px; display: flex; align-items: center; justify-content: center; }
+  #b2 .card .img img { max-width: 680px; max-height: 540px; object-fit: contain; mix-blend-mode: multiply; filter: drop-shadow(0 26px 26px rgba(0,0,0,.12)); }
+  #b2 .card .badge { position: absolute; left: 38px; top: 50px; background: var(--rouge); color: var(--ivoire); font-family: "Syne"; font-weight: 800;
+                     font-size: 46px; padding: 10px 28px; border-radius: 19px; }
+  #b2 .card .shop { position: absolute; right: 38px; top: 58px; border: 3px solid var(--taupe); border-radius: 19px;
+    font-size: 30px; font-weight: 600; padding: 8px 24px; white-space: nowrap; max-width: 440px; overflow: hidden; text-overflow: ellipsis; background: var(--ivoire); }
+  #b2 .card .info { position: absolute; left: 50px; right: 50px; top: 690px; }
+  #b2 .card .brand { font-family: "Syne"; font-weight: 800; font-size: 48px; text-transform: uppercase; letter-spacing: .04em; }
+  #b2 .card .name { margin-top: 10px; font-size: 36px; line-height: 1.35; color: var(--taupe); height: 97px; overflow: hidden; }
+  #b2 .card .prices { margin-top: 26px; display: flex; align-items: baseline; gap: 30px; }
+  #b2 .card .now { font-family: "Syne"; font-weight: 800; font-size: 95px; line-height: 1; white-space: nowrap; }
+  #b2 .card .was { font-size: 38px; color: var(--muted); text-decoration: line-through; white-space: nowrap; }
+  #b2 .note { left: 100px; width: 860px; top: 1500px; font-size: 28px; line-height: 1.45; color: var(--muted); }
+
+  #b3 { background: var(--noir); color: var(--ivoire); }
+  #b3 .list { left: 90px; width: 880px; top: 260px; }
+  #b3 .kicker { color: var(--or); position: static; margin-bottom: 44px; }
+  #b3 .shop { font-family: "Syne"; font-weight: 800; font-size: 80px; line-height: 1; padding: 26px 0; border-top: 3px solid rgba(248,245,241,.28); white-space: nowrap; overflow: hidden; }
+  #b3 .shop:last-child { border-bottom: 3px solid rgba(248,245,241,.28); }
+  #b3 .shop > span { display: inline-block; }
+  #b3 .shop.more > span { font-family: "Sora"; font-weight: 400; font-size: 52px; color: var(--sable); }
+  #b3 .check { left: 90px; width: 880px; font-size: 36px; line-height: 1.45; color: var(--sable); }
+
+  #b4 .logo { left: 175px; top: 300px; width: 730px; height: 96px; overflow: hidden; }
+  #b4 .logo img { position: absolute; }
+  #b4 .head { left: 90px; width: 900px; top: 540px; font-size: 83px; line-height: 1.08; text-align: center; }
+  #b4 .cta { left: 50%; transform: translateX(-50%); background: var(--rouge); color: var(--ivoire); border-radius: 999px; padding: 32px 66px;
+             font-family: "Syne"; font-weight: 800; font-size: 56px; white-space: nowrap; }
+  #b4 .url { font-size: 40px; font-weight: 600; letter-spacing: .04em; }
+  #b4 .sub { font-size: 32px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- Étiquette de prix : forme dessinée une fois, réutilisée -->
+<template id="tagTpl">
+  <svg width="360" height="560" viewBox="0 0 360 560">
+    <line x1="180" y1="0" x2="180" y2="96" stroke="#A9844A" stroke-width="5"/>
+    <path d="M60 150 L180 70 L300 150 L300 520 Q300 548 272 548 L88 548 Q60 548 60 520 Z" fill="#B3202B"/>
+    <circle cx="180" cy="130" r="20" fill="hsl(36 33% 96%)" stroke="#A9844A" stroke-width="5"/>
+  </svg>
+</template>
+
+<!-- TEASER : 1. Les soldes arrivent -->
+<section class="scene" id="a1">
+  <div class="abs kicker center" id="a1kick">Goldeals Club · Hiver 2027</div>
+  <div class="tag" id="a1tag"><span class="lbl" style="top:250px;font-size:150px">%</span></div>
+  <div class="abs head display" id="a1head">
+    <div class="mask l1"><span>Les</span></div>
+    <div class="mask l2"><span>SOLDES</span></div>
+    <div class="mask l3"><span>arrivent.</span></div>
+  </div>
+  <div class="abs when" id="a1when"><span class="pill">Mercredi 6 janvier · <b>8 h</b></span></div>
+  <div class="abs sub" id="a1sub">Les meilleures promos sneakers et streetwear, repérées pour toi chaque matin.</div>
+</section>
+
+<!-- TEASER : 2. Jusqu'à -50 % -->
+<section class="scene" id="a2">
+  <div class="abs kicker center" id="a2kick">Jusqu'à</div>
+  <div class="abs big display center" id="a2big"><span class="pct">-50</span> %</div>
+  <div class="abs plus display center" id="a2plus">et plus</div>
+  <div class="abs cats" id="a2cats">
+    <div class="cat"><span>Sneakers</span></div>
+    <div class="cat"><span>Sweats &amp; hoodies</span></div>
+    <div class="cat"><span>Vestes</span></div>
+    <div class="cat"><span>Accessoires</span></div>
+  </div>
+  <div class="abs band" id="a2band"><div class="track" id="a2track"></div></div>
+</section>
+
+<!-- TEASER : 3. Abonne-toi -->
+<section class="scene" id="a3">
+  <div class="abs logo" id="a3logo"><img id="a3logoimg" alt=""></div>
+  <div class="abs head display" id="a3head">Ne rate aucune promo des soldes.</div>
+  <div class="abs list" id="a3list"></div>
+  <div class="abs cta" id="a3cta">
+    <svg width="54" height="54" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4.2L4.3 16.5h15.4L18 13.2V9a6 6 0 0 0-6-6Z" fill="#C9A876"/><circle cx="12" cy="19.5" r="2.2" fill="#C9A876"/></svg>
+    <span>Abonne-toi</span>
+  </div>
+  <div class="abs handle center" id="a3handle">@goldeals.club</div>
+</section>
+
+<!-- SOLDES : 1. C'est les soldes -->
+<section class="scene" id="b1">
+  <div class="abs kicker center" id="b1kick">Soldes d'hiver · jusqu'au 2 février</div>
+  <div class="tag" id="b1tag"><span class="lbl" style="top:256px;font-size:56px" id="b1tagtxt">-50 %</span><span class="lbl" style="top:350px;font-size:40px;font-family:Sora;font-weight:600">et plus</span></div>
+  <div class="abs head display" id="b1head">
+    <div class="mask l1"><span>C'est les</span></div>
+    <div class="mask l2"><span>SOLDES</span></div>
+  </div>
+  <div class="abs sub" id="b1sub"></div>
+  <div class="abs when" id="b1when"><span class="pill">Les promos vérifiées <b>chaque matin</b></span></div>
+</section>
+
+<!-- SOLDES : 2. Offres -->
+<section class="scene" id="b2">
+  <div class="abs kicker" id="b2kick">Repéré aujourd'hui</div>
+  <div class="abs count" id="b2count"></div>
+  <div class="abs title display" id="b2title"></div>
+  <div id="b2cards"></div>
+  <div class="abs note" id="b2note"></div>
+</section>
+
+<!-- SOLDES : 3. Boutiques -->
+<section class="scene" id="b3">
+  <div class="abs list" id="b3list">
+    <div class="kicker" id="b3kick">Dans les boutiques</div>
+    <div id="b3shops"></div>
+  </div>
+  <div class="abs check" id="b3check">Remises vérifiées, liens directs vers l'offre.</div>
+</section>
+
+<!-- SOLDES : 4. Fin -->
+<section class="scene" id="b4">
+  <div class="abs logo" id="b4logo"><img id="b4logoimg" alt=""></div>
+  <div class="abs head display" id="b4head">Toutes les soldes sneakers &amp; streetwear</div>
+  <div class="abs cta" id="b4cta">Voir les soldes</div>
+  <div class="abs url center" id="b4url">goldealsclub.com</div>
+  <div class="abs sub center" id="b4sub">Abonne-toi : une nouvelle sélection chaque jour</div>
+</section>
+
+<script>
+const MODES = {
+  teaser: [ { id: "a1", start: 0, end: 4.6 }, { id: "a2", start: 4.6, end: 10.6 }, { id: "a3", start: 10.6, end: 16.4 } ],
+  soldes: [ { id: "b1", start: 0, end: 3.8 }, { id: "b2", start: 3.8, end: 12.2 }, { id: "b3", start: 12.2, end: 16.0 }, { id: "b4", start: 16.0, end: 20.0 } ],
+};
+let SCENES = MODES.teaser;
+let S = Object.fromEntries(SCENES.map((s) => [s.id, s]));
+window.SCENES = SCENES;
+window.setScenes = (list) => { SCENES = list; window.SCENES = list; S = Object.fromEntries(list.map((s) => [s.id, s])); };
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const backOut = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const $ = (id) => document.getElementById(id);
+const fr = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const CHECK = `<svg width="40" height="40" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#C9A876"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#000" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const BRANDS = ["NIKE", "ADIDAS", "NEW BALANCE", "ASICS", "JORDAN", "THE NORTH FACE", "PUMA", "LACOSTE", "SALOMON", "CARHARTT WIP"];
+
+window.setup = (P) => {
+  window.__P = P;
+  const mode = P.mode === "soldes" ? "soldes" : "teaser";
+  if (!P.keepScenes) window.setScenes(MODES[mode]);
+  for (const id of ["a1tag", "b1tag"]) $(id).insertAdjacentHTML("afterbegin", $("tagTpl").innerHTML);
+  for (const id of ["a3logoimg", "b4logoimg"]) {
+    const img = $(id); img.src = P.logo;
+    img.style.width = "1041px"; img.style.left = "-155px"; img.style.top = "-276px";
+  }
+  // Teaser : liste des avantages et bandeau des marques.
+  const shopsCourts = (P.shops || []).slice(0, 3).join(", ");
+  $("a3list").innerHTML = [
+    "Les meilleures promos, vérifiées chaque matin",
+    `${P.nbBoutiques || 10} boutiques${shopsCourts ? ` : ${esc(shopsCourts)}…` : ""}`,
+    "Le lien direct vers l'offre, sans chercher",
+  ].map((t) => `<div class="item">${CHECK}<span>${t}</span></div>`).join("");
+  const ruban = BRANDS.join("   ·   ") + "   ·   ";
+  $("a2track").textContent = ruban + ruban + ruban;
+  // Soldes : offres, boutiques.
+  $("b1sub").textContent = P.sousTitre || "Sneakers, sweats, vestes et accessoires des grandes marques, au meilleur prix.";
+  $("b2cards").innerHTML = (P.deals || []).map((d, i) => `
+    <div class="abs card" id="card${i}">
+      <div class="img"><img src="${d.img}" alt=""></div>
+      <div class="badge">-${d.pct} %</div>
+      ${d.merchant ? `<div class="shop">chez ${esc(String(d.merchant).replace(/\s+(FR|EU|France)$/i, "").trim())}</div>` : ""}
+      <div class="info">
+        <div class="brand">${esc(d.brand)}</div>
+        <div class="name">${esc(d.title)}</div>
+        <div class="prices"><div class="now">${fr(d.price)}</div><div class="was">${fr(d.was)}</div></div>
+      </div>
+    </div>`).join("");
+  $("b2note").textContent = P.dateLabel ? `Exemples d'offres relevées le ${P.dateLabel}. Les prix peuvent évoluer.` : "";
+  $("b3shops").innerHTML = (P.shops || []).map((n) => `<div class="shop"><span>${esc(n)}</span></div>`).join("")
+    + `<div class="shop more"><span>et bien d'autres</span></div>`;
+
+  // Tailles ajustées à la police réelle : rien ne dépasse la zone sûre.
+  for (const sc of Object.values(MODES).flat()) $(sc.id).style.display = "block";
+  const textW = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
+  const fit = (el, max, start) => { let f = start || parseFloat(getComputedStyle(el).fontSize); el.style.fontSize = f + "px";
+    while (textW(el) > max && f > 20) { f -= 2; el.style.fontSize = f + "px"; } return f; };
+  document.querySelectorAll("#a1 .mask > span, #b1 .mask > span").forEach((el) => fit(el, 880));
+  fit($("a2big"), 900); fit($("a2plus"), 900);
+  const cats = [...document.querySelectorAll("#a2 .cat > span")];
+  const fc = Math.min(92, ...cats.map((el) => fit(el, 860, 92)));
+  cats.forEach((el) => (el.style.fontSize = fc + "px"));
+  for (let f = 86; f > 50 && $("a3head").offsetHeight > 280; f -= 2) $("a3head").style.fontSize = f + "px";
+  $("a3list").style.top = (500 + $("a3head").offsetHeight + 60) + "px";
+  $("a3cta").style.top = Math.min(1300, 500 + $("a3head").offsetHeight + 60 + $("a3list").offsetHeight + 70) + "px";
+  $("a3handle").style.top = ($("a3cta").offsetTop + $("a3cta").offsetHeight + 40) + "px";
+  // Titre de la scène des offres : la plus longue tranche fixe la taille commune.
+  const t2 = $("b2title"); let f2 = 96;
+  for (const d of (P.deals || [])) { t2.textContent = d.band; f2 = Math.min(f2, fit(t2, 860, f2)); }
+  t2.style.fontSize = f2 + "px";
+  document.querySelectorAll("#b2 .card").forEach((card) => {
+    const now = card.querySelector(".now"), was = card.querySelector(".was"), row = card.querySelector(".prices");
+    for (let f = 95; f > 40 && row.scrollWidth > row.clientWidth + 1; f -= 2) { now.style.fontSize = f + "px"; was.style.fontSize = Math.max(28, f * 0.4) + "px"; }
+  });
+  const shopEls = [...document.querySelectorAll("#b3 .shop:not(.more) > span")];
+  const f3 = Math.min(80, ...shopEls.map((el) => fit(el, 860, 80)));
+  shopEls.forEach((el) => (el.style.fontSize = f3 + "px"));
+  $("b3check").style.top = Math.min(1460, 260 + $("b3list").offsetHeight + 50) + "px";
+  const h4 = $("b4head"); for (let f = 83; f > 50 && h4.offsetHeight > 270; f -= 2) h4.style.fontSize = f + "px";
+  const ctaTop = 540 + h4.offsetHeight + 70;
+  $("b4cta").style.top = ctaTop + "px";
+  const urlTop = ctaTop + $("b4cta").offsetHeight + 56;
+  $("b4url").style.top = urlTop + "px";
+  $("b4sub").style.top = (urlTop + 72) + "px";
+  for (const sc of Object.values(MODES).flat()) $(sc.id).style.display = "none";
+};
+
+// Étiquette qui tombe du haut et se balance, accrochée à sa ficelle.
+function swingTag(id, lt, t0) {
+  const drop = backOut(prog(lt, t0, t0 + 0.6));
+  const sway = Math.sin(lt * 2.4) * 7 * Math.exp(-Math.max(0, lt - t0 - 0.4) * 0.35) + Math.sin(lt * 1.3) * 2;
+  $(id).style.opacity = prog(lt, t0, t0 + 0.1);
+  $(id).style.transform = `translateY(${((1 - drop) * -700).toFixed(1)}px) rotate(${(sway + (1 - prog(lt, t0, t0 + 0.6)) * 18).toFixed(2)}deg)`;
+}
+function maskIn(selector, lt, t0, step) {
+  document.querySelectorAll(selector).forEach((el, i) => {
+    const p = easeOut(prog(lt, t0 + i * step, t0 + 0.6 + i * step));
+    el.style.transform = `translateY(${(1 - p) * 110}%)`;
+  });
+}
+function fadeUp(id, lt, t0, d = 0.5, dy = 30) {
+  const p = easeOut(prog(lt, t0, t0 + d));
+  $(id).style.opacity = p; $(id).style.transform = `translateY(${(1 - p) * dy}px)`;
+}
+window.prepare = async () => {};
+window.render = (t) => {
+  for (const s of Object.values(MODES).flat()) $(s.id).style.display = "none";
+  for (const s of SCENES) $(s.id).style.display = t >= s.start && t < s.end ? "block" : "none";
+  const P = window.__P;
+  // --- TEASER ---
+  if (S.a1 && t < S.a1.end) {
+    const lt = t - S.a1.start;
+    $("a1kick").style.opacity = easeOut(prog(lt, 0.05, 0.4));
+    swingTag("a1tag", lt, 0.15);
+    maskIn("#a1 .mask > span", lt, 0.3, 0.14);
+    fadeUp("a1when", lt, 1.1); fadeUp("a1sub", lt, 1.4);
+    const pulse = 1 + 0.04 * Math.sin(Math.max(0, lt - 1.8) * Math.PI * 1.8) * prog(lt, 1.8, 2.1);
+    $("a1when").style.transform += ` scale(${pulse})`;
+  }
+  if (S.a2 && t >= S.a2.start && t < S.a2.end) {
+    const lt = t - S.a2.start;
+    $("a2kick").style.opacity = easeOut(prog(lt, 0, 0.3));
+    const b = backOut(prog(lt, 0.1, 0.7));
+    $("a2big").style.opacity = prog(lt, 0.1, 0.2); $("a2big").style.transform = `scale(${(0.6 + 0.4 * Math.max(0, b)).toFixed(3)})`;
+    fadeUp("a2plus", lt, 0.6);
+    const cats = [...document.querySelectorAll("#a2 .cat")];
+    cats.forEach((el, i) => {
+      const p = easeOut(prog(lt, 1.1 + i * 0.45, 1.6 + i * 0.45));
+      el.style.borderTopColor = `rgba(248,245,241,${(0.25 * p).toFixed(3)})`;
+      el.querySelector("span").style.transform = `translateY(${((1 - p) * 110).toFixed(1)}%)`;
+    });
+    $("a2band").style.opacity = easeOut(prog(lt, 1.0, 1.4));
+    $("a2track").style.transform = `translateX(${(-lt * 150).toFixed(1)}px)`;
+  }
+  if (S.a3 && t >= S.a3.start) {
+    const lt = t - S.a3.start;
+    const a = easeOut(prog(lt, 0, 0.5));
+    $("a3logo").style.opacity = a; $("a3logo").style.transform = `scale(${0.94 + 0.06 * a})`;
+    fadeUp("a3head", lt, 0.2);
+    [...document.querySelectorAll("#a3 .item")].forEach((el, i) => {
+      const p = easeOut(prog(lt, 0.7 + i * 0.35, 1.2 + i * 0.35));
+      el.style.opacity = p; el.style.transform = `translateX(${(1 - p) * -40}px)`;
+    });
+    const c = easeOut(prog(lt, 1.9, 2.4));
+    const pulse = 1 + 0.035 * Math.sin(Math.max(0, lt - 2.6) * Math.PI * 1.6) * prog(lt, 2.6, 2.9);
+    $("a3cta").style.opacity = c; $("a3cta").style.transform = `translateX(-50%) scale(${(0.88 + 0.12 * c) * pulse})`;
+    const bell = $("a3cta").querySelector("svg");
+    bell.style.transform = `rotate(${(Math.sin(lt * 18) * 16 * prog(lt, 2.4, 2.5) * (1 - prog(lt, 2.9, 3.3))).toFixed(1)}deg)`;
+    $("a3handle").style.opacity = easeOut(prog(lt, 2.3, 2.7));
+  }
+  // --- SOLDES ---
+  if (S.b1 && t < S.b1.end) {
+    const lt = t - S.b1.start;
+    $("b1kick").style.opacity = easeOut(prog(lt, 0.05, 0.4));
+    swingTag("b1tag", lt, 0.1);
+    maskIn("#b1 .mask > span", lt, 0.3, 0.16);
+    fadeUp("b1sub", lt, 1.0); fadeUp("b1when", lt, 1.3);
+  }
+  if (S.b2 && t >= S.b2.start && t < S.b2.end) {
+    const lt = t - S.b2.start, n = Math.max(1, P.deals.length), per = (S.b2.end - S.b2.start) / n;
+    const a = easeOut(prog(lt, 0, 0.4));
+    $("b2kick").style.opacity = a; $("b2count").style.opacity = a; $("b2note").style.opacity = a;
+    const cur = Math.min(n - 1, Math.floor(lt / per));
+    $("b2count").textContent = `${String(cur + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
+    const title = $("b2title"), k0 = lt - cur * per;
+    if (P.deals[cur] && title.textContent !== P.deals[cur].band) title.textContent = P.deals[cur].band;
+    const tin = easeOut(prog(k0, 0, 0.35)), tout = cur === n - 1 ? 0 : prog(k0, per - 0.25, per);
+    title.style.opacity = tin * (1 - tout); title.style.transform = `translateY(${(1 - tin) * 40}px)`;
+    for (let i = 0; i < P.deals.length; i++) {
+      const el = $("card" + i), k = lt - i * per;
+      const inP = easeOut(prog(k, 0, 0.5)), outP = i === n - 1 ? 0 : easeInOut(prog(k, per - 0.32, per));
+      el.style.display = k > -0.01 && (i === n - 1 || k < per) ? "block" : "none";
+      el.style.transform = `translateX(${(1 - inP) * 1000 - outP * 1100}px) rotate(${(1 - inP) * 3}deg)`;
+      el.querySelector(".img img").style.transform = `scale(${0.9 + 0.1 * easeOut(prog(k, 0.1, 0.9)) + 0.03 * prog(k, 0.9, per)})`;
+      const pr = el.querySelector(".prices"), bd = el.querySelector(".badge");
+      const p2 = easeOut(prog(k, 0.4, 0.75));
+      pr.style.opacity = p2; pr.style.transform = `translateY(${(1 - p2) * 24}px)`;
+      bd.style.transform = `scale(${0.6 + 0.4 * easeOut(prog(k, 0.5, 0.85))})`; bd.style.opacity = prog(k, 0.5, 0.65);
+    }
+  }
+  if (S.b3 && t >= S.b3.start && t < S.b3.end) {
+    const lt = t - S.b3.start;
+    $("b3kick").style.opacity = easeOut(prog(lt, 0, 0.4));
+    const shops = [...document.querySelectorAll("#b3 .shop")];
+    const span = Math.max(0.3, Math.min(0.6, (S.b3.end - S.b3.start - 2.2) / Math.max(1, shops.length)));
+    shops.forEach((el, i) => {
+      const p = easeOut(prog(lt, 0.3 + i * span, 0.75 + i * span));
+      el.style.borderTopColor = `rgba(248,245,241,${(0.28 * p).toFixed(3)})`;
+      el.querySelector("span").style.transform = `translateY(${((1 - p) * 110).toFixed(1)}%)`;
+    });
+    fadeUp("b3check", lt, 0.5 + shops.length * span, 0.5, 24);
+  }
+  if (S.b4 && t >= S.b4.start) {
+    const lt = t - S.b4.start;
+    const a = easeOut(prog(lt, 0, 0.6));
+    $("b4logo").style.opacity = a; $("b4logo").style.transform = `scale(${0.94 + 0.06 * a})`;
+    fadeUp("b4head", lt, 0.2);
+    const c = easeOut(prog(lt, 0.5, 1.0));
+    const pulse = 1 + 0.03 * Math.sin(Math.max(0, lt - 1.3) * Math.PI * 1.6) * prog(lt, 1.3, 1.6);
+    $("b4cta").style.opacity = c; $("b4cta").style.transform = `translateX(-50%) scale(${(0.88 + 0.12 * c) * pulse})`;
+    $("b4url").style.opacity = easeOut(prog(lt, 0.8, 1.2));
+    $("b4sub").style.opacity = easeOut(prog(lt, 1.0, 1.4));
+  }
+};
+</script>
+</body>
+</html>
