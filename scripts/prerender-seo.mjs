@@ -138,6 +138,15 @@ const FLUX_PINTEREST = [
   { fichier: "mode", titre: "Streetwear en promo", filtre: (d) => ["hoodies", "vestes", "t-shirts", "pantalons", "accessoires"].includes(d.category), motCle: "Streetwear en promo" },
 ];
 const ARTICLES_PAR_FLUX = 40;
+// Images d'origine que Pinterest n'arrive pas à charger (le 12/12, les images Sport Outlet,
+// hébergées sur sportspar.de, ne se chargeaient plus) : Pinterest rejette alors tout le flux.
+const IMAGES_REFUSEES_PINTEREST = [/sportspar\.de/i];
+const imagePinterestOk = (u) => {
+  if (!/^https:\/\//.test(u || "")) return false;
+  let clair = u;
+  try { clair = decodeURIComponent(u); } catch { /* URL mal encodée : on teste telle quelle */ }
+  return !IMAGES_REFUSEES_PINTEREST.some((re) => re.test(clair));
+};
 
 function articlePinterest(d, flux) {
   const lien = `${SITE}${dealUrl(d)}?utm_source=pinterest&utm_medium=social&utm_campaign=${flux.fichier}&cat=${encodeURIComponent(d.category || "")}`;
@@ -168,7 +177,7 @@ function ecrireFluxPinterest(deals) {
       ? offresSelection(sel, deals)
       : offresSelection({ filtre: (d) => flux.filtre(d) && Number(d.discount_percent) >= 15 && !!d.image_url }, deals);
     // Les plus anciennes d'abord : Pinterest publie les articles dans l'ordre du flux.
-    const articles = source.filter((d) => /^https:\/\//.test(d.image_url || "")).slice(0, ARTICLES_PAR_FLUX)
+    const articles = source.filter((d) => imagePinterestOk(d.image_url)).slice(0, ARTICLES_PAR_FLUX)
       .sort((a, b) => String(a.detected_at || "").localeCompare(String(b.detected_at || "")));
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
