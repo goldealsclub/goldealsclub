@@ -1,0 +1,58 @@
+name: Flux Daisycon (diagnostic)
+
+# Télécharge les flux produits Daisycon des campagnes acceptées et affiche
+# leurs colonnes, leur volume et quelques lignes, pour les brancher au catalogue.
+on:
+  workflow_dispatch:
+    inputs:
+      programmes:
+        description: "Identifiants de campagnes Daisycon (séparés par des virgules)"
+        required: false
+        default: "17002,14965,15048"
+      standard:
+        description: "Standard du flux (7 = mode)"
+        required: false
+        default: "7"
+
+jobs:
+  flux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Colonnes et échantillons
+        run: |
+          for P in $(echo "${{ github.event.inputs.programmes }}" | tr ',' ' '); do
+            U="https://daisycon.io/datafeed/?media_id=460459&standard_id=${{ github.event.inputs.standard }}&language_code=fr&locale_id=5&type=csv&program_id=$P&html_transform=none&encoding=utf8&general=false"
+            curl -sSL --retry 3 -w '%{http_code}' "$U" -o /tmp/d$P.csv > /tmp/code$P.txt || true
+            echo "::notice::PROG $P HTTP=$(cat /tmp/code$P.txt) lignes=$(wc -l < /tmp/d$P.csv) octets=$(wc -c < /tmp/d$P.csv)"
+            python3 - "$P" <<'PY'
+          import csv, sys, collections
+          p = sys.argv[1]
+          raw = open(f"/tmp/d{p}.csv", encoding="utf-8-sig", errors="replace").read()
+          head = raw[:3000]
+          delim = max([",", ";", "|", "\t"], key=head.split("\n")[0].count)
+          rows = list(csv.DictReader(raw.splitlines(), delimiter=delim))
+          if not rows:
+              print(f"::notice::PROG {p} vide : {head[:400]!r}"); sys.exit()
+          cols = list(rows[0].keys())
+          print(f"::notice::PROG {p} délimiteur={delim!r} n={len(rows)} COLONNES " + " ".join(cols)[:900])
+          for r in rows[:3]:
+              s = " | ".join(f"{k}={v[:70]}" for k, v in r.items() if v)
+              for i in range(0, len(s), 900):
+                  print(f"::notice::PROG {p} EX {s[i:i+900]}")
+          def top(c, n=10):
+              return " ; ".join(f"{a}={b}" for a, b in collections.Counter(x.get(c, "") for x in rows).most_common(n))[:600]
+          for c in cols:
+              lc = c.lower()
+              if any(k in lc for k in ("brand", "categ", "gender", "stock", "currency", "condition")):
+                  print(f"::notice::PROG {p} TOP {c}: {top(c)}")
+          def num(v):
+              try: return float((v or "").replace(",", "."))
+              except ValueError: return 0.0
+          pc = next((c for c in cols if c.lower() in ("price", "price_sale", "sale_price")), None)
+          oc = next((c for c in cols if c.lower() in ("price_old", "price_from", "old_price", "rrp")), None)
+          if pc and oc:
+              promo = [x for x in rows if num(x[oc]) > num(x[pc]) > 0]
+              print(f"::notice::PROG {p} PROMO {pc}<{oc} : {len(promo)}/{len(rows)}")
+          PY
+          done
