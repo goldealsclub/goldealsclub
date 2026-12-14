@@ -29,6 +29,7 @@ const PrivacyPage = () => {
           <section>
             <h2 className="font-display text-base uppercase tracking-wider mb-3 text-foreground">Données collectées</h2>
             <p>Nous collectons uniquement les données nécessaires au service : adresse email pour la newsletter et les alertes, préférences enregistrées sur votre compte, et — seulement avec votre accord — des mesures de fréquentation et le pixel Meta décrits ci-dessous.</p>
+            <p>L'adresse e-mail laissée pour la newsletter du vendredi est enregistrée chez notre prestataire d'envoi Brevo (Sendinblue SAS, France), uniquement pour cet envoi. Chaque e-mail contient un lien de désinscription immédiate ; vous pouvez aussi demander la suppression à contact@goldealsclub.com.</p>
           </section>
 
           <section>

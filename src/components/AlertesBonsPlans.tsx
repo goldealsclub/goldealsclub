@@ -2,6 +2,7 @@ import { Bell, Send } from "lucide-react";
 import { TELEGRAM_URL } from "@/components/TelegramJoin";
 import { RESEAUX_SOCIAUX } from "@/components/SuivezNous";
 import { trackEvent } from "@/lib/track-event";
+import InscriptionNewsletter from "@/components/InscriptionNewsletter";
 
 /**
  * « Alertes bons plans » : transformer un visiteur (souvent venu d'une pub) en abonné,
@@ -53,6 +54,7 @@ const AlertesBonsPlans = ({ variant }: { variant: "page" | "fiche" }) => {
               </a>
             ))}
           </div>
+          {variant === "page" && <InscriptionNewsletter variant="clair" source="alertes_page" />}
         </div>
       </div>
     </div>

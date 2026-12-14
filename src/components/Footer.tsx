@@ -3,6 +3,7 @@ import { useI18n } from "@/lib/i18n";
 import { categoryList } from "@/lib/data";
 import TelegramJoin from "@/components/TelegramJoin";
 import SuivezNous from "@/components/SuivezNous";
+import InscriptionNewsletter from "@/components/InscriptionNewsletter";
 import AvisInvitation from "@/components/AvisInvitation";
 import { EDITEUR } from "@/lib/editeur";
 
@@ -55,8 +56,11 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Canal Telegram (remplace l'ancien champ newsletter, qui n'envoyait rien) */}
-          <TelegramJoin variant="footer" />
+          {/* Canal Telegram + newsletter Brevo (affichée seulement quand la clé est installée) */}
+          <div>
+            <TelegramJoin variant="footer" />
+            <InscriptionNewsletter variant="footer" source="footer" />
+          </div>
         </div>
 
         <AvisInvitation />
