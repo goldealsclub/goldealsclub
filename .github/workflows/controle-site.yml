@@ -3,6 +3,8 @@ name: Contrôle du site en ligne
 # Parcours client réel sur goldealsclub.com (téléphone et ordinateur) : accueil, logos
 # partenaires, chaque boutique, catégories, fiche offre, liens vers les boutiques, défilement,
 # fraîcheur du catalogue et déploiement Vercel. Voir scripts/controle-site/parcours.mjs.
+# Chaque mise à jour du site (push) relance « Audit non-régression » puis « Catalogue
+# quotidien », qui déclenche ce contrôle : pas besoin d'un déclencheur « push » en plus.
 # En cas d'anomalie : le workflow échoue (e-mail GitHub) et un ticket « site-en-ligne » est
 # ouvert ou complété ; il est refermé automatiquement au premier contrôle sans anomalie.
 on:
@@ -11,8 +13,6 @@ on:
   workflow_run:
     workflows: ["Catalogue quotidien"]
     types: [completed]
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -55,7 +55,8 @@ jobs:
 
       - uses: oven-sh/setup-bun@v1
       - run: bun install --frozen-lockfile
-      - run: npx playwright install --with-deps chromium
+      # Navigateur de la version de « playwright » utilisée par le script (pas celle de @playwright/test).
+      - run: node node_modules/playwright/cli.js install --with-deps chromium
 
       - name: Parcours client
         id: parcours
