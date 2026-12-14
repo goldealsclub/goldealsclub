@@ -140,7 +140,7 @@ jobs:
             P="${E%%:*}"; RESTE="${E#*:}"; STD="${RESTE%%:*}"; NOM="${RESTE#*:}"; NOM="${NOM//_/ }"
             # En mode test, seulement les campagnes demandées (D17002…).
             if [ -n "$TEST" ] && ! echo ",$TEST," | grep -q ",D$P,"; then continue; fi
-            curl -sSfL --compressed --retry 3 -m 2400 "https://daisycon.io/datafeed/?media_id=460459&standard_id=$STD&language_code=fr&locale_id=5&type=csv&program_id=$P&html_transform=none&encoding=utf8&general=false" -o /tmp/daisycon-$P.csv \
+            curl -sSfL --http1.1 --compressed --retry 4 --retry-all-errors --retry-delay 20 -m 2400 "https://daisycon.io/datafeed/?media_id=460459&standard_id=$STD&language_code=fr&locale_id=5&type=csv&program_id=$P&html_transform=none&encoding=utf8&general=false" -o /tmp/daisycon-$P.csv \
               && python3 scripts/daisycon-vers-awin.py /tmp/daisycon-$P.csv "$P" "$NOM" /tmp/gfeeds/D$P.csv \
               && D_FIDS="$D_FIDS D$P" \
               || echo "::notice::Daisycon $P : téléchargement refusé"
