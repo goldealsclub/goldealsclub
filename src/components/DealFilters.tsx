@@ -216,27 +216,9 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
     setMesTailles(filters.sizes);
     try { localStorage.setItem("gdc:mes-tailles", JSON.stringify(filters.sizes)); } catch { /* stockage indisponible */ }
   }, [filters.sizes]);
-  // Hauteur de l'en-tête collant du site : la barre de filtres se colle juste dessous
+  // La barre de filtres se colle juste sous l'en-tête du site : sa hauteur visible est publiée
+  // par l'en-tête dans la variable CSS --haut-entete (0 quand il est masqué au défilement).
   const barreRef = useRef<HTMLDivElement>(null);
-  const [hautEntete, setHautEntete] = useState(0);
-  useEffect(() => {
-    const h = document.querySelector("header");
-    if (!h) return;
-    // Bas visible de l'en-tête (0 s'il est sorti de l'écran) : suit son repli au défilement.
-    let raf = 0;
-    const maj = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setHautEntete(Math.max(0, Math.round(h.getBoundingClientRect().bottom)))); };
-    maj();
-    const ro = new ResizeObserver(maj);
-    ro.observe(h);
-    // L'en-tête glisse hors de l'écran (animation) : on suit sa position pendant et après l'animation.
-    let suivi = 0;
-    const suivre = () => { const fin = performance.now() + 400; clearInterval(suivi); suivi = window.setInterval(() => { maj(); if (performance.now() > fin) clearInterval(suivi); }, 30); };
-    const surDefilement = () => { maj(); suivre(); };
-    window.addEventListener("scroll", surDefilement, { passive: true, capture: true });
-    window.addEventListener("resize", maj);
-    h.addEventListener("transitionend", maj);
-    return () => { ro.disconnect(); cancelAnimationFrame(raf); clearInterval(suivi); window.removeEventListener("scroll", surDefilement, true); window.removeEventListener("resize", maj); h.removeEventListener("transitionend", maj); };
-  }, []);
   const [mobile, setMobile] = useState(() => typeof window !== "undefined" && !window.matchMedia("(min-width: 768px)").matches);
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px)");
@@ -570,7 +552,7 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
   return (
     <div>
       {/* Barre de filtres collante, sous l'en-tête du site */}
-      <div ref={barreRef} className="sticky z-30 bg-background/95 backdrop-blur-sm -mx-4 px-4 md:-mx-6 md:px-6 py-2 border-b border-foreground/8 mb-4 transition-[top] duration-300" style={{ top: hautEntete }}>
+      <div ref={barreRef} className="sticky z-30 bg-background/95 backdrop-blur-sm -mx-4 px-4 md:-mx-6 md:px-6 py-2 border-b border-foreground/8 mb-4 transition-[top] duration-300" style={{ top: "var(--haut-entete, 0px)" }}>
         {!mobile ? (
           <div className="flex items-center gap-2 flex-wrap">
             <Popover open={ouvert === "tri"} onOpenChange={(o) => setOuvert(o ? "tri" : null)}>

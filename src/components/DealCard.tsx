@@ -171,9 +171,6 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
               {t.trustedBadge}
             </span>
           )}
-          {deal.source && (
-            <span className="text-[9px] font-body text-foreground/30 ml-auto">{deal.source}</span>
-          )}
         </div>
 
         <Link to={`/deal/${deal.id}`}>

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import React, { useState, useEffect, useRef } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Search, Heart, Menu, X, RefreshCw, User, TrendingUp, Download } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useI18n, Lang } from "@/lib/i18n";
@@ -52,11 +52,16 @@ const Header = () => {
   const { isAdmin } = useAdmin();
   const { canInstall, isIos, isMobile, isStandalone, install } = useInstallPrompt();
   const location = useLocation();
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   // En-tête masqué quand on descend (plus de place pour les articles), réaffiché dès qu'on remonte.
   const [masque, setMasque] = useState(false);
+  // Hauteur visible de l'en-tête, partagée en variable CSS (--haut-entete) : la barre de filtres
+  // collante se place juste dessous et glisse en même temps que l'en-tête (même durée de 300 ms),
+  // sans suivre sa position image par image (elle « traînait » derrière sur mobile).
+  const enteteRef = useRef<HTMLElement>(null);
   useEffect(() => {
     let dernier = window.scrollY;
     let raf = 0;
@@ -73,6 +78,17 @@ const Header = () => {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
   }, []);
+
+  useEffect(() => {
+    const h = enteteRef.current;
+    if (!h) return;
+    const cache = masque && !menuOpen && !searchOpen;
+    const maj = () => document.documentElement.style.setProperty("--haut-entete", cache ? "0px" : `${h.offsetHeight}px`);
+    maj();
+    const ro = new ResizeObserver(maj);
+    ro.observe(h);
+    return () => ro.disconnect();
+  }, [masque, menuOpen, searchOpen]);
 
   // Global ⌘K / Ctrl+K shortcut to open search
   useEffect(() => {
@@ -139,7 +155,7 @@ const Header = () => {
 
 
   return (
-    <header className={`sticky top-0 z-50 bg-background border-b border-foreground/8 will-change-transform transition-transform duration-300 ${
+    <header ref={enteteRef} className={`sticky top-0 z-50 bg-background border-b border-foreground/8 will-change-transform transition-transform duration-300 ${
       // Le logo dépasse un peu sous l'en-tête : on le fait sortir entièrement, et sans capter les clics.
       masque && !menuOpen && !searchOpen ? "-translate-y-[calc(100%+4rem)] pointer-events-none" : ""
     }`}>
@@ -173,9 +189,11 @@ const Header = () => {
               {(() => {
                 // Logos partenaires : tous dans une tuile blanche de même taille, en couleurs
                 // d'origine (pas d'atténuation ni d'inversion en mode sombre). Filtre actif : bordure.
+                // Cases de même taille, sans fond (couleurs d'origine sur le fond du site) ; en mode
+                // sombre seulement, fond blanc pour que les logos noirs restent visibles.
                 const tuile = (actif: boolean) =>
-                  `h-8 w-[84px] md:h-10 md:w-[112px] px-2 py-1 bg-white rounded-sm border flex items-center justify-center shrink-0 transition-colors ${
-                    actif ? "border-foreground ring-1 ring-foreground" : "border-foreground/10 hover:border-foreground/40"
+                  `h-8 w-[84px] md:h-10 md:w-[112px] px-2 py-1 dark:bg-white rounded-sm border flex items-center justify-center shrink-0 transition-colors ${
+                    actif ? "border-foreground" : "border-transparent hover:border-foreground/20"
                   }`;
                 const logo = (src: string, alt: string) => (a: boolean) => (
                   <span className={tuile(a)}><img src={src} alt={alt} className="max-h-full max-w-full object-contain" /></span>
@@ -233,7 +251,14 @@ const Header = () => {
                     <React.Fragment key={p.key}>
                       <button
                         type="button"
-                        onClick={() => setMerchant(active ? null : p.key)}
+                        onClick={() => {
+                          setMerchant(active ? null : p.key);
+                          if (active) return;
+                          // Depuis l'accueil, les offres sont sous la grande image : on ouvre la liste des
+                          // offres de la boutique. Ailleurs, on remonte en haut de la liste filtrée.
+                          if (location.pathname === "/") navigate("/category/all");
+                          else window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
                         aria-pressed={active}
                         title={active ? "Retirer le filtre" : `Filtrer par ${p.key}`}
                         className="shrink-0 flex items-center"

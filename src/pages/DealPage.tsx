@@ -52,6 +52,9 @@ const DealPage = () => {
   // `description` est exclue du payload deals-json (perf : -35 % de payload).
   // On la charge à la demande ici, pour la seule page qui l'affiche.
   const [description, setDescription] = useState<string>("");
+  // Retour immédiat au clic : la boutique s'ouvre dans un nouvel onglet après les redirections
+  // du réseau d'affiliation, ce qui peut prendre une à deux secondes.
+  const [ouverture, setOuverture] = useState(false);
 
   useEffect(() => {
     if (deal) {
@@ -204,11 +207,6 @@ const DealPage = () => {
                   {deal.gender_label}
                 </span>
               )}
-              {deal.source && (
-                <span className="text-[9px] font-body text-foreground/30 ml-auto">
-                  via {deal.source}
-                </span>
-              )}
             </div>
 
             <h1 className="font-display text-2xl md:text-3xl tracking-wider mb-6">{deal.title}</h1>
@@ -284,10 +282,10 @@ const DealPage = () => {
               href={buildAwinUrl(deal.affiliate_url || deal.product_url, deal.id)}
               target="_blank"
               rel="sponsored noopener noreferrer"
-              onClick={() => { trackOutboundClick(deal.id, deal.affiliate_url || deal.product_url); trackEvent("merchant_redirect", { dealId: deal.id, metadata: { merchant: deal.merchant, source: "deal_page" } }); }}
+              onClick={() => { setOuverture(true); window.setTimeout(() => setOuverture(false), 4000); trackOutboundClick(deal.id, deal.affiliate_url || deal.product_url); trackEvent("merchant_redirect", { dealId: deal.id, metadata: { merchant: deal.merchant, source: "deal_page" } }); }}
               className="flex sm:inline-flex w-full sm:w-auto items-center justify-center gap-3 bg-primary text-primary-foreground px-8 py-4 text-[11px] font-display uppercase tracking-[0.2em] hover:bg-foreground/80 transition-colors mb-6"
             >
-              {t.seeOfferAt} {deal.merchant}
+              {ouverture ? `Ouverture de ${deal.merchant}…` : `${t.seeOfferAt} ${deal.merchant}`}
               <ExternalLink className="w-4 h-4" strokeWidth={1.5} />
             </a>
 
