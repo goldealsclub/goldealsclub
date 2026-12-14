@@ -84,7 +84,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
   const srcSet = `${buildSrc(400)} 400w, ${buildSrc(600)} 600w, ${buildSrc(900)} 900w, ${buildSrc(1200)} 1200w`;
   const sizes = featured
     ? "(max-width: 640px) 100vw, (max-width: 1024px) 66vw, 800px"
-    : "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 400px";
+    : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"; // une carte par ligne sur mobile
 
   return (
     <div className={`group relative border border-foreground/8 bg-background transition-all duration-300 ${featured ? "col-span-2 row-span-2" : ""}`}
@@ -109,7 +109,10 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
           {...({ fetchpriority: featured ? "high" : "auto" } as any)}
           onLoad={(e) => {
             const img = e.target as HTMLImageElement;
-            if (img.naturalWidth < 200 || img.naturalHeight < 200) {
+            // Avec srcset, naturalWidth est corrigé de la densité d'écran (≈ largeur affichée) :
+            // sur un téléphone, une bonne image mesurait ~187 px et la carte était masquée à tort
+            // (une seule offre visible par page). Seuil abaissé à 100 px.
+            if (img.naturalWidth < 100 || img.naturalHeight < 100) {
               setImageBroken(true);
               return;
             }
