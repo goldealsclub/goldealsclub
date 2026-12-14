@@ -5,16 +5,16 @@ name: Vidéo de présentation
 # détourés par IA. Résultat : branche « video-presentation » + artefact « promo-video ».
 # Chaque jour : vidéo refaite avec les offres du jour et publiée en STORY sur Facebook et
 # Instagram (une story dure 24 h). Plusieurs déclenchements pour ne jamais rater un jour
-# (GitHub saute parfois une tâche programmée) : après les vidéos de la nuit, puis deux
-# rattrapages dans la journée. Une seule story par jour : un réseau qui a déjà une story
+# (GitHub saute parfois une tâche programmée) : juste après les vidéos du jour (vers 18 h
+# depuis le 14/12/2026, pic du soir), puis deux rattrapages à 18 h 47 et 19 h 37 (Paris, hiver). Une seule story par jour : un réseau qui a déjà une story
 # de moins de 20 h est sauté (vérification avant de fabriquer la vidéo).
 on:
   workflow_run:
     workflows: ["Daily TikTok video"]
     types: [completed]
   schedule:
-    - cron: "37 7 * * *"
-    - cron: "41 12 * * *"
+    - cron: "47 17 * * *"
+    - cron: "37 18 * * *"
   workflow_dispatch:
     inputs:
       publier:
