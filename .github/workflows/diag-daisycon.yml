@@ -17,42 +17,45 @@ on:
 jobs:
   flux:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - name: Colonnes et échantillons
         run: |
           for P in $(echo "${{ github.event.inputs.programmes }}" | tr ',' ' '); do
             U="https://daisycon.io/datafeed/?media_id=460459&standard_id=${{ github.event.inputs.standard }}&language_code=fr&locale_id=5&type=csv&program_id=$P&html_transform=none&encoding=utf8&general=false"
-            curl -sSL --retry 3 -w '%{http_code}' "$U" -o /tmp/d$P.csv > /tmp/code$P.txt || true
+            curl -sSL --retry 3 -m 1200 -w '%{http_code}' "$U" -o /tmp/d$P.csv > /tmp/code$P.txt || true
             echo "::notice::PROG $P HTTP=$(cat /tmp/code$P.txt) lignes=$(wc -l < /tmp/d$P.csv) octets=$(wc -c < /tmp/d$P.csv)"
             python3 - "$P" <<'PY'
           import csv, sys, collections
+          csv.field_size_limit(10_000_000)
           p = sys.argv[1]
-          raw = open(f"/tmp/d{p}.csv", encoding="utf-8-sig", errors="replace").read()
-          head = raw[:3000]
-          delim = max([",", ";", "|", "\t"], key=head.split("\n")[0].count)
-          rows = list(csv.DictReader(raw.splitlines(), delimiter=delim))
-          if not rows:
-              print(f"::notice::PROG {p} vide : {head[:400]!r}"); sys.exit()
-          cols = list(rows[0].keys())
-          print(f"::notice::PROG {p} délimiteur={delim!r} n={len(rows)} COLONNES " + " ".join(cols)[:900])
-          for r in rows[:3]:
-              s = " | ".join(f"{k}={v[:70]}" for k, v in r.items() if v)
-              for i in range(0, len(s), 900):
-                  print(f"::notice::PROG {p} EX {s[i:i+900]}")
-          def top(c, n=10):
-              return " ; ".join(f"{a}={b}" for a, b in collections.Counter(x.get(c, "") for x in rows).most_common(n))[:600]
-          for c in cols:
-              lc = c.lower()
-              if any(k in lc for k in ("brand", "categ", "gender", "stock", "currency", "condition")):
-                  print(f"::notice::PROG {p} TOP {c}: {top(c)}")
+          f = open(f"/tmp/d{p}.csv", encoding="utf-8-sig", errors="replace", newline="")
+          rd = csv.DictReader(f, delimiter=";")
+          if not rd.fieldnames:
+              print(f"::notice::PROG {p} vide"); sys.exit()
+          cols = rd.fieldnames
+          print(f"::notice::PROG {p} COLONNES " + " ".join(cols)[:900])
           def num(v):
               try: return float((v or "").replace(",", "."))
               except ValueError: return 0.0
-          pc = next((c for c in cols if c.lower() in ("price", "price_sale", "sale_price")), None)
-          oc = next((c for c in cols if c.lower() in ("price_old", "price_from", "old_price", "rrp")), None)
-          if pc and oc:
-              promo = [x for x in rows if num(x[oc]) > num(x[pc]) > 0]
-              print(f"::notice::PROG {p} PROMO {pc}<{oc} : {len(promo)}/{len(rows)}")
+          n = promo = 0
+          marques, cats, marques_promo = collections.Counter(), collections.Counter(), collections.Counter()
+          ex = []
+          for r in rd:
+              n += 1
+              ok = num(r.get("price_old")) > num(r.get("price")) > 0 and (r.get("in_stock") or "").lower() != "false"
+              marques[r.get("brand", "")] += 1
+              cats[(r.get("category_path") or "")[:60]] += 1
+              if ok:
+                  promo += 1
+                  marques_promo[r.get("brand", "")] += 1
+                  if len(ex) < 2: ex.append(r)
+          print(f"::notice::PROG {p} n={n} promos_en_stock={promo} marques={len(marques)}")
+          print(f"::notice::PROG {p} MARQUES_PROMO " + " ; ".join(f"{a}={b}" for a, b in marques_promo.most_common(40))[:900])
+          print(f"::notice::PROG {p} CATS " + " ; ".join(f"{a}={b}" for a, b in cats.most_common(15))[:900])
+          for r in ex:
+              s = " | ".join(f"{k}={(v or '')[:60]}" for k, v in r.items() if v and k in ("title", "brand", "price", "price_old", "size", "sku", "model", "image_large", "image_default", "gender_target", "category_path", "link"))
+              print(f"::notice::PROG {p} EX {s[:900]}")
           PY
+            rm -f /tmp/d$P.csv
           done
