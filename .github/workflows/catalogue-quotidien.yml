@@ -124,6 +124,28 @@ jobs:
           key: prix-barres-${{ github.run_id }}
           restore-keys: prix-barres-
 
+      - name: Flux Daisycon
+        # Campagnes Daisycon acceptées (média Goldeals Club 460459), converties au format Awin
+        # par scripts/daisycon-vers-awin.py puis importées comme les autres flux (fid « D<campagne> »).
+        # PUMA (17002) et Superdry (14965) acceptés le 14/12/2026.
+        env:
+          DAISYCON_PROGRAMMES: "17002:Puma FR,14965:Superdry FR"
+        run: |
+          mkdir -p /tmp/gfeeds
+          TEST="${{ github.event.inputs.test_fids }}"
+          D_FIDS=""
+          for E in $(echo "$DAISYCON_PROGRAMMES" | tr ',' '\n' | tr ' ' '_'); do
+            P="${E%%:*}"; NOM="${E#*:}"; NOM="${NOM//_/ }"
+            # En mode test, seulement les campagnes demandées (D17002…).
+            if [ -n "$TEST" ] && ! echo ",$TEST," | grep -q ",D$P,"; then continue; fi
+            curl -sSfL --retry 3 -m 600 "https://daisycon.io/datafeed/?media_id=460459&standard_id=7&language_code=fr&locale_id=5&type=csv&program_id=$P&html_transform=none&encoding=utf8&general=false" -o /tmp/daisycon-$P.csv \
+              && python3 scripts/daisycon-vers-awin.py /tmp/daisycon-$P.csv "$P" "$NOM" /tmp/gfeeds/D$P.csv \
+              && D_FIDS="$D_FIDS D$P" \
+              || echo "::notice::Daisycon $P : téléchargement refusé"
+            rm -f /tmp/daisycon-$P.csv
+          done
+          echo "DAISYCON_FIDS=$(echo $D_FIDS | tr ' ' ',')" >> "$GITHUB_ENV"
+
       - name: Import des flux Awin
         env:
           GOOGLE_FEED_DIR: /tmp/gfeeds
@@ -191,7 +213,7 @@ jobs:
           for i in $(seq 1 60); do curl -s -o /dev/null localhost:8000 && break; sleep 2; done
           OKS=0
           # Nouveaux partenaires d'abord (petits flux), puis les flux historiques.
-          LISTE="${EXTRA_FIDS//,/ } 48225 87190 87833 90621 111256 112989 119715"
+          LISTE="${EXTRA_FIDS//,/ } ${DAISYCON_FIDS//,/ } 48225 87190 87833 90621 111256 112989 119715"
           TEST="${{ github.event.inputs.test_fids }}"
           [ -n "$TEST" ] && LISTE="${TEST//,/ }"
           for FID in $LISTE; do

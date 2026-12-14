@@ -335,13 +335,13 @@ Deno.serve(async (req) => {
     const doCleanup = (param("cleanup") ?? "1") !== "0";
     // Flux historiques + nouveaux partenaires acceptés trouvés automatiquement (EXTRA_FIDS).
     const ALL_FIDS = ["48225", "87190", "87833", "90621", "111256", "112989", "119715",
-      ...(Deno.env.get("EXTRA_FIDS") || "").split(",").map((s) => s.trim()).filter((s) => /^F?\d+$/.test(s))];
+      ...(Deno.env.get("EXTRA_FIDS") || "").split(",").map((s) => s.trim()).filter((s) => /^[FD]?\d+$/.test(s))];
     // Flux au nouveau format « Google » d'Awin (ex. PlanetFoot, F3201) : autre adresse, autres colonnes.
     const isGoogleFeed = /^F\d+$/.test(fidParam || "");
     // Un flux déjà téléchargé par le workflow (adresse fournie par Awin) est accepté aussi.
     let fichierLocalDispo = false;
     const dirLocal = Deno.env.get("GOOGLE_FEED_DIR");
-    if (fidParam && /^F?\d+$/.test(fidParam) && dirLocal) {
+    if (fidParam && /^[FD]?\d+$/.test(fidParam) && dirLocal) {
       try { await Deno.stat(`${dirLocal}/${fidParam}.csv`); fichierLocalDispo = true; } catch { /* absent */ }
     }
     if (!fidParam || (!ALL_FIDS.includes(fidParam) && !fichierLocalDispo)) {
@@ -619,7 +619,7 @@ Deno.serve(async (req) => {
         product_url: r.merchant_deep_link || r.aw_deep_link || "",
         affiliate_url: r.aw_deep_link || "",
         merchant,
-        source: "awin",
+        source: r.source || "awin", // « daisycon » pour les flux Daisycon convertis
         currency: r.currency || "EUR",
         description: (r.description || "").slice(0, 600), // limité : la base gratuite a peu de disque
         promo_start_date: r.valid_from || null,
