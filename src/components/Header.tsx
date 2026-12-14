@@ -8,7 +8,14 @@ import { useGender, matchesMerchant } from "@/lib/gender-context";
 import type { Gender } from "@/lib/data";
 import { getLastUpdatedDate } from "@/lib/data";
 import logo from "@/assets/logo.png";
-import partnerSnipes from "@/assets/partner-snipes.png";
+import partnerSnipes from "@/assets/partner-snipes.svg";
+import partnerPuma from "@/assets/partner-puma.svg";
+import partnerSuperdry from "@/assets/partner-superdry.svg";
+import partnerTrainingFit from "@/assets/partner-trainingfit.svg";
+import partnerDressInn from "@/assets/partner-dressinn.svg";
+import partnerRunnerInn from "@/assets/partner-runnerinn.svg";
+import partnerGoalInn from "@/assets/partner-goalinn.svg";
+import partnerTrainInn from "@/assets/partner-traininn.svg";
 import partnerKappa from "@/assets/partner-kappa.png";
 import partnerSneakin from "@/assets/partner-sneakin.svg";
 import partnerSportOutlet from "@/assets/partner-sportoutlet.svg";
@@ -182,17 +189,23 @@ const Header = () => {
                   // Ordre d'importance : notoriété de l'enseigne auprès des clients.
                   { key: "jd sports", render: logo(partnerJdSports, "JD Sports") },
                   { key: "snipes", render: logo(partnerSnipes, "Snipes") },
+                  { key: "puma", render: logo(partnerPuma, "Puma") },
+                  { key: "superdry", render: logo(partnerSuperdry, "Superdry") },
                   { key: "kappa", render: logo(partnerKappa, "Kappa") },
                   { key: "planetfoot", render: logo(partnerPlanetFoot, "PlanetFoot") },
                   { key: "sport-outlet", render: logo(partnerSportOutlet, "Sport Outlet") },
                   { key: "sneakin", render: logo(partnerSneakin, "Sneakin") },
                   { key: "sport is good", render: logo(partnerSportIsGood, "Sport Is Good") },
-                  { key: "training fit", render: texte("TRAINING FIT") },
+                  { key: "training fit", render: logo(partnerTrainingFit, "Training Fit") },
                   { key: "basket center", render: logo(partnerBasketCenter, "Basket Center") },
                   { key: "atmosfera", render: logo(partnerAtmosfera, "Atmosfera Sport") },
                   { key: "direct running", render: logo(partnerDirectRunning, "Direct Running") },
                   { key: "sneakids", render: logo(partnerSneakids, "Sneakids") },
                   { key: "foot store", render: logo(partnerFootStore, "Foot Store") },
+                  { key: "dressinn", render: logo(partnerDressInn, "DressInn") },
+                  { key: "runnerinn", render: logo(partnerRunnerInn, "RunnerInn") },
+                  { key: "goalinn", render: logo(partnerGoalInn, "GoalInn") },
+                  { key: "traininn", render: logo(partnerTrainInn, "TrainInn") },
                 ];
                 // Nouveaux partenaires (ajoutés au catalogue automatiquement) : affichés en texte,
                 // sans devoir modifier le code à chaque nouvelle acceptation.
@@ -212,7 +225,7 @@ const Header = () => {
                 // PlanetFoot : logo affiché seulement quand ses offres sont au catalogue.
                 // Nouveaux partenaires : logo affiché seulement quand leurs offres sont au catalogue.
                 // Kappa : boutique verrouillée le 11/12/2026, offres retirées tant qu'elle est fermée.
-                const AVEC_OFFRES: Record<string, string> = { kappa: "Kappa", planetfoot: "PlanetFoot", "jd sports": "JD Sports", "direct running": "Direct Running", atmosfera: "Atmosfera Sport", "basket center": "Basket Center", sneakids: "Sneakids", "foot store": "Foot Store" };
+                const AVEC_OFFRES: Record<string, string> = { kappa: "Kappa", planetfoot: "PlanetFoot", "jd sports": "JD Sports", "direct running": "Direct Running", atmosfera: "Atmosfera Sport", "basket center": "Basket Center", sneakids: "Sneakids", "foot store": "Foot Store", puma: "Puma", superdry: "Superdry", "training fit": "Training Fit", dressinn: "DressInn", runnerinn: "RunnerInn", goalinn: "GoalInn", traininn: "TrainInn" };
                 const visibles = partners.filter((p) => !AVEC_OFFRES[p.key] || (counts.get(AVEC_OFFRES[p.key]) || 0) > 0);
                 return visibles.map((p) => {
                   const active = merchant === p.key;
