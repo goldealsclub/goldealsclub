@@ -57,6 +57,7 @@ export const sellers: Seller[] = [
   { name: "Direct Running", logo: "", dealCount: 0, trusted: true },
   { name: "Atmosfera Sport", logo: "", dealCount: 0, trusted: true },
   { name: "Basket Center", logo: "", dealCount: 0, trusted: true },
+  { name: "Sneakids", logo: "", dealCount: 0, trusted: true },
 ];
 
 export function sellersWithCounts(list: { merchant?: string }[]): Seller[] {
