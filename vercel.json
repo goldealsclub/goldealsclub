@@ -47,5 +47,11 @@
       "site-videos": false,
       "video-presentation": false
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/newsletter-hebdo",
+      "schedule": "30 6 * * 5"
+    }
+  ]
 }

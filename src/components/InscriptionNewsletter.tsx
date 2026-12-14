@@ -8,7 +8,7 @@ const newsletterActive = () =>
   (actifCache ??= fetch("/api/newsletter").then((r) => (r.ok ? r.json() : { actif: false })).then((j) => !!j.actif).catch(() => false));
 
 /**
- * Newsletter hebdomadaire (Brevo) : « les 10 meilleures baisses de la semaine », le vendredi.
+ * Newsletter hebdomadaire (Brevo) : « les 10 meilleurs bons plans de la semaine », le vendredi.
  * N'apparaît que lorsque la clé Brevo est installée sur Vercel (GET /api/newsletter).
  *  - clair  : sur fond clair (pages, encart d'alertes)
  *  - footer : pied de page (fond foncé)
@@ -77,7 +77,7 @@ const InscriptionNewsletter = ({ variant, source }: { variant: "clair" | "footer
       </div>
       <p className={`text-[10px] font-body mt-1.5 ${fonce ? "text-background/40" : "text-foreground/40"}`}>
         {etat === "erreur" ? "Inscription impossible pour le moment, réessaie plus tard. " : ""}
-        Les 10 meilleures baisses de la semaine. Désinscription en un clic.{" "}
+        Les 10 meilleurs bons plans de la semaine. Désinscription en un clic.{" "}
         <Link to="/privacy" className="underline underline-offset-2">Confidentialité</Link>
       </p>
     </form>
