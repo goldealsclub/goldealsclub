@@ -174,7 +174,10 @@ export const DIRECT_RUNNING_ID = "65156";
 export const ATMOSFERA_ID = "114822";
 // Basket Center (annonceur 65154, ~130 000 lignes) : même groupe et même catalogue partagé que Direct Running.
 export const BASKET_CENTER_ID = "65154";
-const GROS_GENERALISTES = new Set([DIRECT_RUNNING_ID, ATMOSFERA_ID, BASKET_CENTER_ID]);
+// Sneakids (annonceur 70849, ~166 000 lignes, 723 marques) : chaussures et vêtements enfant.
+// Accepté le 14/12/2026 ; même filtre de marques sport / streetwear que Direct Running.
+export const SNEAKIDS_ID = "70849";
+const GROS_GENERALISTES = new Set([DIRECT_RUNNING_ID, ATMOSFERA_ID, BASKET_CENTER_ID, SNEAKIDS_ID]);
 // Nom affiché du marchand quand le flux en donne un peu lisible (« AtmosferaSport_FR »).
 const NOMS_MARCHANDS: Record<string, string> = { [ATMOSFERA_ID]: "Atmosfera Sport FR" };
 const DR_MARQUES = new Set([
