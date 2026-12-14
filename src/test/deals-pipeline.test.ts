@@ -40,7 +40,7 @@ const MIN_SNIPES_DEALS = 100;
 const MIN_DEALS_PER_MERCHANT: Record<string, number> = {
   Snipes: 300,
   Sneakin: 300,
-  "Sport Outlet": 500,
+  "Sport Outlet": 150, // 14/12/2026 : textile de club (Zeus, Macron…) retiré par scripts/selection-marchands.py
 };
 // Réaliste vu le flux Awin actuel (≈30 % des Snipes ont un RRP).
 // Si ce taux chute brutalement, c'est probablement une régression du mapping.

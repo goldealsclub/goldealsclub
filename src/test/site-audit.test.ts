@@ -33,7 +33,7 @@ const MIN_TOTAL_DEALS = 4000;
 const MIN_PER_MERCHANT: Record<string, number> = {
   Snipes: 300,
   Sneakin: 300,
-  "Sport Outlet": 500,
+  "Sport Outlet": 150, // 14/12/2026 : textile de club (Zeus, Macron…) retiré par scripts/selection-marchands.py
   "Sport Is Good": 500,
 };
 const ALLOWED_GENDERS = new Set(["homme", "femme", "enfant", "unisexe"]);

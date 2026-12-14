@@ -120,6 +120,39 @@ function score(d) {
   return level * 1000 + (Number(d.flame_count) || 0) * 100 + (Number(d.discount_percent) || 0);
 }
 
+// Vitrines (accueil, catégories, marques) : les marques recherchées d'abord, un seul article
+// par modèle, et un plafond par boutique et par marque pour éviter les listes répétitives
+// (audit du 14/12/2026 : l'accueil affichait 4 fois le même sac et des maillots de rugby).
+const MARQUES_VITRINE = new Set([
+  "nike", "adidas", "adidas originals", "jordan", "new balance", "asics", "salomon", "the north face", "carhartt",
+  "carhartt wip", "puma", "on", "hoka", "vans", "converse", "lacoste", "ugg", "timberland", "napapijri", "reebok",
+  "dr. martens", "new era", "polo ralph lauren", "alpha industries", "karl kani", "columbia", "helly hansen",
+]);
+function scoreVitrine(d) {
+  const m = String(d.brand || "").trim().toLowerCase();
+  const enfant = /enfant|junior|kids|b[ée]b[ée]|tout-petits|\((gs|ps|td)\)/i.test(`${d.title} ${d.gender_label || ""}`);
+  return (MARQUES_VITRINE.has(m) ? 30 : 0) + (d.category === "sneakers" ? 10 : 0) - (enfant ? 15 : 0)
+    + Math.min(Number(d.discount_percent) || 0, 60) / 2 + (Number(d.flame_count) || 0) * 3;
+}
+function vitrine(list, n, { parBoutique = 4, parMarque = 3 } = {}) {
+  const titres = new Set(), boutiques = new Map(), marques = new Map(), res = [];
+  for (const d of [...list].sort((a, b) => scoreVitrine(b) - scoreVitrine(a))) {
+    const t = String(d.title || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const b = String(d.merchant || ""), m = String(d.brand || "").trim().toLowerCase();
+    if (titres.has(t) || (boutiques.get(b) || 0) >= parBoutique || (marques.get(m) || 0) >= parMarque) continue;
+    titres.add(t); boutiques.set(b, (boutiques.get(b) || 0) + 1); marques.set(m, (marques.get(m) || 0) + 1);
+    res.push(d);
+    if (res.length >= n) break;
+  }
+  // Repli si les plafonds laissent la liste trop courte : on complète sans plafond, sans doublon de titre.
+  for (const d of list) {
+    if (res.length >= n) break;
+    const t = String(d.title || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    if (!titres.has(t)) { titres.add(t); res.push(d); }
+  }
+  return res;
+}
+
 function writePage(urlPath, html) {
   const rel = urlPath === "/" ? "index.html" : path.join(...urlPath.split("/").filter(Boolean).map(decodeURIComponent), "index.html");
   const file = path.join(DIST, rel);
@@ -316,7 +349,7 @@ function main() {
 
   // Accueil
   {
-    const top = listed(deals.slice(0, 24));
+    const top = listed(vitrine(deals, 24));
     const s = listStats(deals);
     const body = layout(categoryCounts,
       h1("Les meilleures promos sneakers et streetwear") +
@@ -346,7 +379,7 @@ function main() {
     const body = layout(categoryCounts,
       h1(`${categoryLabel(slug)} en promo`) +
       intro(categorySeoDescription(slug, list) + (s.brands.length ? ` Marques du moment : ${s.brands.join(", ")}.` : "")) +
-      dealList(listed(list.slice(0, LIST_SIZE))) +
+      dealList(listed(vitrine(list, LIST_SIZE, { parBoutique: 12, parMarque: 8 }))) +
       `<h2 class="font-display text-lg tracking-wider mt-12 mb-4">Marques</h2>` +
       chips(s.brands.filter((b) => byBrand.get(b)?.length >= MIN_BRAND).map((b) => [brandPath(b), b])));
     writePage(url, renderPage(template, {
@@ -365,7 +398,7 @@ function main() {
       h1(`Promos ${brand}`) +
       intro(brandSeoDescription(brand, list)) +
       chips(cats.map((c) => [`/category/${c}`, categoryLabel(c)])) +
-      dealList(list.slice(0, LIST_SIZE)));
+      dealList(vitrine(list, LIST_SIZE, { parBoutique: 16, parMarque: LIST_SIZE })));
     writePage(url, renderPage(template, {
       title, description: brandSeoDescription(brand, list), canonical: SITE + url,
       image: list[0]?.image_url, jsonLd: itemListLd(title, SITE + url, list), body,
@@ -383,7 +416,7 @@ function main() {
       h1(nomSelection(sel)) +
       intro(introSelection(sel, list)) +
       chips(voisines.map((x) => [x.chemin, nomSelection(x)])) +
-      dealList(listed(list.slice(0, LIST_SIZE))) +
+      dealList(listed(vitrine(list, LIST_SIZE, { parBoutique: 12, parMarque: 8 }))) +
       `<h2 class="font-display text-lg tracking-wider mt-12 mb-4">Par catégorie</h2>` +
       chips(Object.keys(CATEGORY_LABELS).filter((c) => categoryCounts[c]).map((c) => [`/category/${c}`, categoryLabel(c)])));
     writePage(sel.chemin, renderPage(template, {

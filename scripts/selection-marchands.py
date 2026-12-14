@@ -6,6 +6,12 @@ garde que les meilleures (1 500 au plus, score minimal 8) (décision du 08/12/20
 partenaires restent bien visibles. Score = attrait de la marque + modèle tendance
 + pièce phare de saison + remise ; au plus 3 coloris par modèle.
 
+Nettoyage appliqué à tous les marchands (audit du 14/12/2026) : on retire le hors-sujet
+(textile de club, textile vierge, matériel de sport, pêche, équitation, animalerie…), on
+unifie l'écriture des marques (« ADIDAS », « Adidas » → « adidas ») et on supprime les
+doublons (même article, même prix : autres coloris, ou même article chez deux boutiques ;
+on garde 3 coloris pour une sneaker, 1 pour le reste).
+
 Usage : python3 scripts/selection-marchands.py chemin/deals.json   (réécrit le fichier)
 """
 import json, re, sys, datetime
@@ -41,6 +47,82 @@ EXCLUS = re.compile(r"chaussette|socquette|boxer|\bslip|culotte|brassi[eè]re|so
                     r"bandeau|poignet|gant|athl[ée]tisme|pointes|spikes|lancer|throws|\bslides?\b|claquette|sandale", re.I)
 HIVER = re.compile(r"\bshorts?\b|pantalons? courts?|maillot de bain|débardeur|tank top|bermuda|brassière|\bjupe", re.I)
 ENFANT = re.compile(r"enfant|junior|kids|b[ée]b[ée]|\b(gs|ps|td)\b", re.I)
+
+
+# Hors périmètre sneakers / streetwear, quel que soit le marchand (audit du 14/12/2026).
+MARQUES_HORS_PERIMETRE = {
+    # textile de club et d'équipe
+    "craft", "zeus", "erima", "errea", "macron", "givova", "select", "uhlsport", "sporti", "newline",
+    "joma", "jako", "kempa", "spiro",
+    # textile vierge / promotionnel, vêtements de travail
+    "kariban", "tremblay ct", "promodoro", "result", "premier", "proact", "bella + canvas", "native spirit",
+    "velilla", "b&c", "gildan", "fruit of the loom", "stedman",
+    # matériel et sports hors mode : natation, montagne, golf, badminton, tennis de table, raquettes,
+    # combat, fitness, semelles, chaussettes techniques
+    "arena", "athlecia", "dare 2b", "la sportiva", "trezeta", "chiruca", "black clover", "powershot",
+    "joola", "head", "spalding", "ea fit", "urban fitness", "booster fight gear", "twins special",
+    "king pro boxing", "metal boxe", "kwon", "elite sport", "epitact", "tape design", "monnet",
+    # pêche, camping, équitation, moto, animalerie, maison, jouets, bagagerie, lingerie
+    "preston", "korum", "sonubaits", "zebco", "kingcamp", "highlander", "o'camp", "krakatau",
+    "hkm", "hkm kids", "horse pilot", "horseware", "werner christ horse", "pen duick", "thinline",
+    "furygan", "zolux", "costa nova", "playmobil", "koh lanta", "delsey", "elements lighting",
+    "wacoal", "chantelle", "reima", "24 colours", "amscan",
+}
+# Marques dont on ne garde que les chaussures (le reste : textile d'équipe, ballons, raquettes).
+MARQUES_SNEAKERS_SEULEMENT = {"hummel", "wilson"}
+ARTICLES_HORS_PERIMETRE = re.compile(
+    r"\bballons?\b(?! de basket\b)|match ?ball|d[ée]guisement|costume (enfant|adulte)|justaucorps|tablier|gants? de gardien|"
+    r"prot[èe]ge-?tibias?|tapis de (cso|selle)|pantalon de travail|high ?viz|haute visibilit[ée]|"
+    r"chaussures? de (baseball|rugby|golf|volley(-?ball)?|badminton|squash)|wrestling|tenue de lutte|"
+    r"navigation de plaisance", re.I)
+MARQUES_ECRITURE = {"adidas": "adidas", "adidas originals": "adidas Originals", "jjxx": "JJXX", "ugg": "UGG",
+                    "asics": "ASICS", "puma": "PUMA"}
+
+
+def cle_marque(b):
+    return re.sub(r"[^a-z0-9]", "", (b or "").lower())
+
+
+def cle_titre(t):
+    return " ".join(re.sub(r"[^a-z0-9àâäçéèêëîïôöùûüÿ]+", " ", (t or "").lower()).split())
+
+
+def nettoyage(deals):
+    """Retire le hors-sujet, unifie l'écriture des marques et supprime les doublons."""
+    gardes = []
+    for d in deals:
+        m = (d.get("brand") or "").strip().lower()
+        if m in MARQUES_HORS_PERIMETRE or ARTICLES_HORS_PERIMETRE.search(d.get("title") or ""):
+            continue
+        if m in MARQUES_SNEAKERS_SEULEMENT and d.get("category") != "sneakers":
+            continue
+        gardes.append(d)
+    # Écriture des marques : la forme imposée, sinon la plus fréquente (en évitant le tout-majuscules).
+    variantes = defaultdict(Counter)
+    for d in gardes:
+        b = (d.get("brand") or "").strip()
+        if b:
+            variantes[cle_marque(b)][b] += 1
+    ecriture = {}
+    for k, c in variantes.items():
+        impose = MARQUES_ECRITURE.get(next(iter(c)).lower())
+        choix = impose or max(c, key=lambda b: (c[b], not b.isupper()))
+        ecriture[k] = choix.title() if not impose and choix.islower() else choix  # « new era » → « New Era »
+    for d in gardes:
+        b = (d.get("brand") or "").strip()
+        if b:
+            d["brand"] = ecriture[cle_marque(b)]
+    # Doublons : même titre et même prix (autres coloris chez le même marchand, ou même article
+    # chez deux boutiques). On garde 3 coloris pour une sneaker, 1 pour le reste.
+    vus, resultat = Counter(), []
+    for d in sorted(gardes, key=lambda d: -float(d.get("discount_percent") or 0)):
+        cle = (cle_marque(d.get("brand")), cle_titre(d.get("title")), round(float(d.get("sale_price") or 0), 2))
+        if vus[cle] >= (COLORIS_MAX if d.get("category") == "sneakers" else 1):
+            continue
+        vus[cle] += 1
+        resultat.append(d)
+    ordre = {id(d): i for i, d in enumerate(deals)}
+    return sorted(resultat, key=lambda d: ordre[id(d)])
 
 
 def poids(motifs, texte):
@@ -97,6 +179,9 @@ def selection(deals, aujourdhui=None):
 if __name__ == "__main__":
     chemin = sys.argv[1]
     deals = json.load(open(chemin))
+    n0 = len(deals)
+    deals = nettoyage(deals)
+    print(f"::notice::Nettoyage : {n0 - len(deals)} offres retirées (hors périmètre, doublons) sur {n0}")
     avant = Counter(d.get("merchant") for d in deals)
     retenus = selection(deals)
     apres = Counter(d.get("merchant") for d in retenus)
