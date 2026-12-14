@@ -51,7 +51,7 @@ export const MERCHANT_CAPS: Record<string, number> = {
   "Puma FR": 9000,
   "Superdry FR": 6000,
   // Tradeinn (Daisycon) : marques sport / streetwear seulement, une ligne par taille.
-  "DressInn FR": 9000,
+  "DressInn FR": 12000,
   "RunnerInn FR": 9000,
   "GoalInn FR": 6000,
   "TrainInn FR": 6000,
