@@ -1,132 +1,172 @@
 {
- "maj": "2026-12-14T03:23+00:00",
- "offres": 12306,
- "partenaires": 10,
- "marques": 356,
- "remise_moyenne": 31,
- "prix_median": 34.99,
+ "maj": "2026-12-14T19:18+00:00",
+ "offres": 13570,
+ "partenaires": 18,
+ "marques": 310,
+ "remise_moyenne": 37,
+ "prix_median": 43.99,
  "videos_par_jour": 4,
  "tranches_remise": {
-  "20-29 %": 3677,
-  "30-49 %": 4067,
-  "50 % et +": 2128,
-  "moins de 20 %": 2434
+  "20-29 %": 2804,
+  "30-49 %": 6121,
+  "50 % et +": 3184,
+  "moins de 20 %": 1461
  },
  "par_partenaire": [
   {
-   "nom": "Training Fit",
-   "offres": 2381,
-   "remise_moyenne": 28
+   "nom": "DressInn",
+   "offres": 2000,
+   "remise_moyenne": 40
   },
   {
    "nom": "Snipes",
-   "offres": 2131,
-   "remise_moyenne": 32
-  },
-  {
-   "nom": "Sport Is Good",
-   "offres": 1685,
-   "remise_moyenne": 24
+   "offres": 1488,
+   "remise_moyenne": 44
   },
   {
    "nom": "Atmosfera Sport",
-   "offres": 1420,
+   "offres": 1395,
+   "remise_moyenne": 38
+  },
+  {
+   "nom": "RunnerInn",
+   "offres": 991,
    "remise_moyenne": 37
   },
   {
-   "nom": "Sneakin",
-   "offres": 879,
-   "remise_moyenne": 26
+   "nom": "GoalInn",
+   "offres": 842,
+   "remise_moyenne": 36
   },
   {
    "nom": "Direct Running",
-   "offres": 850,
+   "offres": 763,
    "remise_moyenne": 35
   },
   {
-   "nom": "Sport Outlet",
-   "offres": 807,
-   "remise_moyenne": 52
-  },
-  {
    "nom": "PlanetFoot",
-   "offres": 779,
+   "offres": 719,
    "remise_moyenne": 17
   },
   {
    "nom": "JD Sports",
-   "offres": 702,
+   "offres": 689,
    "remise_moyenne": 31
   },
   {
+   "nom": "Foot Store",
+   "offres": 686,
+   "remise_moyenne": 38
+  },
+  {
+   "nom": "Superdry",
+   "offres": 686,
+   "remise_moyenne": 38
+  },
+  {
+   "nom": "Sport Is Good",
+   "offres": 658,
+   "remise_moyenne": 29
+  },
+  {
+   "nom": "TrainInn",
+   "offres": 527,
+   "remise_moyenne": 38
+  },
+  {
+   "nom": "Sneakin",
+   "offres": 512,
+   "remise_moyenne": 33
+  },
+  {
    "nom": "Basket Center",
-   "offres": 672,
-   "remise_moyenne": 42
+   "offres": 494,
+   "remise_moyenne": 45
+  },
+  {
+   "nom": "Sport Outlet",
+   "offres": 425,
+   "remise_moyenne": 63
+  },
+  {
+   "nom": "Sneakids",
+   "offres": 375,
+   "remise_moyenne": 36
+  },
+  {
+   "nom": "Training Fit",
+   "offres": 196,
+   "remise_moyenne": 25
+  },
+  {
+   "nom": "Puma",
+   "offres": 124,
+   "remise_moyenne": 30
   }
  ],
  "categories": {
-  "t-shirts": 2663,
-  "sneakers": 2457,
-  "pantalons": 2334,
-  "accessoires": 1512,
-  "vestes": 1452,
-  "hoodies": 1059,
-  "autres": 829
+  "sneakers": 3980,
+  "pantalons": 2429,
+  "hoodies": 2233,
+  "t-shirts": 1990,
+  "vestes": 1744,
+  "accessoires": 717,
+  "autres": 477
  },
  "genres": {
-  "homme": 4474,
-  "femme": 3635,
-  "unisexe": 2178,
-  "enfant": 2019
+  "homme": 5807,
+  "femme": 4394,
+  "enfant": 2039,
+  "unisexe": 1330
  },
  "top_marques": [
   {
-   "nom": "Adidas",
-   "offres": 1245
+   "nom": "adidas",
+   "offres": 4045
   },
   {
-   "nom": "Craft",
-   "offres": 1057
-  },
-  {
-   "nom": "Nike",
-   "offres": 800
-  },
-  {
-   "nom": "Hummel",
-   "offres": 544
+   "nom": "Superdry",
+   "offres": 1334
   },
   {
    "nom": "PUMA",
-   "offres": 536
+   "offres": 1207
   },
   {
-   "nom": "Zeus",
-   "offres": 490
-  },
-  {
-   "nom": "ADIDAS",
-   "offres": 433
-  },
-  {
-   "nom": "erima",
-   "offres": 398
-  },
-  {
-   "nom": "Urban Classics",
-   "offres": 387
-  },
-  {
-   "nom": "adidas",
-   "offres": 374
-  },
-  {
-   "nom": "Mizuno",
-   "offres": 268
+   "nom": "Nike",
+   "offres": 1130
   },
   {
    "nom": "New Balance",
-   "offres": 262
+   "offres": 485
+  },
+  {
+   "nom": "Reebok",
+   "offres": 361
+  },
+  {
+   "nom": "Under Armour",
+   "offres": 281
+  },
+  {
+   "nom": "Jordan",
+   "offres": 274
+  },
+  {
+   "nom": "Mizuno",
+   "offres": 271
+  },
+  {
+   "nom": "ASICS",
+   "offres": 265
+  },
+  {
+   "nom": "Napapijri",
+   "offres": 240
+  },
+  {
+   "nom": "Kappa",
+   "offres": 180
   }
  ],
  "reseaux": {
