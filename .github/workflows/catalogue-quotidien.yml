@@ -127,18 +127,20 @@ jobs:
       - name: Flux Daisycon
         # Campagnes Daisycon acceptées (média Goldeals Club 460459), converties au format Awin
         # par scripts/daisycon-vers-awin.py puis importées comme les autres flux (fid « D<campagne> »).
-        # PUMA (17002) et Superdry (14965) acceptés le 14/12/2026.
+        # Format « campagne:standard:nom » (standard 7 = mode, 1 = général). Acceptés le 14/12/2026 :
+        # PUMA, Superdry et les boutiques Tradeinn (DressInn, RunnerInn, GoalInn, TrainInn), ces
+        # dernières filtrées sur les marques sport / streetwear à l'import (GROS_GENERALISTES).
         env:
-          DAISYCON_PROGRAMMES: "17002:Puma FR,14965:Superdry FR"
+          DAISYCON_PROGRAMMES: "17002:7:Puma FR,14965:7:Superdry FR,20602:7:DressInn FR,20607:1:RunnerInn FR,20601:1:GoalInn FR,20617:1:TrainInn FR"
         run: |
           mkdir -p /tmp/gfeeds
           TEST="${{ github.event.inputs.test_fids }}"
           D_FIDS=""
           for E in $(echo "$DAISYCON_PROGRAMMES" | tr ',' '\n' | tr ' ' '_'); do
-            P="${E%%:*}"; NOM="${E#*:}"; NOM="${NOM//_/ }"
+            P="${E%%:*}"; RESTE="${E#*:}"; STD="${RESTE%%:*}"; NOM="${RESTE#*:}"; NOM="${NOM//_/ }"
             # En mode test, seulement les campagnes demandées (D17002…).
             if [ -n "$TEST" ] && ! echo ",$TEST," | grep -q ",D$P,"; then continue; fi
-            curl -sSfL --retry 3 -m 600 "https://daisycon.io/datafeed/?media_id=460459&standard_id=7&language_code=fr&locale_id=5&type=csv&program_id=$P&html_transform=none&encoding=utf8&general=false" -o /tmp/daisycon-$P.csv \
+            curl -sSfL --retry 3 -m 600 "https://daisycon.io/datafeed/?media_id=460459&standard_id=$STD&language_code=fr&locale_id=5&type=csv&program_id=$P&html_transform=none&encoding=utf8&general=false" -o /tmp/daisycon-$P.csv \
               && python3 scripts/daisycon-vers-awin.py /tmp/daisycon-$P.csv "$P" "$NOM" /tmp/gfeeds/D$P.csv \
               && D_FIDS="$D_FIDS D$P" \
               || echo "::notice::Daisycon $P : téléchargement refusé"
