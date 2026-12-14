@@ -75,6 +75,47 @@ ARTICLES_HORS_PERIMETRE = re.compile(
     r"prot[èe]ge-?tibias?|tapis de (cso|selle)|pantalon de travail|high ?viz|haute visibilit[ée]|"
     r"chaussures? de (baseball|rugby|golf|volley(-?ball)?|badminton|squash)|wrestling|tenue de lutte|"
     r"navigation de plaisance", re.I)
+# Boutiques Tradeinn (DressInn, RunnerInn, GoalInn, TrainInn) : titres à moitié en anglais
+# (« Saucony Hurricane 24 Running Shoes Noir Femme »). On traduit le type d'article et on le
+# place en tête, comme sur les autres boutiques : « Chaussures de running Saucony Hurricane 24 Noir Femme ».
+TYPES_EN = [  # du plus long au plus court
+    ("Half Zip Long Sleeve T-shirt", "T-shirt manches longues demi-zip"), ("Long Sleeve T-shirt", "T-shirt manches longues"),
+    ("Short Sleeve T-shirt", "T-shirt manches courtes"), ("Sleeveless T-shirt", "T-shirt sans manches"),
+    ("Trail Running Shoes", "Chaussures de trail"), ("Running Shoes", "Chaussures de running"),
+    ("Football Boots", "Chaussures de foot"), ("Walking Shoes", "Chaussures de marche"),
+    ("Full Zip Hoodie", "Sweat zippé à capuche"), ("Full Zip Sweatshirt", "Sweat zippé"),
+    ("Half Zip Sweatshirt", "Sweat demi-zip"), ("Crew Sweatshirt", "Sweat col rond"),
+    ("Tracksuit Jacket", "Veste de survêtement"), ("Track Jacket", "Veste de survêtement"),
+    ("Track Pants", "Pantalon de survêtement"), ("Tracksuit Pants", "Pantalon de survêtement"),
+    ("Puffer Jacket", "Doudoune"), ("Down Jacket", "Doudoune"), ("Padded Jacket", "Veste matelassée"),
+    ("Softshell Jacket", "Veste softshell"), ("Rain Jacket", "Veste de pluie"),
+    ("Sports Bra", "Brassière de sport"), ("Tank Top", "Débardeur"), ("Polo Shirt", "Polo"),
+    ("Flip Flops", "Tongs"), ("Joggers Set", "Ensemble jogging"),
+    ("Trainers", "Baskets"), ("Shoes", "Chaussures"), ("Boots", "Bottes"), ("Sandals", "Sandales"),
+    ("Slides", "Claquettes"), ("Hoodie", "Sweat à capuche"), ("Sweatshirt", "Sweat"), ("Sweater", "Pull"),
+    ("Tracksuit", "Survêtement"), ("Windbreaker", "Coupe-vent"), ("Jacket", "Veste"), ("Vest", "Gilet"),
+    ("Fleece", "Polaire"), ("Joggers", "Jogging"), ("Pants", "Pantalon"), ("Shorts", "Short"),
+    ("Leggings", "Legging"), ("Tights", "Collant"), ("Shirt", "Chemise"), ("Dress", "Robe"), ("Skirt", "Jupe"),
+    ("Socks", "Chaussettes"), ("Beanie", "Bonnet"), ("Cap", "Casquette"), ("Sunglasses", "Lunettes de soleil"),
+    ("Backpack", "Sac à dos"), ("Bag", "Sac"), ("Gloves", "Gants"),
+]
+TYPES_EN_RE = [(re.compile(r"(?<![\w-])" + re.escape(en) + r"(?![\w-])"), fr) for en, fr in TYPES_EN]
+AGES_EN = [(re.compile(r"(\d+) ?Months?\b"), r"\1 mois"), (re.compile(r"(\d+) ?Years?\b"), r"\1 ans")]
+COUPE_EN = re.compile(r" / (Regular|Relaxed|Loose|Slim|Oversized|Tall|Short|Long|\d+)\b")
+
+
+def titre_francais(t):
+    """« Saucony Hurricane 24 Running Shoes Noir Femme » → « Chaussures de running Saucony Hurricane 24 Noir Femme »."""
+    for motif, fr in TYPES_EN_RE:
+        m = motif.search(t)
+        if m:
+            t = fr + " " + (t[:m.start()] + t[m.end():]).strip()
+            break
+    for motif, fr in AGES_EN:
+        t = motif.sub(fr, t)
+    return " ".join(COUPE_EN.sub("", t).split())
+
+
 COULEUR_REPETEE = re.compile(r" - ([^,]+), \1$")
 MARQUES_ECRITURE = {"adidas": "adidas", "adidas originals": "adidas Originals", "jjxx": "JJXX", "ugg": "UGG",
                     "asics": "ASICS", "puma": "PUMA"}
@@ -94,6 +135,8 @@ def nettoyage(deals):
     for d in deals:
         # JD Sports répète la couleur : « … Bébé - Jaune, Jaune » → « … Bébé - Jaune ».
         d["title"] = COULEUR_REPETEE.sub(r" - \1", d.get("title") or "")
+        if re.search(r"Inn FR$", d.get("merchant") or ""):
+            d["title"] = titre_francais(d["title"])
         m = (d.get("brand") or "").strip().lower()
         if m in MARQUES_HORS_PERIMETRE or ARTICLES_HORS_PERIMETRE.search(d.get("title") or ""):
             continue

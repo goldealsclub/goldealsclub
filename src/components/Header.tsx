@@ -11,14 +11,13 @@ import logo from "@/assets/logo.png";
 import partnerSnipes from "@/assets/partner-snipes.png";
 import partnerKappa from "@/assets/partner-kappa.png";
 import partnerSneakin from "@/assets/partner-sneakin.svg";
-import partnerSportOutlet from "@/assets/partner-sportoutlet.png";
+import partnerSportOutlet from "@/assets/partner-sportoutlet.svg";
 import partnerSportIsGood from "@/assets/partner-sportisgood.svg";
 import partnerPlanetFoot from "@/assets/partner-planetfoot.png";
 import partnerJdSports from "@/assets/partner-jdsports.png";
 import partnerDirectRunning from "@/assets/partner-directrunning.svg";
 import partnerAtmosfera from "@/assets/partner-atmosferasport.png";
 import partnerBasketCenter from "@/assets/partner-basketcenter.svg";
-import partnerDirectRunningDark from "@/assets/partner-directrunning-dark.svg";
 import partnerSneakids from "@/assets/partner-sneakids.svg";
 import partnerFootStore from "@/assets/partner-foot-store.svg";
 import BrandBanner from "@/components/BrandBanner";
@@ -165,26 +164,35 @@ const Header = () => {
                 <span className="hidden md:inline">En partenariat avec</span>
               </span>
               {(() => {
+                // Logos partenaires : tous dans une tuile blanche de même taille, en couleurs
+                // d'origine (pas d'atténuation ni d'inversion en mode sombre). Filtre actif : bordure.
+                const tuile = (actif: boolean) =>
+                  `h-8 w-[84px] md:h-10 md:w-[112px] px-2 py-1 bg-white rounded-sm border flex items-center justify-center shrink-0 transition-colors ${
+                    actif ? "border-foreground ring-1 ring-foreground" : "border-foreground/10 hover:border-foreground/40"
+                  }`;
+                const logo = (src: string, alt: string) => (a: boolean) => (
+                  <span className={tuile(a)}><img src={src} alt={alt} className="max-h-full max-w-full object-contain" /></span>
+                );
+                const texte = (nom: string) => (a: boolean) => (
+                  <span className={tuile(a)}>
+                    <span className="font-display text-[9px] md:text-[11px] tracking-[0.12em] leading-tight text-black text-center">{nom}</span>
+                  </span>
+                );
                 const partners: { key: string; render: (active: boolean) => React.ReactNode }[] = [
                   // Ordre d'importance : notoriété de l'enseigne auprès des clients.
-                  { key: "jd sports", render: (a) => <img src={partnerJdSports} alt="JD Sports" className={`h-7 md:h-10 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
-                  { key: "snipes", render: (a) => <img src={partnerSnipes} alt="Snipes" className={`h-8 md:h-12 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
-                  { key: "kappa", render: (a) => <img src={partnerKappa} alt="Kappa" className={`h-7 md:h-11 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
-                  { key: "planetfoot", render: (a) => <img src={partnerPlanetFoot} alt="PlanetFoot" className={`h-4 md:h-6 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
-                  { key: "sport-outlet", render: (a) => <img src={partnerSportOutlet} alt="Sport Outlet" className={`h-5 md:h-8 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
-                  { key: "sneakin", render: (a) => <img src={partnerSneakin} alt="Sneakin" className={`h-6 md:h-9 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
-                  { key: "sport is good", render: (a) => <img src={partnerSportIsGood} alt="Sport Is Good" className={`h-5 md:h-8 w-auto object-contain shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
-                  { key: "training fit", render: (a) => <span className={`font-display text-[11px] md:text-[15px] tracking-[0.16em] md:tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors ${a ? "text-foreground" : "text-foreground/50 hover:text-foreground"}`}>TRAINING FIT</span> },
-                  { key: "basket center", render: (a) => <img src={partnerBasketCenter} alt="Basket Center" className={`h-6 md:h-9 w-auto object-contain shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
-                  { key: "atmosfera", render: (a) => <img src={partnerAtmosfera} alt="Atmosfera Sport" className={`h-5 md:h-7 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
-                  { key: "direct running", render: (a) => (
-                    <span className={`shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`}>
-                      <img src={partnerDirectRunning} alt="Direct Running" className="h-5 md:h-8 w-auto object-contain dark:hidden" />
-                      <img src={partnerDirectRunningDark} alt="Direct Running" className="h-5 md:h-8 w-auto object-contain hidden dark:block" />
-                    </span>
-                  ) },
-                  { key: "sneakids", render: (a) => <img src={partnerSneakids} alt="Sneakids" className={`h-8 md:h-11 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
-                  { key: "foot store", render: (a) => <img src={partnerFootStore} alt="Foot Store" className={`h-7 md:h-10 w-auto object-contain rounded-sm shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
+                  { key: "jd sports", render: logo(partnerJdSports, "JD Sports") },
+                  { key: "snipes", render: logo(partnerSnipes, "Snipes") },
+                  { key: "kappa", render: logo(partnerKappa, "Kappa") },
+                  { key: "planetfoot", render: logo(partnerPlanetFoot, "PlanetFoot") },
+                  { key: "sport-outlet", render: logo(partnerSportOutlet, "Sport Outlet") },
+                  { key: "sneakin", render: logo(partnerSneakin, "Sneakin") },
+                  { key: "sport is good", render: logo(partnerSportIsGood, "Sport Is Good") },
+                  { key: "training fit", render: texte("TRAINING FIT") },
+                  { key: "basket center", render: logo(partnerBasketCenter, "Basket Center") },
+                  { key: "atmosfera", render: logo(partnerAtmosfera, "Atmosfera Sport") },
+                  { key: "direct running", render: logo(partnerDirectRunning, "Direct Running") },
+                  { key: "sneakids", render: logo(partnerSneakids, "Sneakids") },
+                  { key: "foot store", render: logo(partnerFootStore, "Foot Store") },
                 ];
                 // Nouveaux partenaires (ajoutés au catalogue automatiquement) : affichés en texte,
                 // sans devoir modifier le code à chaque nouvelle acceptation.
@@ -198,7 +206,7 @@ const Header = () => {
                   .sort((a, b) => b[1] - a[1])
                   .map(([name]) => ({
                     key: name.toLowerCase(),
-                    render: (a: boolean) => <span className={`font-display text-[11px] md:text-[15px] tracking-[0.16em] md:tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors ${a ? "text-foreground" : "text-foreground/50 hover:text-foreground"}`}>{name.toUpperCase()}</span>,
+                    render: texte(name.toUpperCase()),
                   }));
                 partners.push(...extras);
                 // PlanetFoot : logo affiché seulement quand ses offres sont au catalogue.
@@ -206,17 +214,16 @@ const Header = () => {
                 // Kappa : boutique verrouillée le 11/12/2026, offres retirées tant qu'elle est fermée.
                 const AVEC_OFFRES: Record<string, string> = { kappa: "Kappa", planetfoot: "PlanetFoot", "jd sports": "JD Sports", "direct running": "Direct Running", atmosfera: "Atmosfera Sport", "basket center": "Basket Center", sneakids: "Sneakids", "foot store": "Foot Store" };
                 const visibles = partners.filter((p) => !AVEC_OFFRES[p.key] || (counts.get(AVEC_OFFRES[p.key]) || 0) > 0);
-                return visibles.map((p, i) => {
+                return visibles.map((p) => {
                   const active = merchant === p.key;
                   return (
                     <React.Fragment key={p.key}>
-                      {i > 0 && <span className="text-foreground/15 text-xs shrink-0">×</span>}
                       <button
                         type="button"
                         onClick={() => setMerchant(active ? null : p.key)}
                         aria-pressed={active}
                         title={active ? "Retirer le filtre" : `Filtrer par ${p.key}`}
-                        className={`shrink-0 flex items-center transition-all ${active ? "scale-105" : ""}`}
+                        className="shrink-0 flex items-center"
                       >
                         {p.render(active)}
                       </button>

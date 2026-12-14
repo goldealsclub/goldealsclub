@@ -17,6 +17,10 @@
       "destination": "/api/lien?r=:r"
     },
     {
+      "source": "/deal/:id",
+      "destination": "/api/page-offre?id=:id"
+    },
+    {
       "source": "/((?!assets/|api/|.*\\.[a-zA-Z0-9]{2,5}$).*)",
       "destination": "/spa.html"
     }

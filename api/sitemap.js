@@ -4,7 +4,7 @@ import { CHEMINS_SELECTIONS } from "../src/lib/selections.js";
 
 const SITE = "https://www.goldealsclub.com";
 
-const STATIC = ["/", "/media-kit", "/trends", "/sellers", "/coupe-du-monde-2026", "/about", "/contact", "/privacy", "/terms"];
+const STATIC = ["/", "/media-kit", "/trends", "/sellers", "/coupe-du-monde-2026", "/about", "/contact", "/mentions-legales", "/privacy", "/terms"];
 const CATEGORIES = ["sneakers", "vestes", "hoodies", "t-shirts", "pantalons", "accessoires"];
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
