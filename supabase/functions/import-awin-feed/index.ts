@@ -177,7 +177,10 @@ export const BASKET_CENTER_ID = "65154";
 // Sneakids (annonceur 70849, ~166 000 lignes, 723 marques) : chaussures et vêtements enfant.
 // Accepté le 14/12/2026 ; même filtre de marques sport / streetwear que Direct Running.
 export const SNEAKIDS_ID = "70849";
-const GROS_GENERALISTES = new Set([DIRECT_RUNNING_ID, ATMOSFERA_ID, BASKET_CENTER_ID, SNEAKIDS_ID]);
+// Foot Store (annonceur 55619, ~209 000 lignes, 210 marques) : boutique football, surtout du
+// textile de club (Joma, Macron, Errea…). Accepté le 14/12/2026 ; même filtre de marques.
+export const FOOT_STORE_ID = "55619";
+const GROS_GENERALISTES = new Set([DIRECT_RUNNING_ID, ATMOSFERA_ID, BASKET_CENTER_ID, SNEAKIDS_ID, FOOT_STORE_ID]);
 // Nom affiché du marchand quand le flux en donne un peu lisible (« AtmosferaSport_FR »).
 const NOMS_MARCHANDS: Record<string, string> = { [ATMOSFERA_ID]: "Atmosfera Sport FR" };
 const DR_MARQUES = new Set([

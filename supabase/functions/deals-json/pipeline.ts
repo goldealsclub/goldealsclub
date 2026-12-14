@@ -16,6 +16,7 @@ export const PROTECTED_MERCHANTS = [
   "Atmosfera Sport FR",
   "Basket Center FR",
   "Sneakids FR",
+  "Foot Store FR",
 ];
 
 export const PER_MERCHANT_CAP = 2500;
@@ -38,6 +39,8 @@ export const MERCHANT_CAPS: Record<string, number> = {
   "Basket Center FR": 9000,
   // Enfant : une ligne par taille, ~115 000 lignes en promo avant filtrage des marques.
   "Sneakids FR": 9000,
+  // Football : ~150 000 lignes avant filtrage des marques, une ligne par taille.
+  "Foot Store FR": 9000,
 };
 export const PAGE = 1000;
 export const RECENT_DISCOVERY_LIMIT = 5000;
