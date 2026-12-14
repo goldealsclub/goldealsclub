@@ -1,0 +1,65 @@
+"""Convertit un flux produits Daisycon (CSV « ; ») au format de colonnes Awin
+lu par supabase/functions/import-awin-feed, pour l'importer comme les autres flux.
+
+Usage : python3 scripts/daisycon-vers-awin.py <flux Daisycon> <programme> <nom du marchand> <sortie>
+
+Seules les vraies promos en stock sont gardées (prix barré > prix) : le site n'affiche
+rien d'autre, et le fichier reste petit.
+"""
+import csv
+import re
+import sys
+
+src, prog, marchand, dst = sys.argv[1:5]
+csv.field_size_limit(10_000_000)
+
+COLONNES = [
+    "aw_deep_link", "product_name", "aw_product_id", "merchant_id", "merchant_name", "description",
+    "merchant_category", "search_price", "rrp_price", "brand_name", "merchant_deep_link", "large_image",
+    "gender", "currency", "ean", "Fashion:size", "in_stock", "source",
+]
+
+
+def nombre(v):
+    try:
+        return float((v or "").replace(",", "."))
+    except ValueError:
+        return 0.0
+
+
+def propre(v):
+    return re.sub(r"\s+", " ", (v or "")).strip()
+
+
+def titre(r):
+    t = propre(r.get("title"))
+    # Superdry : « … Navy Taille: XXL » ; PUMA : « …, Vêtements, Rouge, S ».
+    t = re.sub(r"\s*Taille\s*:.*$", "", t, flags=re.I)
+    if t.count(", ") >= 2:
+        t = t.split(", ")[0]
+    return t.strip(" ,")
+
+
+gardes = total = 0
+with open(src, encoding="utf-8-sig", errors="replace", newline="") as f, open(dst, "w", encoding="utf-8", newline="") as out:
+    w = csv.writer(out)
+    w.writerow(COLONNES)
+    for r in csv.DictReader(f, delimiter=";"):
+        total += 1
+        prix, barre = nombre(r.get("price")), nombre(r.get("price_old"))
+        if not (barre > prix > 0) or (r.get("in_stock") or "").lower() == "false":
+            continue
+        image = (r.get("image_large") or r.get("image_default") or r.get("image_medium") or "").strip()
+        image = re.sub(r"^http://", "https://", image)
+        ident = (r.get("sku") or r.get("model") or r.get("ean") or "").strip()
+        if not image or not ident or not r.get("link"):
+            continue
+        w.writerow([
+            r["link"].strip(), titre(r), ident, f"D{prog}", marchand, propre(r.get("description"))[:1500],
+            propre(r.get("category_path")).replace("|", " > "), f"{prix:.2f}", f"{barre:.2f}",
+            propre(r.get("brand")), "", image, propre(r.get("gender_target")), r.get("currency") or "EUR",
+            (r.get("ean") or "").strip(), propre(r.get("size"))[:24], "1", "daisycon",
+        ])
+        gardes += 1
+
+print(f"::notice::Daisycon {prog} ({marchand}) : {gardes} promos en stock sur {total} lignes")
