@@ -133,6 +133,9 @@ def nettoyage(deals):
     """Retire le hors-sujet, unifie l'écriture des marques et supprime les doublons."""
     gardes = []
     for d in deals:
+        # Images Superdry : « ?format=jpg&width=1200 » renvoie une erreur 400 (cartes masquées).
+        if "laguna-live.sd.co.uk" in (d.get("image_url") or ""):
+            d["image_url"] = d["image_url"].split("?")[0]
         # JD Sports répète la couleur : « … Bébé - Jaune, Jaune » → « … Bébé - Jaune ».
         d["title"] = COULEUR_REPETEE.sub(r" - \1", d.get("title") or "")
         if re.search(r"Inn FR$", d.get("merchant") or ""):

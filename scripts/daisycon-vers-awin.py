@@ -55,6 +55,10 @@ with open(src, encoding="utf-8-sig", errors="replace", newline="") as f, open(ds
             continue
         image = (r.get("image_large") or r.get("image_default") or r.get("image_medium") or "").strip()
         image = re.sub(r"^http://", "https://", image)
+        # Superdry : le service d'images refuse désormais « width=1200 » (erreur 400, images
+        # invisibles sur le site) ; sans paramètre, il sert l'image en 445 × 543.
+        if "laguna-live.sd.co.uk" in image:
+            image = image.split("?")[0]
         ident = (r.get("sku") or r.get("model") or r.get("ean") or "").strip()
         if not image or not ident or not r.get("link"):
             continue
