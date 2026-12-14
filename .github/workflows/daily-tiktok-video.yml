@@ -1,11 +1,16 @@
 name: Daily TikTok video
 
 on:
-  # Juste après la fabrication du catalogue du jour (même en cas d'échec : la
-  # veille sert alors de catalogue, s'il a moins de 60 h).
-  workflow_run:
-    workflows: ["Catalogue quotidien"]
-    types: [completed]
+  # Publication vers 18 h (heure de Paris), le pic du soir de nos visiteurs mobiles
+  # (décision du 14/12/2026 ; avant, les vidéos partaient vers 4 h, juste après le catalogue).
+  # GitHub lance les tâches programmées avec 5 à 20 min de retard et la fabrication prend
+  # ~10 min : départ prévu 17 h 43 (Paris, hiver) → vidéos en ligne vers 18 h.
+  # Deuxième lancement de secours à 18 h 23 si GitHub a sauté le premier : la garde
+  # ci-dessous empêche toute double publication. Cron en UTC : en été, tout part 1 h plus tard.
+  # Le catalogue du jour (public/deals.json, fabriqué la nuit) est déjà sur main à cette heure.
+  schedule:
+    - cron: "43 16 * * *"
+    - cron: "23 17 * * *"
   workflow_dispatch:
     inputs:
       style:
