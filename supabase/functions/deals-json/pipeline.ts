@@ -19,6 +19,10 @@ export const PROTECTED_MERCHANTS = [
   "Foot Store FR",
   "Puma FR",
   "Superdry FR",
+  "DressInn FR",
+  "RunnerInn FR",
+  "GoalInn FR",
+  "TrainInn FR",
 ];
 
 export const PER_MERCHANT_CAP = 2500;
@@ -46,6 +50,11 @@ export const MERCHANT_CAPS: Record<string, number> = {
   // Daisycon (campagnes de marque) : une ligne par taille.
   "Puma FR": 9000,
   "Superdry FR": 6000,
+  // Tradeinn (Daisycon) : marques sport / streetwear seulement, une ligne par taille.
+  "DressInn FR": 9000,
+  "RunnerInn FR": 9000,
+  "GoalInn FR": 6000,
+  "TrainInn FR": 6000,
 };
 export const PAGE = 1000;
 export const RECENT_DISCOVERY_LIMIT = 5000;

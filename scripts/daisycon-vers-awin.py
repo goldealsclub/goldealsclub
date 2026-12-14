@@ -37,6 +37,10 @@ def titre(r):
     t = re.sub(r"\s*Taille\s*:.*$", "", t, flags=re.I)
     if t.count(", ") >= 2:
         t = t.split(", ")[0]
+    # Tradeinn : « Globe Mojo 2.0 Trainers Vert EU 44 Homme » → taille retirée.
+    taille = propre(r.get("size"))
+    if taille and taille.lower() not in ("one size", "taille unique") and f" {taille} " in f" {t} ":
+        t = re.sub(r"\s+", " ", f" {t} ".replace(f" {taille} ", " ", 1)).strip()
     return t.strip(" ,")
 
 
