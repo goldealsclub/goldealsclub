@@ -28,7 +28,8 @@ jobs:
   parcours:
     # Pas après un essai du catalogue (« Test du catalogue … »), qui ne publie rien.
     if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && !startsWith(github.event.workflow_run.display_title, 'Test du catalogue')) }}
-    runs-on: ubuntu-latest
+    # Playwright 1.56 ne gère pas encore ubuntu-latest (26.04) : version d'Ubuntu fixée.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -73,21 +74,27 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
+          DEPOT: ${{ github.repository }}
         run: |
           LIEN="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          N=$(gh issue list --label site-en-ligne --state open --json number --jq '.[0].number // empty' 2>/dev/null || true)
+          N=$(gh api "repos/$DEPOT/issues?labels=site-en-ligne&state=open" --jq '.[0].number // empty')
           if [ "${{ steps.parcours.outcome }}" = "success" ] && [ ! -s /tmp/deploiement.md ]; then
             if [ -n "$N" ]; then
-              gh issue comment "$N" --body "✅ Contrôle sans anomalie ($LIEN) : ticket refermé."
-              gh issue close "$N"
+              gh api "repos/$DEPOT/issues/$N/comments" -f body="✅ Contrôle sans anomalie ($LIEN) : ticket refermé." > /dev/null
+              gh api -X PATCH "repos/$DEPOT/issues/$N" -f state=closed > /dev/null
             fi
             exit 0
           fi
+          if [ ! -f controle-site/resume.md ] && [ ! -s /tmp/deploiement.md ]; then
+            # Panne de l'outil de contrôle lui-même (installation…) : pas de ticket « site ».
+            echo "::error::Le contrôle n'a pas pu s'exécuter : voir les étapes précédentes"
+            exit 1
+          fi
           { echo "Contrôle du $(date -u '+%d/%m/%Y %H:%M') UTC — [détails et captures]($LIEN)"; echo; cat /tmp/deploiement.md 2>/dev/null; cat controle-site/resume.md 2>/dev/null; } > /tmp/corps.md
-          gh label create site-en-ligne --color B60205 --description "Anomalie détectée sur le site en ligne" 2>/dev/null || true
+          gh api "repos/$DEPOT/labels" -f name=site-en-ligne -f color=B60205 -f description="Anomalie détectée sur le site en ligne" > /dev/null 2>&1 || true
           if [ -n "$N" ]; then
-            gh issue comment "$N" --body-file /tmp/corps.md
+            gh api "repos/$DEPOT/issues/$N/comments" -F body=@/tmp/corps.md > /dev/null
           else
-            gh issue create --title "Site en ligne : anomalie détectée" --label site-en-ligne --body-file /tmp/corps.md
+            gh api "repos/$DEPOT/issues" -f title="Site en ligne : anomalie détectée" -F body=@/tmp/corps.md -f "labels[]=site-en-ligne" --jq '"Ticket ouvert : " + .html_url'
           fi
           exit 1
