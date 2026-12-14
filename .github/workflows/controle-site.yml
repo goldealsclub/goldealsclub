@@ -91,7 +91,7 @@ jobs:
             echo "::error::Le contrôle n'a pas pu s'exécuter : voir les étapes précédentes"
             exit 1
           fi
-          { echo "Contrôle du $(date -u '+%d/%m/%Y %H:%M') UTC — [détails et captures]($LIEN)"; echo; cat /tmp/deploiement.md 2>/dev/null; cat controle-site/resume.md 2>/dev/null; } > /tmp/corps.md
+          { echo "Contrôle du $(date -u '+%d/%m/%Y %H:%M') UTC — [détails et captures]($LIEN)"; echo; cat /tmp/deploiement.md 2>/dev/null || true; cat controle-site/resume.md 2>/dev/null || true; } > /tmp/corps.md
           gh api "repos/$DEPOT/labels" -f name=site-en-ligne -f color=B60205 -f description="Anomalie détectée sur le site en ligne" > /dev/null 2>&1 || true
           if [ -n "$N" ]; then
             gh api "repos/$DEPOT/issues/$N/comments" -F body=@/tmp/corps.md > /dev/null
