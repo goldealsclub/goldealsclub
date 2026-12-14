@@ -65,6 +65,36 @@ async function cartesVisibles(page) {
   });
 }
 
+// Lisibilité des cartes : le titre et le prix soldé doivent se détacher du fond de la carte
+// (le 14/12/2026, dans la section sombre « Nike » de l'accueil, ils étaient écrits en clair
+// sur fond clair : seul le prix barré se voyait).
+async function lisibilite(page, nom, ou) {
+  const pbs = await page.evaluate(() => {
+    const rgba = (c) => { const m = /rgba?\(([^)]+)\)/.exec(c || ""); if (!m) return null; const [r, g, b, a = 1] = m[1].split(",").map(Number); return { r, g, b, a }; };
+    const fond = (el) => {
+      for (let e = el; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c && c.a > 0.5) return c; }
+      return { r: 255, g: 255, b: 255, a: 1 };
+    };
+    const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+    const contraste = (el) => {
+      const bg = fond(el); const t = rgba(getComputedStyle(el).color) || { r: 0, g: 0, b: 0, a: 1 };
+      const m = { r: t.r * t.a + bg.r * (1 - t.a), g: t.g * t.a + bg.g * (1 - t.a), b: t.b * t.a + bg.b * (1 - t.a) };
+      const [l1, l2] = [lum(m), lum(bg)].sort((x, y) => y - x);
+      return (l1 + 0.05) / (l2 + 0.05);
+    };
+    const out = [];
+    for (const carte of [...document.querySelectorAll("[data-marchand]")].slice(0, 60)) {
+      const titre = carte.querySelector("h3");
+      const prix = [...carte.querySelectorAll("span,p,div")].find((e) => e.children.length === 0 && /^\d[\d\s]*,\d\d\s?€$/.test(e.textContent.trim()) && !getComputedStyle(e).textDecorationLine.includes("line-through"));
+      if (titre && contraste(titre) < 3) out.push(`titre illisible « ${titre.textContent.trim().slice(0, 40)} »`);
+      if (!prix) out.push(`prix soldé absent (${carte.dataset.offre})`);
+      else if (contraste(prix) < 3) out.push(`prix soldé illisible (${prix.textContent.trim()}, ${carte.dataset.offre})`);
+    }
+    return out;
+  });
+  if (pbs.length) anomalie(`[${nom}] ${ou} : ${pbs.length} carte(s) mal lisible(s) — ${pbs.slice(0, 3).join(" ; ")}`);
+}
+
 async function controlerCatalogue() {
   const r = await fetch(`${SITE}/deals.json`, { headers: { "Cache-Control": "no-cache" } });
   if (!r.ok) return anomalie(`catalogue /deals.json : HTTP ${r.status}`);
@@ -92,6 +122,7 @@ async function controlerAccueil(browser, appareil, nom) {
   if (casses.length) anomalie(`[${nom}] logos partenaires non affichés : ${casses.join(", ")}`);
   const offres = await cartesVisibles(page);
   if (offres.cartes < 8) anomalie(`[${nom}] accueil : seulement ${offres.cartes} offres affichées`);
+  await lisibilite(page, nom, "accueil");
   await capture(page, `${nom}-accueil`);
   note(`[${nom}] accueil : ${logos.length} logos partenaires, ${offres.cartes} offres (${offres.chargees} images chargées)`);
   await page.context().close();
@@ -117,6 +148,7 @@ async function controlerBoutiques(browser, appareil, nom, partenaires) {
     if (r.cartes < 8) { anomalie(`[${nom}] ${alt} : seulement ${r.cartes} offres affichées`); await capture(page, `${nom}-boutique-${alt}`); }
     else if (r.chargees < Math.min(8, r.cartes) * 0.5) { anomalie(`[${nom}] ${alt} : images non affichées (${r.chargees}/${r.cartes})`); await capture(page, `${nom}-boutique-${alt}`); }
     if (autres.length) anomalie(`[${nom}] ${alt} : offres d'autres boutiques dans le filtre (${autres.slice(0, 3).join(", ")})`);
+    await lisibilite(page, nom, `boutique ${alt}`);
     lignes.push(`${alt} ${r.cartes}`);
   }
   note(`[${nom}] boutiques : ${lignes.join(", ")}`);
@@ -132,6 +164,7 @@ async function controlerCategories(browser, appareil, nom) {
     await fermerFenetres(page);
     const r = await cartesVisibles(page);
     if (r.cartes < 12) { anomalie(`[${nom}] catégorie ${cat} : seulement ${r.cartes} offres sur la page`); await capture(page, `${nom}-categorie-${cat}`); }
+    await lisibilite(page, nom, `catégorie ${cat}`);
     lignes.push(`${cat} ${r.cartes}`);
   }
   note(`[${nom}] catégories : ${lignes.join(", ")}`);

@@ -90,7 +90,10 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
     : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"; // une carte par ligne sur mobile
 
   return (
-    <div className={`group relative border border-foreground/8 bg-background transition-all duration-300 ${featured ? "col-span-2 row-span-2" : ""}`}
+    // text-foreground : la carte fixe sa propre couleur de texte. Dans une section sombre
+    // (« Nike » sur l'accueil, texte clair), le titre et le prix héritaient du texte clair
+    // sur le fond clair de la carte et devenaient invisibles (seul le prix barré restait).
+    <div className={`group relative border border-foreground/8 bg-background text-foreground transition-all duration-300 ${featured ? "col-span-2 row-span-2" : ""}`}
       data-offre={deal.id} data-marque={deal.brand} data-marchand={deal.merchant} data-prix={deal.sale_price} data-remise={deal.discount_percent ?? 0}
       data-categorie={deal.category} data-genre={deal.gender || ""} data-verif={deal.verif || ""}>
       {/* Image */}
