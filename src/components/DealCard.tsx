@@ -65,6 +65,9 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
   // Detect broken / low-res images. We hide the entire card instead of
   // rendering an ugly placeholder so users never see "deals without photos".
   const [imageBroken, setImageBroken] = useState(false);
+  // Si le proxy d'images (wsrv.nl) échoue, on retente l'image d'origine avant de masquer la
+  // carte : une panne du proxy ne doit pas vider le site.
+  const [imageDirecte, setImageDirecte] = useState(false);
 
   // No image URL at all → don't even render the card
   if (!deal.image_url || deal.image_url.trim() === "" || deal.image_url.includes("/placeholder")) {
@@ -99,9 +102,9 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
           </div>
         )}
         <img
-          src={buildSrc(600)}
-          srcSet={srcSet}
-          sizes={sizes}
+          src={imageDirecte ? enhancedImageUrl : buildSrc(600)}
+          srcSet={imageDirecte ? undefined : srcSet}
+          sizes={imageDirecte ? undefined : sizes}
           alt={deal.title}
           className={`w-full h-full transition-all duration-500 ${imageFitClass} ${imageLoaded && !imageBroken ? "opacity-100" : "opacity-0"}`}
           loading={featured ? "eager" : "lazy"}
@@ -118,7 +121,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
             }
             setImageLoaded(true);
           }}
-          onError={() => setImageBroken(true)}
+          onError={() => (imageDirecte ? setImageBroken(true) : setImageDirecte(true))}
         />
         {/* Hover overlay */}
         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-foreground/10">

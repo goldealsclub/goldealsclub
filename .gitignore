@@ -28,3 +28,6 @@ dist-ssr
 # Vidéos du site copiées au build (scripts/fetch-site-videos.mjs)
 public/videos/
 __pycache__/
+
+# Captures du contrôle du site en ligne (scripts/controle-site/parcours.mjs)
+/controle-site/

@@ -1,0 +1,93 @@
+name: Contrôle du site en ligne
+
+# Parcours client réel sur goldealsclub.com (téléphone et ordinateur) : accueil, logos
+# partenaires, chaque boutique, catégories, fiche offre, liens vers les boutiques, défilement,
+# fraîcheur du catalogue et déploiement Vercel. Voir scripts/controle-site/parcours.mjs.
+# En cas d'anomalie : le workflow échoue (e-mail GitHub) et un ticket « site-en-ligne » est
+# ouvert ou complété ; il est refermé automatiquement au premier contrôle sans anomalie.
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_run:
+    workflows: ["Catalogue quotidien"]
+    types: [completed]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: controle-site
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+  statuses: read
+
+jobs:
+  parcours:
+    # Pas après un essai du catalogue (« Test du catalogue … »), qui ne publie rien.
+    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && !startsWith(github.event.workflow_run.display_title, 'Test du catalogue')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Déploiement Vercel du dernier commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHA=$(git rev-parse HEAD)
+          ETAT=""
+          for i in $(seq 1 45); do
+            ETAT=$(gh api "repos/${{ github.repository }}/commits/$SHA/statuses" --jq '[.[]|select(.context|test("Vercel";"i"))][0].state // ""')
+            case "$ETAT" in success|failure|error) break;; esac
+            sleep 20
+          done
+          echo "Déploiement de $SHA : ${ETAT:-inconnu}"
+          if [ "$ETAT" = "failure" ] || [ "$ETAT" = "error" ]; then
+            echo "::error::Déploiement Vercel en échec pour ${SHA:0:7} : le site en ligne n'affiche pas la dernière version"
+            printf -- "- Déploiement Vercel en échec pour le commit %s : le site en ligne n'affiche pas la dernière version (catalogue ou corrections).\n" "${SHA:0:7}" > /tmp/deploiement.md
+          fi
+
+      - uses: oven-sh/setup-bun@v1
+      - run: bun install --frozen-lockfile
+      - run: npx playwright install --with-deps chromium
+
+      - name: Parcours client
+        id: parcours
+        continue-on-error: true
+        run: node scripts/controle-site/parcours.mjs https://www.goldealsclub.com
+
+      - name: Captures d'écran
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: controle-site
+          path: controle-site/
+          retention-days: 7
+
+      - name: Ticket d'alerte
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LIEN="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          N=$(gh issue list --label site-en-ligne --state open --json number --jq '.[0].number // empty' 2>/dev/null || true)
+          if [ "${{ steps.parcours.outcome }}" = "success" ] && [ ! -s /tmp/deploiement.md ]; then
+            if [ -n "$N" ]; then
+              gh issue comment "$N" --body "✅ Contrôle sans anomalie ($LIEN) : ticket refermé."
+              gh issue close "$N"
+            fi
+            exit 0
+          fi
+          { echo "Contrôle du $(date -u '+%d/%m/%Y %H:%M') UTC — [détails et captures]($LIEN)"; echo; cat /tmp/deploiement.md 2>/dev/null; cat controle-site/resume.md 2>/dev/null; } > /tmp/corps.md
+          gh label create site-en-ligne --color B60205 --description "Anomalie détectée sur le site en ligne" 2>/dev/null || true
+          if [ -n "$N" ]; then
+            gh issue comment "$N" --body-file /tmp/corps.md
+          else
+            gh issue create --title "Site en ligne : anomalie détectée" --label site-en-ligne --body-file /tmp/corps.md
+          fi
+          exit 1

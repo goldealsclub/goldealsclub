@@ -303,6 +303,8 @@ jobs:
           # ses offres sont retirées jusqu'à sa réouverture (après le report de la veille).
           python3 scripts/verification-boutiques.py --test
           python3 scripts/verification-boutiques.py /tmp/deals.json
+          # Images illisibles chez une boutique (ex. Superdry le 14/12/2026) : réparation ou retrait.
+          python3 scripts/verification-images.py /tmp/deals.json
           cp /tmp/deals.json public/deals.json
 
       - name: Chiffres du site (page Media kit)
