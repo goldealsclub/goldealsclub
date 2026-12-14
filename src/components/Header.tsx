@@ -63,20 +63,42 @@ const Header = () => {
   // sans suivre sa position image par image (elle « traînait » derrière sur mobile).
   const enteteRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    let dernier = window.scrollY;
+    // Le repli de l'en-tête (bandeaux du haut) change la hauteur de la page : le navigateur
+    // décale alors le défilement tout seul, ce qui ressemblait à une remontée et faisait
+    // réapparaître l'en-tête en pleine descente (la barre « traînait » sur mobile). On ignore
+    // donc les mouvements pendant que l'en-tête change de taille ou vient de basculer, et il
+    // faut remonter franchement (40 px) pour le réafficher.
+    let masqueActuel = false;
+    let haut = window.scrollY;
+    let bas = window.scrollY;
+    let verrou = 0;
     let raf = 0;
+    const basculer = (m: boolean) => {
+      masqueActuel = m;
+      setMasque(m);
+      verrou = performance.now() + 450;
+      haut = bas = window.scrollY;
+    };
+    const ro = new ResizeObserver(() => { verrou = performance.now() + 450; haut = bas = window.scrollY; });
+    if (enteteRef.current) ro.observe(enteteRef.current);
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const y = window.scrollY;
-        if (y < 300) setMasque(false);
-        else if (y > dernier + 6) setMasque(true);
-        else if (y < dernier - 6) setMasque(false);
-        if (Math.abs(y - dernier) > 6) dernier = y;
+        if (y < 300) {
+          if (masqueActuel) basculer(false);
+          haut = bas = y;
+          return;
+        }
+        if (performance.now() < verrou) { haut = bas = y; return; }
+        haut = Math.max(haut, y);
+        bas = Math.min(bas, y);
+        if (!masqueActuel && y - bas > 12) basculer(true);
+        else if (masqueActuel && haut - y > 40) basculer(false);
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); ro.disconnect(); };
   }, []);
 
   useEffect(() => {
