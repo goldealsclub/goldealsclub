@@ -1,6 +1,7 @@
 import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
+import SEOHead from "@/components/SEOHead";
 
 const NotFound = () => {
   const location = useLocation();
@@ -11,6 +12,7 @@ const NotFound = () => {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background">
+      <SEOHead title="Page introuvable | GOLDEALS CLUB" description="Cette page n'existe pas ou n'existe plus." noindex />
       <div className="text-center px-4">
         <p className="font-display text-[120px] md:text-[180px] leading-none tracking-wider text-foreground/5 select-none">
           404

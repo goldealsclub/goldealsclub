@@ -7,9 +7,11 @@ interface SEOHeadProps {
   type?: string;
   image?: string;
   jsonLd?: Record<string, any>;
+  /** Page à ne pas indexer (favoris, page introuvable). */
+  noindex?: boolean;
 }
 
-const SEOHead = ({ title, description, canonical, type = "website", image, jsonLd }: SEOHeadProps) => {
+const SEOHead = ({ title, description, canonical, type = "website", image, jsonLd, noindex }: SEOHeadProps) => {
   useEffect(() => {
     document.title = title;
 
@@ -46,6 +48,19 @@ const SEOHead = ({ title, description, canonical, type = "website", image, jsonL
       link.setAttribute("href", canonical);
     }
 
+    // Robots : noindex sur les pages sans valeur pour les moteurs.
+    let robots = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+    if (noindex) {
+      if (!robots) {
+        robots = document.createElement("meta");
+        robots.setAttribute("name", "robots");
+        document.head.appendChild(robots);
+      }
+      robots.setAttribute("content", "noindex");
+    } else if (robots?.getAttribute("content") === "noindex") {
+      robots.remove();
+    }
+
     // JSON-LD
     const existingLd = document.getElementById("seo-jsonld");
     if (existingLd) existingLd.remove();
@@ -61,7 +76,7 @@ const SEOHead = ({ title, description, canonical, type = "website", image, jsonL
       const ld = document.getElementById("seo-jsonld");
       if (ld) ld.remove();
     };
-  }, [title, description, canonical, type, image, jsonLd]);
+  }, [title, description, canonical, type, image, jsonLd, noindex]);
 
   return null;
 };

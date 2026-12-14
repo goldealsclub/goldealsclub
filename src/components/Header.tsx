@@ -126,7 +126,8 @@ const Header = () => {
     { to: "/category/sneakers", label: t.sneakers },
     { to: "/category/vestes", label: t.jackets },
     { to: "/category/hoodies", label: t.hoodies },
-    { to: "/coupe-du-monde-2026", label: "Coupe du Monde" },
+    // Lien de saison : idées cadeaux jusqu'au 24 décembre, soldes le reste de l'année.
+    (() => { const n = new Date(); return n.getMonth() === 11 && n.getDate() <= 24 ? { to: "/cadeaux", label: "Idées cadeaux" } : { to: "/soldes", label: "Soldes" }; })(),
     { to: "/trends", label: t.trends },
   ];
 

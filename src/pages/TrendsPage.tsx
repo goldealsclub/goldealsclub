@@ -3,6 +3,7 @@ import { useGender } from "@/lib/gender-context";
 import DealCard from "@/components/DealCard";
 import DealFilters from "@/components/DealFilters";
 import Header from "@/components/Header";
+import SEOHead from "@/components/SEOHead";
 import Footer from "@/components/Footer";
 import { useLoadVotes } from "@/hooks/use-deal-votes";
 import DealCardSkeleton from "@/components/DealCardSkeleton";
@@ -16,6 +17,7 @@ const TrendsPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
+      <SEOHead title={'Tendances sneakers et streetwear en promo | GOLDEALS CLUB'} description={'Les modèles les plus recherchés du moment, en promo chez des boutiques en ligne fiables.'} canonical="https://www.goldealsclub.com/trends" />
       <div className="container mx-auto px-4 py-12">
         <h1 className="font-display text-3xl md:text-4xl tracking-wider mb-2">{t.trends}</h1>
         <p className="font-body text-xs text-foreground/50 mb-8">{t.premiumSub}</p>

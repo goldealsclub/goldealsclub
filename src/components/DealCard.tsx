@@ -242,7 +242,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
           <a
             href={buildAwinUrl(deal.affiliate_url || deal.product_url, deal.id)}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="sponsored noopener noreferrer"
             onClick={() => { trackOutboundClick(deal.id, deal.affiliate_url || deal.product_url); trackEvent("merchant_redirect", { dealId: deal.id, metadata: { merchant: deal.merchant, source: "card" } }); }}
             className="inline-flex items-center gap-1.5 text-[10px] font-display uppercase tracking-wider text-foreground/50 hover:text-foreground transition-colors"
           >

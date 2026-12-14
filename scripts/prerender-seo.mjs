@@ -92,7 +92,7 @@ function layout(categoryCounts, main) {
 <header class="container mx-auto px-4 py-6"><a href="/" class="font-display text-xl tracking-wider">GOLDEALS CLUB</a>
 <nav class="font-body text-xs text-foreground/60 mt-2">${nav} · <a href="/cadeaux" class="hover:underline">Idées cadeaux</a> · <a href="/soldes" class="hover:underline">Soldes</a> · <a href="/sellers" class="hover:underline">Boutiques</a></nav></header>
 <main class="container mx-auto px-4 py-12">${main}</main>
-<footer class="container mx-auto px-4 py-6 font-body text-xs text-foreground/50">Goldeals Club regroupe les promos de boutiques en ligne fiables et peut percevoir une commission sur les achats faits via ses liens, sans surcoût pour toi. <a href="https://t.me/goldealsclub" class="hover:underline" rel="noopener">Canal Telegram</a> · <a href="/about" class="hover:underline">À propos</a> · <a href="/privacy" class="hover:underline">Confidentialité</a></footer>
+<footer class="container mx-auto px-4 py-6 font-body text-xs text-foreground/50">Goldeals Club regroupe les promos de boutiques en ligne fiables et peut percevoir une commission sur les achats faits via ses liens, sans surcoût pour toi. <a href="https://t.me/goldealsclub" class="hover:underline" rel="noopener">Canal Telegram</a> · <a href="/about" class="hover:underline">À propos</a> · <a href="/privacy" class="hover:underline">Confidentialité</a> · <a href="/mentions-legales" class="hover:underline">Mentions légales</a></footer>
 </div>`;
 }
 
@@ -368,6 +368,23 @@ function main() {
       body,
     }));
     urls.push("/");
+  }
+
+  // Pages fixes : titre et description dès le HTML, avant le chargement du site (audit du 14/12/2026).
+  for (const [url, title, description] of [
+    ["/sellers", "Vendeurs fiables : nos boutiques partenaires", "Les boutiques en ligne partenaires de Goldeals Club : JD Sports, Snipes, Sneakin, Atmosfera Sport… Des vendeurs officiels, vérifiés avant d'apparaître sur le site."],
+    ["/trends", "Tendances sneakers et streetwear en promo", "Les modèles les plus recherchés du moment, en promo chez des boutiques en ligne fiables."],
+    ["/about", "À propos de Goldeals Club", "Goldeals Club repère chaque nuit les promos sneakers et streetwear des boutiques en ligne fiables, et les relaie sur le site et en vidéo sur les réseaux."],
+    ["/media-kit", "Media kit", "Goldeals Club en chiffres : offres suivies, boutiques partenaires, audience et formats de mise en avant pour les marques."],
+    ["/contact", "Contact", "Une question, une remarque ou un partenariat ? Écrivez à l'équipe Goldeals Club."],
+    ["/mentions-legales", "Mentions légales", "Éditeur du site goldealsclub.com (Goldy Consulting SASU), hébergement et contact."],
+    ["/privacy", "Politique de confidentialité et cookies", "Comment Goldeals Club traite tes données et utilise les cookies, et comment modifier tes choix."],
+    ["/terms", "Conditions d'utilisation", "Conditions d'utilisation du site goldealsclub.com."],
+  ]) {
+    writePage(url, renderPage(template, {
+      title: `${title} | GOLDEALS CLUB`, description, canonical: `${SITE}${url}`,
+      body: layout(categoryCounts, h1(title) + intro(description)),
+    }));
   }
 
   // Catégories

@@ -1,10 +1,12 @@
 import Header from "@/components/Header";
+import SEOHead from "@/components/SEOHead";
 import Footer from "@/components/Footer";
 import { EDITEUR } from "@/lib/editeur";
 
 const TermsPage = () => (
   <div className="min-h-screen bg-background">
     <Header />
+    <SEOHead title={"Conditions d'utilisation | GOLDEALS CLUB"} description={"Conditions d'utilisation du site goldealsclub.com."} canonical="https://www.goldealsclub.com/terms" />
     <div className="container mx-auto px-4 py-16 max-w-2xl">
       <h1 className="font-display text-3xl md:text-4xl tracking-wider mb-8">Conditions d'Utilisation</h1>
       

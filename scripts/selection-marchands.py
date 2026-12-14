@@ -75,6 +75,7 @@ ARTICLES_HORS_PERIMETRE = re.compile(
     r"prot[èe]ge-?tibias?|tapis de (cso|selle)|pantalon de travail|high ?viz|haute visibilit[ée]|"
     r"chaussures? de (baseball|rugby|golf|volley(-?ball)?|badminton|squash)|wrestling|tenue de lutte|"
     r"navigation de plaisance", re.I)
+COULEUR_REPETEE = re.compile(r" - ([^,]+), \1$")
 MARQUES_ECRITURE = {"adidas": "adidas", "adidas originals": "adidas Originals", "jjxx": "JJXX", "ugg": "UGG",
                     "asics": "ASICS", "puma": "PUMA"}
 
@@ -91,6 +92,8 @@ def nettoyage(deals):
     """Retire le hors-sujet, unifie l'écriture des marques et supprime les doublons."""
     gardes = []
     for d in deals:
+        # JD Sports répète la couleur : « … Bébé - Jaune, Jaune » → « … Bébé - Jaune ».
+        d["title"] = COULEUR_REPETEE.sub(r" - \1", d.get("title") or "")
         m = (d.get("brand") or "").strip().lower()
         if m in MARQUES_HORS_PERIMETRE or ARTICLES_HORS_PERIMETRE.search(d.get("title") or ""):
             continue

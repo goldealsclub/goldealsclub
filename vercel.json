@@ -4,6 +4,9 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/codes-promo", "destination": "/", "permanent": true }
+  ],
   "rewrites": [
     {
       "source": "/sitemap.xml",

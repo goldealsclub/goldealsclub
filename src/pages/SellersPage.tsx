@@ -2,6 +2,7 @@ import { useI18n } from "@/lib/i18n";
 import { sellersWithCounts } from "@/lib/data";
 import { useGender } from "@/lib/gender-context";
 import Header from "@/components/Header";
+import SEOHead from "@/components/SEOHead";
 import Footer from "@/components/Footer";
 import { ShieldCheck } from "lucide-react";
 
@@ -12,6 +13,7 @@ const SellersPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
+      <SEOHead title={'Vendeurs fiables : nos boutiques partenaires | GOLDEALS CLUB'} description={"Les boutiques en ligne partenaires de Goldeals Club : JD Sports, Snipes, Sneakin, Atmosfera Sport… Des vendeurs officiels, vérifiés avant d'apparaître sur le site."} canonical="https://www.goldealsclub.com/sellers" />
       <div className="container mx-auto px-4 py-12">
         <h1 className="font-display text-3xl md:text-4xl tracking-wider mb-3">{t.trustedSellers}</h1>
         <p className="font-body text-xs text-foreground/50 mb-12">{t.trustedSellersSub}</p>

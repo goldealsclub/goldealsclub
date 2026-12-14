@@ -112,7 +112,7 @@ const MediaKitPage = () => {
                 icon: ShieldCheck,
                 titre: "Des prix fidèles",
                 texte:
-                  "Les prix et disponibilités sont repris chaque nuit des flux officiels des enseignes. Nous ne publions aucun code promo non autorisé par la marque.",
+                  "Les prix et disponibilités sont repris chaque nuit des flux officiels des enseignes. Le site n'affiche aucun code promo : uniquement des prix soldés, avec un lien direct vers la boutique.",
               },
               {
                 icon: LineChart,

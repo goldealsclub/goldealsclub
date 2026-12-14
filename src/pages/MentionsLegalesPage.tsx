@@ -1,4 +1,5 @@
 import Header from "@/components/Header";
+import SEOHead from "@/components/SEOHead";
 import Footer from "@/components/Footer";
 import { EDITEUR } from "@/lib/editeur";
 
@@ -12,6 +13,7 @@ const Bloc = ({ titre, children }: { titre: string; children: React.ReactNode })
 const MentionsLegalesPage = () => (
   <div className="min-h-screen bg-background">
     <Header />
+    <SEOHead title={'Mentions légales | GOLDEALS CLUB'} description={'Éditeur du site goldealsclub.com (Goldy Consulting SASU), hébergement et contact.'} canonical="https://www.goldealsclub.com/mentions-legales" />
     <div className="container mx-auto px-4 py-16 max-w-2xl">
       <h1 className="font-display text-3xl md:text-4xl tracking-wider mb-8">Mentions légales</h1>
 
@@ -51,13 +53,15 @@ const MentionsLegalesPage = () => (
 
         <Bloc titre="Activité et liens affiliés">
           <p>
-            GOLDEALS CLUB est un comparateur de bons plans mode et sneakers. Nous ne vendons aucun produit : les offres
-            renvoient vers des boutiques partenaires, qui restent seules responsables de la vente, de la livraison et du
-            service après-vente.
+            GOLDEALS CLUB est un site de bons plans sneakers et streetwear : une sélection de produits soldés chez des
+            boutiques en ligne partenaires. Nous ne vendons aucun produit : les offres renvoient vers ces boutiques, qui
+            restent seules responsables de la vente, de la livraison et du service après-vente. Seules les boutiques
+            partenaires apparaissent sur le site ; les offres sont classées selon la remise, la marque et la popularité
+            des articles, et aucun emplacement n'est payé par les boutiques.
           </p>
           <p className="mt-2">
-            Les liens vers les boutiques sont des <strong className="text-foreground">liens affiliés</strong> (réseau
-            Awin notamment) : nous touchons une commission si vous achetez après avoir cliqué. Cela ne change rien au
+            Les liens vers les boutiques sont des <strong className="text-foreground">liens affiliés</strong> (réseaux
+            Awin et Daisycon notamment) : nous touchons une commission si vous achetez après avoir cliqué. Cela ne change rien au
             prix que vous payez. Ces informations
             sont fournies au titre de l'article L. 111-7 du Code de la consommation.
           </p>

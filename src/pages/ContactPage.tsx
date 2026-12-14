@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Header from "@/components/Header";
+import SEOHead from "@/components/SEOHead";
 import Footer from "@/components/Footer";
 import { Send } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
@@ -16,6 +17,7 @@ const ContactPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
+      <SEOHead title={'Contact | GOLDEALS CLUB'} description={"Une question, une remarque ou un partenariat ? Écrivez à l'équipe Goldeals Club."} canonical="https://www.goldealsclub.com/contact" />
       <div className="container mx-auto px-4 py-16 max-w-lg">
         <h1 className="font-display text-3xl md:text-4xl tracking-wider mb-8">Contact</h1>
         <p className="font-body text-sm text-foreground/60 mb-8">
