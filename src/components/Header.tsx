@@ -20,6 +20,7 @@ import partnerAtmosfera from "@/assets/partner-atmosferasport.png";
 import partnerBasketCenter from "@/assets/partner-basketcenter.svg";
 import partnerDirectRunningDark from "@/assets/partner-directrunning-dark.svg";
 import partnerSneakids from "@/assets/partner-sneakids.svg";
+import partnerFootStore from "@/assets/partner-foot-store.svg";
 import BrandBanner from "@/components/BrandBanner";
 import SearchOverlay from "@/components/SearchOverlay";
 import AlertPreferences from "@/components/AlertPreferences";
@@ -182,6 +183,7 @@ const Header = () => {
                     </span>
                   ) },
                   { key: "sneakids", render: (a) => <img src={partnerSneakids} alt="Sneakids" className={`h-8 md:h-11 w-auto object-contain logo-invert shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
+                  { key: "foot store", render: (a) => <img src={partnerFootStore} alt="Foot Store" className={`h-7 md:h-10 w-auto object-contain rounded-sm shrink-0 transition-opacity ${a ? "opacity-100" : "opacity-50 hover:opacity-100"}`} /> },
                 ];
                 // Nouveaux partenaires (ajoutés au catalogue automatiquement) : affichés en texte,
                 // sans devoir modifier le code à chaque nouvelle acceptation.
@@ -201,7 +203,7 @@ const Header = () => {
                 // PlanetFoot : logo affiché seulement quand ses offres sont au catalogue.
                 // Nouveaux partenaires : logo affiché seulement quand leurs offres sont au catalogue.
                 // Kappa : boutique verrouillée le 11/12/2026, offres retirées tant qu'elle est fermée.
-                const AVEC_OFFRES: Record<string, string> = { kappa: "Kappa", planetfoot: "PlanetFoot", "jd sports": "JD Sports", "direct running": "Direct Running", atmosfera: "Atmosfera Sport", "basket center": "Basket Center", sneakids: "Sneakids" };
+                const AVEC_OFFRES: Record<string, string> = { kappa: "Kappa", planetfoot: "PlanetFoot", "jd sports": "JD Sports", "direct running": "Direct Running", atmosfera: "Atmosfera Sport", "basket center": "Basket Center", sneakids: "Sneakids", "foot store": "Foot Store" };
                 const visibles = partners.filter((p) => !AVEC_OFFRES[p.key] || (counts.get(AVEC_OFFRES[p.key]) || 0) > 0);
                 return visibles.map((p, i) => {
                   const active = merchant === p.key;
