@@ -73,7 +73,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
   if (imageBroken) return null;
 
   // Image entière visible (pas de zoom/recadrage agressif).
-  const imageFitClass = "object-contain object-center group-hover:scale-[1.03]";
+  const imageFitClass = "object-contain object-center group-hover:scale-[1.03] photo-fondue";
 
   // Responsive srcset via wsrv.nl proxy → meilleure qualité, formats modernes (webp), tailles adaptées.
   const buildSrc = (w: number) => {

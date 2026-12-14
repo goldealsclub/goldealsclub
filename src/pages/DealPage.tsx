@@ -166,7 +166,7 @@ const DealPage = () => {
             transition={{ duration: 0.5, ease: "easeOut" }}
             className="relative aspect-square overflow-hidden bg-photo"
           >
-            <img src={deal.image_url} alt={deal.title} className="w-full h-full object-contain" />
+            <img src={deal.image_url} alt={deal.title} className="w-full h-full object-contain photo-fondue" />
             {deal.discount_percent && deal.discount_percent > 0 && (
               <div className="absolute top-4 left-4 bg-primary text-primary-foreground px-3 py-1.5 text-xs font-display tracking-wider">
                 -{deal.discount_percent}%

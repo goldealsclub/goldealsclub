@@ -165,3 +165,8 @@
 .brand-scroll::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--foreground) / 0.3);
 }
+
+/* Photos produit : les boutiques envoient des photos sur fond blanc ou gris. En mode clair,
+   « multiply » fond le blanc dans le gris de la case, pour que toutes les cases aient le même fond. */
+.photo-fondue { mix-blend-mode: multiply; }
+.dark .photo-fondue { mix-blend-mode: normal; }
