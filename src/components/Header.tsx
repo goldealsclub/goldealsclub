@@ -85,7 +85,10 @@ const Header = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const y = window.scrollY;
-        if (y < 300) {
+        // Tout en haut de la page seulement : en se repliant, l'en-tête raccourcit la page
+        // d'environ 140 px et le navigateur ramène le défilement de ~360 à ~220 px. Avec un
+        // seuil à 300 px, ce recul le faisait réapparaître en début de descente.
+        if (y < 120) {
           if (masqueActuel) basculer(false);
           haut = bas = y;
           return;
