@@ -45,7 +45,6 @@ import AdminStylesPage from "./pages/AdminStylesPage";
 
 
 import InstallPage from "./pages/InstallPage";
-import PromoCodesPage from "./pages/PromoCodesPage";
 import MediaKitPage from "./pages/MediaKitPage";
 import OAuthConsent from "./pages/OAuthConsent";
 
@@ -121,7 +120,7 @@ const App = () => (
 
 
                 <Route path="/install" element={<InstallPage />} />
-                <Route path="/codes-promo" element={<PromoCodesPage />} />
+                <Route path="/codes-promo" element={<Navigate to="/" replace />} />
                 <Route path="/media-kit" element={<MediaKitPage />} />
                 <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
 

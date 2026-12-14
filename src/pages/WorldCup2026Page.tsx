@@ -1,12 +1,10 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, Trophy, Copy, Check } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, ArrowUpRight, Trophy } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { trackOutboundClick } from "@/lib/track-click";
 import { buildAwinDeeplink } from "@/lib/awin-deeplink";
-import { toast } from "@/hooks/use-toast";
 
 const CAMPAIGN = "worldcup2026";
 
@@ -22,31 +20,16 @@ const PUMA_TARGET =
 const ADIDAS_URL = buildAwinDeeplink(ADIDAS_TARGET, `${CAMPAIGN}-adidas-page`);
 const PUMA_URL = buildAwinDeeplink(PUMA_TARGET, `${CAMPAIGN}-puma-page`);
 
-const PROMO_CODE = "SIG5";
-
 const WorldCup2026Page = () => {
-  const [copied, setCopied] = useState(false);
-
   const handleCta = (brand: "adidas" | "puma", url: string) => {
     trackOutboundClick(`worldcup-2026-${brand}-page`, url);
-  };
-
-  const copyCode = async () => {
-    try {
-      await navigator.clipboard.writeText(PROMO_CODE);
-      setCopied(true);
-      toast({ title: "Code copié", description: `${PROMO_CODE} est dans votre presse-papiers.` });
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      toast({ title: "Impossible de copier", variant: "destructive" });
-    }
   };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <SEOHead
         title="Maillots Coupe du Monde 2026 — adidas & Puma | GOLDEALS CLUB"
-        description="Découvrez les maillots officiels des sélections nationales adidas et Puma pour la Coupe du Monde 2026, disponibles chez Sport Is Good. -5% supplémentaires avec le code SIG5."
+        description="Découvrez les maillots officiels des sélections nationales adidas et Puma pour la Coupe du Monde 2026, disponibles chez Sport Is Good."
         canonical="https://www.goldealsclub.com/coupe-du-monde-2026"
       />
       <Header />
@@ -139,46 +122,7 @@ const WorldCup2026Page = () => {
           </div>
         </section>
 
-        {/* Promo code block */}
         <section className="container mx-auto px-4 pb-24">
-          <div className="border border-foreground/10 bg-sable/30 p-10 md:p-16">
-            <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-10 items-center">
-              <div>
-                <span className="text-[10px] font-display uppercase tracking-[0.25em] text-foreground/40 mb-4 block">
-                  Code promo cumulable
-                </span>
-                <h3 className="font-display text-2xl md:text-3xl tracking-wider mb-4">
-                  −5% supplémentaires sur Sport Is Good
-                </h3>
-                <p className="font-body text-sm text-foreground/60 leading-relaxed max-w-xl">
-                  Saisissez le code <span className="font-display tracking-wider text-foreground">SIG5</span>{" "}
-                  au moment du paiement pour bénéficier d'une remise de 5% sur l'ensemble du site,
-                  cumulable avec les promotions en cours sur les maillots des sélections nationales.
-                </p>
-              </div>
-
-              <button
-                onClick={copyCode}
-                className="group flex items-center gap-4 border border-foreground bg-background px-8 py-6 hover:bg-foreground hover:text-background transition-colors"
-                aria-label="Copier le code SIG5"
-              >
-                <div className="text-left">
-                  <span className="block text-[10px] font-display uppercase tracking-[0.25em] text-foreground/40 group-hover:text-background/50 mb-1">
-                    {copied ? "Copié" : "Cliquer pour copier"}
-                  </span>
-                  <span className="font-display text-3xl md:text-4xl tracking-[0.15em]">
-                    {PROMO_CODE}
-                  </span>
-                </div>
-                {copied ? (
-                  <Check className="w-5 h-5" strokeWidth={1.5} />
-                ) : (
-                  <Copy className="w-5 h-5" strokeWidth={1.5} />
-                )}
-              </button>
-            </div>
-          </div>
-
           <p className="mt-8 text-[10px] font-body uppercase tracking-[0.18em] text-foreground/30 text-center">
             En partenariat avec Sport Is Good · Liens affiliés
           </p>

@@ -44,7 +44,7 @@ export const TRACKED_CTAS: TrackedCta[] = [
     id: "wc2026-adidas-banner",
     campaign: "worldcup2026",
     label: "Maillots adidas — Bannière home",
-    location: "src/components/WorldCupBanner.tsx",
+    location: "Bannière home (retirée le 14/12/2026)",
     merchant: "sportisgood",
     utm: {
       source: "goldealsclub",
@@ -59,7 +59,7 @@ export const TRACKED_CTAS: TrackedCta[] = [
     id: "wc2026-puma-banner",
     campaign: "worldcup2026",
     label: "Maillots Puma — Bannière home",
-    location: "src/components/WorldCupBanner.tsx",
+    location: "Bannière home (retirée le 14/12/2026)",
     merchant: "sportisgood",
     utm: {
       source: "goldealsclub",

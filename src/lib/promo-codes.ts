@@ -23,21 +23,9 @@ export interface MerchantPromo {
   codes: PromoCode[];
 }
 
-export const PROMO_CODES: MerchantPromo[] = [
-  {
-    merchantMatch: "sportisgood",
-    merchantName: "Sport Is Good",
-    codes: [
-      {
-        code: "SIG5",
-        description: "-5% sur l'ensemble du site",
-        discountLabel: "-5%",
-        discountPercent: 5,
-        conditions: "Cumulable avec les promotions en cours.",
-      },
-    ],
-  },
-];
+// Plus aucun code promo affiché sur le site (décision du 14/12/2026) :
+// Goldeals Club met en avant des produits soldés, pas des codes. Liste laissée vide.
+export const PROMO_CODES: MerchantPromo[] = [];
 
 /** Find active promo codes for a given merchant string. */
 export function getPromoCodesForMerchant(merchant: string | null | undefined): PromoCode[] {
