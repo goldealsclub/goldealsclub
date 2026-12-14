@@ -131,13 +131,21 @@ const MARQUES_VITRINE = new Set([
 function scoreVitrine(d) {
   const m = String(d.brand || "").trim().toLowerCase();
   const enfant = /enfant|junior|kids|b[ée]b[ée]|tout-petits|\((gs|ps|td)\)/i.test(`${d.title} ${d.gender_label || ""}`);
-  return (MARQUES_VITRINE.has(m) ? 30 : 0) + (d.category === "sneakers" ? 10 : 0) - (enfant ? 15 : 0)
+  // Chaussures de foot à crampons : en catalogue, mais pas en vitrine d'un site sneakers / streetwear.
+  const crampons = /chaussures? de (foot|football)\b|\b(fg|ag|sg|mg)\b|crampons?/i.test(String(d.title || ""));
+  return (MARQUES_VITRINE.has(m) ? 30 : 0) + (d.category === "sneakers" ? 10 : 0) - (enfant ? 15 : 0) - (crampons ? 35 : 0)
     + Math.min(Number(d.discount_percent) || 0, 60) / 2 + (Number(d.flame_count) || 0) * 3;
+}
+function modeleVitrine(d) {
+  const t = String(d.title || "").toLowerCase()
+    .replace(/\b(hommes?|femmes?|enfants?|unisexe|junior|chaussures?|de|du|pour|sneakers|baskets?|trainers)\b/g, " ")
+    .replace(/[^a-z0-9]+/g, " ").trim().split(" ").slice(0, 4).join(" ");
+  return `${String(d.brand || "").trim().toLowerCase()}|${t}`;
 }
 function vitrine(list, n, { parBoutique = 4, parMarque = 3 } = {}) {
   const titres = new Set(), boutiques = new Map(), marques = new Map(), res = [];
   for (const d of [...list].sort((a, b) => scoreVitrine(b) - scoreVitrine(a))) {
-    const t = String(d.title || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const t = modeleVitrine(d);
     const b = String(d.merchant || ""), m = String(d.brand || "").trim().toLowerCase();
     if (titres.has(t) || (boutiques.get(b) || 0) >= parBoutique || (marques.get(m) || 0) >= parMarque) continue;
     titres.add(t); boutiques.set(b, (boutiques.get(b) || 0) + 1); marques.set(m, (marques.get(m) || 0) + 1);
@@ -147,7 +155,7 @@ function vitrine(list, n, { parBoutique = 4, parMarque = 3 } = {}) {
   // Repli si les plafonds laissent la liste trop courte : on complète sans plafond, sans doublon de titre.
   for (const d of list) {
     if (res.length >= n) break;
-    const t = String(d.title || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const t = modeleVitrine(d);
     if (!titres.has(t)) { titres.add(t); res.push(d); }
   }
   return res;
