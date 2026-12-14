@@ -11,12 +11,15 @@ import DealFilters from "@/components/DealFilters";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
-import SuivezNous from "@/components/SuivezNous";
+import AlertesBonsPlans from "@/components/AlertesBonsPlans";
+import { usePopulaires, libelleInteret } from "@/hooks/use-populaires";
+import { Gift, Truck } from "lucide-react";
 import NotFound from "@/pages/NotFound";
 import { useLoadVotes } from "@/hooks/use-deal-votes";
 import { SITE } from "@/lib/seo-text.js";
 import {
   SELECTIONS, selectionParChemin, offresSelection, nomSelection, titreSelection, descriptionSelection, introSelection,
+  saisonNoel, jourParis,
 } from "@/lib/selections.js";
 import type { Deal } from "@/lib/data";
 
@@ -39,6 +42,29 @@ const SelectionPage = () => {
     [selection, allDeals],
   );
   useLoadVotes(useMemo(() => offres.slice(0, 50).map((d) => d.id), [offres]));
+
+  // Intérêt réel des visiteurs (clics vers la boutique sur 7 jours) : les offres que les
+  // gens regardent vraiment passent en tête, avec leur vrai compteur.
+  const populaires = usePopulaires();
+  const plusVues = useMemo(
+    () => offres.filter((d) => libelleInteret(populaires.get(d.id)))
+      .sort((a, b) => (populaires.get(b.id)!.clics - populaires.get(a.id)!.clics))
+      .slice(0, 6),
+    [offres, populaires],
+  );
+  const grille = useMemo(() => {
+    if (plusVues.length < 3) return offres;
+    const ids = new Set(plusVues.map((d) => d.id));
+    return offres.filter((d) => !ids.has(d.id));
+  }, [offres, plusVues]);
+
+  // Paliers de budget, avec le nombre réel d'idées dans chacun.
+  const paliers = useMemo(
+    () => SELECTIONS.filter((s) => s.groupe === "cadeaux" && s.chemin.includes("moins-de-"))
+      .map((s) => ({ s, n: allDeals.filter((d) => Number(d.sale_price) > 0 && s.filtre(d)).length }))
+      .filter((p) => p.n > 0),
+    [allDeals],
+  );
 
   if (!selection) return <NotFound />;
   const voisines = SELECTIONS.filter((s) => s.groupe === selection.groupe);
@@ -73,7 +99,43 @@ const SelectionPage = () => {
           )}
         </div>
 
-        <SuivezNous variant="bandeau" />
+        {selection.groupe === "cadeaux" && <RappelNoel />}
+
+        {selection.groupe === "cadeaux" && !loading && paliers.length > 0 && (
+          <div className="grid grid-cols-3 gap-2 mb-8">
+            {paliers.map(({ s, n }) => (
+              <Link
+                key={s.chemin}
+                to={s.chemin}
+                className={`border px-3 py-3 text-center transition-colors ${
+                  s.chemin === selection.chemin ? "bg-primary text-primary-foreground border-primary" : "border-foreground/15 hover:border-foreground/40"
+                }`}
+              >
+                <span className="block font-display text-sm md:text-base tracking-wider">{s.court}</span>
+                <span className="block text-[10px] font-body opacity-60 mt-0.5">{n} idées</span>
+              </Link>
+            ))}
+          </div>
+        )}
+
+        <AlertesBonsPlans variant="page" />
+
+        {!loading && plusVues.length >= 3 && (
+          <section className="mb-12">
+            <h2 className="font-display text-lg tracking-wider mb-1">Les plus regardées cette semaine</h2>
+            <p className="text-xs font-body text-foreground/50 mb-4">Classées selon les vrais clics des visiteurs vers les boutiques, sur les 7 derniers jours.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-foreground/8">
+              {plusVues.map((deal) => (
+                <div key={deal.id} className="bg-background flex flex-col">
+                  <DealCard deal={deal} />
+                  <p className="text-[10px] font-body text-foreground/60 px-4 py-2 border-t border-foreground/8">
+                    🔥 {libelleInteret(populaires.get(deal.id))}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {loading ? (
           <>
@@ -85,7 +147,7 @@ const SelectionPage = () => {
             </div>
           </>
         ) : (
-          <DealFilters sourceDeals={offres}>
+          <DealFilters sourceDeals={grille}>
             {(filtered) => (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-foreground/8">
                 {filtered.map((deal, i) => (
@@ -97,6 +159,26 @@ const SelectionPage = () => {
         )}
       </div>
       <Footer />
+    </div>
+  );
+};
+
+/** Rappel honnête des délais de livraison avant Noël (du 1er novembre au 24 décembre). */
+const RappelNoel = () => {
+  if (!saisonNoel()) return null;
+  const [a, m, j] = jourParis(new Date()).split("-").map(Number);
+  const restants = Math.round((Date.UTC(a, 11, 25) - Date.UTC(a, m - 1, j)) / 86400000);
+  const urgent = restants <= 12;
+  return (
+    <div className={`flex items-start gap-3 px-4 py-3 mb-6 border ${urgent ? "border-primary bg-primary text-primary-foreground" : "border-foreground/15"}`}>
+      {urgent ? <Truck className="w-5 h-5 shrink-0 mt-0.5" strokeWidth={1.5} /> : <Gift className="w-5 h-5 shrink-0 mt-0.5" strokeWidth={1.5} />}
+      <p className="text-xs font-body leading-snug">
+        <span className="font-display uppercase tracking-widest">J-{restants} avant Noël</span>
+        {" · "}
+        {urgent
+          ? "Commande vite pour être livré à temps : les délais s'allongent chaque jour. Vérifie la date de livraison annoncée par la boutique avant de valider."
+          : "Commande tôt pour être livré à temps, et vérifie la date de livraison annoncée par la boutique."}
+      </p>
     </div>
   );
 };

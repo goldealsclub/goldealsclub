@@ -15,7 +15,8 @@ import { motion } from "framer-motion";
 import FlameIndicator from "@/components/FlameIndicator";
 import ShareMenu from "@/components/ShareMenu";
 import PriceAlertButton from "@/components/PriceAlertButton";
-import TelegramJoin from "@/components/TelegramJoin";
+import AlertesBonsPlans from "@/components/AlertesBonsPlans";
+import { usePopulaires, libelleInteret } from "@/hooks/use-populaires";
 import DealCard from "@/components/DealCard";
 import { trackOutboundClick, buildAwinUrl } from "@/lib/track-click";
 import { metaViewContent } from "@/lib/meta-pixel";
@@ -42,6 +43,7 @@ const DealPage = () => {
   const [searchParams] = useSearchParams();
   const { toggle, isFav } = useFavorites();
   const { addViewed } = useRecentlyViewed();
+  const populaires = usePopulaires();
 
   // Re-rendu quand le catalogue est chargé : sans ça, un lien direct vers
   // /deal/:id affichait « introuvable » avant même la fin du chargement.
@@ -283,13 +285,20 @@ const DealPage = () => {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => { trackOutboundClick(deal.id, deal.affiliate_url || deal.product_url); trackEvent("merchant_redirect", { dealId: deal.id, metadata: { merchant: deal.merchant, source: "deal_page" } }); }}
-              className="inline-flex items-center justify-center gap-3 bg-primary text-primary-foreground px-8 py-4 text-[11px] font-display uppercase tracking-[0.2em] hover:bg-foreground/80 transition-colors mb-6"
+              className="flex sm:inline-flex w-full sm:w-auto items-center justify-center gap-3 bg-primary text-primary-foreground px-8 py-4 text-[11px] font-display uppercase tracking-[0.2em] hover:bg-foreground/80 transition-colors mb-6"
             >
               {t.seeOfferAt} {deal.merchant}
               <ExternalLink className="w-4 h-4" strokeWidth={1.5} />
             </a>
 
-            <TelegramJoin variant="deal" />
+            {libelleInteret(populaires.get(deal.id)) && (
+              <p className="flex items-center gap-1.5 text-[11px] font-body text-foreground/60 -mt-3 mb-6">
+                <Eye className="w-3.5 h-3.5" strokeWidth={1.5} />
+                {libelleInteret(populaires.get(deal.id))}
+              </p>
+            )}
+
+            <AlertesBonsPlans variant="fiche" />
 
             {/* Actions */}
             <div className="flex items-center gap-4 pt-6 border-t border-foreground/8">
@@ -302,10 +311,6 @@ const DealPage = () => {
               </button>
               <ShareMenu url={`/deal/${deal.id}`} title={deal.title} dealId={deal.id} />
               <PriceAlertButton dealId={deal.id} dealTitle={deal.title} />
-              <div className="flex items-center gap-1 text-foreground/35 ml-auto">
-                <Eye className="w-3.5 h-3.5" strokeWidth={1.5} />
-                <span className="text-[10px] font-body">{deal.popularity}</span>
-              </div>
             </div>
           </motion.div>
         </div>
