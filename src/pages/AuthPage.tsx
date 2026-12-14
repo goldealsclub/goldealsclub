@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
@@ -10,7 +10,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { ArrowLeft, Heart, Ruler, Send, Shield } from "lucide-react";
 import { messageErreurAuth } from "@/lib/auth-erreurs";
-import { connexionSociale, traiterRetourConnexionSociale, APPLE_DISPONIBLE } from "@/lib/connexion-sociale";
+import { connexionSociale, traiterRetourConnexionSociale, APPLE_DISPONIBLE, MODE_LOVABLE } from "@/lib/connexion-sociale";
+import BoutonGoogle from "@/components/BoutonGoogle";
 import { Link } from "react-router-dom";
 
 // Google/Apple via le service de connexion Lovable Cloud (voir src/lib/connexion-sociale.ts).
@@ -56,6 +57,12 @@ const AuthPage = () => {
     });
     return () => { annule = true; };
   }, [navigate]);
+
+  const onGoogleConnecte = useCallback(() => {
+    toast.success("Connexion réussie !");
+    navigate(from, { replace: true });
+  }, [navigate, from]);
+  const onGoogleErreur = useCallback((m: string) => toast.error(m), []);
 
   // Redirect if already logged in
   if (user && !retourSocial) {
@@ -159,6 +166,7 @@ const AuthPage = () => {
             {/* Social Sign In — affiché seulement si les fournisseurs OAuth sont configurés dans Supabase */}
             {SOCIAL_LOGIN_ENABLED && (<>
             <div className="space-y-3">
+              {MODE_LOVABLE ? (
               <button
                 type="button"
                 onClick={() => connexionSociale("google", from)}
@@ -172,6 +180,13 @@ const AuthPage = () => {
                 </svg>
                 Continuer avec Google
               </button>
+              ) : (
+                <BoutonGoogle
+                  onConnecte={onGoogleConnecte}
+                  onErreur={onGoogleErreur}
+                  repli={() => connexionSociale("google", from)}
+                />
+              )}
 
               {APPLE_DISPONIBLE && (
               <button
