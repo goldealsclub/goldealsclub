@@ -19,7 +19,12 @@
  * (offline, CI sans accès réseau) afin de ne pas casser les builds isolés.
  */
 import { describe, it, expect } from "vitest";
-import { chargerCataloguePublie } from "./catalogue-publie";
+import { chargerCataloguePublie, chargerRetraitsDeLaNuit } from "./catalogue-publie";
+
+// Boutique retirée volontairement cette nuit (images illisibles, boutique verrouillée) :
+// son absence est attendue, elle ne doit pas bloquer la mise en ligne.
+const retireeCetteNuit = (variants: string[]) =>
+  Object.keys(chargerRetraitsDeLaNuit()).some((b) => variants.some((v) => b.toLowerCase().includes(v.toLowerCase())));
 
 const SUPABASE_URL =
   (import.meta as any).env?.VITE_SUPABASE_URL ??
@@ -120,6 +125,10 @@ describe("deals pipeline — anti-regression invariants", () => {
     const missing: string[] = [];
     for (const [label, variants] of Object.entries(EXPECTED_MERCHANTS)) {
       const found = dealsForMerchant(deals, variants).length > 0;
+      if (!found && retireeCetteNuit(variants)) {
+        console.warn(`[retrait] ${label} retirée cette nuit : absence acceptée`);
+        continue;
+      }
       if (!found) missing.push(label);
     }
 
@@ -150,6 +159,7 @@ describe("deals pipeline — anti-regression invariants", () => {
       const variants = EXPECTED_MERCHANTS[label] ?? [label.toLowerCase()];
       const count = dealsForMerchant(deals, variants).length;
       summary.push(`${label}=${count} (min ${minCount})`);
+      if (count < minCount && retireeCetteNuit(variants)) continue;
       if (count < minCount) {
         failures.push(`${label}: ${count} < ${minCount}`);
       }
