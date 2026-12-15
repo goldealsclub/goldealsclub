@@ -15,6 +15,7 @@ on:
   schedule:
     - cron: "47 17 * * *"
     - cron: "37 18 * * *"
+    # (15/12/2026 : fichier republié pour que GitHub prenne en compte les nouveaux horaires)
   workflow_dispatch:
     inputs:
       publier:

@@ -11,6 +11,9 @@ on:
   schedule:
     - cron: "43 16 * * *"
     - cron: "23 17 * * *"
+    # 15/12/2026 : aucun des deux lancements n'est parti (programmation pas encore prise en
+    # compte par GitHub) ; troisième filet à 18 h 53, la garde empêche les doublons.
+    - cron: "53 17 * * *"
   workflow_dispatch:
     inputs:
       style:
