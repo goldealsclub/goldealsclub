@@ -12,7 +12,11 @@ site les affiche (proxy wsrv.nl, avec repli sur l'image d'origine) :
 Le contrôle ne bloque jamais la publication : en cas de problème réseau général (plus de la
 moitié des boutiques en échec), il ne retire rien.
 
-Usage : python3 scripts/verification-images.py chemin/deals.json   (réécrit le fichier)
+Chaque boutique retirée est notée dans le fichier de retraits (2e argument) : le test d'audit
+du site ne bloque alors pas la mise en ligne pour elle (sinon, le 15/12/2026, les images
+cassées de Sport Outlet ont figé tout le site sur le catalogue de la veille).
+
+Usage : python3 scripts/verification-images.py chemin/deals.json [chemin/retraits.json]   (réécrit le fichier)
 """
 import json
 import random
@@ -55,7 +59,19 @@ def taux_echec(urls, pool):
     return 1 - sum(resultats) / len(resultats)
 
 
-def main(chemin):
+def noter_retrait(fichier, boutique, raison):
+    """Note une boutique retirée cette nuit (lu par src/test/site-audit.test.ts)."""
+    if not fichier:
+        return
+    try:
+        notes = json.load(open(fichier))
+    except Exception:
+        notes = {}
+    notes.setdefault("boutiques", {})[boutique] = raison
+    json.dump(notes, open(fichier, "w"), ensure_ascii=False, indent=1)
+
+
+def main(chemin, retraits=None):
     deals = json.load(open(chemin))
     par_boutique = defaultdict(list)
     for d in deals:
@@ -85,6 +101,7 @@ def main(chemin):
                 print(f"::warning::Images {boutique} : réparées en retirant les paramètres des adresses")
             else:
                 retirer.add(boutique)
+                noter_retrait(retraits, boutique, f"images illisibles ({round(bilan[boutique] * 100)} % d'échecs)")
                 print(f"::warning::Images {boutique} : {round(bilan[boutique] * 100)} % d'échecs, "
                       f"{len(par_boutique[boutique])} offres retirées du catalogue de cette nuit")
     gardees = [d for d in deals if d.get("merchant") not in retirer]
@@ -94,6 +111,6 @@ def main(chemin):
 
 if __name__ == "__main__":
     try:
-        main(sys.argv[1])
+        main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
     except Exception as e:  # le contrôle ne doit jamais empêcher la publication
         print(f"::warning::Contrôle des images impossible : {e}")

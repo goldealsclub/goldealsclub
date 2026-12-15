@@ -18,7 +18,7 @@
  * bloquer un build local hors-ligne — la CI doit forcer le réseau.
  */
 import { describe, it, expect, beforeAll } from "vitest";
-import { chargerCataloguePublie } from "./catalogue-publie";
+import { chargerCataloguePublie, chargerRetraitsDeLaNuit } from "./catalogue-publie";
 import { inferBrand, UNCLASSIFIED_BRAND } from "@/lib/brand-normalization";
 
 const SUPABASE_URL =
@@ -93,6 +93,16 @@ describe("AUDIT SITE — anti-régression globale", () => {
       'marchand "%s" renvoie au moins %i deals',
       (label, min) => {
         if (skipIfOffline()) return;
+        // Boutique retirée volontairement cette nuit (verrouillée, images illisibles) : elle
+        // ne bloque pas la mise en ligne. Le 15/12/2026, les images cassées de Sport Outlet
+        // avaient figé tout le site sur le catalogue de la veille.
+        const retrait = Object.entries(chargerRetraitsDeLaNuit()).find(([boutique]) =>
+          norm(boutique).includes(norm(label)),
+        );
+        if (retrait) {
+          console.warn(`[retrait] ${retrait[0]} retirée cette nuit (${retrait[1]}) : minimum de ${min} non exigé`);
+          return;
+        }
         const count = deals.filter((d) => merchantHas(d, label)).length;
         expect(count, `${label}: ${count} deals (min ${min})`).toBeGreaterThanOrEqual(
           min as number,

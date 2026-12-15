@@ -301,11 +301,16 @@ jobs:
           PY
           # Boutique verrouillée (page « mot de passe », ex. Kappa FR le 11/12/2026) :
           # ses offres sont retirées jusqu'à sa réouverture (après le report de la veille).
+          # Les boutiques retirées par ces deux contrôles sont notées dans
+          # public/catalogue-retraits.json : le test d'audit du build ne bloque pas la mise en
+          # ligne à cause d'elles (Sport Outlet, 15/12/2026 : tout le site était resté figé).
+          echo "{\"date\": \"$(date -u +%F)\", \"boutiques\": {}}" > /tmp/retraits.json
           python3 scripts/verification-boutiques.py --test
-          python3 scripts/verification-boutiques.py /tmp/deals.json
+          python3 scripts/verification-boutiques.py /tmp/deals.json /tmp/retraits.json
           # Images illisibles chez une boutique (ex. Superdry le 14/12/2026) : réparation ou retrait.
-          python3 scripts/verification-images.py /tmp/deals.json
+          python3 scripts/verification-images.py /tmp/deals.json /tmp/retraits.json
           cp /tmp/deals.json public/deals.json
+          cp /tmp/retraits.json public/catalogue-retraits.json
 
       - name: Chiffres du site (page Media kit)
         if: ${{ github.event.inputs.test_fids == '' }}
@@ -320,7 +325,7 @@ jobs:
         run: |
           git config user.name "goldeals-bot"
           git config user.email "bot@goldealsclub.com"
-          git add public/deals.json public/stats.json
+          git add public/deals.json public/stats.json public/catalogue-retraits.json
           git diff --cached --quiet && { echo "Catalogue inchangé"; exit 0; }
           git commit -m "Catalogue du $(date -u +%d/%m/%Y) : $(jq length public/deals.json) offres"
           for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && exit 0; sleep 10; done

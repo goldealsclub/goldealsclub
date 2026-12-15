@@ -4,6 +4,19 @@
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 
+// Boutiques retirées volontairement par les contrôles de la nuit (boutique verrouillée,
+// images illisibles), notées par scripts/verification-boutiques.py et verification-images.py
+// dans public/catalogue-retraits.json : { date, boutiques: { "Sport Outlet FR": "raison" } }.
+export function chargerRetraitsDeLaNuit(): Record<string, string> {
+  const chemin = resolve(process.cwd(), "public/catalogue-retraits.json");
+  if (!existsSync(chemin)) return {};
+  try {
+    return JSON.parse(readFileSync(chemin, "utf-8")).boutiques ?? {};
+  } catch {
+    return {};
+  }
+}
+
 export function chargerCataloguePublie<T = Record<string, unknown>>(): T[] | null {
   const chemin = resolve(process.cwd(), "public/deals.json");
   if (!existsSync(chemin)) return null;

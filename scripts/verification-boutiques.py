@@ -7,8 +7,10 @@ on ouvre 3 fiches produit par boutique (adresse directe, pas le lien Awin, pour 
 fausser les clics) ; si les 3 finissent sur une page « mot de passe », les offres de
 cette boutique sont retirées jusqu'à sa réouverture. Erreur réseau ou blocage anti-robot :
 la boutique reste en ligne (on ne retire que sur un signal certain).
+Chaque boutique retirée est notée dans le fichier de retraits (2e argument), lu par le test
+d'audit du site pour ne pas bloquer la mise en ligne à cause d'elle.
 
-Usage : python3 scripts/verification-boutiques.py chemin/deals.json   (réécrit le fichier)
+Usage : python3 scripts/verification-boutiques.py chemin/deals.json [chemin/retraits.json]   (réécrit le fichier)
         python3 scripts/verification-boutiques.py --test
 """
 import json, sys, urllib.request, urllib.parse
@@ -47,13 +49,26 @@ def echantillons(deals):
     return par_marchand
 
 
-def main(chemin):
+def noter_retrait(fichier, boutique, raison):
+    """Note une boutique retirée cette nuit (lu par src/test/site-audit.test.ts)."""
+    if not fichier:
+        return
+    try:
+        notes = json.load(open(fichier))
+    except Exception:
+        notes = {}
+    notes.setdefault("boutiques", {})[boutique] = raison
+    json.dump(notes, open(fichier, "w"), ensure_ascii=False, indent=1)
+
+
+def main(chemin, retraits=None):
     deals = json.load(open(chemin))
     fermees = []
     for marchand, urls in sorted(echantillons(deals).items()):
         finales = [adresse_finale(u) for u in urls]
         if boutique_fermee(finales):
             fermees.append(marchand)
+            noter_retrait(retraits, marchand, "boutique verrouillée")
             print(f"::warning::{marchand} : boutique verrouillée ({finales[0]}), offres retirées du catalogue")
     if not fermees:
         print("Boutiques : toutes ouvertes")
@@ -75,8 +90,16 @@ def test():
     d = [{"merchant": "A", "product_url": f"https://a/{i}"} for i in range(5)] + [{"merchant": "B", "product_url": ""}]
     e = echantillons(d)
     assert len(e["A"]) == ESSAIS and "B" not in e
+    import os, tempfile
+    f = os.path.join(tempfile.mkdtemp(), "retraits.json")
+    json.dump({"date": "2026-12-15", "boutiques": {}}, open(f, "w"))
+    noter_retrait(f, "Kappa FR", "boutique verrouillée")
+    noter_retrait(f, "Sport Outlet FR", "images illisibles")
+    r = json.load(open(f))
+    assert r["date"] == "2026-12-15" and r["boutiques"] == {"Kappa FR": "boutique verrouillée", "Sport Outlet FR": "images illisibles"}
+    noter_retrait(None, "X", "y")  # sans fichier de retraits : rien n'est noté
     print("verification-boutiques : tests OK")
 
 
 if __name__ == "__main__":
-    test() if sys.argv[1:] == ["--test"] else main(sys.argv[1])
+    test() if sys.argv[1:] == ["--test"] else main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
