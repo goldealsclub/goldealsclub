@@ -144,11 +144,17 @@ const checkLink = async (url) => {
     return `erreur ${e.cause?.code || e.name}`;
   }
 };
-/** Lien Awin bien formé pour Goldeals (éditeur 2806680), sans l'ouvrir. Renvoie le problème, ou "". */
+/** Lien affilié (Awin ou Daisycon) bien formé pour Goldeals (éditeur 2806680), sans l'ouvrir. Renvoie le problème, ou "". */
 function lienAffilieInvalide(lien, produit) {
   let u;
   try { u = new URL(lien); } catch { return "illisible"; }
-  if (!/(^|\.)awin1\.com$/.test(u.hostname)) return `hors Awin (${u.hostname})`;
+  // Daisycon (Puma, Superdry, boutiques Tradeinn, depuis le 14/12/2026) : lien de suivi
+  // /c/?si=<programme>&li=<lien>&wi=460459 (notre identifiant de média Daisycon).
+  if (/^\/c\/?$/.test(u.pathname) && u.searchParams.get("si") && u.searchParams.get("li")) {
+    const media = u.searchParams.get("wi");
+    return media === "460459" ? "" : `Daisycon avec un mauvais identifiant de média (${media || "absent"})`;
+  }
+  if (!/(^|\.)awin1\.com$/.test(u.hostname)) return `hors Awin et Daisycon (${u.hostname})`;
   const q = u.searchParams;
   const editeur = q.get("a") || q.get("awinaffid");
   if (editeur !== "2806680") return `avec un mauvais identifiant éditeur (${editeur || "absent"})`;
