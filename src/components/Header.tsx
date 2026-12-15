@@ -268,7 +268,9 @@ const Header = () => {
                 // PlanetFoot : logo affiché seulement quand ses offres sont au catalogue.
                 // Nouveaux partenaires : logo affiché seulement quand leurs offres sont au catalogue.
                 // Kappa : boutique verrouillée le 11/12/2026, offres retirées tant qu'elle est fermée.
-                const AVEC_OFFRES: Record<string, string> = { kappa: "Kappa", planetfoot: "PlanetFoot", "jd sports": "JD Sports", "direct running": "Direct Running", atmosfera: "Atmosfera Sport", "basket center": "Basket Center", sneakids: "Sneakids", "foot store": "Foot Store", puma: "Puma", superdry: "Superdry", "training fit": "Training Fit", dressinn: "DressInn", runnerinn: "RunnerInn", goalinn: "GoalInn", traininn: "TrainInn" };
+                // Sport Outlet : images du flux Awin cassées depuis le 15/12/2026 (passage de la
+                // boutique sur Shopify), offres retirées chaque nuit tant que le flux n'est pas réparé.
+                const AVEC_OFFRES: Record<string, string> = { kappa: "Kappa", "sport-outlet": "Sport Outlet", planetfoot: "PlanetFoot", "jd sports": "JD Sports", "direct running": "Direct Running", atmosfera: "Atmosfera Sport", "basket center": "Basket Center", sneakids: "Sneakids", "foot store": "Foot Store", puma: "Puma", superdry: "Superdry", "training fit": "Training Fit", dressinn: "DressInn", runnerinn: "RunnerInn", goalinn: "GoalInn", traininn: "TrainInn" };
                 const visibles = partners.filter((p) => !AVEC_OFFRES[p.key] || (counts.get(AVEC_OFFRES[p.key]) || 0) > 0);
                 return visibles.map((p) => {
                   const active = merchant === p.key;
