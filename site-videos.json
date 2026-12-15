@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15T18:42:42.809Z",
+  "updatedAt": "2026-12-15T18:43:26.128Z",
   "branch": "site-videos",
   "videos": [
     {
@@ -21,10 +21,10 @@
     {
       "theme": "sneakers",
       "label": "Sneakers",
-      "date": "2026-12-14",
+      "date": "2026-12-15",
       "style": "zara",
-      "video": "sneakers-2026-12-14.mp4",
-      "poster": "sneakers-2026-12-14.jpg"
+      "video": "sneakers-2026-12-15.mp4",
+      "poster": "sneakers-2026-12-15.jpg"
     },
     {
       "theme": "vetements",
