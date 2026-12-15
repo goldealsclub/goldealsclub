@@ -23,6 +23,7 @@ export const PROTECTED_MERCHANTS = [
   "RunnerInn FR",
   "GoalInn FR",
   "TrainInn FR",
+  "Place des Tendances FR",
 ];
 
 export const PER_MERCHANT_CAP = 2500;
@@ -55,6 +56,8 @@ export const MERCHANT_CAPS: Record<string, number> = {
   "RunnerInn FR": 9000,
   "GoalInn FR": 6000,
   "TrainInn FR": 6000,
+  // Place des Tendances (Daisycon) : marques sport / streetwear seulement, une ligne par taille.
+  "Place des Tendances FR": 9000,
 };
 export const PAGE = 1000;
 export const RECENT_DISCOVERY_LIMIT = 5000;

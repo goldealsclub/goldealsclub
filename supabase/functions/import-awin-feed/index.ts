@@ -183,7 +183,10 @@ export const FOOT_STORE_ID = "55619";
 // Boutiques Tradeinn via Daisycon (acceptées le 14/12/2026) : DressInn (~113 000 lignes, 1 756 marques),
 // RunnerInn (~57 000), GoalInn (~108 000, surtout du textile de club), TrainInn (~65 000).
 const TRADEINN_IDS = ["D20602", "D20607", "D20601", "D20617"];
-const GROS_GENERALISTES = new Set([DIRECT_RUNNING_ID, ATMOSFERA_ID, BASKET_CENTER_ID, SNEAKIDS_ID, FOOT_STORE_ID, ...TRADEINN_IDS]);
+// Place des Tendances via Daisycon (acceptée le 15/12/2026) : grand magasin mode en ligne (prêt-à-porter,
+// créateurs, sneakers) ; on n'en garde que les marques sport / streetwear, comme les autres généralistes.
+export const PLACE_DES_TENDANCES_ID = "D21630";
+const GROS_GENERALISTES = new Set([DIRECT_RUNNING_ID, ATMOSFERA_ID, BASKET_CENTER_ID, SNEAKIDS_ID, FOOT_STORE_ID, ...TRADEINN_IDS, PLACE_DES_TENDANCES_ID]);
 // Nom affiché du marchand quand le flux en donne un peu lisible (« AtmosferaSport_FR »).
 const NOMS_MARCHANDS: Record<string, string> = { [ATMOSFERA_ID]: "Atmosfera Sport FR" };
 const DR_MARQUES = new Set([

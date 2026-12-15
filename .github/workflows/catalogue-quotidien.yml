@@ -130,8 +130,11 @@ jobs:
         # Format « campagne:standard:nom » (standard 7 = mode, 1 = général). Acceptés le 14/12/2026 :
         # PUMA, Superdry et les boutiques Tradeinn (DressInn, RunnerInn, GoalInn, TrainInn), ces
         # dernières filtrées sur les marques sport / streetwear à l'import (GROS_GENERALISTES).
+        # Place des Tendances (21630), acceptée le 15/12/2026 : grand magasin mode en ligne, même filtre
+        # de marques. Son flux n'était pas encore servi le jour de l'acceptation (HTTP 204) : tant qu'il
+        # est vide, la campagne n'apporte simplement aucune offre.
         env:
-          DAISYCON_PROGRAMMES: "17002:7:Puma FR,14965:7:Superdry FR,20602:7:DressInn FR,20607:1:RunnerInn FR,20601:1:GoalInn FR,20617:1:TrainInn FR"
+          DAISYCON_PROGRAMMES: "17002:7:Puma FR,14965:7:Superdry FR,20602:7:DressInn FR,20607:1:RunnerInn FR,20601:1:GoalInn FR,20617:1:TrainInn FR,21630:7:Place des Tendances FR"
         run: |
           mkdir -p /tmp/gfeeds
           TEST="${{ github.event.inputs.test_fids }}"

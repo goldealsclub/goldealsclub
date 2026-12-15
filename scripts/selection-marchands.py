@@ -17,7 +17,7 @@ Usage : python3 scripts/selection-marchands.py chemin/deals.json   (réécrit le
 import json, re, sys, datetime
 from collections import Counter, defaultdict
 
-PLAFONDS = {"Direct Running FR": 1500, "Atmosfera Sport FR": 1500, "Basket Center FR": 1500, "Sneakids FR": 1500, "Foot Store FR": 1500, "Puma FR": 1500, "Superdry FR": 800, "DressInn FR": 2000, "RunnerInn FR": 1500, "GoalInn FR": 1000, "TrainInn FR": 1000}
+PLAFONDS = {"Direct Running FR": 1500, "Atmosfera Sport FR": 1500, "Basket Center FR": 1500, "Sneakids FR": 1500, "Foot Store FR": 1500, "Puma FR": 1500, "Superdry FR": 800, "DressInn FR": 2000, "RunnerInn FR": 1500, "GoalInn FR": 1000, "TrainInn FR": 1000, "Place des Tendances FR": 1500}
 COLORIS_MAX = 3
 SCORE_MIN = 8  # en dessous : article banal (t-shirt basique, legging, enfant à petite remise…)
 
