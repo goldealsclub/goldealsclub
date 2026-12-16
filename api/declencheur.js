@@ -9,7 +9,7 @@
 const DEPOT = "goldealsclub/goldealsclub";
 const WORKFLOWS = {
   videos: { fichier: "daily-tiktok-video.yml", inputs: { publish: "true" } },
-  catalogue: { fichier: "catalogue-quotidien.yml", inputs: {} },
+  catalogue: { fichier: "catalogue-quotidien.yml", inputs: { auto: "true" } },
 };
 
 export default async function handler(req, res) {
