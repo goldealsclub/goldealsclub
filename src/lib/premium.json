@@ -1,0 +1,12 @@
+{
+  "_note": "Marques premium : leurs offres sont retirées du catalogue de tous les jours (accueil, catégories, vidéos, newsletter, catalogue Meta des pubs) et présentées seulement sur leur page de marque, sobre, comme promis à chaque marque. scripts/separer-premium.py les range chaque nuit dans public/premium.json. « boutiques » : début du nom de la boutique dans le flux (minuscules, sans « FR » / « EU »).",
+  "marques": [
+    {
+      "slug": "hugo-boss",
+      "nom": "HUGO BOSS",
+      "boutiques": ["hugo boss"],
+      "site": "hugoboss.com",
+      "programme": "Awin 13163, accepté le 16/12/2026 (Lukas Hansen, agence Adamicus)"
+    }
+  ]
+}

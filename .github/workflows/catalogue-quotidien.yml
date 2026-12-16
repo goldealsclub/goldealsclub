@@ -312,6 +312,10 @@ jobs:
           python3 scripts/verification-boutiques.py /tmp/deals.json /tmp/retraits.json
           # Images illisibles chez une boutique (ex. Superdry le 14/12/2026) : réparation ou retrait.
           python3 scripts/verification-images.py /tmp/deals.json /tmp/retraits.json
+          # Marques premium (HUGO BOSS depuis le 16/12/2026) : hors du catalogue de tous les jours,
+          # présentées seulement sur leur page de marque (engagement pris auprès de chaque marque).
+          python3 scripts/separer-premium.py --test
+          python3 scripts/separer-premium.py /tmp/deals.json public/premium.json
           cp /tmp/deals.json public/deals.json
           cp /tmp/retraits.json public/catalogue-retraits.json
 
@@ -328,7 +332,7 @@ jobs:
         run: |
           git config user.name "goldeals-bot"
           git config user.email "bot@goldealsclub.com"
-          git add public/deals.json public/stats.json public/catalogue-retraits.json
+          git add public/deals.json public/premium.json public/stats.json public/catalogue-retraits.json
           git diff --cached --quiet && { echo "Catalogue inchangé"; exit 0; }
           git commit -m "Catalogue du $(date -u +%d/%m/%Y) : $(jq length public/deals.json) offres"
           for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && exit 0; sleep 10; done

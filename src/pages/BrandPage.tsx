@@ -11,8 +11,10 @@ import { useMemo } from "react";
 import { useLoadVotes } from "@/hooks/use-deal-votes";
 import SEOHead from "@/components/SEOHead";
 import { SITE, brandPath, brandSeoTitle, brandSeoDescription } from "@/lib/seo-text.js";
+import PremiumBrandPage from "@/components/PremiumBrandPage";
+import { marquePremium } from "@/lib/premium";
 
-const BrandPage = () => {
+const BrandPageStandard = () => {
   const { brand } = useParams<{ brand: string }>();
   const { t } = useI18n();
   const { filteredDeals, loading } = useGender();
@@ -94,6 +96,13 @@ const BrandPage = () => {
       <Footer />
     </div>
   );
+};
+
+// Marques premium (HUGO BOSS…) : page à part, sobre, alimentée par /premium.json.
+const BrandPage = () => {
+  const { brand } = useParams<{ brand: string }>();
+  const premium = marquePremium(brand || "");
+  return premium ? <PremiumBrandPage key={premium.slug} marque={premium} /> : <BrandPageStandard />;
 };
 
 export default BrandPage;

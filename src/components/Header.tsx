@@ -37,6 +37,7 @@ import { useAdmin } from "@/hooks/use-admin";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useInstallPrompt } from "@/hooks/use-install-prompt";
 import TelegramJoin from "@/components/TelegramJoin";
+import { MARQUES_PREMIUM, useOffresPremium } from "@/lib/premium";
 
 const languages: { code: Lang; label: string }[] = [
   { code: "fr", label: "FR" },
@@ -48,6 +49,8 @@ const Header = () => {
   const { t, lang, setLang } = useI18n();
   const { favorites } = useFavorites();
   const { gender, setGender, merchant, setMerchant, filteredDeals, allDeals } = useGender();
+  // Marques premium (HUGO BOSS…) : lien vers leur page dédiée, pas de filtre du catalogue courant.
+  const { offres: offresPremium } = useOffresPremium();
   const { user, signOut } = useAuth();
   const { isAdmin } = useAdmin();
   const { canInstall, isIos, isMobile, isStandalone, install } = useInstallPrompt();
@@ -272,7 +275,14 @@ const Header = () => {
                 // boutique sur Shopify), offres retirées chaque nuit tant que le flux n'est pas réparé.
                 const AVEC_OFFRES: Record<string, string> = { kappa: "Kappa", "sport-outlet": "Sport Outlet", planetfoot: "PlanetFoot", "jd sports": "JD Sports", "direct running": "Direct Running", atmosfera: "Atmosfera Sport", "basket center": "Basket Center", sneakids: "Sneakids", "foot store": "Foot Store", puma: "Puma", superdry: "Superdry", "training fit": "Training Fit", dressinn: "DressInn", runnerinn: "RunnerInn", goalinn: "GoalInn", traininn: "TrainInn" };
                 const visibles = partners.filter((p) => !AVEC_OFFRES[p.key] || (counts.get(AVEC_OFFRES[p.key]) || 0) > 0);
-                return visibles.map((p) => {
+                // Marques premium : affichées seulement quand leur sélection est en ligne ; le clic
+                // ouvre leur page sobre (/brand/hugo-boss), à l'écart des bons plans de tous les jours.
+                const premium = MARQUES_PREMIUM.filter((m) => offresPremium.some((o) => o.premium === m.slug)).map((m) => (
+                  <Link key={`premium-${m.slug}`} to={`/brand/${m.slug}`} title={`Sélection ${m.nom}`} className="shrink-0 flex items-center">
+                    {texte(m.nom)(location.pathname === `/brand/${m.slug}`)}
+                  </Link>
+                ));
+                return [...premium, ...visibles.map((p) => {
                   const active = merchant === p.key;
                   return (
                     <React.Fragment key={p.key}>
@@ -294,7 +304,7 @@ const Header = () => {
                       </button>
                     </React.Fragment>
                   );
-                });
+                })];
               })()}
               {merchant && (
                 <button
