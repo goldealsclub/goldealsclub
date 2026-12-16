@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { useGender } from "@/lib/gender-context";
 import DealCard from "@/components/DealCard";
@@ -101,7 +101,9 @@ const BrandPageStandard = () => {
 // Marques premium (HUGO BOSS…) : page à part, sobre, alimentée par /premium.json.
 const BrandPage = () => {
   const { brand } = useParams<{ brand: string }>();
-  const premium = marquePremium(brand || "");
+  const [params] = useSearchParams();
+  // ?apercu=1 : aperçu d'une page encore masquée, à envoyer à la marque avant la mise en ligne.
+  const premium = marquePremium(brand || "", params.get("apercu") === "1");
   return premium ? <PremiumBrandPage key={premium.slug} marque={premium} /> : <BrandPageStandard />;
 };
 

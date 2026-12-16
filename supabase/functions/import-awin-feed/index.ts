@@ -202,6 +202,15 @@ const HB_HORS = /enfant|b[ée]b[ée]|junior|tout-petit|sous-v[êe]tements|slips|
 export function hugoBossRetenu(category: string, title: string): boolean {
   return !HB_HORS.test(category || "") && !HB_HORS.test(title || "");
 }
+// Zadig&Voltaire via Daisycon (campagne 15679, flux « General (FR) », ~3 200 produits) : accepté le
+// 16/12/2026, présenté sur sa page premium (masquée tant que la marque n'a pas validé l'aperçu). On garde
+// le prêt-à-porter homme et femme, les sneakers et la maroquinerie ; enfant, parfums, beauté, montres,
+// bijoux, lingerie et maison restent hors du site.
+export const ZADIG_VOLTAIRE_ID = "D15679";
+const ZV_HORS = /enfant|kids|b[ée]b[ée]|junior|fille|gar[çc]on|parfum|eau de (toilette|parfum)|beaut[ée]|bougie|montre|bijou|bague|collier|boucles? d'oreilles?|lingerie|pyjama|maison/i;
+export function zadigVoltaireRetenu(category: string, title: string): boolean {
+  return !ZV_HORS.test(category || "") && !ZV_HORS.test(title || "");
+}
 export function blueTomatoRetenu(category: string): boolean {
   const c = category || "";
   return BT_GARDE.test(c) && !BT_HORS.test(c);
@@ -621,6 +630,11 @@ Deno.serve(async (req) => {
       }
 
       if (r.merchant_id === HUGO_BOSS_ID && !hugoBossRetenu(r.merchant_product_category_path || r.merchant_category || "", title)) {
+        skippedOffTopic++;
+        continue;
+      }
+
+      if (r.merchant_id === ZADIG_VOLTAIRE_ID && !zadigVoltaireRetenu(r.merchant_product_category_path || r.merchant_category || "", title)) {
         skippedOffTopic++;
         continue;
       }

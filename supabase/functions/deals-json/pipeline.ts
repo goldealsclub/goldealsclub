@@ -25,6 +25,7 @@ export const PROTECTED_MERCHANTS = [
   "TrainInn FR",
   "Place des Tendances FR",
   "Blue Tomato FR",
+  "Zadig&Voltaire FR",
 ];
 
 export const PER_MERCHANT_CAP = 2500;

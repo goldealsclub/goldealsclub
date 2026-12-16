@@ -71,6 +71,7 @@ const PremiumBrandPage = ({ marque }: { marque: MarquePremium }) => {
         title={`${marque.nom} : la sélection officielle | Goldeals Club`}
         description={`La sélection ${marque.nom} de Goldeals Club : prix et visuels officiels de la boutique ${marque.site}, mis à jour chaque nuit.`}
         canonical={`${SITE}/brand/${marque.slug}`}
+        noindex={!!marque.masquee}
       />
       <Header />
       <div className="container mx-auto px-4 py-14 md:py-20">

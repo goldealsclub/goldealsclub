@@ -96,6 +96,7 @@ def tester():
     _, premium, n = separer([deals[0]], anciennes, marques, maintenant)
     assert [d["id"] for d in premium] == ["1"] and n == 0, premium
     assert marque_premium({"merchant": "HUGO BOSS EU"}, charger_marques()) == "hugo-boss"
+    assert marque_premium({"merchant": "Zadig&Voltaire FR"}, charger_marques()) == "zadig-voltaire"
     print("separer-premium : tests OK")
 
 
