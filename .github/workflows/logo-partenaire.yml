@@ -1,8 +1,8 @@
 name: Logo partenaire
 
-# Télécharge le logo d'un partenaire, le met en silhouette noire sur fond
-# transparent (comme les autres logos de la barre « En partenariat avec »,
-# inversés en blanc par le thème) et l'ajoute au site.
+# Télécharge le logo d'un partenaire, rend son fond clair transparent et l'ajoute au site.
+# Par défaut le logo garde ses couleurs d'origine (règle du site depuis le 14/12/2026) ;
+# couleurs=non donne l'ancienne silhouette noire.
 on:
   workflow_dispatch:
     inputs:
@@ -12,6 +12,10 @@ on:
       nom:
         description: "Nom de fichier (ex. planetfoot)"
         required: true
+      couleurs:
+        description: "Garder les couleurs d'origine (oui) ou silhouette noire (non)"
+        required: false
+        default: "oui"
 
 permissions:
   contents: write
@@ -26,6 +30,7 @@ jobs:
         env:
           URL: ${{ github.event.inputs.url }}
           NOM: ${{ github.event.inputs.nom }}
+          COULEURS: ${{ github.event.inputs.couleurs }}
         run: |
           echo "$NOM" | grep -qE '^[a-z0-9-]+$' || { echo "::error::nom invalide"; exit 1; }
           curl -sSfL "$URL" -o /tmp/logo.src
@@ -36,14 +41,14 @@ jobs:
           im = Image.open("/tmp/logo.src").convert("RGBA")
           w, h = im.size
           px = im.load()
-          # fond clair opaque → transparent ; le reste → noir
+          # fond clair opaque → transparent ; le reste garde ses couleurs (ou noir si couleurs=non)
           opaque_bg = sum(1 for x in range(w) for y in (0, h - 1) if px[x, y][3] > 200 and sum(px[x, y][:3]) > 700) > w
           for y in range(h):
               for x in range(w):
                   r, g, b, a = px[x, y]
                   if a < 20 or (opaque_bg and r + g + b > 700):
                       px[x, y] = (0, 0, 0, 0)
-                  else:
+                  elif os.environ.get("COULEURS", "oui") == "non":
                       px[x, y] = (0, 0, 0, a)
           bbox = im.getbbox()
           if bbox: im = im.crop(bbox)
