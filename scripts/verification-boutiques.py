@@ -39,10 +39,38 @@ def boutique_fermee(finales):
     return len(finales) > 0 and all(f is not None and page_verrouillee(f) for f in finales)
 
 
+# Liens de suivi des réseaux d'affiliation : les ouvrir compterait un clic chez l'annonceur
+# (Daisycon a compté 102 « clics » du 14 au 16/12/2026, presque tous venus de ce contrôle).
+# On ouvre seulement l'adresse de la boutique ; si on ne peut pas la retrouver, on ne teste pas.
+HOTES_SUIVI = ("awin1.com", "jf79.net", "rkn3.net", "partners.tradeinn.com", "daisycon.io", "ds1.nl", "lt45.net", "prf.hn")
+
+
+def adresse_directe(url):
+    """Adresse de la boutique derrière un lien de suivi, ou l'adresse telle quelle ; None si inconnue."""
+    p = urllib.parse.urlparse(url or "")
+    hote = (p.hostname or "").lower()
+    q = urllib.parse.parse_qs(p.query)
+    suivi = any(hote == h or hote.endswith("." + h) for h in HOTES_SUIVI) or (p.path.startswith("/c/") and "si" in q and "wi" in q)
+    if not suivi:
+        return url
+    if "ued" in q:  # Awin cread.php
+        return q["ued"][0]
+    dl = (q.get("dl") or [""])[0]
+    if dl:
+        sous = urllib.parse.parse_qs(urllib.parse.urlparse(dl).query)
+        if "url" in sous and sous["url"][0].startswith("http"):  # Daisycon : …?url=https://boutique/…
+            return sous["url"][0]
+        if dl.startswith("http"):
+            return dl
+        if hote == "partners.tradeinn.com":  # dl = « dressinn/fr/produit/… »
+            return "https://www.tradeinn.com/" + dl.lstrip("/")
+    return None
+
+
 def echantillons(deals):
     par_marchand = defaultdict(list)
     for d in deals:
-        u = d.get("product_url") or ""
+        u = adresse_directe(d.get("product_url") or "") or ""
         m = d.get("merchant")
         if m and u.startswith("http") and len(par_marchand[m]) < ESSAIS:
             par_marchand[m].append(u)
@@ -78,7 +106,20 @@ def main(chemin, retraits=None):
     json.dump(gardes, open(chemin, "w"), ensure_ascii=False)
 
 
+def test_adresses():
+    assert adresse_directe("https://www.snipes.com/fr-fr/p/a") == "https://www.snipes.com/fr-fr/p/a"
+    assert adresse_directe("https://www.awin1.com/cread.php?awinmid=1&awinaffid=2806680&ued=https%3A%2F%2Fplanetfoot.com%2Fp%3Fv%3D1") == "https://planetfoot.com/p?v=1"
+    assert adresse_directe("https://www.awin1.com/pclick.php?p=1&a=2806680&m=7322") is None
+    puma = "https://jf79.net/c/?si=17002&li=1&wi=460459&pid=x&dl=click-100210016-15010648%3Furl%3Dhttps%253A%252F%252Feu.puma.com%252Ffr%252Fp%252F1"
+    assert adresse_directe(puma) == "https://eu.puma.com/fr/p/1", adresse_directe(puma)
+    assert adresse_directe("https://rkn3.net/c/?si=14965&li=1&wi=460459&pid=x&dl=link%3Fid%3Dp5Z%26offerid%3D1") is None
+    assert adresse_directe("https://partners.tradeinn.com/c/?si=20602&li=1&wi=460459&pid=x&dl=dressinn%2Ffr%2Fsweat%2F1%2Fp") == "https://www.tradeinn.com/dressinn/fr/sweat/1/p"
+    d = [{"merchant": "Superdry FR", "product_url": "https://rkn3.net/c/?si=1&wi=2&dl=link%3Fid%3D1"}]
+    assert echantillons(d) == {}
+
+
 def test():
+    test_adresses()
     assert page_verrouillee("https://kappafrance.myshopify.com/password")
     assert page_verrouillee("https://x.myshopify.com/password/")
     assert not page_verrouillee("https://planetfoot.com/products/short?variant=1")
