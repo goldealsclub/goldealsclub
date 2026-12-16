@@ -187,6 +187,16 @@ const TRADEINN_IDS = ["D20602", "D20607", "D20601", "D20617"];
 // créateurs, sneakers) ; on n'en garde que les marques sport / streetwear, comme les autres généralistes.
 export const PLACE_DES_TENDANCES_ID = "D21630";
 const GROS_GENERALISTES = new Set([DIRECT_RUNNING_ID, ATMOSFERA_ID, BASKET_CENTER_ID, SNEAKIDS_ID, FOOT_STORE_ID, ...TRADEINN_IDS, PLACE_DES_TENDANCES_ID]);
+// Blue Tomato (annonceur 13316, flux « Model Feed » 32857, ~22 000 modèles) : boutique skate, surf, snow
+// et streetwear, acceptée le 16/12/2026. On garde le rayon streetwear, les chaussures et quelques
+// accessoires de mode ; planches, combinaisons, matériel de ski / snow et vélo restent hors du site.
+export const BLUE_TOMATO_ID = "13316";
+const BT_GARDE = /^\s*(streetwear|chaussures)\s*>|^\s*accessoires\s*>\s*(casquettes|bonnets|ceintures|sacs\s*>\s*(sacs [àa] dos|sacs banane))/i;
+const BT_HORS = /serviettes|ponchos|sous-v[êe]tements|chaussures de ski|chaussures de snow/i;
+export function blueTomatoRetenu(category: string): boolean {
+  const c = category || "";
+  return BT_GARDE.test(c) && !BT_HORS.test(c);
+}
 // Nom affiché du marchand quand le flux en donne un peu lisible (« AtmosferaSport_FR »).
 const NOMS_MARCHANDS: Record<string, string> = { [ATMOSFERA_ID]: "Atmosfera Sport FR" };
 const DR_MARQUES = new Set([
@@ -597,6 +607,11 @@ Deno.serve(async (req) => {
 
 
       if (GROS_GENERALISTES.has(r.merchant_id) && !directRunningRetenu(r.brand_name || "", r.merchant_product_category_path || r.merchant_category || "")) {
+        skippedOffTopic++;
+        continue;
+      }
+
+      if (r.merchant_id === BLUE_TOMATO_ID && !blueTomatoRetenu(r.merchant_product_category_path || r.merchant_category || "")) {
         skippedOffTopic++;
         continue;
       }

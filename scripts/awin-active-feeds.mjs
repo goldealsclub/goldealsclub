@@ -63,6 +63,7 @@ const col = (n) => head.findIndex((h) => h.includes(n));
 const I = {
   adv: col("advertiser id"), name: col("advertiser name"), region: col("primary region"),
   status: col("membership"), fid: col("feed id"), lang: col("language"), products: col("no of products"),
+  fname: col("feed name"),
 };
 if (I.fid < 0 || I.status < 0) { log("Format de la liste Awin inattendu : aucun nouveau flux."); process.exit(0); }
 
@@ -75,9 +76,13 @@ for (const r of rows) {
   const lang = (r[I.lang] || "").trim().toLowerCase();
   const region = (r[I.region] || "").trim().toUpperCase();
   if (!lang.startsWith("fr") && region !== "FR") continue;
-  const cand = { fid: (r[I.fid] || "").trim(), name: r[I.name], fr: lang.startsWith("fr"), products: Number(r[I.products]) || 0 };
+  // Un flux « Variants » répète chaque produit taille par taille : on lui préfère le flux par
+  // modèle du même annonceur (ex. Blue Tomato : « Model Feed » 32857 plutôt que « Variants Feed » 32859).
+  const variantes = I.fname >= 0 && /variant/i.test(r[I.fname] || "");
+  const cand = { fid: (r[I.fid] || "").trim(), name: r[I.name], fr: lang.startsWith("fr"), modele: !variantes, products: Number(r[I.products]) || 0 };
   const prev = best.get(adv);
-  if (!prev || (cand.fr && !prev.fr) || (cand.fr === prev.fr && cand.products > prev.products)) best.set(adv, cand);
+  if (!prev || (cand.fr && !prev.fr) || (cand.fr === prev.fr && cand.modele && !prev.modele)
+    || (cand.fr === prev.fr && cand.modele === prev.modele && cand.products > prev.products)) best.set(adv, cand);
 }
 
 // Annonceurs déjà importés via un flux connu (ex. Sport Is Good a plusieurs flux) : on ne les double pas.
