@@ -283,12 +283,24 @@ export function ligneCatalogueMeta(d) {
   };
 }
 
+// Boutiques qui n'autorisent pas la pub payante sans leur accord écrit : leurs produits
+// restent sur le site mais n'entrent jamais dans le catalogue des pubs Meta.
+// Blue Tomato : engagement pris par email le 16/12/2026 (programme Awin 13316).
+// Retirer une boutique de cette liste seulement après son accord écrit.
+export const BOUTIQUES_SANS_PUB = ["blue tomato", "bluetomato"];
+
+export function boutiqueSansPub(merchant) {
+  const n = String(merchant || "").toLowerCase().replace(/\s+(fr|eu|france)$/, "").trim();
+  return BOUTIQUES_SANS_PUB.some((b) => n === b || n.startsWith(`${b} `));
+}
+
 export function catalogueMetaCsv(deals, max = CATALOGUE_META_MAX) {
   // Seulement de vraies promos de mode (pas la catégorie « autres »), les grandes marques
   // d'abord, puis la remise. Meta choisit ensuite les produits à montrer à chaque personne.
   const remiseOk = (d) => { const r = Number(d.discount_percent) || 0; return r >= 15 && r <= 85; };
   const tries = deals
     .filter((d) => d.category && d.category !== "autres" && remiseOk(d) && Number(d.sale_price) >= 10)
+    .filter((d) => !boutiqueSansPub(d.merchant))
     .sort((a, b) =>
       (marquePhare(b) ? 1 : 0) - (marquePhare(a) ? 1 : 0) ||
       (Number(b.popularity) || 0) - (Number(a.popularity) || 0) ||
