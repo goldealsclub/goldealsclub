@@ -4,7 +4,10 @@
     {
       "slug": "hugo-boss",
       "nom": "HUGO BOSS",
-      "boutiques": ["hugo boss"],
+      "boutiques": [
+        "hugo boss",
+        "boss"
+      ],
       "site": "hugoboss.com",
       "programme": "Awin 13163, accepté le 16/12/2026 (Lukas Hansen, agence Adamicus)"
     }
