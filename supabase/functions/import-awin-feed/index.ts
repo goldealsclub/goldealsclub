@@ -192,7 +192,7 @@ const GROS_GENERALISTES = new Set([DIRECT_RUNNING_ID, ATMOSFERA_ID, BASKET_CENTE
 // accessoires de mode ; planches, combinaisons, matériel de ski / snow et vélo restent hors du site.
 export const BLUE_TOMATO_ID = "13316";
 const BT_GARDE = /^\s*(streetwear|chaussures)\s*>|^\s*accessoires\s*>\s*(casquettes|bonnets|ceintures|sacs\s*>\s*(sacs [àa] dos|sacs banane))/i;
-const BT_HORS = /serviettes|ponchos|sous-v[êe]tements|chaussures de ski|chaussures de snow/i;
+const BT_HORS = /serviettes|ponchos|sous-v[êe]tements|chaussures de ski|chaussures de snow|claquettes|tongs|sandales/i;
 export function blueTomatoRetenu(category: string): boolean {
   const c = category || "";
   return BT_GARDE.test(c) && !BT_HORS.test(c);
