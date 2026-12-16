@@ -8,7 +8,7 @@ import { formatPrice, SITE } from "@/lib/seo-text.js";
 import { useOffresPremium, type MarquePremium, type OffrePremium } from "@/lib/premium";
 
 /**
- * Page d'une marque premium (HUGO BOSS…) : sobre et à l'écart des bons plans de tous les
+ * Page d'une marque premium (BOSS…) : sobre et à l'écart des bons plans de tous les
  * jours, comme promis aux marques. Visuels et prix officiels du flux de la marque, ni
  * pourcentage de remise en gros, ni badges, ni compte à rebours, ni votes. Le lien mène
  * directement à la boutique officielle (lien affilié signalé).

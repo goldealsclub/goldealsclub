@@ -3,13 +3,19 @@
   "marques": [
     {
       "slug": "hugo-boss",
-      "nom": "HUGO BOSS",
+      "nom": "BOSS",
       "boutiques": [
         "hugo boss",
         "boss"
       ],
       "site": "hugoboss.com",
-      "programme": "Awin 13163, accepté le 16/12/2026 (Lukas Hansen, agence Adamicus)"
+      "programme": "Awin 13163, accepté le 16/12/2026 (Lukas Hansen, agence Adamicus)",
+      "priorites": [
+        "sneakers",
+        "hoodies",
+        "vestes"
+      ],
+      "consignes": "One-pager de Lukas Hansen (16/12/2026) : toujours écrire « BOSS » ; visuels nets, sobres, sans filtre ; aucune autre marque dans un contenu BOSS ; tout contenu (vidéo, post) soumis pour accord avant publication ; musique libre de droits ; ne jamais supprimer un post publié. Mettre en avant sneakers, pulls, doudounes. Soldes d'hiver France du 6/01 au 2/02 (jusqu'à -50 %)."
     }
   ]
 }

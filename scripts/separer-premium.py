@@ -56,7 +56,12 @@ def separer(deals, anciennes, marques, maintenant=None):
                if d.get("merchant") not in presentes and (d.get("detected_at") or "") >= limite
                and marque_premium(d, marques)]
     premium += gardees
-    premium.sort(key=lambda d: (d.get("premium", ""), -(float(d.get("discount_percent") or 0)), d.get("title", "")))
+    # Catégories que la marque demande de mettre en avant (ex. BOSS : sneakers, pulls, doudounes), puis remise.
+    rang = {m["slug"]: {c: i for i, c in enumerate(m.get("priorites") or [])} for m in marques}
+    def cle(d):
+        r = rang.get(d.get("premium", ""), {})
+        return (d.get("premium", ""), r.get(d.get("category"), len(r)), -(float(d.get("discount_percent") or 0)), d.get("title", ""))
+    premium.sort(key=cle)
     return courant, premium, len(gardees)
 
 
@@ -72,6 +77,13 @@ def tester():
     courant, premium, _ = separer(deals, [], marques, maintenant)
     assert [d["id"] for d in courant] == ["2", "4"], courant
     assert [d["id"] for d in premium] == ["3", "1"], premium
+    # Priorités de la marque : les sneakers passent devant un polo plus remisé.
+    m2 = [{"slug": "hugo-boss", "boutiques": ["hugo boss"], "priorites": ["sneakers", "hoodies", "vestes"]}]
+    d2 = [{"id": "p", "merchant": "HUGO BOSS FR", "title": "Polo", "category": "t-shirts", "discount_percent": 50},
+          {"id": "s", "merchant": "HUGO BOSS FR", "title": "Baskets", "category": "sneakers", "discount_percent": 20},
+          {"id": "v", "merchant": "HUGO BOSS FR", "title": "Doudoune", "category": "vestes", "discount_percent": 30}]
+    _, p2, _ = separer(d2, [], m2, maintenant)
+    assert [d["id"] for d in p2] == ["s", "v", "p"], p2
     assert all(d["premium"] == "hugo-boss" for d in premium)
     # Flux absent cette nuit : les offres de la veille restent (3 jours au plus).
     anciennes = [

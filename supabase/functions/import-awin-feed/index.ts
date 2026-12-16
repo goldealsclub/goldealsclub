@@ -193,6 +193,15 @@ const GROS_GENERALISTES = new Set([DIRECT_RUNNING_ID, ATMOSFERA_ID, BASKET_CENTE
 export const BLUE_TOMATO_ID = "13316";
 const BT_GARDE = /^\s*(streetwear|chaussures)\s*>|^\s*accessoires\s*>\s*(casquettes|bonnets|ceintures|sacs\s*>\s*(sacs [àa] dos|sacs banane))/i;
 const BT_HORS = /serviettes|ponchos|sous-v[êe]tements|chaussures de ski|chaussures de snow|claquettes|tongs|sandales/i;
+// HUGO BOSS (annonceur 13163, flux 36015, ~8 400 produits BOSS et HUGO) : accepté le 16/12/2026, présenté
+// sur sa page premium. On écarte ce qui ne parle pas à notre public ou que la marque ne met pas en avant
+// (one-pager du 16/12 : ni montres, ni parfums, ni sous-vêtements, ni chaussettes, ni lots) : enfant,
+// lingerie, pyjamas, bijoux, costumes et tenue de bureau, équitation, maison.
+export const HUGO_BOSS_ID = "13163";
+const HB_HORS = /enfant|b[ée]b[ée]|junior|tout-petit|sous-v[êe]tements|slips|boxers|soutiens-gorge|lingerie|pyjamas|loungewear|chaussettes|lot de|parfum|eau de (toilette|parfum)|montre|bijou|maison|serviettes|tapis|[ée]quitation|costume|cravate|papillon|c[ée]r[ée]monie|habill[ée]|business|lunettes optiques/i;
+export function hugoBossRetenu(category: string, title: string): boolean {
+  return !HB_HORS.test(category || "") && !HB_HORS.test(title || "");
+}
 export function blueTomatoRetenu(category: string): boolean {
   const c = category || "";
   return BT_GARDE.test(c) && !BT_HORS.test(c);
@@ -607,6 +616,11 @@ Deno.serve(async (req) => {
 
 
       if (GROS_GENERALISTES.has(r.merchant_id) && !directRunningRetenu(r.brand_name || "", r.merchant_product_category_path || r.merchant_category || "")) {
+        skippedOffTopic++;
+        continue;
+      }
+
+      if (r.merchant_id === HUGO_BOSS_ID && !hugoBossRetenu(r.merchant_product_category_path || r.merchant_category || "", title)) {
         skippedOffTopic++;
         continue;
       }
