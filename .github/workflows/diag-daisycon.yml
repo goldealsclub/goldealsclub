@@ -30,7 +30,7 @@ jobs:
           for P in $(echo "${{ github.event.inputs.programmes }}" | tr ',' ' '); do
            for LL in $(echo "$L" | tr ',' ' '); do
             U="https://daisycon.io/datafeed/?media_id=460459&standard_id=${{ github.event.inputs.standard }}&language_code=${LL%%:*}&locale_id=${LL##*:}&type=csv&program_id=$P&html_transform=none&encoding=utf8&general=false"
-            if [ "$L" != "fr:5" ]; then echo "TEST PROG $P langue $LL HTTP=$(curl -s -o /tmp/t.csv -w '%{http_code}' -m 300 "$U") lignes=$(wc -l < /tmp/t.csv) debut=$(head -c 120 /tmp/t.csv | tr '\n;' ' ,')"; continue; fi
+            if [ "$(echo "$L" | tr "," " " | wc -w)" -gt 1 ]; then echo "TEST PROG $P langue $LL HTTP=$(curl -s -o /tmp/t.csv -w '%{http_code}' -m 300 "$U") lignes=$(wc -l < /tmp/t.csv) debut=$(head -c 120 /tmp/t.csv | tr '\n;' ' ,')"; continue; fi
             curl -sSL --retry 3 -m 1200 -w '%{http_code}' "$U" -o /tmp/d$P.csv > /tmp/code$P.txt || true
             echo "::notice::PROG $P HTTP=$(cat /tmp/code$P.txt) lignes=$(wc -l < /tmp/d$P.csv) octets=$(wc -c < /tmp/d$P.csv)"
             python3 - "$P" <<'PY'
