@@ -49,6 +49,32 @@ jobs:
           PY
           grep -iE "${{ github.event.inputs.cherche }}" /tmp/darwin.safe | head -1 | grep -oE 'columns/[^/]+' | tr '%' '\n' | sed 's/^2C//' | paste -sd' ' | fold -w 900 | while IFS= read -r l; do echo "::notice::DARWIN COLS $l"; done
           echo "::notice::DARWIN lignes $(wc -l < /tmp/darwin.safe), Google: $(grep -ci google /tmp/darwin.safe)"
+      - name: Contenu des flux de l'annonceur cherché (marques, catégories)
+        env:
+          AWIN_API_KEY: ${{ secrets.AWIN_API_KEY }}
+          CHERCHE: ${{ github.event.inputs.cherche }}
+        run: |
+          python3 - <<'PY'
+          import csv, gzip, io, os, re, urllib.request, collections
+          key = os.environ["AWIN_API_KEY"]; rx = re.compile(os.environ.get("CHERCHE") or "^$", re.I)
+          rows = [r for r in csv.DictReader(open("/tmp/darwin.txt", encoding="utf-8", errors="replace")) if rx.search(r.get("Advertiser Name") or "")]
+          for r in rows[:4]:
+              fid = r["Feed ID"]; print(f"::notice::FLUX {fid} « {r.get('Feed Name')} » langue={r.get('Language')} produits={r.get('No of products')} maj={r.get('Last Imported')}")
+              try:
+                  data = gzip.decompress(urllib.request.urlopen(r["URL"], timeout=120).read()).decode("utf-8", "replace")
+              except Exception as e:
+                  print(f"::notice::FLUX {fid} erreur {type(e).__name__}"); continue
+              lignes = list(csv.DictReader(io.StringIO(data)))
+              cols = list(lignes[0].keys()) if lignes else []
+              print(f"::notice::FLUX {fid} {len(lignes)} lignes ; colonnes : {' '.join(cols)[:700]}")
+              for champ in ("brand_name", "merchant_category", "category_name", "merchant_product_category_path"):
+                  if champ in cols:
+                      c = collections.Counter((l.get(champ) or "").strip() for l in lignes).most_common(60)
+                      txt = " | ".join(f"{k or '∅'} {n}" for k, n in c)
+                      for i in range(0, len(txt), 900): print(f"::notice::FLUX {fid} {champ} : {txt[i:i+900]}")
+              promo = sum(1 for l in lignes if (l.get("rrp_price") or l.get("product_price_old")) and l.get("search_price") and float((l.get("rrp_price") or l.get("product_price_old") or "0") or 0) > float(l.get("search_price") or 0) > 0)
+              print(f"::notice::FLUX {fid} lignes avec prix barré : {promo} ; marchand : {lignes[0].get('merchant_name') if lignes else ''}")
+          PY
       - name: Échantillon du flux PlanetFoot (F3201)
         env:
           AWIN_API_KEY: ${{ secrets.AWIN_API_KEY }}
