@@ -14,7 +14,7 @@ on:
         required: false
         default: "7"
       langue:
-        description: "Filtre de langue (fr = français / locale 5 ; aucun = toutes les langues ; ou ex. en)"
+        description: "Langue:locale à tester, séparées par des virgules (défaut fr:5 = analyse complète ; autre liste = simple test HTTP)"
         required: false
         default: "fr"
 
@@ -26,13 +26,11 @@ jobs:
       - name: Colonnes et échantillons
         run: |
           L="${{ github.event.inputs.langue }}"
-          case "$L" in
-            ""|fr) FILTRE="&language_code=fr&locale_id=5" ;;
-            aucun) FILTRE="" ;;
-            *) FILTRE="&language_code=$L" ;;
-          esac
+          [ -z "$L" ] || [ "$L" = fr ] && L="fr:5"
           for P in $(echo "${{ github.event.inputs.programmes }}" | tr ',' ' '); do
-            U="https://daisycon.io/datafeed/?media_id=460459&standard_id=${{ github.event.inputs.standard }}${FILTRE}&type=csv&program_id=$P&html_transform=none&encoding=utf8&general=false"
+           for LL in $(echo "$L" | tr ',' ' '); do
+            U="https://daisycon.io/datafeed/?media_id=460459&standard_id=${{ github.event.inputs.standard }}&language_code=${LL%%:*}&locale_id=${LL##*:}&type=csv&program_id=$P&html_transform=none&encoding=utf8&general=false"
+            if [ "$L" != "fr:5" ]; then echo "TEST PROG $P langue $LL HTTP=$(curl -s -o /tmp/t.csv -w '%{http_code}' -m 300 "$U") lignes=$(wc -l < /tmp/t.csv) debut=$(head -c 120 /tmp/t.csv | tr '\n;' ' ,')"; continue; fi
             curl -sSL --retry 3 -m 1200 -w '%{http_code}' "$U" -o /tmp/d$P.csv > /tmp/code$P.txt || true
             echo "::notice::PROG $P HTTP=$(cat /tmp/code$P.txt) lignes=$(wc -l < /tmp/d$P.csv) octets=$(wc -c < /tmp/d$P.csv)"
             python3 - "$P" <<'PY'
@@ -68,4 +66,5 @@ jobs:
               print(f"::notice::PROG {p} EX {s[:900]}")
           PY
             rm -f /tmp/d$P.csv
+           done
           done
