@@ -13,6 +13,10 @@ on:
         description: "Standard du flux (7 = mode)"
         required: false
         default: "7"
+      langue:
+        description: "Filtre de langue (fr = français / locale 5 ; aucun = toutes les langues ; ou ex. en)"
+        required: false
+        default: "fr"
 
 jobs:
   flux:
@@ -21,8 +25,14 @@ jobs:
     steps:
       - name: Colonnes et échantillons
         run: |
+          L="${{ github.event.inputs.langue }}"
+          case "$L" in
+            ""|fr) FILTRE="&language_code=fr&locale_id=5" ;;
+            aucun) FILTRE="" ;;
+            *) FILTRE="&language_code=$L" ;;
+          esac
           for P in $(echo "${{ github.event.inputs.programmes }}" | tr ',' ' '); do
-            U="https://daisycon.io/datafeed/?media_id=460459&standard_id=${{ github.event.inputs.standard }}&language_code=fr&locale_id=5&type=csv&program_id=$P&html_transform=none&encoding=utf8&general=false"
+            U="https://daisycon.io/datafeed/?media_id=460459&standard_id=${{ github.event.inputs.standard }}${FILTRE}&type=csv&program_id=$P&html_transform=none&encoding=utf8&general=false"
             curl -sSL --retry 3 -m 1200 -w '%{http_code}' "$U" -o /tmp/d$P.csv > /tmp/code$P.txt || true
             echo "::notice::PROG $P HTTP=$(cat /tmp/code$P.txt) lignes=$(wc -l < /tmp/d$P.csv) octets=$(wc -c < /tmp/d$P.csv)"
             python3 - "$P" <<'PY'
