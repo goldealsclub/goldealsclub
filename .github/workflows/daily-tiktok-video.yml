@@ -61,6 +61,14 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && { [ "${{ github.event.inputs.publish }}" = "false" ] || [ "${{ github.event.inputs.forcer }}" = "true" ]; }; then
             echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          # Programmation GitHub arrivée hors du créneau du soir (GitHub a déjà eu jusqu'à 15 h de
+          # retard : le 16/12/2026 les vidéos « de 18 h » sont parties à 8 h 46) : on ne publie
+          # qu'entre 17 h et 22 h, heure de Paris ; sinon le créneau du soir serait perdu.
+          H=$(TZ=Europe/Paris date +%-H)
+          if [ "${{ github.event_name }}" = "schedule" ] && { [ "$H" -lt 17 ] || [ "$H" -ge 22 ]; }; then
+            echo "::notice::Lancement programmé arrivé à ${H} h (Paris), hors du créneau 17 h - 22 h : pas de publication."
+            echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           # Déclenché par un test du catalogue (test_fids : rien n'a été publié) : rien à faire.
           # Les tests se terminent désormais en succès, il faut donc les écarter ici.
           if [ "${{ github.event_name }}" = "workflow_run" ] && [[ "$TITRE_CATALOGUE" == "Test du catalogue"* ]]; then

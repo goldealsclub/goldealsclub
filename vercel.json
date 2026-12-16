@@ -5,7 +5,11 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "redirects": [
-    { "source": "/codes-promo", "destination": "/", "permanent": true }
+    {
+      "source": "/codes-promo",
+      "destination": "/",
+      "permanent": true
+    }
   ],
   "rewrites": [
     {
@@ -59,6 +63,14 @@
     {
       "path": "/api/newsletter-hebdo",
       "schedule": "30 6 * * 5"
+    },
+    {
+      "path": "/api/declencheur?quoi=catalogue",
+      "schedule": "20 1 * * *"
+    },
+    {
+      "path": "/api/declencheur?quoi=videos",
+      "schedule": "0 17 * * *"
     }
   ]
 }
