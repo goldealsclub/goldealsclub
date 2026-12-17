@@ -23,6 +23,10 @@ import {
   saisonNoel, jourParis,
 } from "@/lib/selections.js";
 import type { Deal } from "@/lib/data";
+import { faqSoldes, faqJsonLd } from "@/lib/guide-soldes.js";
+
+// Données structurées FAQ de /soldes (calculées une fois au chargement : pas de nouvel objet à chaque rendu).
+const FAQ_SOLDES_LD = faqJsonLd(faqSoldes());
 
 const chip = (actif: boolean) =>
   `text-[10px] font-display uppercase tracking-wider px-4 py-2 border transition-colors ${
@@ -78,6 +82,7 @@ const SelectionPage = () => {
           title={titreSelection(selection)}
           description={descriptionSelection(selection, offres)}
           canonical={SITE + selection.chemin}
+          jsonLd={selection.chemin === "/soldes" ? FAQ_SOLDES_LD : undefined}
         />
       )}
       <Header />
@@ -158,11 +163,31 @@ const SelectionPage = () => {
             )}
           </DealFilters>
         )}
+
+        {selection.chemin === "/soldes" && <GuideSoldes />}
       </div>
       <Footer />
     </div>
   );
 };
+
+/** Guide des soldes : questions fréquentes (mêmes textes que la page pré-générée pour Google). */
+const GuideSoldes = () => (
+  <section className="mt-16 max-w-3xl">
+    <h2 className="font-display text-xl md:text-2xl tracking-wider mb-6">Guide des soldes</h2>
+    <div className="divide-y divide-foreground/10 border-y border-foreground/10">
+      {faqSoldes().map((x) => (
+        <details key={x.q} className="group py-4">
+          <summary className="cursor-pointer list-none flex items-start justify-between gap-4 font-display text-sm tracking-wide">
+            {x.q}
+            <span className="text-foreground/40 group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
+          </summary>
+          <p className="text-sm font-body text-foreground/70 leading-relaxed mt-3">{x.r}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+);
 
 /** Rappel honnête des délais de livraison avant Noël (du 1er novembre au 24 décembre). */
 const RappelNoel = () => {

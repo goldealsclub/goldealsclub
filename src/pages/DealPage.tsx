@@ -14,7 +14,7 @@ import { offresSelection } from "@/lib/selections.js";
 import { motion } from "framer-motion";
 import FlameIndicator from "@/components/FlameIndicator";
 import ShareMenu from "@/components/ShareMenu";
-import PriceAlertButton from "@/components/PriceAlertButton";
+import AlertePrix from "@/components/AlertePrix";
 import AlertesBonsPlans from "@/components/AlertesBonsPlans";
 import AlerteSoldes from "@/components/AlerteSoldes";
 import { FIN_INSCRIPTION_SOLDES } from "@/lib/alerte-soldes.js";
@@ -318,8 +318,8 @@ const DealPage = () => {
                 {t.save}
               </button>
               <ShareMenu url={`/deal/${deal.id}`} title={deal.title} dealId={deal.id} />
-              <PriceAlertButton dealId={deal.id} dealTitle={deal.title} />
             </div>
+            <AlertePrix deal={deal} />
           </motion.div>
         </div>
 

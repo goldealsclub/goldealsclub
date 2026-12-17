@@ -87,6 +87,14 @@
     {
       "path": "/api/alerte-soldes?envoi=1",
       "schedule": "30 12 6 1 *"
+    },
+    {
+      "path": "/api/alerte-prix?envoi=1",
+      "schedule": "30 7 * * *"
+    },
+    {
+      "path": "/api/alerte-prix?envoi=1",
+      "schedule": "30 11 * * *"
     }
   ]
 }

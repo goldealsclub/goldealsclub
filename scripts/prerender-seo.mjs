@@ -28,6 +28,7 @@ import {
 import {
   SELECTIONS, offresSelection, nomSelection, titreSelection, descriptionSelection, introSelection, marquePhare,
 } from "../src/lib/selections.js";
+import { faqSoldes, faqJsonLd } from "../src/lib/guide-soldes.js";
 
 const DIST = process.argv[2] || "dist";
 const MAX_DEAL_PAGES = Number(process.env.SEO_MAX_DEAL_PAGES || 1500);
@@ -443,6 +444,11 @@ function main() {
     urls.push(url);
   }
 
+  // Guide des soldes (questions fréquentes) : seulement sur /soldes.
+  const guideSoldesHtml = () =>
+    `<h2 class="font-display text-lg tracking-wider mt-12 mb-4">Guide des soldes</h2>` +
+    faqSoldes().map((x) => `<h3 class="font-display text-sm tracking-wide mt-6 mb-2">${esc(x.q)}</h3><p class="font-body text-sm mb-2">${esc(x.r)}</p>`).join("");
+
   // Sélections « Idées cadeaux » et « Soldes »
   for (const sel of SELECTIONS) {
     const list = offresSelection(sel, deals);
@@ -455,10 +461,12 @@ function main() {
       chips(voisines.map((x) => [x.chemin, nomSelection(x)])) +
       dealList(listed(vitrine(list, LIST_SIZE, { parBoutique: 12, parMarque: 8 }))) +
       `<h2 class="font-display text-lg tracking-wider mt-12 mb-4">Par catégorie</h2>` +
-      chips(Object.keys(CATEGORY_LABELS).filter((c) => categoryCounts[c]).map((c) => [`/category/${c}`, categoryLabel(c)])));
+      chips(Object.keys(CATEGORY_LABELS).filter((c) => categoryCounts[c]).map((c) => [`/category/${c}`, categoryLabel(c)])) +
+      (sel.chemin === "/soldes" ? guideSoldesHtml() : ""));
+    const ld = itemListLd(title, SITE + sel.chemin, list);
     writePage(sel.chemin, renderPage(template, {
       title, description: descriptionSelection(sel, list), canonical: SITE + sel.chemin,
-      image: list[0]?.image_url, jsonLd: itemListLd(title, SITE + sel.chemin, list), body,
+      image: list[0]?.image_url, jsonLd: sel.chemin === "/soldes" ? [ld, faqJsonLd(faqSoldes())] : ld, body,
     }));
     urls.push(sel.chemin);
   }

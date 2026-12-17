@@ -12,6 +12,7 @@ import BackToTop from "@/components/BackToTop";
 import RecentlyViewed from "@/components/RecentlyViewed";
 import PublishedVideos from "@/components/PublishedVideos";
 import AlerteSoldes from "@/components/AlerteSoldes";
+import DansTaTaille from "@/components/DansTaTaille";
 import BrandBanner from "@/components/BrandBanner";
 import OffrePartenaireBanner from "@/components/OffrePartenaireBanner";
 import hero1 from "@/assets/hero-1.jpg";
@@ -297,6 +298,9 @@ const Index = () => {
           </div>
         </section>
       )}
+
+      {/* Dans ta taille (si le visiteur a enregistré ses tailles) */}
+      <DansTaTaille />
 
       {/* Alerte soldes (jusqu'au 6 janvier) */}
       <div className="container mx-auto px-4">

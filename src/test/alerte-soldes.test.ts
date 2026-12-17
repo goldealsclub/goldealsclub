@@ -73,3 +73,30 @@ describe("Vu en vidéo", () => {
     expect(videosAMontrer(l, "enfants").map((x) => x.theme)).toEqual(["enfants"]);
   });
 });
+
+import { baisses, htmlAlertePrix, sujetAlertePrix } from "@/lib/alerte-prix.js";
+
+describe("Alerte baisse de prix", () => {
+  const jour = 86400000;
+  const maintenant = Date.UTC(2026, 11, 20);
+  it("annonce une baisse d'au moins 5 % et met la référence à jour", () => {
+    const cat = new Map([["a", offre({ id: "a", sale_price: 90 })], ["b", offre({ id: "b", sale_price: 97 })]]);
+    const r = baisses([
+      { id: "a", email: "x@y.fr", p: 100, t: maintenant - jour },
+      { id: "b", email: "x@y.fr", p: 100, t: maintenant - jour }, // -3 % : rien
+      { id: "c", email: "z@y.fr", p: 50, t: maintenant - jour }, // absente : on attend
+      { id: "a", email: "vieux@y.fr", p: 100, t: maintenant - 200 * jour }, // oubliée
+    ], cat, maintenant);
+    expect([...r.parEmail.keys()]).toEqual(["x@y.fr"]);
+    expect(r.parEmail.get("x@y.fr")!.map((i) => i.ancien)).toEqual([100]);
+    expect(r.majs).toEqual([{ id: "a", email: "x@y.fr", p: 90, t: maintenant - jour }]);
+    expect(r.supprimees.map((a) => a.email)).toEqual(["vieux@y.fr"]);
+  });
+  it("e-mail et sujet", () => {
+    const items = [{ deal: offre({ id: "a", title: "Air Max", sale_price: 90 }), ancien: 100 }];
+    expect(sujetAlertePrix(items)).toBe("Baisse de prix : Nike Air Max à 90 €");
+    const h = htmlAlertePrix(items, { desinscription: "https://site/stop" });
+    expect(h).toContain("au lieu de 100 €");
+    expect(h).toContain("https://site/stop");
+  });
+});

@@ -17,6 +17,7 @@ const nomSoldes = (p) => `soldes d'${p.saison === "hiver" ? "hiver" : "été"} $
 const prix = (d) => Number(d.sale_price) || 0;
 const remise = (d) => Number(d.discount_percent) || 0;
 const pourGenre = (g) => (d) => d.gender === g || d.gender === "unisexe";
+const marque = (d) => String(d.brand || "").trim().toLowerCase().replace(/\s+/g, " ");
 
 const CADEAU = (d) => remise(d) >= 10 && prix(d) >= 8 && !!d.image_url;
 const SOLDE = (d) => remise(d) >= 20 && !!d.image_url;
@@ -35,6 +36,15 @@ export const SELECTIONS = [
   { chemin: "/soldes/homme", groupe: "soldes", court: "Homme", nom: "Soldes homme", filtre: (d) => SOLDE(d) && pourGenre("homme")(d) },
   { chemin: "/soldes/femme", groupe: "soldes", court: "Femme", nom: "Soldes femme", filtre: (d) => SOLDE(d) && pourGenre("femme")(d) },
   { chemin: "/soldes/enfant", groupe: "soldes", court: "Enfant", nom: "Soldes enfant", filtre: (d) => SOLDE(d) && d.gender === "enfant" },
+  // Ajoutées le 17/12/2026 pour les recherches des soldes (« sneakers soldes moins de 100 € », « soldes nike »…).
+  { chemin: "/soldes/sneakers-moins-de-100-euros", groupe: "soldes", court: "Sneakers -100 €", nom: "Sneakers en soldes à moins de 100 €", filtre: (d) => SOLDE(d) && d.category === "sneakers" && prix(d) <= 100 },
+  { chemin: "/soldes/sneakers-moins-de-50-euros", groupe: "soldes", court: "Sneakers -50 €", nom: "Sneakers en soldes à moins de 50 €", filtre: (d) => SOLDE(d) && d.category === "sneakers" && prix(d) <= 50 },
+  { chemin: "/soldes/vestes-doudounes", groupe: "soldes", court: "Vestes et doudounes", nom: "Vestes et doudounes en soldes", filtre: (d) => SOLDE(d) && d.category === "vestes" },
+  { chemin: "/soldes/sweats-hoodies", groupe: "soldes", court: "Sweats et hoodies", nom: "Sweats et hoodies en soldes", filtre: (d) => SOLDE(d) && d.category === "hoodies" },
+  { chemin: "/soldes/nike", groupe: "soldes", court: "Nike", nom: "Soldes Nike", filtre: (d) => SOLDE(d) && marque(d) === "nike" },
+  { chemin: "/soldes/jordan", groupe: "soldes", court: "Jordan", nom: "Soldes Jordan", filtre: (d) => SOLDE(d) && marque(d) === "jordan" },
+  { chemin: "/soldes/adidas", groupe: "soldes", court: "adidas", nom: "Soldes adidas", filtre: (d) => SOLDE(d) && ["adidas", "adidas originals"].includes(marque(d)) },
+  { chemin: "/soldes/new-balance", groupe: "soldes", court: "New Balance", nom: "Soldes New Balance", filtre: (d) => SOLDE(d) && marque(d) === "new balance" },
 ];
 
 export const CHEMINS_SELECTIONS = SELECTIONS.map((s) => s.chemin);

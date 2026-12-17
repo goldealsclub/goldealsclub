@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -19,38 +20,41 @@ import FavoritesPage from "./pages/FavoritesPage";
 import TrendsPage from "./pages/TrendsPage";
 import SellersPage from "./pages/SellersPage";
 import BrandPage from "./pages/BrandPage";
-import AuthPage from "./pages/AuthPage";
-import ResetPasswordPage from "./pages/ResetPasswordPage";
-import AboutPage from "./pages/AboutPage";
-import ContactPage from "./pages/ContactPage";
-import PrivacyPage from "./pages/PrivacyPage";
-import MentionsLegalesPage from "./pages/MentionsLegalesPage";
-import TermsPage from "./pages/TermsPage";
 import ScrollToTop from "./components/ScrollToTop";
 import NewDealNotifier from "./components/NewDealNotifier";
-import ProfilePage from "./pages/ProfilePage";
 import NotFound from "./pages/NotFound";
-import AdminDashboard from "./pages/AdminDashboard";
-import AdminKpiPage from "./pages/AdminKpiPage";
 import { Analytics } from "@vercel/analytics/react";
 
-import AdminVideosPage from "./pages/AdminVideosPage";
-import AdminVideoHistoryPage from "./pages/AdminVideoHistoryPage";
-import AdminVideoQAPage from "./pages/AdminVideoQAPage";
-import AdminCardsQAPage from "./pages/AdminCardsQAPage";
-import AdminBadgeQAPage from "./pages/AdminBadgeQAPage";
-import AdminStylePreviewQAPage from "./pages/AdminStylePreviewQAPage";
-import AdminStylesPage from "./pages/AdminStylesPage";
 
 
 
-import InstallPage from "./pages/InstallPage";
-import MediaKitPage from "./pages/MediaKitPage";
-import OAuthConsent from "./pages/OAuthConsent";
 
-import WorldCup2026Page from "./pages/WorldCup2026Page";
 import SelectionPage from "./pages/SelectionPage";
 import VideoPage from "./pages/VideoPage";
+// Pages rarement visitées (administration, pages légales, compte…) : chargées à la demande,
+// pour alléger le code que télécharge chaque visiteur sur mobile (17/12/2026).
+const AuthPage = lazy(() => import("./pages/AuthPage"));
+const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
+const MentionsLegalesPage = lazy(() => import("./pages/MentionsLegalesPage"));
+const TermsPage = lazy(() => import("./pages/TermsPage"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const AdminKpiPage = lazy(() => import("./pages/AdminKpiPage"));
+const AdminVideosPage = lazy(() => import("./pages/AdminVideosPage"));
+const AdminVideoHistoryPage = lazy(() => import("./pages/AdminVideoHistoryPage"));
+const AdminVideoQAPage = lazy(() => import("./pages/AdminVideoQAPage"));
+const AdminCardsQAPage = lazy(() => import("./pages/AdminCardsQAPage"));
+const AdminBadgeQAPage = lazy(() => import("./pages/AdminBadgeQAPage"));
+const AdminStylePreviewQAPage = lazy(() => import("./pages/AdminStylePreviewQAPage"));
+const AdminStylesPage = lazy(() => import("./pages/AdminStylesPage"));
+const InstallPage = lazy(() => import("./pages/InstallPage"));
+const MediaKitPage = lazy(() => import("./pages/MediaKitPage"));
+const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
+const WorldCup2026Page = lazy(() => import("./pages/WorldCup2026Page"));
+
 import InstallBanner from "./components/InstallBanner";
 import UpdateBanner from "./components/UpdateBanner";
 import HardRefreshButton from "./components/HardRefreshButton";
@@ -91,6 +95,7 @@ const App = () => (
             <Sonner />
             <BrowserRouter>
               <ScrollToTop />
+              <Suspense fallback={<div className="min-h-screen bg-background" />}>
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/category/:slug" element={<CategoryPage />} />
@@ -135,6 +140,7 @@ const App = () => (
                 <Route path="/video/:theme" element={<VideoPage />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              </Suspense>
               <GlobalOverlays />
             </BrowserRouter>
             {/* Mesure d'audience Vercel (sans cookie) — consultable dans Vercel > Analytics */}
