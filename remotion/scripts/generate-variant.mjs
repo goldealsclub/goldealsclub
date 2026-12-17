@@ -14,7 +14,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { execFileSync, execSync } from "child_process";
-import { mixAudio } from "./lib/audio-mix.mjs";
+import { mixAudio, INTRO_ACCROCHE } from "./lib/audio-mix.mjs";
 import { checkLiveOffer } from "./lib/live-offer.mjs";
 import { rankTrendingDeals, loadRecentKeys, saveHistory, themeForStyle, THEMES, displayCategory } from "./lib/select-deals.mjs";
 import { imageSize } from "image-size";
@@ -393,7 +393,8 @@ console.log("\n✅ Vidéo rendue");
 
 // Musique + bruitages calés sur le découpage réel de ce style.
 try {
-  mixAudio({ rawVideo: rawVideoPath, output: outputPath, style: STYLE_ID, audioDir: path.join(rootDir, "public/audio") });
+  mixAudio({ rawVideo: rawVideoPath, output: outputPath, style: STYLE_ID, audioDir: path.join(rootDir, "public/audio"),
+    intro: process.env.VIDEO_ACCROCHE === "1" ? INTRO_ACCROCHE : undefined });
   console.log("✅ Musique et bruitages ajoutés");
 } catch (e) {
   // Sans musique, la vérification bloque la publication (vidéo muette refusée).

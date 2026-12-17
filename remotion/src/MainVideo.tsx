@@ -29,8 +29,9 @@ const TOTAL = deals.length;
 
 // Durées par scène (inchangées) — le total est ajusté par durationInFrames
 // dans Root.tsx en fonction de transitionFrames de chaque style.
-// Intro « accroche » : 1,5 s au lieu de 2,7 s (le produit est déjà à l'écran).
-const INTRO_FRAMES = accroche ? 45 : 80;
+// Intro « accroche » : 2 s au lieu de 2,7 s (le produit est déjà à l'écran dès la 1re image).
+// Garder en phase avec INTRO_ACCROCHE (scripts/lib/audio-mix.mjs).
+const INTRO_FRAMES = accroche ? 60 : 80;
 const DEAL_FRAMES  = 130;
 const OUTRO_FRAMES = 110;
 

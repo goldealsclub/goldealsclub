@@ -71,7 +71,7 @@ export const IntroScene: React.FC = () => {
   // commençait par 1/3 de seconde de fond vide puis le seul mot « Sélection ».
   const hero = deals[0];
   if (accroche && isCentered && hero) {
-    const zoom = interpolate(frame, [0, 45], [1.06, 1], { extrapolateRight: "clamp" });
+    const zoom = interpolate(frame, [0, 60], [1.06, 1], { extrapolateRight: "clamp" });
     const prix = (n: number) => `${Number(n).toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })} €`;
     return (
       <AbsoluteFill style={{ background: bg }}>
