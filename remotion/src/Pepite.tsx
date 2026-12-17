@@ -1,15 +1,16 @@
 /**
- * « Pépite du jour » (17/12/2026, 4e version) : vidéo d'UN produit, noir et or champagne,
- * bien distincte des sélections ivoire. Tout est grand et lisible sur téléphone, et tout
- * bouge en rythme avec la musique (120 BPM, 1 temps = 15 images, 1 mesure = 60 images) :
- *   - « PÉPITE » : lettres qui tombent une à une, reflet doré qui court sur les lettres à
- *     chaque mesure, petite vague des lettres sur chaque premier temps ;
- *   - « DU JOUR » : se resserre en arrivant, filets dorés tracés de part et d'autre ;
- *   - produit : arrive, flotte doucement, reflet qui le traverse ;
- *   - remise : compteur 0 → −N %, puis « frappe », et pulsation à chaque demi-mesure ;
- *   - prix, garanties, bouton « Lien en bio » : entrées successives, bouton qui bat la mesure ;
- *   - fines poussières d'or qui montent en arrière-plan.
- * 240 images (8 s) = 4 mesures : la vidéo boucle en rythme avec public/audio/pepite-beat.mp3.
+ * « Pépite du jour » (17/12/2026, 5e version, direction « grande enseigne ») : codes des
+ * vidéos produit de Nike, Apple ou Zara — aplats noir et blanc, une seule couleur d'accent,
+ * grande typographie grotesque (Inter Black) mariée à un italique serif (Playfair) pour
+ * « du jour », textes qui sortent d'un masque, coupes franches sur le temps. Pas de dégradé
+ * doré, pas de halo, pas de paillettes.
+ *
+ * 4 plans, calés sur la musique (120 BPM : 1 temps = 15 images) :
+ *   A   0–30  « PÉPITE du jour » plein écran (l'accroche)
+ *   B  30–90  le produit entre, marque et modèle
+ *   C  90–135 fond clair : la remise défile comme un compteur, prix, économie
+ *   D 135–240 récapitulatif lisible + bouton « Lien en bio » (sert aussi de couverture)
+ * 240 images = 8 s = 4 mesures : la vidéo boucle en rythme avec sa musique.
  */
 import React from "react";
 import { AbsoluteFill, Img, Easing, cancelRender, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from "remotion";
@@ -17,63 +18,89 @@ import { deals, nbPromos } from "./data";
 import { LayoutQA, SAFE_ZONE as SAFE } from "./lib/LayoutQA";
 
 export const PEPITE_FRAMES = 240;
-const BEAT = 15; // 120 BPM à 30 i/s
-const MESURE = BEAT * 4;
+const BEAT = 15;
+const PLANS = { B: 30, C: 90, D: 135 };
 
 const FONTS = [
-  { family: "Playfair Display", weight: "600", file: "playfair-display-latin-600-normal.woff2" },
-  { family: "Playfair Display", weight: "700", file: "playfair-display-latin-700-normal.woff2" },
-  { family: "Inter", weight: "500", file: "inter-latin-500-normal.woff2" },
-  { family: "Inter", weight: "600", file: "inter-latin-600-normal.woff2" },
-  { family: "Inter", weight: "700", file: "inter-latin-700-normal.woff2" },
+  { family: "Inter", weight: "500", style: "normal", file: "inter-latin-500-normal.woff2" },
+  { family: "Inter", weight: "600", style: "normal", file: "inter-latin-600-normal.woff2" },
+  { family: "Inter", weight: "700", style: "normal", file: "inter-latin-700-normal.woff2" },
+  { family: "Inter", weight: "800", style: "normal", file: "inter-latin-800-normal.woff2" },
+  { family: "Inter", weight: "900", style: "normal", file: "inter-latin-900-normal.woff2" },
+  { family: "Playfair Display", weight: "500", style: "italic", file: "playfair-display-latin-500-italic.woff2" },
 ];
 if (typeof document !== "undefined" && typeof FontFace !== "undefined") {
   const handle = delayRender("Polices de la pépite");
-  Promise.all(FONTS.map(async ({ family, weight, file }) => {
-    const face = new FontFace(family, `url(${staticFile(`fonts/${file}`)}) format("woff2")`, { weight, style: "normal" });
+  Promise.all(FONTS.map(async ({ family, weight, style, file }) => {
+    const face = new FontFace(family, `url(${staticFile(`fonts/${file}`)}) format("woff2")`, { weight, style });
     document.fonts.add(await face.load());
   })).then(() => continueRender(handle)).catch((err) => cancelRender(err));
 }
 
-const NOIR = "#0a0a0a";
-const CHAMPAGNE = "#d4b274";
-const IVOIRE = "#f5f1e8";
-const GRIS = "rgba(245,241,232,0.72)";
-const OR_TEXTE = "linear-gradient(180deg, #f6e5bb 0%, #e2c48a 45%, #b98f4f 100%)";
-const OR_BOUTON = "linear-gradient(180deg, #ecd39c 0%, #d4b274 55%, #b68c4c 100%)";
-const SERIF = "Playfair Display";
+const NOIR = "#0b0b0b";
+const CLAIR = "#f2f0eb";
+const BLANC = "#ffffff";
+const OR = "#c9a86a"; // l'unique accent, en aplat (rappel du logo)
+const OR_FONCE = "#9c7a3c"; // le même accent, lisible sur fond clair
+const GRIS = "rgba(255,255,255,0.66)";
+const GRIS_FONCE = "rgba(11,11,11,0.55)";
 const SANS = "Inter";
+const SERIF = "Playfair Display";
 
-const CX = (SAFE.left + SAFE.right) / 2; // centre de la zone lisible (la colonne d'icônes est à droite)
+const CX = (SAFE.left + SAFE.right) / 2;
 const LARGEUR = SAFE.right - SAFE.left;
 
 const prix = (n: number) =>
   `${Number(n).toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })} €`;
-const doux = Easing.bezier(0.22, 1, 0.36, 1);
-const rebond = Easing.out(Easing.back(1.7));
+const expo = Easing.bezier(0.16, 1, 0.3, 1);
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const entre = (frame: number, a: number, b: number, easing = doux) => interpolate(frame, [a, b], [0, 1], { ...clamp, easing });
-/** Impulsion qui retombe en douceur après `debut` (0 avant). */
-const impulsion = (frame: number, debut: number, duree = 8) => (frame < debut ? 0 : Math.exp(-(frame - debut) / duree));
-/** Petite bosse de 0 à 1 puis 0, sur `duree` images à partir de `debut`. */
-const bosse = (frame: number, debut: number, duree = 12) =>
-  frame < debut || frame > debut + duree ? 0 : Math.sin(((frame - debut) / duree) * Math.PI);
-
+const entre = (frame: number, a: number, b: number, easing = expo) => interpolate(frame, [a, b], [0, 1], { ...clamp, easing });
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
-// Poussières d'or : positions fixes (générateur pseudo-aléatoire à graine), aucun hasard au rendu.
-const POUSSIERES = (() => {
-  let s = 20261217;
-  const rnd = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
-  return Array.from({ length: 26 }, () => ({
-    x: 40 + rnd() * 1000, y0: rnd() * 1920, vitesse: 1.2 + rnd() * 2.4, taille: 3 + rnd() * 5,
-    phase: rnd() * Math.PI * 2, derive: 10 + rnd() * 24, eclat: 0.18 + rnd() * 0.3,
-  }));
-})();
+/** Texte qui sort d'un masque, par le bas (codes des grandes marques). */
+const Masque: React.FC<{ frame: number; debut: number; duree?: number; style?: React.CSSProperties; children: React.ReactNode }> = ({ frame, debut, duree = 12, style, children }) => {
+  const p = entre(frame, debut, debut + duree);
+  return (
+    <div style={{ overflow: "hidden", ...style }}>
+      <div style={{ transform: `translateY(${(1 - p) * 105}%)` }}>{children}</div>
+    </div>
+  );
+};
 
-const Coche: React.FC = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" style={{ flex: "none" }}>
-    <path d="M4 12.5l5 5L20 6.5" fill="none" stroke={CHAMPAGNE} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+/** Remise qui défile comme un compteur mécanique, chiffre par chiffre. */
+const Compteur: React.FC<{ frame: number; debut: number; texte: string; taille: number; couleur: string }> = ({ frame, debut, texte, taille, couleur }) => {
+  let rang = 0;
+  return (
+    <div style={{ display: "flex", justifyContent: "center", fontFamily: SANS, fontWeight: 900, fontSize: taille, lineHeight: `${taille}px`, letterSpacing: -taille * 0.03, color: couleur, fontVariantNumeric: "tabular-nums" }}>
+      {texte.split("").map((c, i) => {
+        if (!/\d/.test(c)) return <span key={i} style={{ height: taille, opacity: entre(frame, debut, debut + 6, Easing.linear) }}>{c}</span>;
+        const k = rang++;
+        const cible = 10 + Number(c);
+        const p = entre(frame, debut, debut + 18 + 5 * k);
+        if (p >= 0.999) return <span key={i} style={{ display: "inline-block", height: taille }}>{c}</span>;
+        return (
+          <span key={i} style={{ display: "inline-block", height: taille, overflow: "hidden" }}>
+            <span style={{ display: "block", transform: `translateY(${-p * cible * taille}px)`, filter: `blur(${(1 - p) * 4}px)` }}>
+              {Array.from({ length: 20 }, (_, j) => <span key={j} style={{ display: "block", height: taille }}>{j % 10}</span>)}
+            </span>
+          </span>
+        );
+      })}
+    </div>
+  );
+};
+
+/** « PÉPITE du jour » : grotesque noire + italique serif dorée. */
+const Signature: React.FC<{ taille: number; clair?: boolean }> = ({ taille, clair }) => (
+  <span style={{ whiteSpace: "nowrap" }}>
+    <span style={{ fontFamily: SANS, fontWeight: 900, fontSize: taille, letterSpacing: -taille * 0.02, color: clair ? NOIR : BLANC }}>PÉPITE</span>
+    <span style={{ fontFamily: SERIF, fontStyle: "italic", fontWeight: 500, fontSize: taille * 1.1, color: clair ? OR_FONCE : OR, marginLeft: taille * 0.28 }}>du jour</span>
+  </span>
+);
+
+const Coche: React.FC<{ couleur: string; taille?: number }> = ({ couleur, taille = 30 }) => (
+  <svg width={taille} height={taille} viewBox="0 0 24 24" style={{ flex: "none" }}>
+    <path d="M4 12.5l5 5L20 6.5" fill="none" stroke={couleur} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
@@ -82,223 +109,171 @@ export const Pepite: React.FC = () => {
   const d = deals[0];
   if (!d) return <AbsoluteFill style={{ background: NOIR }} />;
   const remise = d.originalPrice > d.salePrice ? Math.round((1 - d.salePrice / d.originalPrice) * 100) : Math.round(d.discountPercent || 0);
+  const economie = d.originalPrice > d.salePrice ? d.originalPrice - d.salePrice : 0;
   const now = new Date();
   const date = `${now.getDate()} ${MOIS[now.getMonth()]}`.toUpperCase();
   const boutique = (d.merchant || "").replace(/\s+(FR|EU|BE)$/i, "");
+  const marque = (d.brand || "").trim();
+  const modele = marque ? d.title.replace(new RegExp(marque.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), "").replace(/\s{2,}/g, " ").trim() : d.title;
   const nb = Math.floor((nbPromos || 0) / 100) * 100;
+  const tailleMarque = Math.min(120, Math.floor(850 / Math.max(1, marque.length * 0.7)));
+  const tailleModele = Math.min(46, Math.floor(850 / Math.max(1, modele.length * 0.52)));
+  const titreFin = marque ? `${marque} · ${modele}` : d.title;
+  const tailleTitreFin = Math.min(40, Math.floor(850 / Math.max(1, titreFin.length * 0.53)));
 
-  // Premiers temps des mesures 2 à 4, et demi-mesures.
-  const temps1 = [MESURE, MESURE * 2, MESURE * 3];
-  const demi = [MESURE + 30, MESURE * 2 + 30, MESURE * 3 + 30];
+  const plan = frame < PLANS.B ? "A" : frame < PLANS.C ? "B" : frame < PLANS.D ? "C" : "D";
+  const fond = plan === "C" ? CLAIR : NOIR;
+  // Battement du bouton et de la flèche sur chaque temps (plan D).
+  const depuisTemps = frame >= PLANS.D + 30 ? (frame - PLANS.D) % BEAT : BEAT;
+  const battement = frame >= PLANS.D + 30 ? Math.exp(-depuisTemps / 4) : 0;
 
-  // ---- En-tête « PÉPITE DU JOUR » ----
-  const lettres = "PÉPITE".split("");
-  const reflets = [22, 82, 142, 202]; // un reflet qui court sur les lettres à chaque mesure
-  const lettre = (i: number) => {
-    const debut = i * 2.5;
-    const p = entre(frame, debut, debut + 14, rebond);
-    const vague = temps1.reduce((v, t) => v + bosse(frame, t + i * 2, 12), 0);
-    const eclat = reflets.reduce((v, t) => v + Math.exp(-(((frame - (t + i * 3)) / 3.5) ** 2)), 0);
-    return {
-      opacity: entre(frame, debut, debut + 6, Easing.linear),
-      transform: `translateY(${(1 - p) * -90 - vague * 16}px) scale(${1.5 - 0.5 * p})`,
-      filter: `blur(${Math.max(0, (1 - entre(frame, debut, debut + 10)) * 10)}px) brightness(${1 + 0.55 * eclat}) drop-shadow(0 0 ${10 + 22 * eclat}px rgba(233,196,120,${0.35 + 0.4 * eclat}))`,
-    };
-  };
-  const pulsTitre = 1 + temps1.reduce((v, t) => v + 0.05 * impulsion(frame, t, 7), 0);
-  const duJour = entre(frame, 8, 26);
-  const filets = entre(frame, 16, 34);
-
-  // ---- Produit ----
-  const arrivee = entre(frame, 0, 18);
-  const flotte = Math.sin((frame / (MESURE * 2)) * Math.PI * 2);
-  const zoom = interpolate(frame, [0, PEPITE_FRAMES], [1, 1.03]);
-  const reflet = (debut: number) => interpolate(frame, [debut, debut + 30], [-0.4, 1.4], { ...clamp, easing: Easing.inOut(Easing.quad) });
-  const r = frame < MESURE * 2 ? reflet(20) : reflet(MESURE * 2 + 20);
-  const souffle = 0.85 + 0.15 * Math.exp(-((frame % MESURE) / 20));
-
-  // ---- Remise : compteur puis frappe ----
-  const compte = entre(frame, 14, 38, Easing.out(Easing.cubic));
-  const valeur = Math.round(remise * compte);
-  const frappe = impulsion(frame, 38, 5);
-  const pulsRemise = 1 + 0.14 * frappe + demi.reduce((v, t) => v + 0.05 * impulsion(frame, t, 6), 0);
-  const halo = 0.25 + 0.75 * frappe + demi.reduce((v, t) => v + 0.4 * impulsion(frame, t, 6), 0);
-
-  // ---- Prix, article, garanties ----
-  const prixIn = entre(frame, 30, 46);
-  const ancienIn = entre(frame, 38, 52);
-  const barre = entre(frame, 48, 62);
-  const titreIn = entre(frame, 44, 60);
-  const boutiqueIn = entre(frame, 50, 64);
-  const puce = (debut: number) => ({ opacity: entre(frame, debut, debut + 6, Easing.linear), transform: `scale(${0.5 + 0.5 * entre(frame, debut, debut + 12, rebond)})` });
-  const tailleTitre = Math.max(28, Math.min(44, Math.floor(820 / Math.max(1, d.title.length * 0.5))));
-
-  // ---- Bouton « Lien en bio » : bat chaque temps ----
-  const boutonIn = entre(frame, 70, 84, rebond);
-  const depuisTemps = (frame - 90) % BEAT;
-  const battement = frame >= 90 ? Math.exp(-depuisTemps / 4) : 0;
-  const pulsBouton = 1 + 0.04 * battement;
-  const fleche = 9 * battement;
-  const eclatBouton = frame >= 100 ? interpolate((frame - 100) % MESURE, [0, 24], [-0.3, 1.3], clamp) : -1;
-
-  // ---- Compteur « Repérée parmi N promos » ----
-  const nbAff = Math.round((nb * entre(frame, 82, 112, Easing.out(Easing.cubic))) / 100) * 100;
-  const noteIn = entre(frame, 80, 92);
-
-  const capitales: React.CSSProperties = { fontFamily: SANS, textTransform: "uppercase" };
-  const bloc = (top: number): React.CSSProperties => ({ position: "absolute", top, left: SAFE.left, width: LARGEUR, textAlign: "center" });
+  const centre = (top: number): React.CSSProperties => ({ position: "absolute", top, left: SAFE.left, width: LARGEUR, textAlign: "center" });
+  const enTete = (clair = false) => (
+    <div style={{ ...centre(226), lineHeight: 1.15 }}>
+      <Signature taille={44} clair={clair} />
+    </div>
+  );
 
   return (
-    <AbsoluteFill style={{ background: NOIR, color: IVOIRE, overflow: "hidden" }}>
-      <LayoutQA checkpoints={[{ frame: 110, scene: "pepite" }, { frame: 210, scene: "fin" }]} fonts={[SERIF, SANS]} />
+    <AbsoluteFill style={{ background: fond, color: BLANC, overflow: "hidden" }}>
+      <LayoutQA checkpoints={[{ frame: 80, scene: "produit" }, { frame: 128, scene: "remise" }, { frame: 215, scene: "fin" }]} fonts={[SANS, SERIF]} />
 
-      {/* Fond : halo chaud derrière le produit, qui respire à chaque mesure */}
-      <div style={{
-        position: "absolute", left: CX - 560, top: 700 - 560, width: 1120, height: 1120, borderRadius: "50%",
-        background: "radial-gradient(circle, rgba(212,178,116,0.20) 0%, rgba(212,178,116,0.07) 40%, rgba(10,10,10,0) 70%)",
-        opacity: souffle,
-      }} />
-      {/* Poussières d'or qui montent lentement */}
-      {POUSSIERES.map((p, i) => {
-        const y = (((p.y0 - frame * p.vitesse) % 1920) + 1920) % 1920;
-        const x = p.x + Math.sin(frame / 40 + p.phase) * p.derive;
-        const o = p.eclat * (0.6 + 0.4 * Math.sin(frame / 9 + p.phase));
+      {/* ---------------- A : l'accroche, « PÉPITE du jour » plein écran ---------------- */}
+      {plan === "A" && (
+        <>
+          <Masque frame={frame} debut={0} style={{ ...centre(560) }}>
+            <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 28, letterSpacing: 12, color: GRIS, paddingLeft: 12 }}>GOLDEALS CLUB</div>
+          </Masque>
+          <Masque frame={frame} debut={0} duree={11} style={{ ...centre(612) }}>
+            <div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 196, lineHeight: 1.05, letterSpacing: -6, color: BLANC }}>PÉPITE</div>
+          </Masque>
+          <Masque frame={frame} debut={5} duree={12} style={{ ...centre(814) }}>
+            <div style={{ fontFamily: SERIF, fontStyle: "italic", fontWeight: 500, fontSize: 150, lineHeight: 1.15, color: OR }}>du jour</div>
+          </Masque>
+          <div style={{ position: "absolute", top: 1006, left: CX - 160 * entre(frame, 10, 24), width: 320 * entre(frame, 10, 24), height: 2, background: OR }} />
+          <Masque frame={frame} debut={11} style={{ ...centre(1030) }}>
+            <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 32, letterSpacing: 10, color: BLANC, paddingLeft: 10 }}>{date}</div>
+          </Masque>
+        </>
+      )}
+
+      {/* ---------------- B : le produit ---------------- */}
+      {plan === "B" && (() => {
+        const p = entre(frame, PLANS.B, PLANS.B + 14);
+        const t = (frame - PLANS.B) / (PLANS.C - PLANS.B);
         return (
-          <div key={i} style={{
-            position: "absolute", left: x, top: y, width: p.taille, height: p.taille, borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(246,226,180,1) 0%, rgba(212,178,116,0.6) 45%, rgba(212,178,116,0) 70%)",
-            opacity: o,
-          }} />
+          <>
+            <div style={{ position: "absolute", left: CX - 520, top: 650 - 520, width: 1040, height: 1040, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0) 65%)" }} />
+            {enTete()}
+            <div style={{
+              position: "absolute", top: 400, left: SAFE.left, width: LARGEUR, height: 480, display: "flex", alignItems: "center", justifyContent: "center",
+              transform: `translateX(${(1 - p) * 700 - 18 * t}px) scale(${1 + 0.05 * t})`, filter: `blur(${(1 - p) * 10}px)`,
+            }}>
+              <Img src={d.imageUrl} style={{ width: LARGEUR, height: 480, objectFit: "contain" }} />
+            </div>
+            <Masque frame={frame} debut={PLANS.B + 8} style={{ ...centre(930) }}>
+              <div style={{ fontFamily: SANS, fontWeight: 900, fontSize: tailleMarque, lineHeight: 1.1, letterSpacing: -tailleMarque * 0.03, textTransform: "uppercase" }}>{marque || "Sélection"}</div>
+            </Masque>
+            <Masque frame={frame} debut={PLANS.B + 14} style={{ ...centre(1080) }}>
+              <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: tailleModele, lineHeight: 1.2, color: GRIS, whiteSpace: "nowrap" }}>{modele}</div>
+            </Masque>
+            {boutique && (
+              <Masque frame={frame} debut={PLANS.B + 20} style={{ ...centre(1150) }}>
+                <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 34, lineHeight: 1.2, color: OR }}>chez {boutique} · boutique officielle</div>
+              </Masque>
+            )}
+          </>
         );
-      })}
+      })()}
 
-      {/* En-tête */}
-      <div style={{ ...bloc(226), ...capitales, fontWeight: 600, fontSize: 24, letterSpacing: 10, color: CHAMPAGNE, opacity: entre(frame, 0, 10) }}>
-        Goldeals Club
-      </div>
-      <div style={{ ...bloc(262), height: 140, display: "flex", justifyContent: "center", alignItems: "flex-end", transform: `scale(${pulsTitre})` }}>
-        {lettres.map((c, i) => (
-          <span key={i} style={{
-            display: "inline-block", fontFamily: SERIF, fontWeight: 700, fontSize: 140, lineHeight: 1, margin: "0 6px",
-            background: OR_TEXTE, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", WebkitTextFillColor: "transparent",
-            ...lettre(i),
-          }}>{c}</span>
-        ))}
-      </div>
-      <div style={{ ...bloc(414), height: 56, display: "flex", alignItems: "center", justifyContent: "center", gap: 22 }}>
-        <div style={{ width: 92 * filets, height: 3, background: `linear-gradient(90deg, rgba(212,178,116,0), ${CHAMPAGNE})` }} />
-        <span style={{
-          ...capitales, fontWeight: 700, fontSize: 50, lineHeight: 1, color: IVOIRE, opacity: duJour,
-          letterSpacing: 14 + 40 * (1 - duJour), paddingLeft: 14 + 40 * (1 - duJour),
-        }}>Du jour</span>
-        <div style={{ width: 92 * filets, height: 3, background: `linear-gradient(90deg, ${CHAMPAGNE}, rgba(212,178,116,0))` }} />
-      </div>
-      <div style={{ ...bloc(474), ...capitales, fontWeight: 600, fontSize: 26, letterSpacing: 8, color: CHAMPAGNE, opacity: entre(frame, 18, 30) }}>
-        {date}
-      </div>
-
-      {/* Ombre au sol, qui s'élargit quand le produit redescend */}
-      <div style={{
-        position: "absolute", left: CX - 330, top: 852, width: 660, height: 46, borderRadius: "50%",
-        background: "radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 70%)",
-        transform: `scaleX(${0.9 - 0.08 * flotte})`, opacity: arrivee,
-      }} />
-      {/* Produit, avec un reflet qui le traverse */}
-      <div style={{
-        position: "absolute", top: 512, left: SAFE.left, width: LARGEUR, height: 360,
-        display: "flex", alignItems: "center", justifyContent: "center", opacity: arrivee,
-        transform: `translateY(${(1 - arrivee) * 50 - 8 * flotte}px) scale(${(0.86 + 0.14 * arrivee) * zoom}) rotate(${0.8 * Math.sin((frame / (MESURE * 2)) * Math.PI * 2 + 0.6)}deg)`,
-      }}>
-        <div style={{ position: "relative", width: LARGEUR, height: 360, display: "flex" }}>
-          <Img src={d.imageUrl} style={{ width: LARGEUR, height: 360, objectFit: "contain" }} />
-          <div style={{
-            position: "absolute", inset: 0, pointerEvents: "none", mixBlendMode: "screen",
-            background: `linear-gradient(105deg, rgba(255,255,255,0) ${r * 100 - 16}%, rgba(255,244,220,0.45) ${r * 100}%, rgba(255,255,255,0) ${r * 100 + 16}%)`,
-            WebkitMaskImage: `url(${d.imageUrl})`, maskImage: `url(${d.imageUrl})`,
-            WebkitMaskSize: "contain", maskSize: "contain", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat",
-            WebkitMaskPosition: "center", maskPosition: "center",
-          }} />
-        </div>
-      </div>
-
-      {/* Remise : compteur, frappe, pulsation */}
-      <div style={{
-        position: "absolute", left: CX - 300, top: 900, width: 600, height: 150, borderRadius: "50%",
-        background: "radial-gradient(ellipse at center, rgba(233,196,120,0.30) 0%, rgba(233,196,120,0) 70%)", opacity: Math.min(1, halo) * compte,
-      }} />
-      <div style={{ ...bloc(880), height: 166, display: "flex", justifyContent: "center", alignItems: "center", opacity: entre(frame, 12, 18, Easing.linear) }}>
-        <span style={{
-          display: "inline-block", fontFamily: SERIF, fontWeight: 700, fontSize: 166, lineHeight: 1, letterSpacing: 2,
-          background: OR_TEXTE, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", WebkitTextFillColor: "transparent",
-          transform: `scale(${pulsRemise})`, filter: `drop-shadow(0 0 ${14 + 26 * frappe}px rgba(233,196,120,${0.3 + 0.4 * frappe}))`,
-        }}>−{valeur} %</span>
-      </div>
-
-      {/* Prix */}
-      <div style={{ ...bloc(1052), height: 76, display: "flex", alignItems: "baseline", justifyContent: "center", gap: 22 }}>
-        <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: 70, lineHeight: 1, opacity: prixIn, transform: `translateX(${(1 - prixIn) * -70}px)`, display: "inline-block" }}>
-          {prix(d.salePrice)}
-        </span>
-        {d.originalPrice > d.salePrice && (
-          <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 36, lineHeight: 1, color: GRIS, opacity: ancienIn, whiteSpace: "nowrap" }}>
-            au lieu de{" "}
-            <span style={{ position: "relative", display: "inline-block" }}>
-              {prix(d.originalPrice)}
-              <span style={{ position: "absolute", left: -4, top: "54%", height: 3, width: `calc(${barre * 100}% + ${8 * barre}px)`, background: "#e0705a", borderRadius: 2 }} />
-            </span>
-          </span>
-        )}
-      </div>
-
-      {/* Article et boutique */}
-      <div style={{
-        ...bloc(1140), fontFamily: SERIF, fontWeight: 600, fontSize: tailleTitre, lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-        opacity: titreIn, transform: `translateY(${(1 - titreIn) * 20}px)`,
-      }}>
-        {d.title}
-      </div>
-      {boutique && (
-        <div style={{ ...bloc(1196), ...capitales, fontWeight: 600, fontSize: 28, lineHeight: 1.15, letterSpacing: 4, color: GRIS, opacity: boutiqueIn }}>
-          chez <span style={{ color: IVOIRE }}>{boutique}</span>
-        </div>
-      )}
-
-      {/* Garanties */}
-      <div style={{ ...bloc(1240), height: 48, display: "flex", justifyContent: "center", gap: 16 }}>
-        {["Boutique officielle", "Prix vérifié"].map((t, i) => (
-          <div key={t} style={{
-            display: "flex", alignItems: "center", gap: 10, padding: "0 20px", height: 48, borderRadius: 24,
-            border: `2px solid rgba(212,178,116,0.75)`, background: "rgba(212,178,116,0.10)",
-            ...capitales, fontWeight: 600, fontSize: 24, letterSpacing: 2, color: IVOIRE, ...puce(58 + i * 6),
-          }}>
-            <Coche />{t}
+      {/* ---------------- C : la remise, sur fond clair ---------------- */}
+      {plan === "C" && (
+        <>
+          {enTete(true)}
+          <div style={{ ...centre(560) }}>
+            <Compteur frame={frame} debut={PLANS.C} texte={`−${remise}%`} taille={280} couleur={NOIR} />
           </div>
-        ))}
-      </div>
-
-      {/* Bouton « Lien en bio », qui bat la mesure */}
-      <div style={{ ...bloc(1304), height: 74, display: "flex", justifyContent: "center" }}>
-        <div style={{
-          position: "relative", overflow: "hidden", display: "flex", alignItems: "center", gap: 18, height: 74, padding: "0 46px", borderRadius: 37,
-          background: OR_BOUTON, color: "#151006", boxShadow: `0 0 ${18 + 22 * battement}px rgba(233,196,120,${0.35 + 0.35 * battement})`,
-          ...capitales, fontWeight: 700, fontSize: 36, letterSpacing: 5,
-          opacity: entre(frame, 70, 76, Easing.linear), transform: `scale(${(0.6 + 0.4 * boutonIn) * pulsBouton})`,
-        }}>
-          <span>Lien en bio</span>
-          <span style={{ display: "inline-block", letterSpacing: 0, transform: `translateX(${fleche}px)` }}>→</span>
-          <div style={{
-            position: "absolute", inset: 0, pointerEvents: "none",
-            background: `linear-gradient(105deg, rgba(255,255,255,0) ${eclatBouton * 100 - 14}%, rgba(255,255,255,0.55) ${eclatBouton * 100}%, rgba(255,255,255,0) ${eclatBouton * 100 + 14}%)`,
-          }} />
-        </div>
-      </div>
-
-      {/* Preuve : sélection parmi N promos vérifiées */}
-      {nb > 0 && (
-        <div style={{ ...bloc(1392), fontFamily: SANS, fontWeight: 500, fontSize: 28, lineHeight: 1.15, color: GRIS, opacity: noteIn }}>
-          Repérée parmi <span style={{ color: CHAMPAGNE, fontWeight: 700 }}>{nbAff.toLocaleString("fr-FR")}</span> promos vérifiées
-        </div>
+          <Masque frame={frame} debut={PLANS.C + 8} style={{ ...centre(880) }}>
+            <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 130, lineHeight: 1.1, letterSpacing: -3, color: NOIR }}>{prix(d.salePrice)}</div>
+          </Masque>
+          {d.originalPrice > d.salePrice && (
+            <>
+              <Masque frame={frame} debut={PLANS.C + 14} style={{ ...centre(1040) }}>
+                <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 52, lineHeight: 1.2, color: GRIS_FONCE }}>
+                  au lieu de{" "}
+                  <span style={{ position: "relative", display: "inline-block" }}>
+                    {prix(d.originalPrice)}
+                    <span style={{ position: "absolute", left: -4, top: "55%", height: 4, width: `calc(${entre(frame, PLANS.C + 22, PLANS.C + 34) * 100}% + 8px)`, background: NOIR }} />
+                  </span>
+                </div>
+              </Masque>
+              <Masque frame={frame} debut={PLANS.C + 20} style={{ ...centre(1124) }}>
+                <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 44, lineHeight: 1.2, color: OR_FONCE }}>{prix(economie)} d'économie</div>
+              </Masque>
+            </>
+          )}
+        </>
       )}
+
+      {/* ---------------- D : le récapitulatif (et la couverture) ---------------- */}
+      {plan === "D" && (() => {
+        const p = entre(frame, PLANS.D, PLANS.D + 14);
+        const t = (frame - PLANS.D) / (PEPITE_FRAMES - PLANS.D);
+        const ligne = entre(frame, PLANS.D + 10, PLANS.D + 26);
+        const bouton = entre(frame, PLANS.D + 24, PLANS.D + 38);
+        return (
+          <>
+            <div style={{ position: "absolute", left: CX - 480, top: 500 - 480, width: 960, height: 960, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 65%)" }} />
+            {enTete()}
+            <div style={{
+              position: "absolute", top: 330, left: SAFE.left, width: LARGEUR, height: 360, display: "flex", alignItems: "center", justifyContent: "center",
+              opacity: p, transform: `scale(${(1.06 - 0.06 * p) * (1 + 0.03 * t)})`,
+            }}>
+              <Img src={d.imageUrl} style={{ width: LARGEUR, height: 360, objectFit: "contain" }} />
+            </div>
+            <Masque frame={frame} debut={PLANS.D + 4} style={{ ...centre(716) }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 36 }}>
+                <span style={{ fontFamily: SANS, fontWeight: 900, fontSize: 150, lineHeight: 1.1, letterSpacing: -5 }}>−{remise}%</span>
+                <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", textAlign: "left" }}>
+                  <span style={{ fontFamily: SANS, fontWeight: 800, fontSize: 72, lineHeight: 1.1, letterSpacing: -1.5 }}>{prix(d.salePrice)}</span>
+                  {d.originalPrice > d.salePrice && (
+                    <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 36, lineHeight: 1.25, color: GRIS }}>
+                      au lieu de <span style={{ textDecoration: "line-through", textDecorationThickness: 3 }}>{prix(d.originalPrice)}</span>
+                    </span>
+                  )}
+                </span>
+              </div>
+            </Masque>
+            <div style={{ position: "absolute", top: 902, left: CX - 300 * ligne, width: 600 * ligne, height: 2, background: OR }} />
+            <Masque frame={frame} debut={PLANS.D + 12} style={{ ...centre(930) }}>
+              <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: tailleTitreFin, lineHeight: 1.25, whiteSpace: "nowrap" }}>{titreFin}</div>
+            </Masque>
+            {boutique && (
+              <Masque frame={frame} debut={PLANS.D + 16} style={{ ...centre(990) }}>
+                <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 32, lineHeight: 1.25, color: GRIS }}>chez {boutique} · boutique officielle</div>
+              </Masque>
+            )}
+            <Masque frame={frame} debut={PLANS.D + 20} style={{ ...centre(1044) }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, fontFamily: SANS, fontWeight: 600, fontSize: 32, lineHeight: 1.25, color: OR }}>
+                <Coche couleur={OR} />
+                {nb > 0 ? `Prix vérifié parmi ${nb.toLocaleString("fr-FR")} promos` : "Prix vérifié"}
+              </div>
+            </Masque>
+            <div style={{ ...centre(1130), display: "flex", justifyContent: "center", opacity: entre(frame, PLANS.D + 24, PLANS.D + 30, Easing.linear) }}>
+              <div style={{
+                display: "flex", alignItems: "center", gap: 22, height: 112, padding: "0 70px", borderRadius: 56, background: BLANC, color: NOIR,
+                fontFamily: SANS, fontWeight: 900, fontSize: 46, letterSpacing: 3, transform: `translateY(${(1 - bouton) * 40}px) scale(${1 + 0.025 * battement})`,
+              }}>
+                <span>LIEN EN BIO</span>
+                <span style={{ display: "inline-block", letterSpacing: 0, transform: `translateX(${10 * battement}px)` }}>→</span>
+              </div>
+            </div>
+            <Masque frame={frame} debut={PLANS.D + 30} style={{ ...centre(1268) }}>
+              <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 30, lineHeight: 1.25, letterSpacing: 2, color: GRIS }}>goldealsclub.com</div>
+            </Masque>
+          </>
+        );
+      })()}
     </AbsoluteFill>
   );
 };

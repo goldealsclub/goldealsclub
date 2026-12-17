@@ -61,14 +61,16 @@ export function mixAudio({ rawVideo, output, style, audioDir, intro = INTRO, n =
 }
 
 /**
- * Pépite du jour (17/12/2026, 2e version) : deep house élégante à 120 BPM composée pour elle
- * (pepite-beat.mp3, scripts/audio/pepite-beat.py), de la même durée que la vidéo (8 s) : la
- * vidéo boucle en rythme. Musique seule, sans bruitages (direction « luxe », src/Pepite.tsx).
+ * Pépite du jour (17/12/2026, 5e version) : musique jouée avec de vrais instruments échantillonnés
+ * (scripts/audio/pepite-music.py), 120 BPM, de la même durée que la vidéo (8 s) : la vidéo boucle
+ * en rythme et ses coupes tombent sur les temps. Musique seule, sans bruitages.
  */
 export const PEPITE_CUES = { duree: 8 };
 
 export function mixPepite({ rawVideo, output, audioDir }) {
-  const music = path.join(audioDir, "pepite-beat.mp3");
+  // Musique au choix (17/12/2026) : « house » (par défaut) ou « piano », voir scripts/audio/pepite-music.py.
+  const choix = process.env.PEPITE_MUSIQUE === "piano" ? "piano" : "house";
+  const music = path.join(audioDir, `pepite-${choix}.mp3`);
   if (!fs.existsSync(music)) throw new Error("musique de la pépite absente");
   const { duree } = PEPITE_CUES;
   execFileSync("ffmpeg", [
