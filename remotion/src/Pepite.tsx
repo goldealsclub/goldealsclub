@@ -1,26 +1,28 @@
 /**
- * « Pépite du jour » (17/12/2026) : vidéo d'UN produit, avec sa propre identité, bien
- * distincte des sélections ivoire : fond noir, or de la marque Goldeals, éclats qui
- * scintillent, rayons de lumière, et tout calé sur le tempo de la musique (128 BPM).
+ * « Pépite du jour » (17/12/2026, 2e version, direction « luxe ») : vidéo d'UN produit, bien
+ * distincte des sélections ivoire : fond noir profond, or champagne en aplat, typographie
+ * serif fine (Playfair Display) et capitales très espacées, beaucoup d'air, mouvements lents
+ * et fluides (aucun rebond, aucun flash).
  *
- * Tout l'essentiel est à l'écran dès la 1re image (le mot PÉPITE, le produit, la remise,
- * le prix) ; ensuite : tampon « Prix vérifié », puis l'appel à l'action « lien en bio ».
- * 225 images (7,5 s) = 16 temps à 128 BPM : la vidéo boucle sans à-coup avec la musique
- * (public/audio/pepite-beat.mp3, scripts/audio/pepite-beat.py).
+ * L'essentiel est lisible dès la 1re image (PÉPITE, le produit, la remise, le prix) ; ensuite
+ * le filet doré se trace, un reflet passe sur le produit, les détails et « Lien en bio »
+ * apparaissent en fondu. 240 images (8 s) = 4 mesures à 120 BPM : la vidéo boucle en rythme
+ * avec sa musique (public/audio/pepite-beat.mp3, scripts/audio/pepite-beat.py).
  */
 import React from "react";
-import { AbsoluteFill, Img, continueRender, delayRender, cancelRender, interpolate, staticFile, useCurrentFrame, Easing } from "remotion";
+import { AbsoluteFill, Img, Easing, cancelRender, continueRender, delayRender, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { deals, nbPromos } from "./data";
 import { LayoutQA, SAFE_ZONE as SAFE } from "./lib/LayoutQA";
 
-export const PEPITE_FRAMES = 225;
-const BEAT = (30 * 60) / 128; // 14,06 images par temps
+export const PEPITE_FRAMES = 240;
+const BEAT = 15; // 120 BPM à 30 i/s
+const MESURE = BEAT * 4;
 
 const FONTS = [
-  { family: "Syne", weight: "800", file: "syne-latin-800-normal.woff2" },
-  { family: "Bebas Neue", weight: "400", file: "bebas-neue-latin-400-normal.woff2" },
-  { family: "Sora", weight: "400", file: "sora-latin-400-normal.woff2" },
-  { family: "Sora", weight: "600", file: "sora-latin-600-normal.woff2" },
+  { family: "Playfair Display", weight: "500", file: "playfair-display-latin-500-normal.woff2" },
+  { family: "Playfair Display", weight: "400", file: "playfair-display-latin-400-normal.woff2" },
+  { family: "Inter", weight: "400", file: "inter-latin-400-normal.woff2" },
+  { family: "Inter", weight: "500", file: "inter-latin-500-normal.woff2" },
 ];
 if (typeof document !== "undefined" && typeof FontFace !== "undefined") {
   const handle = delayRender("Polices de la pépite");
@@ -30,178 +32,132 @@ if (typeof document !== "undefined" && typeof FontFace !== "undefined") {
   })).then(() => continueRender(handle)).catch((err) => cancelRender(err));
 }
 
-const NOIR = "#0c0a06";
-const OR_CLAIR = "#ffe9a3";
-const OR = "#f2c14e";
-const OR_FONCE = "#b07d1a";
-const BLANC = "#fbf7ee";
+const NOIR = "#0a0a0a";
+const CHAMPAGNE = "#c9a86a";
+const IVOIRE = "#f3efe6";
+const GRIS = "rgba(243,239,230,0.52)";
+const SERIF = "Playfair Display";
+const SANS = "Inter";
 
 const prix = (n: number) =>
   `${Number(n).toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })} €`;
+const doux = Easing.bezier(0.22, 1, 0.36, 1);
+const entre = (frame: number, a: number, b: number) =>
+  interpolate(frame, [a, b], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: doux });
 
-/** Dégradé or avec un reflet qui balaie le texte (position 0 → 1). */
-const texteOr = (reflet: number): React.CSSProperties => ({
-  backgroundImage: `linear-gradient(105deg, ${OR_FONCE} 0%, ${OR} 30%, ${OR_CLAIR} 42%, #fffdf3 48%, ${OR_CLAIR} 54%, ${OR} 66%, ${OR_FONCE} 100%)`,
-  backgroundSize: "300% 100%",
-  backgroundPosition: `${100 - reflet * 100}% 0%`,
-  WebkitBackgroundClip: "text",
-  backgroundClip: "text",
-  color: "transparent",
-});
-
-/** Étoile à 4 branches (éclat). */
-const Eclat: React.FC<{ x: number; y: number; taille: number; phase: number; frame: number }> = ({ x, y, taille, phase, frame }) => {
-  const v = (Math.sin((frame / (BEAT * 2)) * Math.PI * 2 + phase) + 1) / 2; // scintille sur 2 temps
-  const s = taille * (0.55 + 0.45 * v);
-  return (
-    <svg width={s * 2} height={s * 2} viewBox="-1 -1 2 2"
-      style={{ position: "absolute", left: x - s, top: y - s, opacity: 0.35 + 0.65 * v, filter: `drop-shadow(0 0 ${s / 3}px ${OR})` }}>
-      <path d="M0,-1 C0.08,-0.2 0.2,-0.08 1,0 C0.2,0.08 0.08,0.2 0,1 C-0.08,0.2 -0.2,0.08 -1,0 C-0.2,-0.08 -0.08,-0.2 0,-1Z" fill={OR_CLAIR} />
-    </svg>
-  );
-};
-
-const Diamant: React.FC<{ taille: number }> = ({ taille }) => (
-  <svg width={taille} height={taille} viewBox="0 0 24 24" style={{ display: "block" }}>
-    <defs>
-      <linearGradient id="g-diamant" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor={OR_CLAIR} /><stop offset="0.5" stopColor={OR} /><stop offset="1" stopColor={OR_FONCE} />
-      </linearGradient>
-    </defs>
-    <path d="M6 3h12l4 6-10 12L2 9z" fill="url(#g-diamant)" />
-    <path d="M2 9h20M8.5 3 12 9l3.5-6M12 9v12" stroke={NOIR} strokeOpacity="0.35" strokeWidth="0.8" fill="none" />
-  </svg>
-);
+const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
 export const Pepite: React.FC = () => {
   const frame = useCurrentFrame();
   const d = deals[0];
   if (!d) return <AbsoluteFill style={{ background: NOIR }} />;
   const remise = d.originalPrice > d.salePrice ? Math.round((1 - d.salePrice / d.originalPrice) * 100) : Math.round(d.discountPercent || 0);
-
-  // Pulsation sur chaque temps (décroissance rapide après le kick).
-  const depuisTemps = frame % BEAT;
-  const pulse = Math.exp(-depuisTemps / 3.5);
-  // Reflet qui balaie « PÉPITE » : au début, puis toutes les 2 mesures.
-  const reflet = interpolate((frame % (BEAT * 8)), [0, 22], [0, 1], { extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) });
-  const zoomProduit = interpolate(frame, [0, 24], [1.08, 1], { extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) })
-    * (1 + 0.012 * Math.sin((frame / (BEAT * 4)) * Math.PI * 2));
-  const flotte = 10 * Math.sin((frame / (BEAT * 4)) * Math.PI * 2);
-  const rayons = frame * 0.35;
-  // Tampon « Prix vérifié » sur le 3e temps.
-  const t0 = Math.round(BEAT * 2);
-  const tampon = interpolate(frame, [t0, t0 + 6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.back(2)) });
-  // Appel à l'action : rebond à la 3e mesure.
-  const t1 = Math.round(BEAT * 8);
-  const cta = 1 + 0.08 * Math.exp(-Math.max(0, frame - t1) / 5) * (frame >= t1 ? 1 : 0) + 0.025 * pulse;
-  const fleche = 6 * Math.sin((frame / BEAT) * Math.PI);
-
-  // Coup de zoom sur le produit et la remise à chaque début de mesure (pas de flash : pas de saut d'image).
-  // Montée sur 2 images puis retombée : un coup franc, sans à-coup.
-  const xm = frame % (BEAT * 4);
-  const punch = frame < 2 ? 0 : xm < 2 ? xm / 2 : Math.exp(-(xm - 2) / 6);
-  const bascule = 3 * Math.sin((frame / (BEAT * 2)) * Math.PI);
+  const now = new Date();
+  const date = `${now.getDate()} ${MOIS[now.getMonth()]}`.toUpperCase();
   const largeur = SAFE.right - SAFE.left;
+
+  // Lent travelling avant sur le produit pendant toute la vidéo.
+  const zoom = interpolate(frame, [0, PEPITE_FRAMES], [1, 1.05]);
+  // Filet doré sous « PÉPITE », tracé en 0,8 s.
+  const filet = entre(frame, 0, 24);
+  // Reflet qui passe sur le produit au début de la 1re et de la 3e mesure.
+  const reflet = (debut: number) => interpolate(frame, [debut, debut + 32], [-0.4, 1.4], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.quad) });
+  const r = frame < MESURE * 2 ? reflet(10) : reflet(MESURE * 2 + 10);
+  // Projecteur qui respire très légèrement avec la musique (une fois par mesure).
+  const souffle = 0.92 + 0.08 * (0.5 + 0.5 * Math.cos(((frame % MESURE) / MESURE) * Math.PI * 2));
+  // Détails en fondu, appel à l'action un peu plus tard.
+  const details = entre(frame, 8, 30);
+  const cta = entre(frame, 30, 54);
+  const souligne = entre(frame, 46, 76);
+  const fleche = 6 * Math.sin(((frame % (MESURE * 2)) / (MESURE * 2)) * Math.PI * 2);
   const nb = Math.floor((nbPromos || 0) / 100) * 100;
+  const boutique = (d.merchant || "").replace(/\s+(FR|EU|BE)$/i, "");
+
+  const etiquette: React.CSSProperties = { fontFamily: SANS, fontWeight: 500, textTransform: "uppercase" };
 
   return (
-    <AbsoluteFill style={{ background: `radial-gradient(120% 80% at 50% 42%, #2a1f0a 0%, #17120a 45%, ${NOIR} 100%)`, color: BLANC, fontFamily: "Sora" }}>
-      <LayoutQA checkpoints={[{ frame: 40, scene: "pepite" }, { frame: 160, scene: "fin" }]} fonts={["Syne", "Bebas Neue", "Sora"]} />
+    <AbsoluteFill style={{ background: NOIR, color: IVOIRE }}>
+      <LayoutQA checkpoints={[{ frame: 60, scene: "pepite" }, { frame: 200, scene: "fin" }]} fonts={[SERIF, SANS]} />
 
-      {/* Rayons de lumière derrière le produit */}
+      {/* Projecteur chaud, très doux, derrière le produit */}
       <div style={{
-        position: "absolute", left: 540 - 760, top: 730 - 760, width: 1520, height: 1520, borderRadius: "50%",
-        background: `repeating-conic-gradient(from ${rayons}deg, rgba(242,193,78,0.10) 0deg 7deg, rgba(242,193,78,0) 7deg 22deg)`,
-        WebkitMaskImage: "radial-gradient(circle, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 35%, rgba(0,0,0,0) 62%)",
-        maskImage: "radial-gradient(circle, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 35%, rgba(0,0,0,0) 62%)",
+        position: "absolute", left: 540 - 520, top: 700 - 520, width: 1040, height: 1040, borderRadius: "50%",
+        background: "radial-gradient(circle, rgba(201,168,106,0.16) 0%, rgba(201,168,106,0.06) 38%, rgba(10,10,10,0) 68%)",
+        opacity: souffle,
       }} />
-      {/* Halo doré qui bat au tempo */}
+      {/* Ombre au sol */}
       <div style={{
-        position: "absolute", left: 540 - 420, top: 730 - 420, width: 840, height: 840, borderRadius: "50%",
-        background: `radial-gradient(circle, rgba(242,193,78,${0.30 + 0.12 * pulse}) 0%, rgba(242,193,78,0.10) 40%, rgba(242,193,78,0) 70%)`,
-        transform: `scale(${1 + 0.04 * pulse})`,
+        position: "absolute", left: 540 - 300, top: 905, width: 600, height: 60, borderRadius: "50%",
+        background: "radial-gradient(ellipse at center, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 70%)", filter: "blur(6px)",
       }} />
 
-      {/* En-tête : marque + PÉPITE DU JOUR */}
-      <div style={{ position: "absolute", top: SAFE.top + 10, left: SAFE.left, width: largeur, textAlign: "center" }}>
-        <div style={{ fontWeight: 600, fontSize: 22, letterSpacing: 10, color: OR, opacity: 0.8, textTransform: "uppercase" }}>
-          Goldeals Club
+      {/* En-tête */}
+      <div style={{ position: "absolute", top: SAFE.top + 30, left: SAFE.left, width: largeur, textAlign: "center" }}>
+        <div style={{ ...etiquette, fontSize: 17, letterSpacing: 12, color: CHAMPAGNE, opacity: 0.85 }}>Goldeals Club</div>
+        <div style={{ marginTop: 26, fontFamily: SERIF, fontWeight: 500, fontSize: 96, lineHeight: 1, letterSpacing: 20, color: CHAMPAGNE, paddingLeft: 20 }}>
+          PÉPITE
         </div>
-        <div style={{ marginTop: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 22 }}>
-          <Diamant taille={58} />
-          <span style={{ fontFamily: "Syne", fontWeight: 800, fontSize: 120, lineHeight: 1, letterSpacing: -2, ...texteOr(reflet) }}>PÉPITE</span>
-          <Diamant taille={58} />
-        </div>
-        <div style={{ marginTop: 10, fontWeight: 600, fontSize: 30, letterSpacing: 12, color: BLANC, textTransform: "uppercase" }}>
-          du jour
-        </div>
+        <div style={{ margin: "22px auto 0", width: 160 * filet, height: 1, background: CHAMPAGNE }} />
+        <div style={{ ...etiquette, marginTop: 20, fontSize: 17, letterSpacing: 8, color: GRIS }}>Du jour · {date}</div>
       </div>
 
-      {/* Produit */}
+      {/* Produit, avec un reflet discret qui le traverse */}
       <div style={{
-        position: "absolute", top: SAFE.top + 270, left: 70, right: 70, height: 500,
-        display: "flex", alignItems: "center", justifyContent: "center",
-        transform: `translateY(${flotte}px) scale(${zoomProduit * (1 + 0.03 * punch)}) rotate(${bascule}deg)`,
-        filter: "drop-shadow(0 40px 40px rgba(0,0,0,0.55))",
+        position: "absolute", top: SAFE.top + 290, left: 50, right: 50, height: 440,
+        display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${zoom})`,
       }}>
-        {/* Les détourages ont un liseré d'1 px sur leurs bords : on le rogne, comme sur la couverture. */}
-        <Img src={d.imageUrl} style={{ maxWidth: "92%", maxHeight: "100%", width: "auto", height: "auto", objectFit: "contain", clipPath: "inset(4px)" }} />
-      </div>
-
-      {/* Éclats */}
-      {[[150, 560, 26, 0], [920, 520, 22, 1.7], [120, 880, 18, 3.1], [950, 840, 30, 0.8], [300, 480, 16, 2.4], [990, 680, 18, 4.2], [600, 465, 14, 5.1]]
-        .map(([x, y, s, p], i) => <Eclat key={i} x={x} y={y} taille={s} phase={p} frame={frame} />)}
-
-      {/* Remise + prix */}
-      <div style={{
-        position: "absolute", top: SAFE.top + 780, left: SAFE.left, width: largeur,
-        display: "flex", alignItems: "center", justifyContent: "center", gap: 34,
-      }}>
-        <div style={{ fontFamily: "Bebas Neue", fontSize: 220, lineHeight: 0.85, letterSpacing: 2, transform: `scale(${1 + 0.03 * pulse + 0.04 * punch})`, ...texteOr(0.5) }}>
-          -{remise}%
-        </div>
-        <div style={{ position: "relative" }}>
-          <div style={{ fontWeight: 600, fontSize: 84, lineHeight: 1, color: BLANC }}>{prix(d.salePrice)}</div>
-          {d.originalPrice > d.salePrice && (
-            <div style={{ marginTop: 10, fontSize: 34, color: "rgba(251,247,238,0.55)" }}>
-              au lieu de <span style={{ textDecoration: "line-through" }}>{prix(d.originalPrice)}</span>
-            </div>
-          )}
-          {/* Tampon « Prix vérifié » */}
+        <div style={{ position: "relative", width: 840, height: 440, display: "flex" }}>
+          {/* Les détourages ont un liseré d'1 px sur leurs bords : on le rogne, comme sur la couverture. */}
+          <Img src={d.imageUrl} style={{ width: 840, height: 440, objectFit: "contain", clipPath: "inset(4px)" }} />
           <div style={{
-            position: "absolute", right: -6, top: -78, padding: "8px 16px", border: `3px solid ${OR}`, borderRadius: 10,
-            fontWeight: 600, fontSize: 22, letterSpacing: 4, color: OR, textTransform: "uppercase", whiteSpace: "nowrap",
-            transform: `rotate(-8deg) scale(${interpolate(tampon, [0, 1], [1.8, 1])})`, opacity: tampon,
-          }}>✓ Prix vérifié</div>
+            position: "absolute", inset: 0, pointerEvents: "none", mixBlendMode: "screen",
+            background: `linear-gradient(105deg, rgba(255,255,255,0) ${r * 100 - 18}%, rgba(255,244,220,0.38) ${r * 100}%, rgba(255,255,255,0) ${r * 100 + 18}%)`,
+            WebkitMaskImage: `url(${d.imageUrl})`, maskImage: `url(${d.imageUrl})`,
+            WebkitMaskSize: "contain", maskSize: "contain", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat",
+            WebkitMaskPosition: "center", maskPosition: "center",
+          }} />
         </div>
       </div>
 
-      {/* Article et boutique */}
-      <div style={{
-        position: "absolute", top: SAFE.top + 985, left: SAFE.left + 10, width: largeur - 20, textAlign: "center",
-        lineHeight: 1.25,
-      }}>
-        <div style={{ fontSize: 32, color: "rgba(251,247,238,0.9)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{d.title}</div>
-        {d.merchant ? <div style={{ fontSize: 24, marginTop: 6, color: "rgba(251,247,238,0.55)" }}>chez {d.merchant.replace(/\s+(FR|EU|BE)$/i, "")} · boutique officielle</div> : null}
+      {/* Remise et prix */}
+      <div style={{ position: "absolute", top: SAFE.top + 770, left: SAFE.left, width: largeur, textAlign: "center" }}>
+        <div style={{ fontFamily: SERIF, fontWeight: 500, fontSize: 150, lineHeight: 1, color: CHAMPAGNE, letterSpacing: 2 }}>
+          −{remise} %
+        </div>
+        <div style={{ marginTop: 26, display: "flex", alignItems: "baseline", justifyContent: "center", gap: 22 }}>
+          <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 58, letterSpacing: 1 }}>{prix(d.salePrice)}</span>
+          {d.originalPrice > d.salePrice && (
+            <span style={{ fontFamily: SANS, fontWeight: 400, fontSize: 26, color: GRIS }}>
+              au lieu de <span style={{ textDecoration: "line-through" }}>{prix(d.originalPrice)}</span>
+            </span>
+          )}
+        </div>
       </div>
 
-      {/* Appel à l'action */}
-      <div style={{ position: "absolute", top: SAFE.top + 1080, left: SAFE.left, width: largeur, display: "flex", justifyContent: "center" }}>
-        <div style={{
-          display: "flex", alignItems: "center", gap: 14, padding: "18px 34px", borderRadius: 999,
-          background: `linear-gradient(180deg, ${OR_CLAIR} 0%, ${OR} 55%, ${OR_FONCE} 100%)`, color: NOIR,
-          fontWeight: 600, fontSize: 30, letterSpacing: 1, transform: `scale(${cta})`,
-          boxShadow: `0 0 ${30 + 30 * pulse}px rgba(242,193,78,0.45)`,
-        }}>
-          <span>Lien en bio · goldealsclub.com</span>
-          <span style={{ display: "inline-block", transform: `translate(${fleche}px, ${-fleche}px)` }}>↗</span>
+      {/* Article, boutique, garantie */}
+      <div style={{ position: "absolute", top: SAFE.top + 1018, left: SAFE.left + 20, width: largeur - 40, textAlign: "center", opacity: details }}>
+        <div style={{ margin: "0 auto 26px", width: 64, height: 1, background: CHAMPAGNE, opacity: 0.6 }} />
+        <div style={{ fontFamily: SERIF, fontWeight: 400, fontSize: 32, lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          {d.title}
+        </div>
+        <div style={{ ...etiquette, marginTop: 14, fontSize: 15, letterSpacing: 4, color: GRIS, whiteSpace: "nowrap" }}>
+          {boutique ? `${boutique} · boutique officielle · ` : ""}prix vérifié
         </div>
       </div>
-      {nb > 0 && (
-        <div style={{ position: "absolute", top: SAFE.top + 1172, left: SAFE.left, width: largeur, textAlign: "center", fontSize: 20, letterSpacing: 3, color: "rgba(251,247,238,0.55)", textTransform: "uppercase" }}>
-          Repérée parmi {nb.toLocaleString("fr-FR")} promos vérifiées
+
+      {/* Appel à l'action, sobre */}
+      <div style={{ position: "absolute", top: SAFE.top + 1142, left: SAFE.left, width: largeur, textAlign: "center", opacity: cta }}>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 16, ...etiquette, fontSize: 20, letterSpacing: 8, color: CHAMPAGNE }}>
+          <span>Lien en bio</span>
+          <span style={{ display: "inline-block", transform: `translateX(${fleche}px)`, letterSpacing: 0 }}>→</span>
         </div>
-      )}
+        <div style={{ margin: "12px auto 0", width: 236 * souligne, height: 1, background: CHAMPAGNE, opacity: 0.7 }} />
+        {nb > 0 && (
+          <div style={{ fontFamily: SANS, fontWeight: 400, marginTop: 14, fontSize: 15, letterSpacing: 3, color: "rgba(243,239,230,0.38)", textTransform: "uppercase" }}>
+            Repérée parmi {nb.toLocaleString("fr-FR")} promos vérifiées
+          </div>
+        )}
+      </div>
     </AbsoluteFill>
   );
 };

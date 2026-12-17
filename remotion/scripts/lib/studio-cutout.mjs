@@ -27,6 +27,22 @@ export function padStudioMargin(buf, margin = 60) {
 }
 
 /**
+ * Efface les `px` pixels du pourtour (alpha à 0). Le détourage laisse parfois un liseré
+ * semi-transparent sur les bords de l'image : invisible sur fond clair, il dessine deux
+ * traits verticaux sur le fond noir de la pépite du jour.
+ */
+export function clearBorder(buf, px = 3) {
+  const img = PNG.sync.read(buf);
+  const { width, height, data } = img;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (x < px || y < px || x >= width - px || y >= height - px) data[(y * width + x) * 4 + 3] = 0;
+    }
+  }
+  return PNG.sync.write(img);
+}
+
+/**
  * Retire uniquement le fond clair connecté aux bords du packshot.
  * Les pixels du bord extérieur restent totalement transparents : le feather
  * est calculé contre le produit, jamais contre les limites de l'image.

@@ -44,7 +44,7 @@ const SUPABASE_URL = (() => {
   } catch { return undefined; }
 })();
 
-// Pépite du jour (17/12/2026) : un seul article, vidéo courte (7,5 s, src/Pepite.tsx).
+// Pépite du jour (17/12/2026) : un seul article, vidéo courte (8 s, src/Pepite.tsx).
 const PEPITE = /goldeals-tiktok-pepite-/.test(path.basename(video));
 const NB_OFFRES = PEPITE ? 1 : 5;
 const DUREE_MIN = PEPITE ? 5 : 15;
