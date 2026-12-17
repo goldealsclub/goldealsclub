@@ -209,18 +209,39 @@ function articlePinterest(d, flux) {
 </item>`;
 }
 
+// 17/12/2026 : 38 offres sur 120 étaient dans deux flux à la fois (« Idées cadeaux » reprenait
+// des articles de « Sneakers » et « Mode ») : Pinterest les épinglait deux fois. Il y avait aussi
+// des chaussures de foot à crampons (écartées de la vitrine du site) et beaucoup de lunettes de soleil.
+// Désormais : une offre (et un modèle) dans un seul flux, pas de crampons, 3 lunettes au plus par flux,
+// et un plafond par boutique et par marque, comme la vitrine du site.
+const ORDRE_FLUX_PINTEREST = ["sneakers", "mode", "idees-cadeaux"]; // flux précis d'abord, cadeaux ensuite
+const CRAMPONS_PINTEREST = /chaussures? de (foot|football)\b|\b(fg|ag|sg|mg)\b|crampons?/i;
+const LUNETTES_PINTEREST = /lunettes? de soleil|sunglasses/i;
+const LUNETTES_PAR_FLUX = 3;
+
 function ecrireFluxPinterest(deals) {
   const dossier = path.join(DIST, "pinterest");
   fs.mkdirSync(dossier, { recursive: true });
   const bilan = [];
-  for (const flux of FLUX_PINTEREST) {
+  const dejaPris = new Set(); // id et modèle des offres déjà placées dans un autre flux
+  const fluxOrdonnes = [...FLUX_PINTEREST].sort((a, b) => ORDRE_FLUX_PINTEREST.indexOf(a.fichier) - ORDRE_FLUX_PINTEREST.indexOf(b.fichier));
+  for (const flux of fluxOrdonnes) {
     const sel = flux.selection && SELECTIONS.find((s) => s.chemin === flux.selection);
     const source = sel
       ? offresSelection(sel, deals)
       : offresSelection({ filtre: (d) => flux.filtre(d) && Number(d.discount_percent) >= 15 && !!d.image_url }, deals);
+    const candidats = source.filter((d) => imagePinterestOk(d.image_url) && !CRAMPONS_PINTEREST.test(String(d.title || ""))
+      && !dejaPris.has(`id:${d.id}`) && !dejaPris.has(modeleVitrine(d)));
+    const choisis = [];
+    let lunettes = 0;
+    for (const d of vitrine(candidats, candidats.length, { parBoutique: 10, parMarque: 6 })) {
+      if (choisis.length >= ARTICLES_PAR_FLUX) break;
+      if (LUNETTES_PINTEREST.test(String(d.title || ""))) { if (lunettes >= LUNETTES_PAR_FLUX) continue; lunettes++; }
+      choisis.push(d);
+      dejaPris.add(`id:${d.id}`); dejaPris.add(modeleVitrine(d));
+    }
     // Les plus anciennes d'abord : Pinterest publie les articles dans l'ordre du flux.
-    const articles = source.filter((d) => imagePinterestOk(d.image_url)).slice(0, ARTICLES_PAR_FLUX)
-      .sort((a, b) => String(a.detected_at || "").localeCompare(String(b.detected_at || "")));
+    const articles = choisis.sort((a, b) => String(a.detected_at || "").localeCompare(String(b.detected_at || "")));
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
 <channel>
