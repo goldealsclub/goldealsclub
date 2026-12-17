@@ -65,6 +65,14 @@
       "schedule": "30 6 * * 5"
     },
     {
+      "path": "/api/rapport-hebdo?envoi=1",
+      "schedule": "40 6 * * 1"
+    },
+    {
+      "path": "/api/rapport-hebdo?envoi=1",
+      "schedule": "40 9 * * 1"
+    },
+    {
       "path": "/api/declencheur?quoi=catalogue",
       "schedule": "20 1 * * *"
     },
