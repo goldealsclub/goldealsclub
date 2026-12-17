@@ -3,8 +3,9 @@
  * Carrousel photo de la vidéo du jour (ajouté le 17/12/2026, gratuit : publications normales,
  * pas de publicité).
  *
- *  - Facebook : publication « multi-liens » de la page. Une carte carrée par article, et chaque
- *    carte ouvre la fiche de l'article sur goldealsclub.com (lien cliquable).
+ *  - Facebook : publication « multi-liens » de la page (5 cartes au plus) : les articles 1 à 4,
+ *    chacun ouvrant sa fiche sur goldealsclub.com, puis la carte « le principe » qui ouvre la page
+ *    de toute la sélection (l'article 5 y est).
  *  - Instagram : carrousel de 5 photos 4:5. Les liens n'y sont pas cliquables : chaque photo
  *    renvoie à la page « Vu en vidéo » (lien en bio).
  *
@@ -40,7 +41,10 @@ const images = (suffixe) => [1, 2, 3, 4, 5, 6]
   .map((i) => video.replace(/\.mp4$/, `.${suffixe}-${i}.jpg`))
   .filter((f) => fs.existsSync(f));
 const photos = images("carrousel");
-const cartes = images("carrousel-carre").slice(0, 5); // Facebook affiche 5 cartes au plus
+// Facebook affiche 5 cartes au plus : 4 articles + « le principe » (dernière image, n° 6).
+const cartesCarrees = images("carrousel-carre");
+const cartePrincipe = cartesCarrees.length >= 6 ? cartesCarrees[5] : null;
+const cartes = cartePrincipe ? cartesCarrees.slice(0, 4) : cartesCarrees.slice(0, 5);
 const manifestPath = video.replace(/\.mp4$/, ".deals.json");
 const offres = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, "utf8")) : [];
 if (photos.length < 2 || offres.length < Math.min(photos.length, 5)) {
@@ -60,8 +64,9 @@ const MARQUEUR_FB = "Touche une photo";
 // Le principe du site, en une ligne (Facebook n'affiche que 5 cartes : pas de place pour une 6e image).
 const CONFIANCE = "✅ Boutiques officielles uniquement · prix vérifiés chaque nuit · même prix qu'en direct";
 
+// 2e ligne adaptée : sur Facebook, 4 articles en cartes et le reste de la sélection derrière la dernière carte.
 const messageFacebook = [
-  ...accroche, "",
+  accroche[0], `La sélection ${((accroche[1] || "").match(/sélection (.+?) du jour/) || [])[1] || "du jour"} du jour Goldeals Club 👇`.replace("du jour du jour", "du jour"), "",
   `👉 ${MARQUEUR_FB} pour voir l'article et son prix du jour.`,
   CONFIANCE,
   "", hashtags,
@@ -116,6 +121,14 @@ async function facebook() {
       description: `${prix(o.salePrice)}${r ? ` au lieu de ${prix(o.originalPrice)} (-${r} %)` : ""} chez ${boutique(o)}`,
     });
   }
+  if (cartePrincipe) {
+    child_attachments.push({
+      link: `https://www.goldealsclub.com/video/${theme}?${utm}`,
+      picture: await enLigne(cartePrincipe),
+      name: "Goldeals Club : toute la sélection du jour",
+      description: "Boutiques officielles, prix vérifiés chaque nuit, même prix qu'en direct",
+    });
+  }
   const corps = {
     message: messageFacebook,
     link: `https://www.goldealsclub.com/video/${theme}?${utm}`,
@@ -125,7 +138,7 @@ async function facebook() {
   };
   if (dryRun) { console.log("— Facebook (simulation) —\n" + JSON.stringify(corps, null, 2)); return; }
   const { id } = await api("POST", `${PAGE_ID}/feed`, corps);
-  console.log(`✅ Facebook : carrousel publié (${id}), ${child_attachments.length} cartes avec leur lien.`);
+  console.log(`✅ Facebook : carrousel publié (${id}), ${child_attachments.length} cartes avec leur lien${cartePrincipe ? " (dont « le principe »)" : ""}.`);
 }
 
 async function instagram() {

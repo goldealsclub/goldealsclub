@@ -182,13 +182,15 @@ jobs:
         # 4 vidéos par jour, toutes avec l'habillage zara (style unique depuis le 12/12/2026).
         theme: [sneakers, vetements, accessoires, enfants]
     env:
-      # En attente de la validation visuelle de Goldy (17/12/2026) : "1" pour activer.
+      # Validés par Goldy le 17/12/2026, actifs à partir du 18/12/2026 (ACTIVATION, heure de Paris) :
       #  - VIDEO_ACCROCHE : intro « accroche » (produit, remise et prix dès la 1re image).
       #  - CARROUSEL : carrousel photo gratuit sur Facebook (un lien par carte) et Instagram,
-      #    pour les thèmes listés dans CARROUSEL_THEMES (un seul par jour pour ne pas saturer).
-      VIDEO_ACCROCHE: "0"
-      CARROUSEL: "0"
+      #    avec la photo « le principe » en dernier, pour les thèmes listés dans CARROUSEL_THEMES
+      #    (un seul par jour pour ne pas saturer). "0" pour couper.
+      VIDEO_ACCROCHE: "1"
+      CARROUSEL: "1"
       CARROUSEL_THEMES: "sneakers"
+      ACTIVATION: "2026-12-18"
 
     steps:
       - name: Checkout
@@ -320,6 +322,9 @@ jobs:
         run: |
           sudo mkdir -p /mnt/documents
           sudo chmod 777 /mnt/documents
+          # Intro « accroche » et images du carrousel seulement à partir de la date d'activation.
+          if [[ "$(TZ=Europe/Paris date +%F)" < "$ACTIVATION" ]]; then export VIDEO_ACCROCHE=0 VIDEO_CARROUSEL=0; fi
+          echo "Intro accroche : $VIDEO_ACCROCHE · images du carrousel : $VIDEO_CARROUSEL"
           node scripts/generate-variant.mjs top --style=${{ env.STYLE }}
 
       - name: Verify video before publishing
@@ -369,6 +374,7 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
         run: |
+          if [[ "$(TZ=Europe/Paris date +%F)" < "$ACTIVATION" ]]; then echo "Carrousel actif à partir du $ACTIVATION"; exit 0; fi
           VIDEO=$(ls -t /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.mp4 | head -n1)
           node remotion/scripts/publish-carrousel.mjs "$VIDEO"
 

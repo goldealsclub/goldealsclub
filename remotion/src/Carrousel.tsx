@@ -36,9 +36,13 @@ const environ = (n: number, pas: number) => (Math.floor(n / pas) * pas).toLocale
  *  - commande, paiement, livraison et retours sur le site de la boutique ;
  *  - même prix qu'en direct : la boutique verse une commission à Goldeals Club.
  */
-const Principe: React.FC<{ stats?: CarrouselProps["stats"]; lien: string }> = ({ stats, lien }) => {
+const Principe: React.FC<{ stats?: CarrouselProps["stats"]; lien: string; carre?: boolean }> = ({ stats, lien, carre }) => {
   const s = useStyle();
   const bg = `linear-gradient(180deg, ${s.paper} 0%, ${s.paperDeep} 100%)`;
+  // Carré (carte Facebook) : même contenu, plus serré, sans barre de lien (la carte est le lien).
+  const Y = carre
+    ? { titre: 112, titreTaille: 52, points: 330, ecart: 34, pointTaille: 32, texteTaille: 24, stats: 930 }
+    : { titre: 130, titreTaille: 62, points: 410, ecart: 34, pointTaille: 32, texteTaille: 25, stats: 990 };
   const points = [
     ["Boutiques officielles uniquement", "Chaque boutique partenaire est vérifiée avant d'apparaître sur le site."],
     ["Prix vérifiés chaque nuit", "Prix et prix barrés sont contrôlés : les fausses remises sont corrigées ou retirées."],
@@ -52,11 +56,11 @@ const Principe: React.FC<{ stats?: CarrouselProps["stats"]; lien: string }> = ({
         fontFamily: s.fonts.body, fontWeight: 500, fontSize: 22, color: s.inkSoft, letterSpacing: 8, textTransform: "uppercase",
       }}>Goldeals Club · le principe</div>
       <div style={{
-        position: "absolute", top: 130, left: 64, right: 64,
-        fontFamily: s.fonts.display, fontWeight: 500, fontSize: 62, lineHeight: 1.1,
+        position: "absolute", top: Y.titre, left: 64, right: 64,
+        fontFamily: s.fonts.display, fontWeight: 500, fontSize: Y.titreTaille, lineHeight: 1.1,
       }}>Les vraies promos des boutiques officielles, réunies au même endroit.</div>
 
-      <div style={{ position: "absolute", top: 410, left: 64, right: 64, display: "flex", flexDirection: "column", gap: 34 }}>
+      <div style={{ position: "absolute", top: Y.points, left: 64, right: 64, display: "flex", flexDirection: "column", gap: Y.ecart }}>
         {points.map(([titre, texte], i) => (
           <div key={i} style={{ display: "flex", gap: 26, alignItems: "flex-start" }}>
             <div style={{
@@ -65,8 +69,8 @@ const Principe: React.FC<{ stats?: CarrouselProps["stats"]; lien: string }> = ({
               fontFamily: s.fonts.body, fontWeight: 600, fontSize: 28,
             }}>✓</div>
             <div>
-              <div style={{ fontFamily: s.fonts.body, fontWeight: 600, fontSize: 32, lineHeight: 1.2 }}>{titre}</div>
-              <div style={{ fontFamily: s.fonts.body, fontSize: 25, lineHeight: 1.35, color: s.inkSoft, marginTop: 6 }}>{texte}</div>
+              <div style={{ fontFamily: s.fonts.body, fontWeight: 600, fontSize: Y.pointTaille, lineHeight: 1.2 }}>{titre}</div>
+              <div style={{ fontFamily: s.fonts.body, fontSize: Y.texteTaille, lineHeight: 1.35, color: s.inkSoft, marginTop: 6 }}>{texte}</div>
             </div>
           </div>
         ))}
@@ -74,14 +78,14 @@ const Principe: React.FC<{ stats?: CarrouselProps["stats"]; lien: string }> = ({
 
       {stats && stats.offres > 0 && (
         <div style={{
-          position: "absolute", top: 990, left: 64, right: 64, textAlign: "center",
+          position: "absolute", top: Y.stats, left: 64, right: 64, textAlign: "center",
           fontFamily: s.fonts.kinetic, fontSize: 24, letterSpacing: 4, color: s.ink, textTransform: "uppercase",
         }}>
           {environ(stats.offres, 100)} promos · {stats.boutiques} boutiques · {environ(stats.marques, 10)} marques
         </div>
       )}
 
-      <div style={{
+      {!carre && <div style={{
         position: "absolute", bottom: 52, left: 64, right: 64,
         display: "flex", justifyContent: "space-between", alignItems: "center",
         borderTop: `1px solid ${s.inkSoft}`, paddingTop: 22,
@@ -89,7 +93,7 @@ const Principe: React.FC<{ stats?: CarrouselProps["stats"]; lien: string }> = ({
       }}>
         <span>🔗 <b>{lien}</b></span>
         <span style={{ color: s.inkSoft }}>lien en bio</span>
-      </div>
+      </div>}
     </AbsoluteFill>
   );
 };
@@ -99,7 +103,7 @@ const prix = (n: number) =>
 
 const Slide: React.FC<CarrouselProps> = ({ index, lien, carre, stats }) => {
   const s = useStyle();
-  if (index >= deals.length) return <Principe stats={stats} lien={lien || "goldealsclub.com"} />;
+  if (index >= deals.length) return <Principe stats={stats} lien={lien || "goldealsclub.com"} carre={carre} />;
   const deal = deals[Math.max(0, Math.min(deals.length - 1, index))];
   const total = deals.length;
   const remise = deal.originalPrice > deal.salePrice
