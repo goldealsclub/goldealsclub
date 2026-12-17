@@ -8,10 +8,10 @@
  *
  * Le motion choisit linear-ease ou spring selon style.motion.useSpring.
  */
-import { AbsoluteFill, useCurrentFrame, interpolate, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, useCurrentFrame, interpolate, useVideoConfig } from "remotion";
 import { snap, smoothEnter, gpuLayer, TIMING } from "../lib/motion";
 import { useStyle } from "../lib/style-context";
-import { edition } from "../data";
+import { edition, deals, accroche } from "../data";
 import { SAFE_ZONE as SAFE } from "../lib/LayoutQA";
 
 // Largeur du bloc noir (adidas/nike) et début de la colonne texte.
@@ -65,6 +65,63 @@ export const IntroScene: React.FC = () => {
 
   // ── Background ──
   const bg = `linear-gradient(180deg, ${s.paper} 0%, ${s.paperDeep} 100%)`;
+
+  // ── Accroche (zara) : le 1er article, sa remise et son prix dès la 1re image ──
+  // Les vidéos « produit précis + prix » font ~20 fois plus de vues ; l'ancienne intro
+  // commençait par 1/3 de seconde de fond vide puis le seul mot « Sélection ».
+  const hero = deals[0];
+  if (accroche && isCentered && hero) {
+    const zoom = interpolate(frame, [0, 45], [1.06, 1], { extrapolateRight: "clamp" });
+    const prix = (n: number) => `${Number(n).toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })} €`;
+    return (
+      <AbsoluteFill style={{ background: bg }}>
+        <div data-qa-decor style={{
+          position: "absolute", top: SAFE.top, left: SAFE.left + 20, right: 1080 - SAFE.right + 20,
+          display: "flex", justifyContent: "space-between",
+          fontFamily: s.fonts.body, fontWeight: 500, fontSize: 22, color: s.inkSoft, letterSpacing: 8,
+        }}>
+          <span style={{ textTransform: "uppercase" }}>{edition} du jour</span>
+          <span style={{ fontFamily: s.fonts.kinetic, letterSpacing: 4 }}>{dateLabel}</span>
+        </div>
+
+        <div style={{
+          position: "absolute", top: SAFE.top + 70, left: SAFE.left, width: SAFE.right - SAFE.left, height: 560,
+          display: "flex", alignItems: "center", justifyContent: "center",
+        }}>
+          <Img src={hero.imageUrl} style={{
+            maxWidth: "88%", maxHeight: "100%", width: "auto", height: "auto", objectFit: "contain",
+            transform: `scale(${zoom})`, filter: "drop-shadow(0 30px 40px rgba(0,0,0,0.12))",
+          }} />
+        </div>
+
+        <div style={{
+          position: "absolute", top: SAFE.top + 660, left: SAFE.left, width: SAFE.right - SAFE.left,
+          textAlign: "center", color: s.ink,
+        }}>
+          {hero.discountPercent > 0 && (
+            <div style={{ fontFamily: s.fonts.display, fontSize: 200, lineHeight: 1, letterSpacing: -4 }}>
+              -{Math.round(hero.discountPercent)} %
+            </div>
+          )}
+          <div style={{ fontFamily: heroFamily, fontSize: 44, marginTop: 28, lineHeight: 1.15 }}>
+            {hero.title.length > 34 ? hero.title.slice(0, 33).trim() + "…" : hero.title}
+          </div>
+          <div style={{ fontFamily: s.fonts.body, fontSize: 38, marginTop: 18 }}>
+            <span style={{ fontWeight: 600 }}>{prix(hero.salePrice)}</span>
+            {hero.originalPrice > hero.salePrice && (
+              <span style={{ color: s.inkSoft, textDecoration: "line-through", marginLeft: 18, fontSize: 30 }}>{prix(hero.originalPrice)}</span>
+            )}
+          </div>
+        </div>
+
+        <div style={{
+          position: "absolute", top: SAFE.bottom - 40, left: SAFE.left, width: SAFE.right - SAFE.left,
+          textAlign: "center", fontFamily: s.fonts.body, fontWeight: 500, fontSize: 20, color: s.ink, letterSpacing: 8,
+          textTransform: "uppercase",
+        }}>+ {Math.max(0, deals.length - 1)} autres promos · goldealsclub.com</div>
+      </AbsoluteFill>
+    );
+  }
 
   // ── Variantes layout ──
   if (isCentered) {

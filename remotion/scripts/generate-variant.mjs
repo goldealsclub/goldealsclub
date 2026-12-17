@@ -278,6 +278,10 @@ export const deals: Deal[] = ${JSON.stringify(deals, null, 2)};
 export const brandLogos: Record<string, string> = ${JSON.stringify(brandLogos, null, 2)};
 
 export const edition = ${JSON.stringify(THEMES[THEME].label)};
+
+// Intro « accroche » (17/12/2026) : produit, remise et prix visibles dès la 1re image.
+// Activée seulement avec VIDEO_ACCROCHE=1, après validation visuelle de Goldy.
+export const accroche = ${process.env.VIDEO_ACCROCHE === "1"};
 `;
 fs.writeFileSync(path.join(rootDir, "src/data.ts"), dataTs);
 console.log("📝 src/data.ts mis à jour");

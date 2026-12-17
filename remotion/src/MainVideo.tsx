@@ -7,7 +7,7 @@ import { Fragment } from "react";
 import { IntroScene } from "./scenes/IntroScene";
 import { DealScene } from "./scenes/DealScene";
 import { OutroScene } from "./scenes/OutroScene";
-import { deals } from "./data";
+import { deals, accroche } from "./data";
 import { StyleProvider } from "./lib/style-context";
 import { DEFAULT_STYLE_ID, getStyle, type StyleId } from "./lib/styles";
 import { LayoutQA, type QACheckpoint } from "./lib/LayoutQA";
@@ -29,7 +29,8 @@ const TOTAL = deals.length;
 
 // Durées par scène (inchangées) — le total est ajusté par durationInFrames
 // dans Root.tsx en fonction de transitionFrames de chaque style.
-const INTRO_FRAMES = 80;
+// Intro « accroche » : 1,5 s au lieu de 2,7 s (le produit est déjà à l'écran).
+const INTRO_FRAMES = accroche ? 45 : 80;
 const DEAL_FRAMES  = 130;
 const OUTRO_FRAMES = 110;
 

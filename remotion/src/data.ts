@@ -84,3 +84,6 @@ export const brandLogos: Record<string, string> = {
 };
 
 export const edition = "Sneakers";
+
+// Intro « accroche » (produit, remise et prix visibles dès la 1re image) : en attente de validation.
+export const accroche = false;
