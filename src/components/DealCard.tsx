@@ -35,6 +35,32 @@ function formatDate(date: string | null): string | null {
   return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 }
 
+/**
+ * Photo sur fond gris clair uni (lu dans ses quatre coins) : renvoie le coefficient de
+ * luminosité qui rend ce fond blanc (le fondu « multiply » le change ensuite en gris du site).
+ * null si le fond est déjà blanc, pas uni (photo en situation) ou trop foncé.
+ * Image servie par wsrv.nl (en-têtes CORS) : lecture des pixels autorisée.
+ */
+function eclatPourFondBlanc(img: HTMLImageElement): number | null {
+  try {
+    const n = 16;
+    const c = document.createElement("canvas");
+    c.width = n; c.height = n;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0, n, n);
+    const px = [[0, 0], [n - 1, 0], [0, n - 1], [n - 1, n - 1]].map(([x, y]) => ctx.getImageData(x, y, 1, 1).data);
+    const moy = [0, 1, 2].map((k) => px.reduce((t, p) => t + p[k], 0) / px.length);
+    const ecart = Math.max(...px.flatMap((p) => [0, 1, 2].map((k) => Math.abs(p[k] - moy[k]))));
+    if (ecart > 10 || px.some((p) => p[3] < 250)) return null;
+    const plusSombre = Math.min(...moy);
+    if (plusSombre >= 250 || plusSombre < 200) return null;
+    return Math.round((255 / plusSombre) * 1000) / 1000 + 0.01;
+  } catch {
+    return null;
+  }
+}
+
 const DealCard = ({ deal, featured = false }: DealCardProps) => {
   const { t } = useI18n();
   const { toggle, isFav } = useFavorites();
@@ -68,6 +94,10 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
   // Si le proxy d'images (wsrv.nl) échoue, on retente l'image d'origine avant de masquer la
   // carte : une panne du proxy ne doit pas vider le site.
   const [imageDirecte, setImageDirecte] = useState(false);
+  // Fond gris clair dans la photo (certaines boutiques) : on éclaircit la photo juste assez
+  // pour que ce gris devienne blanc, que le fondu change ensuite en gris du site. Toutes les
+  // fiches ont ainsi le même fond, sans rectangle plus foncé autour du produit.
+  const [eclat, setEclat] = useState<number | null>(null);
 
   // No image URL at all → don't even render the card
   if (!deal.image_url || deal.image_url.trim() === "" || deal.image_url.includes("/placeholder")) {
@@ -95,11 +125,12 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
     // sur le fond clair de la carte et devenaient invisibles (seul le prix barré restait).
     // Grande carte seulement à partir de 2 colonnes : sur téléphone (1 colonne), « col-span-2 »
     // créait une 2e colonne invisible où la dernière carte de la page tombait, écrasée (17/12/2026).
-    <div className={`group relative border border-foreground/8 bg-background text-foreground transition-all duration-300 ${featured ? "sm:col-span-2 sm:row-span-2" : ""}`}
+    <div className={`group relative border border-foreground/8 bg-background text-foreground transition-all duration-300 ${featured ? "sm:col-span-2 sm:row-span-2 flex flex-col" : ""}`}
       data-offre={deal.id} data-marque={deal.brand} data-marchand={deal.merchant} data-prix={deal.sale_price} data-remise={deal.discount_percent ?? 0}
       data-categorie={deal.category} data-genre={deal.gender || ""} data-verif={deal.verif || ""}>
       {/* Image */}
-      <Link to={`/deal/${deal.id}`} className="block relative overflow-hidden aspect-square bg-photo">
+      {/* Grande carte : la photo remplit toute la hauteur libre (plus d'espace vide sous la fiche). */}
+      <Link to={`/deal/${deal.id}`} className={`block relative overflow-hidden bg-photo ${featured ? "aspect-square sm:aspect-auto sm:flex-1 sm:min-h-[320px]" : "aspect-square"}`}>
         {/* Skeleton shimmer */}
         {!imageLoaded && (
           <div className="absolute inset-0 bg-photo animate-pulse">
@@ -111,7 +142,9 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
           srcSet={imageDirecte ? undefined : srcSet}
           sizes={imageDirecte ? undefined : sizes}
           alt={deal.title}
-          className={`w-full h-full transition-all duration-500 ${imageFitClass} ${imageLoaded && !imageBroken ? "opacity-100" : "opacity-0"}`}
+          crossOrigin={imageDirecte ? undefined : "anonymous"}
+          style={eclat ? { filter: `brightness(${eclat})` } : undefined}
+          className={`${featured ? "absolute inset-0" : ""} w-full h-full transition-all duration-500 ${imageFitClass} ${imageLoaded && !imageBroken ? "opacity-100" : "opacity-0"}`}
           loading={featured ? "eager" : "lazy"}
           decoding="async"
           {...({ fetchpriority: featured ? "high" : "auto" } as any)}
@@ -125,6 +158,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
               return;
             }
             setImageLoaded(true);
+            if (!imageDirecte) setEclat(eclatPourFondBlanc(img));
           }}
           onError={() => (imageDirecte ? setImageBroken(true) : setImageDirecte(true))}
         />
