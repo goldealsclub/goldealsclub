@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
 /**
  * Section « En vidéo » de l'accueil.
@@ -16,7 +17,7 @@ type SiteVideo = {
   poster: string;
 };
 
-const LazyVideo = ({ v }: { v: SiteVideo }) => {
+export const LazyVideo = ({ v }: { v: SiteVideo }) => {
   const ref = useRef<HTMLVideoElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -78,8 +79,11 @@ const PublishedVideos = () => {
         {videos.map((v) => (
           <figure key={v.video} className="flex flex-col gap-2">
             <LazyVideo v={v} />
-            <figcaption className="font-body text-xs uppercase tracking-widest text-foreground/60">
-              Sélection {v.label} du jour
+            <figcaption className="flex items-center justify-between gap-2 font-body text-xs uppercase tracking-widest text-foreground/60">
+              <span>Sélection {v.label} du jour</span>
+              <Link to={`/video/${v.theme}`} className="underline underline-offset-4 hover:text-foreground">
+                Voir les articles
+              </Link>
             </figcaption>
           </figure>
         ))}

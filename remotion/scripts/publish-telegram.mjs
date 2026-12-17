@@ -38,6 +38,7 @@ const caption = (fs.existsSync(captionPath)
   .replace(/^.*t\.me\/goldealsclub.*\n?/m, "")
   // Liens marqués : les visites venues du canal sont rattachées à Telegram dans le tableau de bord.
   .replace(/(https?:\/\/(?:www\.)?goldealsclub\.com\/deal\/[^\s?#]+)(?![?#])/g, "$1?utm_source=telegram")
+  .replace(/(https?:\/\/(?:www\.)?goldealsclub\.com\/video\/[a-z]+)(?![?\w])/g, "$1?utm_source=telegram&utm_medium=social&utm_campaign=video")
   .replace(/https?:\/\/(?:www\.)?goldealsclub\.com\/?(?![\w/?#])/g, "https://goldealsclub.com/telegram")
   .replace(/\n{3,}/g, "\n\n")
   .trim();

@@ -38,7 +38,8 @@ const raw = fs.existsSync(captionPath)
   : "🔥 La sélection du jour Goldeals Club";
 const caption = raw
   .replace(/\s*(?:👉\s*)?https?:\/\/(www\.)?goldealsclub\.com\/deal\/\S+/gu, "")
-  .replace(/^.*Sur Instagram les liens ne sont pas cliquables.*$/m, "🔎 Chaque article est sur goldealsclub.com/tiktok (tape le nom dans la recherche)")
+  .replace(/^.*goldealsclub\.com\/video\/.*\n?/m, "")
+  .replace(/^.*Sur Instagram les liens ne sont pas cliquables.*$/m, "🔗 Tous les articles de cette vidéo : lien en bio (goldealsclub.com/tiktok)")
   // Pas de lien cliquable sur TikTok : adresse à taper, qui rattache la visite à TikTok.
   .replace(/https?:\/\/(www\.)?goldealsclub\.com\/?\S*/g, "goldealsclub.com/tiktok")
   .replace(/\n{3,}/g, "\n\n")

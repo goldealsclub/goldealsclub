@@ -12,6 +12,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import AlertesBonsPlans from "@/components/AlertesBonsPlans";
+import AlerteSoldes from "@/components/AlerteSoldes";
 import { usePopulaires, libelleInteret } from "@/hooks/use-populaires";
 import { Gift, Truck } from "lucide-react";
 import NotFound from "@/pages/NotFound";
@@ -118,7 +119,7 @@ const SelectionPage = () => {
           </div>
         )}
 
-        <AlertesBonsPlans variant="page" />
+        {selection.groupe === "soldes" ? <AlerteSoldes source="page_soldes" /> : <AlertesBonsPlans variant="page" />}
 
         {!loading && plusVues.length >= 3 && (
           <section className="mb-12">

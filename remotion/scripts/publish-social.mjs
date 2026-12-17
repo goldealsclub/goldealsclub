@@ -45,9 +45,11 @@ if (!video || !fs.existsSync(video)) {
 void force;
 
 const captionPath = video.replace(/\.mp4$/, ".txt");
-const caption = fs.existsSync(captionPath)
+const caption = (fs.existsSync(captionPath)
   ? fs.readFileSync(captionPath, "utf8")
-  : "🔥 La sélection du jour Goldeals Club 👉 https://www.goldealsclub.com";
+  : "🔥 La sélection du jour Goldeals Club 👉 https://www.goldealsclub.com")
+  // Facebook : lien cliquable vers la page « Vu en vidéo », marqué pour le tableau de bord.
+  .replace(/(https?:\/\/www\.goldealsclub\.com\/video\/[a-z]+)(?![?\w])/g, "$1?utm_source=facebook&utm_medium=social&utm_campaign=video");
 
 const api = async (method, pathAndQuery, params) => {
   const url = `https://graph.facebook.com/${GRAPH}/${pathAndQuery}`;
@@ -71,7 +73,7 @@ async function publishFacebook() {
   });
   const upData = await up.json().catch(() => ({}));
   if (!up.ok || !upData.success) throw new Error(`upload → ${JSON.stringify(upData)}`);
-  await api("POST", `${PAGE_ID}/video_reels`, { upload_phase: "finish", video_id, video_state: "PUBLISHED", description: caption });
+  await api("POST", `${PAGE_ID}/video_reels`, { upload_phase: "finish", video_id, video_state: "PUBLISHED", description: caption.replace(/^.*Sur Instagram les liens ne sont pas cliquables.*\n?/m, "") });
   console.log(`✅ Facebook : Reel publié (${style}).`);
   // Couverture personnalisée (facultatif : en cas de refus, Facebook garde son image).
   const cover = coverPath(video);
@@ -110,6 +112,7 @@ async function publishInstagram() {
   // Les liens ne sont pas cliquables dans une légende Instagram.
   // Instagram : liens non cliquables. Liens d'articles raccourcis, lien du site → « lien en bio ».
 const igCaption = caption
+  .replace(/^.*goldealsclub\.com\/video\/.*\n?/m, "")
   .replace(/https?:\/\/www\.goldealsclub\.com\/deal\//g, "goldealsclub.com/deal/")
   .replace(/https?:\/\/www\.goldealsclub\.com(?![\w/])/g, "goldealsclub.com (lien en bio)");
   // Déjà publiée aujourd'hui (même première ligne de légende, même jour à Paris) ?

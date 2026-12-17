@@ -50,6 +50,7 @@ import OAuthConsent from "./pages/OAuthConsent";
 
 import WorldCup2026Page from "./pages/WorldCup2026Page";
 import SelectionPage from "./pages/SelectionPage";
+import VideoPage from "./pages/VideoPage";
 import InstallBanner from "./components/InstallBanner";
 import UpdateBanner from "./components/UpdateBanner";
 import HardRefreshButton from "./components/HardRefreshButton";
@@ -130,6 +131,8 @@ const App = () => (
                 <Route path="/cadeaux/:sous" element={<SelectionPage />} />
                 <Route path="/soldes" element={<SelectionPage />} />
                 <Route path="/soldes/:sous" element={<SelectionPage />} />
+                <Route path="/video" element={<VideoPage />} />
+                <Route path="/video/:theme" element={<VideoPage />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
               <GlobalOverlays />

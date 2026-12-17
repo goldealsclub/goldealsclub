@@ -40,7 +40,8 @@ const title = (firstLine.replace(/[^\p{L}\p{N}\s'’:,.!?%€&-]/gu, "").replace
 // Les liens ne sont pas cliquables dans les Shorts (règle YouTube) : on renvoie vers le
 // lien cliquable du profil de la chaîne, et on garde les adresses en clair.
 const description = ("🔗 Lien cliquable sur la page de la chaîne Goldeals Club → goldealsclub.com/youtube\n\n" + raw)
-  .replace(/^.*Sur Instagram les liens ne sont pas cliquables.*$/m, "🔎 Chaque article est sur goldealsclub.com/youtube (tape le nom dans la recherche)")
+  .replace(/^.*goldealsclub\.com\/video\/.*\n?/m, "")
+  .replace(/^.*Sur Instagram les liens ne sont pas cliquables.*$/m, "🔗 Tous les articles de cette vidéo : goldealsclub.com/youtube (lien sur la page de la chaîne)")
   .concat("\n\nLiens affiliés : Goldeals Club peut toucher une commission sur tes achats, sans surcoût pour toi.")
   .replace(/\n{3,}/g, "\n\n")
   .trim()

@@ -11,6 +11,7 @@ import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
 import RecentlyViewed from "@/components/RecentlyViewed";
 import PublishedVideos from "@/components/PublishedVideos";
+import AlerteSoldes from "@/components/AlerteSoldes";
 import BrandBanner from "@/components/BrandBanner";
 import OffrePartenaireBanner from "@/components/OffrePartenaireBanner";
 import hero1 from "@/assets/hero-1.jpg";
@@ -296,6 +297,11 @@ const Index = () => {
           </div>
         </section>
       )}
+
+      {/* Alerte soldes (jusqu'au 6 janvier) */}
+      <div className="container mx-auto px-4">
+        <AlerteSoldes source="accueil" className="mt-12" />
+      </div>
 
       {/* New Deals — APERÇU */}
       <AnimatedSection className="container mx-auto px-4 py-20">

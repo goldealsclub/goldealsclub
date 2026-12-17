@@ -71,6 +71,22 @@
     {
       "path": "/api/declencheur?quoi=videos",
       "schedule": "0 17 * * *"
+    },
+    {
+      "path": "/api/alerte-soldes?envoi=1",
+      "schedule": "0 9 6 1 *"
+    },
+    {
+      "path": "/api/alerte-soldes?envoi=1",
+      "schedule": "0 10 6 1 *"
+    },
+    {
+      "path": "/api/alerte-soldes?envoi=1",
+      "schedule": "0 11 6 1 *"
+    },
+    {
+      "path": "/api/alerte-soldes?envoi=1",
+      "schedule": "30 12 6 1 *"
     }
   ]
 }

@@ -98,9 +98,8 @@ describe("trafic — liens du site sur les réseaux", () => {
     const ok = await appel("TikTok");
     expect(ok.code).toBe(302);
     expect(ok.h.Location).toBe(destination("tiktok"));
-    // Idées cadeaux jusqu'au 24 décembre 2026 au soir (heure de Paris), puis l'accueil.
-    expect(destination("tiktok", Date.parse("2026-12-24T22:59:00Z"))).toBe("/cadeaux?utm_source=tiktok&utm_medium=social&utm_campaign=bio");
-    expect(destination("tiktok", Date.parse("2026-12-24T23:00:00Z"))).toBe("/?utm_source=tiktok&utm_medium=social&utm_campaign=bio");
+    // Depuis le 17/12/2026 : la page « Vu en vidéo ».
+    expect(destination("tiktok")).toBe("/video?utm_source=tiktok&utm_medium=social&utm_campaign=bio");
     expect((await appel("inconnu")).h.Location).toBe("/");
   });
 });

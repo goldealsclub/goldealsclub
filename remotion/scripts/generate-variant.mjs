@@ -318,8 +318,9 @@ const outputPath = `/mnt/documents/goldeals-tiktok-${THEME}-${STYLE_ID}-${date}.
     "",
     ...lines,
     "",
-    "📲 Sur Instagram les liens ne sont pas cliquables : retrouve chaque article sur goldealsclub.com",
-    "👉 Toutes les promos mode & sneakers, vérifiées chaque matin : https://www.goldealsclub.com",
+    "📲 Sur Instagram les liens ne sont pas cliquables : tous les articles de cette vidéo sont sur goldealsclub.com (lien en bio)",
+    // Page « Vu en vidéo » : les articles de cette vidéo, au prix du jour (src/pages/VideoPage.tsx).
+    `👉 Tous les articles de cette vidéo : https://www.goldealsclub.com/video/${THEME}`,
     "📲 Les bons plans en direct sur Telegram : t.me/goldealsclub",
     "",
     [...new Set([...THEMES[THEME].hashtags, "#soldes", ...brandTags])].join(" "),

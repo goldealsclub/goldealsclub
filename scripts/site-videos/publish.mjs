@@ -43,6 +43,23 @@ for (const rel of files.filter((f) => /goldeals-tiktok-[a-z]+-[a-z]+-\d{4}-\d{2}
 }
 if (!fresh.length) { console.log("Aucune nouvelle vidéo pour le site."); process.exit(0); }
 
+/**
+ * Produits montrés dans la vidéo, dans l'ordre (fichier .deals.json écrit par
+ * remotion/scripts/generate-variant.mjs) : la page « Vu en vidéo » (/video) les affiche,
+ * pour qu'un visiteur venu d'une vidéo retrouve exactement ce qu'il a vu.
+ */
+function offresDeLaVideo(fichierVideo) {
+  try {
+    const liste = JSON.parse(fs.readFileSync(fichierVideo.replace(/\.mp4$/, ".deals.json"), "utf8"));
+    return (Array.isArray(liste) ? liste : [])
+      .filter((d) => d && typeof d.id === "string" && /^[\w.:-]{1,160}$/.test(d.id))
+      .slice(0, 8)
+      .map((d) => ({ id: d.id, titre: String(d.title || "").slice(0, 120), marque: String(d.brand || "").slice(0, 60) }));
+  } catch {
+    return [];
+  }
+}
+
 // 2. Contenu actuel de la branche (pour garder les thèmes non renouvelés)
 const work = fs.mkdtempSync("/tmp/site-videos-");
 const remote = process.env.SITE_VIDEOS_REMOTE
@@ -78,7 +95,7 @@ for (const v of fresh) {
   }
   const old = entries.get(v.theme);
   if (old && old.video !== video) for (const f of [old.video, old.poster]) fs.rmSync(path.join(out, f), { force: true });
-  entries.set(v.theme, { theme: v.theme, label: LABELS[v.theme], date: v.date, style: v.style, video, poster });
+  entries.set(v.theme, { theme: v.theme, label: LABELS[v.theme], date: v.date, style: v.style, video, poster, offres: offresDeLaVideo(v.full) });
   const kb = Math.round(fs.statSync(path.join(out, video)).size / 1024);
   console.log(`✅ ${v.theme} (${v.date}) : version web ${kb} Ko`);
 }

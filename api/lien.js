@@ -11,13 +11,13 @@ import { jourParis } from "./_lib/periodes.js";
 
 export const RESEAUX = ["instagram", "tiktok", "facebook", "youtube", "telegram"];
 
-// Pendant les fêtes, les liens des bios mènent à la page Idées cadeaux (jusqu'au 24 décembre
-// 2026 inclus, heure de Paris), puis de nouveau à l'accueil.
-export const FIN_CADEAUX = Date.parse("2026-12-24T23:00:00Z");
+// Depuis le 17/12/2026, les liens des bios mènent à la page « Vu en vidéo » (/video) : le
+// visiteur venu d'une vidéo y retrouve exactement les articles qu'il a vus (avant, il arrivait
+// sur l'accueil ou sur Idées cadeaux et devait les chercher parmi 13 000 offres).
+// La page renvoie aussi vers Idées cadeaux et les Soldes.
 
 /** Adresse d'arrivée sur le site pour un réseau. */
-export const destination = (r, maintenant = Date.now()) =>
-  `${maintenant < FIN_CADEAUX ? "/cadeaux" : "/"}?utm_source=${r}&utm_medium=social&utm_campaign=bio`;
+export const destination = (r) => `/video?utm_source=${r}&utm_medium=social&utm_campaign=bio`;
 
 export default async function handler(req, res) {
   const r = String(req.query?.r || "").toLowerCase();
