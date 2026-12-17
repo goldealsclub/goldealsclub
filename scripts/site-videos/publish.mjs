@@ -24,7 +24,7 @@ const repo = process.env.GITHUB_REPOSITORY || "goldealsclub/goldealsclub";
 const token = process.env.GITHUB_TOKEN;
 const force = process.env.FORCE === "1";
 const BRANCH = "site-videos";
-const LABELS = { sneakers: "Sneakers", vetements: "Vêtements", accessoires: "Accessoires", enfants: "Enfants" };
+const LABELS = { pepite: "Pépite du jour", sneakers: "Sneakers", vetements: "Vêtements", accessoires: "Accessoires", enfants: "Enfants" };
 const ORDER = Object.keys(LABELS);
 
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { stdio: ["ignore", "pipe", "inherit"], ...opts }).toString().trim();

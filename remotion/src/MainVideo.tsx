@@ -33,7 +33,9 @@ const TOTAL = deals.length;
 // Garder en phase avec INTRO_ACCROCHE (scripts/lib/audio-mix.mjs).
 const INTRO_FRAMES = accroche ? 60 : 80;
 const DEAL_FRAMES  = 130;
-const OUTRO_FRAMES = 110;
+// Pépite du jour (un seul produit) : fin plus courte, la vidéo reste dynamique (~6,5 s).
+// Garder en phase avec scripts/lib/audio-mix.mjs (OUTRO).
+const OUTRO_FRAMES = deals.length === 1 ? 70 : 110;
 
 export const MainVideo: React.FC<MainVideoProps> = ({ styleId }) => {
   const s = getStyle(styleId);

@@ -179,8 +179,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 4 vidéos par jour, toutes avec l'habillage zara (style unique depuis le 12/12/2026).
-        theme: [sneakers, vetements, accessoires, enfants]
+        # Habillage zara pour toutes les vidéos (style unique depuis le 12/12/2026).
+        # Rythme : 4 sélections par jour ; dès que PEPITE vaut "1" (après validation de Goldy) :
+        # sneakers + pépite chaque jour, vêtements / accessoires / enfants à tour de rôle.
+        theme: [sneakers, vetements, accessoires, enfants, pepite]
     env:
       # Validés par Goldy le 17/12/2026, actifs à partir du 18/12/2026 (ACTIVATION, heure de Paris) :
       #  - VIDEO_ACCROCHE : intro « accroche » (produit, remise et prix dès la 1re image).
@@ -191,6 +193,13 @@ jobs:
       CARROUSEL: "1"
       CARROUSEL_THEMES: "sneakers"
       ACTIVATION: "2026-12-18"
+      # Épingles Pinterest (une par article, lien cliquable), via Zernio : actives dès que le
+      # compte Pinterest est relié dans Zernio (sinon le script ne fait rien).
+      PINTEREST: "1"
+      # Vidéo « pépite du jour » (un seul produit) et rythme 2 sélections + 1 pépite :
+      # "1" après validation visuelle de Goldy, à partir de ACTIVATION_PEPITE.
+      PEPITE: "0"
+      ACTIVATION_PEPITE: "2026-12-18"
 
     steps:
       - name: Checkout
@@ -226,6 +235,27 @@ jobs:
       - name: Skip non-selected theme
         if: ${{ github.event.inputs.theme != '' && github.event.inputs.theme != matrix.theme }}
         run: echo "skip=true" >> $GITHUB_ENV
+
+      - name: Thèmes du jour (rythme)
+        # Lancement programmé seulement (un thème choisi à la main passe toujours).
+        if: ${{ github.event.inputs.theme == '' || github.event.inputs.theme == null }}
+        run: |
+          J=$(TZ=Europe/Paris date +%F)
+          if [[ "$PEPITE" != "1" || "$J" < "$ACTIVATION_PEPITE" ]]; then
+            # Ancien rythme : 4 sélections, pas de pépite.
+            if [ "${{ matrix.theme }}" = "pepite" ]; then echo "skip=true" >> $GITHUB_ENV; echo "Pépite pas encore activée"; fi
+            exit 0
+          fi
+          case "${{ matrix.theme }}" in
+            sneakers|pepite) echo "Thème ${{ matrix.theme }} : tous les jours" ;;
+            *)
+              ROT=(vetements accessoires enfants)
+              N=$(( $(date -u -d "$J" +%s) / 86400 % 3 ))
+              if [ "${ROT[$N]}" != "${{ matrix.theme }}" ]; then
+                echo "skip=true" >> $GITHUB_ENV
+                echo "Thème ${{ matrix.theme }} : pas aujourd'hui (thème tournant du jour : ${ROT[$N]})"
+              fi ;;
+          esac
 
       - name: Dry run (no publishing)
         if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.publish == 'false' }}
@@ -310,6 +340,13 @@ jobs:
           path: remotion/.history/enfants.json
           key: video-history-enfants-${{ github.run_id }}
           restore-keys: video-history-enfants-
+      - name: Restore video history (pepite)
+        if: ${{ env.skip != 'true' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: remotion/.history/pepite.json
+          key: video-history-pepite-${{ github.run_id }}
+          restore-keys: video-history-pepite-
 
       - name: Generate video (${{ env.STYLE }})
         if: ${{ env.skip != 'true' }}
@@ -318,7 +355,7 @@ jobs:
           PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium-browser
           VIDEO_HISTORY_DIR: ${{ github.workspace }}/remotion/.history
           VIDEO_THEME: ${{ matrix.theme }}
-          VIDEO_CARROUSEL: ${{ (env.CARROUSEL == '1' && contains(env.CARROUSEL_THEMES, matrix.theme)) && '1' || '0' }}
+          VIDEO_CARROUSEL: ${{ ((env.CARROUSEL == '1' && contains(env.CARROUSEL_THEMES, matrix.theme)) || env.PINTEREST == '1') && '1' || '0' }}
         run: |
           sudo mkdir -p /mnt/documents
           sudo chmod 777 /mnt/documents
@@ -377,6 +414,19 @@ jobs:
           if [[ "$(TZ=Europe/Paris date +%F)" < "$ACTIVATION" ]]; then echo "Carrousel actif à partir du $ACTIVATION"; exit 0; fi
           VIDEO=$(ls -t /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.mp4 | head -n1)
           node remotion/scripts/publish-carrousel.mjs "$VIDEO"
+
+      - name: Publish Pinterest pins (Zernio)
+        # Une épingle par article (photo du carrousel + lien cliquable vers sa fiche), étalées d'une heure.
+        # Ne fait rien tant qu'aucun compte Pinterest n'est relié dans Zernio. Un échec n'arrête rien.
+        if: ${{ env.skip != 'true' && env.dryrun != 'true' && env.PINTEREST == '1' && matrix.theme != 'pepite' && (github.event.inputs.networks == '' || github.event.inputs.networks == null || github.event.inputs.networks == 'all' || contains(github.event.inputs.networks, 'pinterest')) }}
+        continue-on-error: true
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ZERNIO_PINTEREST_ACCOUNT_ID: ${{ secrets.ZERNIO_PINTEREST_ACCOUNT_ID }}
+        run: |
+          if [[ "$(TZ=Europe/Paris date +%F)" < "$ACTIVATION" ]]; then echo "Pinterest actif à partir du $ACTIVATION"; exit 0; fi
+          VIDEO=$(ls -t /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.mp4 | head -n1)
+          node remotion/scripts/publish-pinterest.mjs "$VIDEO"
 
       - name: Publish to TikTok (Zernio)
         # Ne fait rien tant que le secret ZERNIO_API_KEY n'existe pas ; un échec n'arrête pas les autres réseaux.

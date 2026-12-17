@@ -121,7 +121,7 @@ export const DealScene: React.FC<DealSceneProps> = ({ deal, index, total = 5 }) 
           <span style={{
             fontFamily: s.fonts.kinetic, fontSize: 22,
             color: s.inkSoft, letterSpacing: 6,
-          }}>{String(index + 1).padStart(2, "0")} — {String(total).padStart(2, "0")}</span>
+          }}>{total > 1 ? `${String(index + 1).padStart(2, "0")} — ${String(total).padStart(2, "0")}` : "goldealsclub.com"}</span>
         </div>
 
         {/* Produit centré, large */}

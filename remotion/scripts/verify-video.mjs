@@ -44,6 +44,11 @@ const SUPABASE_URL = (() => {
   } catch { return undefined; }
 })();
 
+// Pépite du jour (17/12/2026) : un seul article, vidéo courte (environ 6,5 s).
+const PEPITE = /goldeals-tiktok-pepite-/.test(path.basename(video));
+const NB_OFFRES = PEPITE ? 1 : 5;
+const DUREE_MIN = PEPITE ? 5 : 15;
+
 // ── 1. Fichier vidéo ─────────────────────────────────────────────
 let duration = 0;
 try {
@@ -56,7 +61,7 @@ try {
     if (v.width !== 1080 || v.height !== 1920) fail(`format ${v.width}×${v.height} au lieu de 1080×1920`);
     if (v.codec_name !== "h264") fail(`codec ${v.codec_name} au lieu de h264`);
   }
-  if (!(duration >= 15 && duration <= 60)) fail(`durée ${duration.toFixed(1)} s hors de 15–60 s`);
+  if (!(duration >= DUREE_MIN && duration <= 60)) fail(`durée ${duration.toFixed(1)} s hors de ${DUREE_MIN}–60 s`);
   if (size > 100 * 1024 * 1024) fail(`fichier trop lourd (${(size / 1048576).toFixed(0)} Mo)`);
   if (size < 500 * 1024) fail(`fichier anormalement léger (${(size / 1024).toFixed(0)} Ko)`);
   const audio = probe.streams.find((s) => s.codec_type === "audio");
@@ -118,7 +123,7 @@ if (!layout.length) {
 
 // ── 4. Offres ────────────────────────────────────────────────────
 const deals = readJson(`${base}.deals.json`, []);
-if (deals.length !== 5) fail(`${deals.length} offres dans la vidéo au lieu de 5`);
+if (deals.length !== NB_OFFRES) fail(`${deals.length} offres dans la vidéo au lieu de ${NB_OFFRES}`);
 let live = [];
 // Catalogue du jour publié sur le site (fabriqué chaque nuit par GitHub).
 {
@@ -207,7 +212,7 @@ for (const [i, d] of deals.entries()) {
     }
   }
 }
-if (deals.length === 5 && !errors.some((e) => e.startsWith("offre"))) ok("offres : prix cohérents, toujours en ligne, liens produits valides");
+if (deals.length === NB_OFFRES && !errors.some((e) => e.startsWith("offre"))) ok("offres : prix cohérents, toujours en ligne, liens produits valides");
 
 // ── 5. Légende ───────────────────────────────────────────────────
 const caption = fs.existsSync(`${base}.txt`) ? fs.readFileSync(`${base}.txt`, "utf8") : "";
@@ -227,7 +232,7 @@ else {
   }
   const site = await checkLink("https://www.goldealsclub.com/");
   if (site !== 200) warn(`site goldealsclub.com : réponse ${site}`);
-  if (!errors.some((e) => e.startsWith("légende"))) ok(`légende : ${caption.length} caractères, ${tags.length} hashtags, lien du site, liens des 5 articles et prix présents`);
+  if (!errors.some((e) => e.startsWith("légende"))) ok(`légende : ${caption.length} caractères, ${tags.length} hashtags, lien du site, liens des ${NB_OFFRES} article(s) et prix présents`);
 }
 
 // ── Bilan ────────────────────────────────────────────────────────

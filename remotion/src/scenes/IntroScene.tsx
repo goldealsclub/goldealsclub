@@ -108,8 +108,11 @@ export const IntroScene: React.FC = () => {
               -{Math.round(hero.discountPercent)} %
             </div>
           )}
-          <div style={{ fontFamily: heroFamily, fontSize: 42, marginTop: 24, lineHeight: 1.15 }}>
-            {hero.title.length > 34 ? hero.title.slice(0, 33).trim() + "…" : hero.title}
+          <div style={{
+            fontFamily: heroFamily, fontSize: 42, marginTop: 24, lineHeight: 1.15,
+            display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden",
+          }}>
+            {hero.title}
           </div>
           <div style={{ fontFamily: s.fonts.body, fontSize: 38, marginTop: 14 }}>
             <span style={{ fontWeight: 600 }}>{prix(hero.salePrice)}</span>
@@ -123,7 +126,7 @@ export const IntroScene: React.FC = () => {
           position: "absolute", top: SAFE.bottom - 50, left: SAFE.left, width: SAFE.right - SAFE.left,
           textAlign: "center", fontFamily: s.fonts.body, fontWeight: 500, fontSize: 20, color: s.ink, letterSpacing: 8,
           textTransform: "uppercase",
-        }}>+ {Math.max(0, deals.length - 1)} autres promos · goldealsclub.com</div>
+        }}>{deals.length > 1 ? `+ ${deals.length - 1} autres promos · goldealsclub.com` : "goldealsclub.com · lien en bio"}</div>
       </AbsoluteFill>
     );
   }

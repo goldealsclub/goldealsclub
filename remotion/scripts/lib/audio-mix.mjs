@@ -19,23 +19,24 @@ const STAGGER = { adidas: 1, zara: 1.6, nike: 0.75 };
 const PRICE_DELAY = 22 + 8; // TIMING.secondaryDelay + 8 (DealScene)
 const MUSIC_DROP = 9.3;     // secondes : début du passage rythmé de lofi-bg.mp3
 
-export function audioCues(style, intro = INTRO) {
+export function audioCues(style, intro = INTRO, n = N) {
   const INTRO_ = intro;
   const T = TRANSITION[style] ?? 16;
   const dealStart = (i) => INTRO_ - T + i * (DEAL - T);
-  const total = INTRO_ + N * DEAL + OUTRO - (N + 1) * T;
-  const transitions = [...Array(N + 1).keys()].map((i) => dealStart(i) / FPS);
-  const reveals = [...Array(N).keys()].map((i) => (dealStart(i) + PRICE_DELAY * (STAGGER[style] ?? 1)) / FPS);
+  const outro = n === 1 ? 70 : OUTRO; // pépite du jour : fin plus courte (src/MainVideo.tsx)
+  const total = INTRO_ + n * DEAL + outro - (n + 1) * T;
+  const transitions = [...Array(n + 1).keys()].map((i) => dealStart(i) / FPS);
+  const reveals = [...Array(n).keys()].map((i) => (dealStart(i) + PRICE_DELAY * (STAGGER[style] ?? 1)) / FPS);
   return { duration: total / FPS, transitions, reveals };
 }
 
-export function mixAudio({ rawVideo, output, style, audioDir, intro = INTRO }) {
+export function mixAudio({ rawVideo, output, style, audioDir, intro = INTRO, n = N }) {
   const music = path.join(audioDir, "lofi-bg.mp3");
   const whoosh = path.join(audioDir, "whoosh.mp3");
   const ding = path.join(audioDir, "ding.mp3");
   if (![music, whoosh, ding].every((f) => fs.existsSync(f))) throw new Error("fichiers audio absents");
 
-  const { duration, transitions, reveals } = audioCues(style, intro);
+  const { duration, transitions, reveals } = audioCues(style, intro, n);
   const ms = (s) => Math.round(s * 1000);
   const fadeOut = Math.max(0, duration - 2.5).toFixed(2);
   const filter = [

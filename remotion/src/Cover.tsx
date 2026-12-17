@@ -80,7 +80,7 @@ export const Cover: React.FC<CoverProps> = ({ themeLabel, dateLabel, heroIndex =
       </div>
       <div style={{ position: "absolute", top: 352, left: 0, right: 0, textAlign: "center",
         fontWeight: 600, fontSize: 26, letterSpacing: 6, textTransform: "uppercase", color: TAUPE }}>
-        Sélection du {date}
+        {label === "Pépite" ? `La pépite du ${date}` : `Sélection du ${date}`}
       </div>
 
       {/* Titre du thème */}
@@ -104,7 +104,7 @@ export const Cover: React.FC<CoverProps> = ({ themeLabel, dateLabel, heroIndex =
       {maxPct > 0 ? (
         <div style={{ position: "absolute", right: 64, top: 610, width: 264, height: 264, borderRadius: "50%", background: INK, color: IVORY,
           display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", transform: "rotate(-8deg)" }}>
-          <div style={{ fontWeight: 600, fontSize: 26, letterSpacing: 1, marginBottom: 4 }}>jusqu'à</div>
+          {count > 1 && <div style={{ fontWeight: 600, fontSize: 26, letterSpacing: 1, marginBottom: 4 }}>jusqu'à</div>}
           <span ref={pct.ref} style={{ fontFamily: "Syne", fontWeight: 800, fontSize: pct.size, lineHeight: 1, letterSpacing: -2, whiteSpace: "nowrap" }}>-{maxPct}&nbsp;%</span>
         </div>
       ) : null}
@@ -112,7 +112,7 @@ export const Cover: React.FC<CoverProps> = ({ themeLabel, dateLabel, heroIndex =
       {/* Bas de la zone visible */}
       <div style={{ position: "absolute", top: 1468, left: 0, right: 0, textAlign: "center",
         fontFamily: "Syne", fontWeight: 700, fontSize: 56, letterSpacing: -1 }}>
-        {count} bons plans du jour
+        {count > 1 ? `${count} bons plans du jour` : "Le bon plan du jour"}
       </div>
       <div style={{ position: "absolute", top: 1562, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
         <div style={{ border: `2px solid ${INK}`, borderRadius: 999, padding: "10px 30px", fontWeight: 600, fontSize: 28 }}>

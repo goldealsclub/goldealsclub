@@ -39,7 +39,7 @@ export const StoryAnnonce: React.FC<StoryAnnonceProps> = (props) => {
       </div>
       <div style={{ position: "absolute", top: 432, left: 60, right: 60, textAlign: "center",
         fontWeight: 400, fontSize: 36, lineHeight: 1.2, opacity: 0.85 }}>
-        {theme ? `La sélection ${theme} du jour est en ligne` : "La sélection du jour est en ligne"}
+        {theme === "pépite" ? "La pépite du jour est en ligne" : theme ? `La sélection ${theme} du jour est en ligne` : "La sélection du jour est en ligne"}
       </div>
 
       {/* Couverture du réel, en carte */}

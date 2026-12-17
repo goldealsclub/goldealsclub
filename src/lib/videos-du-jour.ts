@@ -15,7 +15,7 @@ export type VideoDuJour = {
   offres?: OffreVideo[];
 };
 
-export const THEMES_VIDEO = ["sneakers", "vetements", "accessoires", "enfants"] as const;
+export const THEMES_VIDEO = ["pepite", "sneakers", "vetements", "accessoires", "enfants"] as const;
 
 const VETEMENTS = new Set(["t-shirts", "pantalons", "vestes", "hoodies"]);
 const estEnfant = (d: Deal) =>
@@ -26,7 +26,7 @@ export function dansLeTheme(d: Deal, theme: string): boolean {
   const cat = String(d.category || "").toLowerCase();
   if (theme === "enfants") return estEnfant(d);
   if (estEnfant(d)) return false;
-  if (theme === "sneakers") return cat === "sneakers";
+  if (theme === "sneakers" || theme === "pepite") return cat === "sneakers";
   if (theme === "vetements") return VETEMENTS.has(cat);
   if (theme === "accessoires") return cat === "accessoires";
   return false;

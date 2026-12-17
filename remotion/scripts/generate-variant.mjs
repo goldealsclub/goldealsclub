@@ -16,7 +16,7 @@ import { fileURLToPath } from "url";
 import { execFileSync, execSync } from "child_process";
 import { mixAudio, INTRO_ACCROCHE } from "./lib/audio-mix.mjs";
 import { checkLiveOffer } from "./lib/live-offer.mjs";
-import { rankTrendingDeals, loadRecentKeys, saveHistory, themeForStyle, THEMES, displayCategory } from "./lib/select-deals.mjs";
+import { rankTrendingDeals, loadRecentKeys, saveHistory, themeForStyle, THEMES, displayCategory, modelKey } from "./lib/select-deals.mjs";
 import { imageSize } from "image-size";
 import { AI_CUTOUT, fetchStudioImage as preparerPhoto } from "./lib/studio-image.mjs";
 
@@ -83,6 +83,11 @@ const themeArg = process.argv.find((a) => a.startsWith("--theme="))?.slice(8) ||
 // Un thème par vidéo : les 3 vidéos du jour couvrent sneakers, vêtements et accessoires.
 const THEME = themeArg && THEMES[themeArg] ? themeArg : themeForStyle(today, validStyles.indexOf(STYLE_ID));
 console.log(`🗓️  Thème du jour : ${THEMES[THEME].label}`);
+// Pépite du jour (17/12/2026) : une vidéo d'un seul produit ; les sélections en ont 5.
+const PEPITE = THEME === "pepite";
+const NB = PEPITE ? 1 : 5;
+// Intro « accroche » : toujours pour la pépite, sinon selon VIDEO_ACCROCHE (workflow).
+const ACCROCHE = PEPITE || process.env.VIDEO_ACCROCHE === "1";
 if (preset === "top") {
   // Modèles tendance uniquement, sélection différente chaque jour et pour chaque style.
   const recentKeys = loadRecentKeys(HISTORY_DIR, today);
@@ -95,6 +100,13 @@ if (preset === "top") {
     theme: THEME,
   });
   console.log(`🔥 ${rawDeals.length} produits tendance candidats (${recentKeys.size} déjà montrés ces 3 derniers jours, écartés)`);
+  if (PEPITE) {
+    // Pas le même modèle que dans la vidéo sneakers du même jour (même tirage, fait en parallèle).
+    const sneakers = rankTrendingDeals({ deals: allDeals.map((d) => ({ ...d, brand: CANONICAL_BRAND[brandKey(d.brand)] ?? d.brand })), date: today, styleIndex: 0, styles: 1, recentKeys, theme: "sneakers" });
+    const pris = new Set(sneakers.slice(0, 12).map(modelKey));
+    rawDeals = rawDeals.filter((d) => !pris.has(modelKey(d)));
+    console.log(`💎 Pépite : ${rawDeals.length} candidats hors des sneakers du jour`);
+  }
 } else if (preset === "nike") {
   rawDeals = rawDeals
     .filter((d) => (d.discount_percent ?? 0) >= 25 && (brandKey(d.brand) === "nike" || brandKey(d.brand) === "jordan"))
@@ -112,7 +124,7 @@ if (preset === "top") {
 rawDeals = rawDeals.slice(0, 250);
 console.log(`✅ ${rawDeals.length} deals candidats`);
 
-if (rawDeals.length < 5) {
+if (rawDeals.length < NB) {
   console.error(`❌ Pas assez de deals pour preset ${preset} (${rawDeals.length})`);
   process.exit(1);
 }
@@ -197,7 +209,7 @@ const seenTitles = new Set();
 const offerAudit = []; // contrôle des offres sur les sites marchands (écrit à côté de la vidéo)
 let rejectedCount = 0;
 for (const d of rawDeals) {
-  if (deals.length >= 5) break;
+  if (deals.length >= NB) break;
   // Évite doublons exacts pour varier les modèles
   const key = `${d.brand}|${(d.title || "").slice(0, 40)}`;
   if (seenTitles.has(key)) continue;
@@ -236,7 +248,7 @@ for (const d of rawDeals) {
   } catch { /* trace facultative */ }
   manifest.push({
     detourage: result.methode,
-    id: d.id, title: d.title, brand: d.brand, merchant: d.merchant,
+    id: d.id, title: d.title, brand: d.brand, merchant: d.merchant, category: d.category,
     salePrice: d.sale_price, originalPrice: d.original_price, discountPercent: d.discount_percent,
     productUrl: d.product_url, affiliateUrl: d.affiliate_url,
   });
@@ -255,7 +267,7 @@ for (const d of rawDeals) {
   console.log(`   ✅ ${d.brand} — ${result.dims.width}×${result.dims.height} — ${d.title.slice(0, 45)} → ${d.sale_price}€ (-${d.discount_percent}%)`);
 }
 
-if (deals.length < 5) {
+if (deals.length < NB) {
   console.error(`❌ Seulement ${deals.length} deals avec images HD (${rejectedCount} images rejetées sur ${rawDeals.length} candidats)`);
   process.exit(1);
 }
@@ -280,8 +292,8 @@ export const brandLogos: Record<string, string> = ${JSON.stringify(brandLogos, n
 export const edition = ${JSON.stringify(THEMES[THEME].label)};
 
 // Intro « accroche » (17/12/2026) : produit, remise et prix visibles dès la 1re image.
-// Activée seulement avec VIDEO_ACCROCHE=1, après validation visuelle de Goldy.
-export const accroche = ${process.env.VIDEO_ACCROCHE === "1"};
+// Toujours pour la pépite du jour ; pour les sélections, selon VIDEO_ACCROCHE (workflow).
+export const accroche = ${ACCROCHE};
 `;
 fs.writeFileSync(path.join(rootDir, "src/data.ts"), dataTs);
 console.log("📝 src/data.ts mis à jour");
@@ -326,7 +338,21 @@ const outputPath = `/mnt/documents/goldeals-tiktok-${THEME}-${STYLE_ID}-${date}.
   const accroche = h
     ? `🔥 ${nomDe(h)} à ${fmt(h.salePrice)}${h.originalPrice > h.salePrice ? ` au lieu de ${fmt(h.originalPrice)} (-${h.discountPercent} %)` : ""}`
     : `🔥 La sélection ${THEMES[THEME].label.toLowerCase()} du jour Goldeals Club`;
-  const caption = [
+  const lienArticle = manifest[0]?.id ? `https://www.goldealsclub.com/deal/${encodeURIComponent(manifest[0].id)}` : "https://www.goldealsclub.com";
+  const caption = PEPITE ? [
+    accroche,
+    "La pépite du jour Goldeals Club 💎",
+    "",
+    `👉 ${lienArticle}`,
+    "",
+    "💬 Tu la prends ? Dis-le en commentaire",
+    "📌 Enregistre la vidéo pour retrouver ce prix",
+    "",
+    "📲 Sur Instagram les liens ne sont pas cliquables : tous les articles de cette vidéo sont sur goldealsclub.com (lien en bio)",
+    "📲 Les bons plans en direct sur Telegram : t.me/goldealsclub",
+    "",
+    [...new Set([...THEMES[THEME].hashtags, "#soldes", ...brandTags])].join(" "),
+  ].join("\n") : [
     accroche,
     `Et ${deals.length - 1} autres bons plans dans la sélection ${THEMES[THEME].label.toLowerCase()} du jour Goldeals Club 👇`,
     "",
@@ -390,7 +416,7 @@ try {
 }
 // Carrousel photo (17/12/2026) : une image par article, 4:5 pour Instagram et carrée pour les
 // cartes Facebook (chaque carte a son lien). Activé seulement avec VIDEO_CARROUSEL=1.
-if (process.env.VIDEO_CARROUSEL === "1") {
+if (process.env.VIDEO_CARROUSEL === "1" && !PEPITE) {
   try {
     // Chiffres réels du catalogue du jour pour la dernière image (« le principe »).
     const stats = {
@@ -420,7 +446,7 @@ console.log("\n✅ Vidéo rendue");
 // Musique + bruitages calés sur le découpage réel de ce style.
 try {
   mixAudio({ rawVideo: rawVideoPath, output: outputPath, style: STYLE_ID, audioDir: path.join(rootDir, "public/audio"),
-    intro: process.env.VIDEO_ACCROCHE === "1" ? INTRO_ACCROCHE : undefined });
+    intro: ACCROCHE ? INTRO_ACCROCHE : undefined, n: deals.length });
   console.log("✅ Musique et bruitages ajoutés");
 } catch (e) {
   // Sans musique, la vérification bloque la publication (vidéo muette refusée).

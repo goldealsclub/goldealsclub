@@ -28,10 +28,11 @@ const grille = "grid grid-cols-2 lg:grid-cols-3 gap-px bg-foreground/8";
 
 const SectionVideo = ({ v, catalogue, chargement }: { v: VideoDuJour; catalogue: ReturnType<typeof useGender>["allDeals"]; chargement: boolean }) => {
   const { trouves, absents, complement, sansListe } = useMemo(() => articlesDeLaVideo(v, catalogue), [v, catalogue]);
+  const libelle = v.theme === "pepite" ? "sneakers" : v.label.toLowerCase();
   return (
     <section id={v.theme} className="mb-14 scroll-mt-24">
       <h2 className="font-display text-xl md:text-2xl tracking-wider mb-1">
-        Sélection {v.label} {v.date ? `du ${dateCourte(v.date)}` : "du jour"}
+        {v.theme === "pepite" ? `La pépite ${v.date ? `du ${dateCourte(v.date)}` : "du jour"}` : `Sélection ${v.label} ${v.date ? `du ${dateCourte(v.date)}` : "du jour"}`}
       </h2>
       <p className="text-xs font-body text-foreground/50 mb-5">
         Prix et remises vérifiés cette nuit chez nos boutiques partenaires. Touche un article pour le voir et choisir ta taille.
@@ -49,11 +50,11 @@ const SectionVideo = ({ v, catalogue, chargement }: { v: VideoDuJour; catalogue:
               {trouves.length > 0 && (
                 <div className={grille}>{trouves.map((d) => <DealCard key={d.id} deal={d} />)}</div>
               )}
-              {(absents > 0 || sansListe) && complement.length > 0 && (
+              {(absents > 0 || sansListe || v.theme === "pepite") && complement.length > 0 && (
                 <p className="text-xs font-body text-foreground/60 mt-6 mb-3">
-                  {sansListe
-                    ? `Les meilleures promos ${v.label.toLowerCase()} du moment :`
-                    : `${absents > 1 ? `${absents} articles de la vidéo ne sont plus disponibles` : "Un article de la vidéo n'est plus disponible"} à ce prix (stock épuisé ou prix changé). Voici les meilleures promos ${v.label.toLowerCase()} du moment :`}
+                  {absents > 0
+                    ? `${absents > 1 ? `${absents} articles de la vidéo ne sont plus disponibles` : "Un article de la vidéo n'est plus disponible"} à ce prix (stock épuisé ou prix changé). Voici les meilleures promos ${libelle} du moment :`
+                    : v.theme === "pepite" ? "D'autres sneakers en promo en ce moment :" : `Les meilleures promos ${libelle} du moment :`}
                 </p>
               )}
               {complement.length > 0 && (

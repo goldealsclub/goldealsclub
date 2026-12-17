@@ -176,6 +176,16 @@ THEMES.bestof = {
   family: (d) => (VETEMENTS.has((d.category || "").toLowerCase()) ? THEMES.vetements.family(d) : THEMES.sneakers.family(d)),
 };
 
+// Pépite du jour (17/12/2026) : UN seul produit, un modèle incontournable (poids 3) avec une
+// grosse remise. Le format « un produit précis + son prix » fait environ 20 fois plus de vues
+// que les sélections. generate-variant.mjs écarte les modèles retenus pour les sneakers du jour.
+THEMES.pepite = {
+  label: "Pépite", hashtags: ["#sneakers", "#bonplan", "#promo", "#pepite", "#streetwear"],
+  eligible: (d, date) => THEMES.sneakers.eligible(d, date) && trendWeight(d) >= 3 && (Number(d.discount_percent) || 0) >= 35,
+  weight: (d) => trendWeight(d) + Math.max(0, (Number(d.discount_percent) || 0) - 35) / 10,
+  family: (d) => familyKey(d),
+};
+
 /** Libellé affiché dans la vidéo (« Hoodie », « Doudoune »… plutôt que la catégorie du flux). */
 const LIBELLES = { "tech fleece": "Tech Fleece", windrunner: "Windrunner", survetement: "Survêtement", doudoune: "Doudoune",
   maillot: "Maillot", cargo: "Cargo", polaire: "Polaire", hoodie: "Hoodie", sweat: "Sweat", veste: "Veste", jogging: "Jogging",

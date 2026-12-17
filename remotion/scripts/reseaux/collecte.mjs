@@ -36,6 +36,7 @@ const sante = { collecte: maintenant.toISOString(), meta: null, zernio: [], tele
 
 /** Thème de la vidéo, lu dans la première ligne de la légende. */
 function theme(texte) {
+  if (/p[ée]pite du jour/i.test(texte || "")) return "pepite";
   const m = /s[ée]lection\s+(sneakers|v[êe]tements|accessoires|enfants)\s+du jour/i.exec(texte || "");
   return m ? m[1].toLowerCase().replace("ê", "e") : null;
 }
