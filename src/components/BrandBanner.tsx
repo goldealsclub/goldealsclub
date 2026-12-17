@@ -88,7 +88,8 @@ const BrandBanner = ({ deals }: BrandBannerProps) => {
         )}
         <div
           ref={scrollRef}
-          className="flex items-center gap-6 overflow-x-auto py-2 brand-scroll"
+          // Deux rangées (17/12/2026) : deux fois plus de marques visibles d'un coup d'œil.
+          className="grid grid-rows-2 grid-flow-col auto-cols-max gap-x-5 md:gap-x-6 gap-y-1 items-center overflow-x-auto py-1.5 brand-scroll"
         >
           {brands.map(({ name, count }) => {
             const logo = brandLogos[name];
@@ -102,7 +103,7 @@ const BrandBanner = ({ deals }: BrandBannerProps) => {
                   <img
                     src={logo}
                     alt={name}
-                    className="h-10 w-auto object-contain logo-invert"
+                    className="h-6 w-auto object-contain logo-invert"
                   />
                 ) : (
                   <span className="font-display text-[10px] uppercase tracking-wider text-foreground font-bold">

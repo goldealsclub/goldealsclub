@@ -209,19 +209,20 @@ const Header = () => {
         )}
         {/* Partner bar — clickable merchant filters */}
         <div className="border-b border-foreground/6 bg-background">
-          <div className="container mx-auto px-4 h-12 md:h-14 flex items-center">
-            <div className="flex items-center gap-3 md:gap-4 xl:gap-6 overflow-x-auto brand-scroll w-full justify-start md:[justify-content:safe_center]">
-              <span className="text-[9px] md:text-[10px] font-display uppercase tracking-[0.18em] md:tracking-[0.2em] text-foreground/40 whitespace-nowrap shrink-0">
-                <span className="md:hidden">Partenaires</span>
-                <span className="hidden md:inline">En partenariat avec</span>
-              </span>
+          {/* Deux rangées de logos (17/12/2026) : deux fois plus de boutiques visibles sans faire défiler. */}
+          <div className="container mx-auto px-4 py-1.5 flex items-center gap-3">
+            <span className="text-[9px] md:text-[10px] font-display uppercase tracking-[0.18em] md:tracking-[0.2em] text-foreground/40 shrink-0 leading-tight [writing-mode:vertical-rl] rotate-180 md:[writing-mode:horizontal-tb] md:rotate-0 md:w-20">
+              <span className="md:hidden">Partenaires</span>
+              <span className="hidden md:inline">En partenariat avec</span>
+            </span>
+            <div className="grid grid-rows-2 grid-flow-col auto-cols-max gap-x-1.5 md:gap-x-2 gap-y-1 overflow-x-auto brand-scroll w-full justify-start md:[justify-content:safe_center] items-center">
               {(() => {
                 // Logos partenaires : tous dans une tuile blanche de même taille, en couleurs
                 // d'origine (pas d'atténuation ni d'inversion en mode sombre). Filtre actif : bordure.
                 // Cases de même taille, sans fond (couleurs d'origine sur le fond du site) ; en mode
                 // sombre seulement, fond blanc pour que les logos noirs restent visibles.
                 const tuile = (actif: boolean) =>
-                  `h-8 w-[84px] md:h-10 md:w-[112px] px-2 py-1 dark:bg-white rounded-sm border flex items-center justify-center shrink-0 transition-colors ${
+                  `h-7 w-[72px] md:h-8 md:w-[96px] px-1.5 py-0.5 dark:bg-white rounded-sm border flex items-center justify-center shrink-0 transition-colors ${
                     actif ? "border-foreground" : "border-transparent hover:border-foreground/20"
                   }`;
                 const logo = (src: string, alt: string) => (a: boolean) => (
@@ -229,7 +230,7 @@ const Header = () => {
                 );
                 const texte = (nom: string) => (a: boolean) => (
                   <span className={tuile(a)}>
-                    <span className="font-display text-[9px] md:text-[11px] tracking-[0.12em] leading-tight text-black text-center">{nom}</span>
+                    <span className="font-display text-[8px] md:text-[10px] tracking-[0.1em] leading-tight text-black text-center">{nom}</span>
                   </span>
                 );
                 const partners: { key: string; render: (active: boolean) => React.ReactNode }[] = [
@@ -308,15 +309,15 @@ const Header = () => {
                   );
                 })];
               })()}
-              {merchant && (
-                <button
-                  onClick={() => setMerchant(null)}
-                  className="text-[10px] font-body uppercase tracking-wider text-foreground/50 hover:text-foreground underline underline-offset-2 whitespace-nowrap shrink-0 ml-2"
-                >
-                  Effacer
-                </button>
-              )}
             </div>
+            {merchant && (
+              <button
+                onClick={() => setMerchant(null)}
+                className="text-[10px] font-body uppercase tracking-wider text-foreground/50 hover:text-foreground underline underline-offset-2 whitespace-nowrap shrink-0"
+              >
+                Effacer
+              </button>
+            )}
           </div>
         </div>
       </div>
