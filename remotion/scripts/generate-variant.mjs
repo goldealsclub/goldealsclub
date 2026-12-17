@@ -388,6 +388,23 @@ try {
 } catch (e) {
   console.log(`::warning title=Story::Image de story non générée (${e.message}) : pas de story « Nouveau réel » pour cette vidéo`);
 }
+// Carrousel photo (17/12/2026) : une image par article, 4:5 pour Instagram et carrée pour les
+// cartes Facebook (chaque carte a son lien). Activé seulement avec VIDEO_CARROUSEL=1.
+if (process.env.VIDEO_CARROUSEL === "1") {
+  try {
+    for (const [id, suffixe] of [["carrousel", "carrousel"], ["carrousel-carre", "carrousel-carre"]]) {
+      for (let i = 0; i < deals.length; i++) {
+        const inputProps = { index: i, lien: `goldealsclub.com/video/${THEME}`, carre: id === "carrousel-carre" };
+        const comp = await selectComposition({ serveUrl: bundled, id, inputProps, puppeteerInstance: browser });
+        await renderStill({ composition: comp, serveUrl: bundled, output: outputPath.replace(/\.mp4$/, `.${suffixe}-${i + 1}.jpg`),
+          inputProps, imageFormat: "jpeg", jpegQuality: 92, puppeteerInstance: browser });
+      }
+    }
+    console.log(`🖼️  Carrousel : ${deals.length} images 4:5 et ${deals.length} cartes carrées`);
+  } catch (e) {
+    console.log(`::warning title=Carrousel::Images du carrousel non générées (${e.message}) : pas de carrousel pour cette vidéo`);
+  }
+}
 await browser.close({ silent: false });
 console.log("\n✅ Vidéo rendue");
 

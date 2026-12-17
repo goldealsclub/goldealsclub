@@ -149,6 +149,15 @@ export const RemotionRoot = () => (
       height={1350}
       defaultProps={{ index: 0, lien: "goldealsclub.com/video/sneakers" } as CarrouselProps}
     />
+    <Composition
+      id="carrousel-carre"
+      component={Carrousel}
+      durationInFrames={1}
+      fps={30}
+      width={1080}
+      height={1080}
+      defaultProps={{ index: 0, carre: true } as CarrouselProps}
+    />
 
     {/* Export pour debug : la liste des styles disponibles */}
     {Object.values(STYLES).length ? null : null}

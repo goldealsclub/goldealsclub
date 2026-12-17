@@ -181,6 +181,14 @@ jobs:
       matrix:
         # 4 vidéos par jour, toutes avec l'habillage zara (style unique depuis le 12/12/2026).
         theme: [sneakers, vetements, accessoires, enfants]
+    env:
+      # En attente de la validation visuelle de Goldy (17/12/2026) : "1" pour activer.
+      #  - VIDEO_ACCROCHE : intro « accroche » (produit, remise et prix dès la 1re image).
+      #  - CARROUSEL : carrousel photo gratuit sur Facebook (un lien par carte) et Instagram,
+      #    pour les thèmes listés dans CARROUSEL_THEMES (un seul par jour pour ne pas saturer).
+      VIDEO_ACCROCHE: "0"
+      CARROUSEL: "0"
+      CARROUSEL_THEMES: "sneakers"
 
     steps:
       - name: Checkout
@@ -308,6 +316,7 @@ jobs:
           PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium-browser
           VIDEO_HISTORY_DIR: ${{ github.workspace }}/remotion/.history
           VIDEO_THEME: ${{ matrix.theme }}
+          VIDEO_CARROUSEL: ${{ (env.CARROUSEL == '1' && contains(env.CARROUSEL_THEMES, matrix.theme)) && '1' || '0' }}
         run: |
           sudo mkdir -p /mnt/documents
           sudo chmod 777 /mnt/documents
@@ -349,6 +358,19 @@ jobs:
           NETWORKS="${{ github.event.inputs.networks }}"
           ONLY=""; if [ -n "$NETWORKS" ] && [ "$NETWORKS" != "all" ]; then ONLY="--only=$NETWORKS"; fi
           node remotion/scripts/publish-social.mjs "$VIDEO" --style=${{ env.STYLE }} $ONLY
+
+      - name: Publish photo carousel (Facebook + Instagram)
+        # Gratuit (publications normales). Un échec n'arrête rien : la vidéo est déjà publiée.
+        if: ${{ env.skip != 'true' && env.dryrun != 'true' && env.CARROUSEL == '1' && contains(env.CARROUSEL_THEMES, matrix.theme) && (github.event.inputs.networks == '' || github.event.inputs.networks == null || github.event.inputs.networks == 'all') }}
+        continue-on-error: true
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+        run: |
+          VIDEO=$(ls -t /mnt/documents/goldeals-tiktok-*-${{ env.STYLE }}-*.mp4 | head -n1)
+          node remotion/scripts/publish-carrousel.mjs "$VIDEO"
 
       - name: Publish to TikTok (Zernio)
         # Ne fait rien tant que le secret ZERNIO_API_KEY n'existe pas ; un échec n'arrête pas les autres réseaux.

@@ -19,12 +19,14 @@ export type CarrouselProps = {
   index: number;
   /** Lien imprimé sur l'image, sans « https:// » */
   lien?: string;
+  /** Format carré 1080 × 1080 (cartes du carrousel Facebook, où chaque carte a son lien cliquable) */
+  carre?: boolean;
 };
 
 const prix = (n: number) =>
   `${Number(n).toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })} €`;
 
-const Slide: React.FC<CarrouselProps> = ({ index, lien }) => {
+const Slide: React.FC<CarrouselProps> = ({ index, lien, carre }) => {
   const s = useStyle();
   const deal = deals[Math.max(0, Math.min(deals.length - 1, index))];
   const total = deals.length;
@@ -32,12 +34,16 @@ const Slide: React.FC<CarrouselProps> = ({ index, lien }) => {
     ? Math.round((1 - deal.salePrice / deal.originalPrice) * 100) : 0;
   const bg = `linear-gradient(180deg, ${s.paper} 0%, ${s.paperDeep} 100%)`;
   const adresse = lien || "goldealsclub.com";
+  // Positions verticales : 4:5 (Instagram) ou carré (Facebook, sans barre de lien : la carte est cliquable).
+  const Y = carre
+    ? { tete: 44, remise: 98, produit: 140, hProduit: 520, texte: 680, prix: 850, suivant: 640, prixTaille: 96 }
+    : { tete: 56, remise: 120, produit: 170, hProduit: 640, texte: 840, prix: 1020, suivant: 790, prixTaille: 110 };
 
   return (
     <AbsoluteFill style={{ background: bg, color: s.ink }}>
       {/* En-tête : sélection du jour + numéro */}
       <div style={{
-        position: "absolute", top: 56, left: 64, right: 64,
+        position: "absolute", top: Y.tete, left: 64, right: 64,
         display: "flex", justifyContent: "space-between", alignItems: "center",
         fontFamily: s.fonts.body, fontWeight: 500, fontSize: 22, color: s.inkSoft, letterSpacing: 8,
         textTransform: "uppercase",
@@ -51,7 +57,7 @@ const Slide: React.FC<CarrouselProps> = ({ index, lien }) => {
       {/* Remise */}
       {remise > 0 && (
         <div style={{
-          position: "absolute", top: 120, left: 64,
+          position: "absolute", top: Y.remise, left: 64,
           background: s.ink, color: s.paper, padding: "10px 18px",
           fontFamily: s.fonts.body, fontWeight: 600, fontSize: 30, letterSpacing: 2,
         }}>-{remise} %</div>
@@ -59,7 +65,7 @@ const Slide: React.FC<CarrouselProps> = ({ index, lien }) => {
 
       {/* Produit */}
       <div style={{
-        position: "absolute", top: 170, left: 80, right: 80, height: 640,
+        position: "absolute", top: Y.produit, left: 80, right: 80, height: Y.hProduit,
         display: "flex", alignItems: "center", justifyContent: "center",
         filter: "drop-shadow(0 40px 30px rgba(0,0,0,0.16))",
       }}>
@@ -67,7 +73,7 @@ const Slide: React.FC<CarrouselProps> = ({ index, lien }) => {
       </div>
 
       {/* Marque et titre (2 lignes au plus), puis prix à hauteur fixe sur toutes les images */}
-      <div style={{ position: "absolute", top: 840, left: 64, right: 64, textAlign: "center" }}>
+      <div style={{ position: "absolute", top: Y.texte, left: 64, right: 64, textAlign: "center" }}>
         <div style={{
           fontFamily: s.fonts.body, fontWeight: 500, fontSize: 22, color: s.inkSoft, letterSpacing: 8,
           textTransform: "uppercase",
@@ -80,10 +86,10 @@ const Slide: React.FC<CarrouselProps> = ({ index, lien }) => {
         </div>
       </div>
       <div style={{
-        position: "absolute", top: 1020, left: 64, right: 64,
+        position: "absolute", top: Y.prix, left: 64, right: 64,
         display: "flex", justifyContent: "center", alignItems: "baseline", gap: 24,
       }}>
-        <span style={{ fontFamily: s.fonts.display, fontSize: 110, lineHeight: 1, letterSpacing: -2 }}>{prix(deal.salePrice)}</span>
+        <span style={{ fontFamily: s.fonts.display, fontSize: Y.prixTaille, lineHeight: 1, letterSpacing: -2 }}>{prix(deal.salePrice)}</span>
         {deal.originalPrice > deal.salePrice && (
           <span style={{ fontFamily: s.fonts.body, fontSize: 38, color: s.inkSoft, textDecoration: "line-through" }}>
             {prix(deal.originalPrice)}
@@ -91,8 +97,8 @@ const Slide: React.FC<CarrouselProps> = ({ index, lien }) => {
         )}
       </div>
 
-      {/* Lien */}
-      <div style={{
+      {/* Lien (4:5 seulement : sur Facebook, la carte elle-même est le lien) */}
+      {!carre && <div style={{
         position: "absolute", bottom: 52, left: 64, right: 64,
         display: "flex", justifyContent: "space-between", alignItems: "center",
         borderTop: `1px solid ${s.inkSoft}`, paddingTop: 22,
@@ -100,11 +106,11 @@ const Slide: React.FC<CarrouselProps> = ({ index, lien }) => {
       }}>
         <span>🔗 <b>{adresse}</b></span>
         <span style={{ color: s.inkSoft }}>chez {deal.merchant.replace(/\s+(FR|EU|BE)$/i, "")}</span>
-      </div>
+      </div>}
 
-      {index < total - 1 && (
+      {!carre && index < total - 1 && (
         <div style={{
-          position: "absolute", right: 64, top: 790,
+          position: "absolute", right: 64, top: Y.suivant,
           fontFamily: s.fonts.body, fontSize: 20, letterSpacing: 6, color: s.inkSoft, textTransform: "uppercase",
         }}>Suivant →</div>
       )}
