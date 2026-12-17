@@ -1,0 +1,18 @@
+name: Vérification clés Partnerize (temporaire)
+on:
+  push:
+    paths: [".github/workflows/verif-partnerize.yml"]
+jobs:
+  verif:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Appel test de l'API Partnerize (statut seulement)
+        env:
+          APP: ${{ secrets.PARTNERIZE_APPLICATION_KEY }}
+          KEY: ${{ secrets.PARTNERIZE_API_KEY }}
+        run: |
+          [ -n "$APP" ] && echo "PARTNERIZE_APPLICATION_KEY présente" || echo "PARTNERIZE_APPLICATION_KEY ABSENTE"
+          [ -n "$KEY" ] && echo "PARTNERIZE_API_KEY présente" || echo "PARTNERIZE_API_KEY ABSENTE"
+          code=$(curl -s -o /tmp/r.json -w '%{http_code}' -u "$APP:$KEY" https://api.partnerize.com/user/)
+          echo "Statut HTTP : $code"
+          python3 -c "import json;d=json.load(open('/tmp/r.json'));u=d.get('user',d);print('Clés reconnues, champs :', sorted(list(u.keys()))[:12] if isinstance(u,dict) else type(u).__name__)" || true
