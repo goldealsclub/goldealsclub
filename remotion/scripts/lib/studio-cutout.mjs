@@ -43,6 +43,32 @@ export function clearBorder(buf, px = 3) {
 }
 
 /**
+ * Recadre l'image au plus près du produit (pixels d'alpha > seuil), avec une petite marge.
+ * Pépite du jour : le produit occupe alors toute la largeur disponible au lieu de flotter
+ * au milieu d'un carré transparent.
+ */
+export function trimToContent(buf, margin = 16, threshold = 8) {
+  const img = PNG.sync.read(buf);
+  const { width, height, data } = img;
+  let x0 = width, y0 = height, x1 = -1, y1 = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (data[(y * width + x) * 4 + 3] > threshold) {
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+    }
+  }
+  if (x1 < 0) return buf;
+  x0 = Math.max(0, x0 - margin); y0 = Math.max(0, y0 - margin);
+  x1 = Math.min(width - 1, x1 + margin); y1 = Math.min(height - 1, y1 + margin);
+  const out = new PNG({ width: x1 - x0 + 1, height: y1 - y0 + 1 });
+  for (let y = y0; y <= y1; y++) {
+    data.copy(out.data, (y - y0) * out.width * 4, (y * width + x0) * 4, (y * width + x1 + 1) * 4);
+  }
+  return PNG.sync.write(out);
+}
+
+/**
  * Retire uniquement le fond clair connecté aux bords du packshot.
  * Les pixels du bord extérieur restent totalement transparents : le feather
  * est calculé contre le produit, jamais contre les limites de l'image.

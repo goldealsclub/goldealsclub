@@ -19,7 +19,7 @@ import { checkLiveOffer } from "./lib/live-offer.mjs";
 import { rankTrendingDeals, loadRecentKeys, saveHistory, themeForStyle, THEMES, displayCategory, modelKey } from "./lib/select-deals.mjs";
 import { imageSize } from "image-size";
 import { AI_CUTOUT, fetchStudioImage as preparerPhoto } from "./lib/studio-image.mjs";
-import { clearBorder } from "./lib/studio-cutout.mjs";
+import { clearBorder, trimToContent } from "./lib/studio-cutout.mjs";
 
 if (!AI_CUTOUT) {
   console.error("❌ Détourage IA indisponible (rembg/scipy) : aucune photo ne peut être vérifiée, vidéo non générée.");
@@ -177,7 +177,7 @@ async function fetchStudioImage(rawUrl) {
 }
 
 function sansLisere(result) {
-  try { return `data:image/png;base64,${clearBorder(result.buf).toString("base64")}`; } catch { return result.dataUri; }
+  try { return `data:image/png;base64,${trimToContent(clearBorder(result.buf)).toString("base64")}`; } catch { return result.dataUri; }
 }
 
 async function imageToDataUri(url) {
@@ -263,7 +263,7 @@ for (const d of rawDeals) {
     originalPrice: d.original_price,
     salePrice: d.sale_price,
     discountPercent: d.discount_percent,
-    // Pépite (fond noir) : sans le liseré du détourage. Sélections : inchangé.
+    // Pépite (fond noir) : sans le liseré du détourage, recadrée au plus près du produit. Sélections : inchangé.
     imageUrl: PEPITE && result.buf ? sansLisere(result) : result.dataUri,
     category: displayCategory(d),
     currency: d.currency || "EUR",
@@ -408,7 +408,7 @@ try {
   // Pépite : la couverture est une image de la vidéo elle-même (noir et or), pour la distinguer sur le profil.
   const coverComp = PEPITE ? composition : await selectComposition({ serveUrl: bundled, id: "cover", inputProps: coverProps, puppeteerInstance: browser });
   const coverPath = outputPath.replace(/\.mp4$/, ".cover.jpg");
-  await renderStill({ composition: coverComp, serveUrl: bundled, output: coverPath, inputProps: PEPITE ? {} : coverProps, ...(PEPITE ? { frame: 60 } : {}),
+  await renderStill({ composition: coverComp, serveUrl: bundled, output: coverPath, inputProps: PEPITE ? {} : coverProps, ...(PEPITE ? { frame: 110 } : {}),
     imageFormat: "jpeg", jpegQuality: 92, puppeteerInstance: browser });
   console.log(`\n🖼️  Couverture : ${coverPath}`);
 } catch (e) {

@@ -193,9 +193,10 @@ jobs:
       CARROUSEL: "1"
       CARROUSEL_THEMES: "sneakers"
       ACTIVATION: "2026-12-18"
-      # Épingles Pinterest (une par article, lien cliquable), via Zernio : actives dès que le
-      # compte Pinterest est relié dans Zernio (sinon le script ne fait rien).
-      PINTEREST: "1"
+      # Épingles Pinterest via Zernio : désactivé (17/12/2026). Un 3e compte Zernio coûte 6 $/mois,
+      # et Pinterest publie déjà gratuitement depuis les flux RSS du site (/pinterest/*.xml,
+      # reliés dans Pinterest > Création d'Épingles en masse).
+      PINTEREST: "0"
       # Vidéo « pépite du jour » (un seul produit) et rythme 2 sélections + 1 pépite :
       # "1" après validation visuelle de Goldy, à partir de ACTIVATION_PEPITE.
       PEPITE: "0"
