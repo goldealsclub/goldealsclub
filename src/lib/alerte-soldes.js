@@ -47,6 +47,8 @@ export function taillesOffre(d) {
 
 const VETEMENTS = new Set(["t-shirts", "pantalons", "vestes", "hoodies"]);
 const enfant = (d) => /enfant|kid/i.test(d.gender || "") || /\b(junior|kids|enfant|bébé|bebe)\b|\b(gs|ps|td)\b/i.test(d.title || "");
+// Hors sujet pour une sélection mode (comme la newsletter du vendredi) et matériel de sport technique.
+const HORS_SUJET = /maillot|jersey|goalie|singlet|lutte|wrestling|tank top|débardeur|chaussettes|socks|slip|boxer|football|crampon|\b(fg|ag|sg|tf|mg)\b|rugby|golf|baseball|volley|chaussures de tennis|basketball|spikes|pointes|track|cyclisme|randonn/i;
 const deLaMarque = (d, marques) => marques.some((m) => (ALIAS_MARQUES[cle(m)] || [cle(m)]).includes(cle(d.brand)));
 
 /**
@@ -57,7 +59,7 @@ const deLaMarque = (d, marques) => marques.some((m) => (ALIAS_MARQUES[cle(m)] ||
  */
 export function choisirPour(profil, deals, n = 10) {
   const p = profilPropre(profil);
-  const ok = (deals || []).filter((d) => d && d.id && d.image_url && Number(d.sale_price) > 0
+  const ok = (deals || []).filter((d) => d && d.id && d.image_url && Number(d.sale_price) >= 15 && !HORS_SUJET.test(d.title || "")
     && Number(d.discount_percent) >= 20 && Number(d.discount_percent) <= 80 && !enfant(d)
     && (p.genre === "tous" || [p.genre, "unisexe"].includes(d.gender)));
   const rang = (d) => (p.marques.length && deLaMarque(d, p.marques) ? 2 : 0) + (marquePhare(d) ? 1 : 0);
