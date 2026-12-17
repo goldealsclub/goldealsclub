@@ -87,3 +87,6 @@ export const edition = "Sneakers";
 
 // Intro « accroche » (produit, remise et prix visibles dès la 1re image) : en attente de validation.
 export const accroche = false;
+
+// Nombre d'offres du catalogue du jour (pépite : « Repérée parmi … promos vérifiées »).
+export const nbPromos = 13547;

@@ -6,6 +6,7 @@ import { OutroScene } from "./scenes/OutroScene";
 import { Cover, type CoverProps } from "./Cover";
 import { StoryAnnonce } from "./StoryAnnonce";
 import { Carrousel, type CarrouselProps } from "./Carrousel";
+import { Pepite, PEPITE_FRAMES } from "./Pepite";
 import { deals } from "./data";
 import { StyleProvider } from "./lib/style-context";
 import { STYLES, type StyleId } from "./lib/styles";
@@ -138,6 +139,9 @@ export const RemotionRoot = () => (
       height={1920}
       defaultProps={{ themeLabel: "Sneakers", heroIndex: 0 } as CoverProps}
     />
+
+    {/* Pépite du jour : un seul produit, identité noir et or, calée sur pepite-beat.mp3 (128 BPM). */}
+    <Composition id="pepite" component={Pepite} durationInFrames={PEPITE_FRAMES} fps={30} width={1080} height={1920} />
 
     {/* Carrousel photo 4:5 (une image par article) : aperçu, pas encore publié. */}
     <Composition

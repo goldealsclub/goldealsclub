@@ -14,7 +14,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { execFileSync, execSync } from "child_process";
-import { mixAudio, INTRO_ACCROCHE } from "./lib/audio-mix.mjs";
+import { mixAudio, mixPepite, INTRO_ACCROCHE } from "./lib/audio-mix.mjs";
 import { checkLiveOffer } from "./lib/live-offer.mjs";
 import { rankTrendingDeals, loadRecentKeys, saveHistory, themeForStyle, THEMES, displayCategory, modelKey } from "./lib/select-deals.mjs";
 import { imageSize } from "image-size";
@@ -294,6 +294,9 @@ export const edition = ${JSON.stringify(THEMES[THEME].label)};
 // Intro « accroche » (17/12/2026) : produit, remise et prix visibles dès la 1re image.
 // Toujours pour la pépite du jour ; pour les sélections, selon VIDEO_ACCROCHE (workflow).
 export const accroche = ${ACCROCHE};
+
+// Nombre d'offres du catalogue du jour (pépite : « Repérée parmi … promos vérifiées »).
+export const nbPromos = ${allDeals.length};
 `;
 fs.writeFileSync(path.join(rootDir, "src/data.ts"), dataTs);
 console.log("📝 src/data.ts mis à jour");
@@ -311,7 +314,8 @@ const browser = await openBrowser("chrome", {
   chromiumOptions: { args: ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"] },
   chromeMode: "chrome-for-testing",
 });
-const composition = await selectComposition({ serveUrl: bundled, id: `main-${STYLE_ID}`, puppeteerInstance: browser });
+// Pépite du jour : sa propre composition (noir et or, src/Pepite.tsx), pas l'habillage des sélections.
+const composition = await selectComposition({ serveUrl: bundled, id: PEPITE ? "pepite" : `main-${STYLE_ID}`, puppeteerInstance: browser });
 
 const date = new Date().toISOString().slice(0, 10);
 const rawVideoPath = `/tmp/goldeals-${THEME}-${STYLE_ID}-raw-${date}.mp4`;
@@ -395,9 +399,10 @@ await renderMedia({
 // Couverture (miniature) : même gabarit pour toutes les vidéos, aux couleurs du site.
 try {
   const coverProps = { themeLabel: THEMES[THEME].label, heroIndex: 0 };
-  const coverComp = await selectComposition({ serveUrl: bundled, id: "cover", inputProps: coverProps, puppeteerInstance: browser });
+  // Pépite : la couverture est une image de la vidéo elle-même (noir et or), pour la distinguer sur le profil.
+  const coverComp = PEPITE ? composition : await selectComposition({ serveUrl: bundled, id: "cover", inputProps: coverProps, puppeteerInstance: browser });
   const coverPath = outputPath.replace(/\.mp4$/, ".cover.jpg");
-  await renderStill({ composition: coverComp, serveUrl: bundled, output: coverPath, inputProps: coverProps,
+  await renderStill({ composition: coverComp, serveUrl: bundled, output: coverPath, inputProps: PEPITE ? {} : coverProps, ...(PEPITE ? { frame: 40 } : {}),
     imageFormat: "jpeg", jpegQuality: 92, puppeteerInstance: browser });
   console.log(`\n🖼️  Couverture : ${coverPath}`);
 } catch (e) {
@@ -445,7 +450,8 @@ console.log("\n✅ Vidéo rendue");
 
 // Musique + bruitages calés sur le découpage réel de ce style.
 try {
-  mixAudio({ rawVideo: rawVideoPath, output: outputPath, style: STYLE_ID, audioDir: path.join(rootDir, "public/audio"),
+  if (PEPITE) mixPepite({ rawVideo: rawVideoPath, output: outputPath, audioDir: path.join(rootDir, "public/audio") });
+  else mixAudio({ rawVideo: rawVideoPath, output: outputPath, style: STYLE_ID, audioDir: path.join(rootDir, "public/audio"),
     intro: ACCROCHE ? INTRO_ACCROCHE : undefined, n: deals.length });
   console.log("✅ Musique et bruitages ajoutés");
 } catch (e) {

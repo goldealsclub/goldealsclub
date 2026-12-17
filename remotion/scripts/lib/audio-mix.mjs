@@ -59,3 +59,33 @@ export function mixAudio({ rawVideo, output, style, audioDir, intro = INTRO, n =
   if (!probe.streams.some((s) => s.codec_type === "audio")) throw new Error("piste audio absente après le mixage");
   return { duration, transitions, reveals };
 }
+
+/**
+ * Pépite du jour (17/12/2026) : musique électro à 128 BPM composée pour elle
+ * (pepite-beat.mp3, scripts/audio/pepite-beat.py), de la même durée que la vidéo (7,5 s) :
+ * la vidéo boucle en rythme. « Ding » sur le tampon « Prix vérifié » (3e temps), souffle
+ * sur le rebond du bouton « Lien en bio » (3e mesure). Repères calés sur src/Pepite.tsx.
+ */
+export const PEPITE_CUES = { duree: 7.5, ding: (2 * 60) / 128, whoosh: (8 * 60) / 128 - 0.15 };
+
+export function mixPepite({ rawVideo, output, audioDir }) {
+  const music = path.join(audioDir, "pepite-beat.mp3");
+  const whoosh = path.join(audioDir, "whoosh.mp3");
+  const ding = path.join(audioDir, "ding.mp3");
+  if (![music, whoosh, ding].every((f) => fs.existsSync(f))) throw new Error("fichiers audio absents");
+  const { duree, ding: tDing, whoosh: tWhoosh } = PEPITE_CUES;
+  const ms = (s) => Math.round(s * 1000);
+  const filter = [
+    `[1:a]atrim=0:${duree},asetpts=PTS-STARTPTS,volume=0.9[music]`,
+    `[2:a]atrim=0:1.0,asetpts=PTS-STARTPTS,highpass=f=300,volume=0.35,adelay=${ms(tWhoosh)}|${ms(tWhoosh)}[w]`,
+    `[3:a]atrim=0:0.8,asetpts=PTS-STARTPTS,volume=0.45,adelay=${ms(tDing)}|${ms(tDing)}[d]`,
+    `[music][w][d]amix=inputs=3:duration=first:normalize=0,loudnorm=I=-14:TP=-1:LRA=11[audio]`,
+  ].join(";");
+  execFileSync("ffmpeg", [
+    "-v", "error", "-y", "-i", rawVideo, "-i", music, "-i", whoosh, "-i", ding,
+    "-filter_complex", filter, "-map", "0:v", "-map", "[audio]",
+    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", String(duree), output,
+  ], { stdio: "inherit" });
+  const probe = JSON.parse(execFileSync("ffprobe", ["-v", "error", "-print_format", "json", "-show_streams", output]).toString());
+  if (!probe.streams.some((s) => s.codec_type === "audio")) throw new Error("piste audio absente après le mixage");
+}
