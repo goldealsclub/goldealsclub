@@ -369,13 +369,13 @@ Deno.serve(async (req) => {
     const doCleanup = (param("cleanup") ?? "1") !== "0";
     // Flux historiques + nouveaux partenaires acceptés trouvés automatiquement (EXTRA_FIDS).
     const ALL_FIDS = ["48225", "87190", "87833", "90621", "111256", "112989", "119715",
-      ...(Deno.env.get("EXTRA_FIDS") || "").split(",").map((s) => s.trim()).filter((s) => /^[FD]?\d+$/.test(s))];
+      ...(Deno.env.get("EXTRA_FIDS") || "").split(",").map((s) => s.trim()).filter((s) => /^[FDK]?\d+$/.test(s))];
     // Flux au nouveau format « Google » d'Awin (ex. PlanetFoot, F3201) : autre adresse, autres colonnes.
     const isGoogleFeed = /^F\d+$/.test(fidParam || "");
     // Un flux déjà téléchargé par le workflow (adresse fournie par Awin) est accepté aussi.
     let fichierLocalDispo = false;
     const dirLocal = Deno.env.get("GOOGLE_FEED_DIR");
-    if (fidParam && /^[FD]?\d+$/.test(fidParam) && dirLocal) {
+    if (fidParam && /^[FDK]?\d+$/.test(fidParam) && dirLocal) {
       try { await Deno.stat(`${dirLocal}/${fidParam}.csv`); fichierLocalDispo = true; } catch { /* absent */ }
     }
     if (!fidParam || (!ALL_FIDS.includes(fidParam) && !fichierLocalDispo)) {

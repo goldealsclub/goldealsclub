@@ -156,6 +156,37 @@ jobs:
           done
           echo "DAISYCON_FIDS=$(echo $D_FIDS | tr ' ' ',')" >> "$GITHUB_ENV"
 
+      - name: Flux Kwanko
+        # Campagnes Kwanko acceptées le 17/12/2026 (site Goldeals Club SA585929), converties au format
+        # Awin par scripts/kwanko-vers-awin.py puis importées comme les autres flux (fid « K<programme> »).
+        # Chaque flux a sa propre adresse avec une clé d'accès : elles sont dans le secret KWANKO_FLUX,
+        # une ligne par campagne « <programme> <adresse> » (configuration « Goldeals catalogue » :
+        # CSV à tabulations). Picture FR (74507) est acceptée mais son flux n'est plus mis à jour
+        # depuis le 03/09/2026 : pas branchée. Deeluxe (53401, snow / surf / streetwear) : à ajouter
+        # (« 53401:Deeluxe FR ») une fois son flux examiné et filtré (planches, fixations, skis…).
+        env:
+          KWANKO_PROGRAMMES: "81399:Kaporal FR,81137:Geographical Norway FR"
+          KWANKO_FLUX: ${{ secrets.KWANKO_FLUX }}
+        run: |
+          mkdir -p /tmp/gfeeds
+          TEST="${{ github.event.inputs.test_fids }}"
+          K_FIDS=""
+          python3 scripts/kwanko-vers-awin.py --test
+          [ -z "$KWANKO_FLUX" ] && echo "::notice::Kwanko : secret KWANKO_FLUX absent, flux ignorés"
+          for E in $(echo "$KWANKO_PROGRAMMES" | tr ',' '\n' | tr ' ' '_'); do
+            P="${E%%:*}"; NOM="${E#*:}"; NOM="${NOM//_/ }"
+            if [ -n "$TEST" ] && ! echo ",$TEST," | grep -q ",K$P,"; then continue; fi
+            U=$(printf '%s\n' "$KWANKO_FLUX" | tr -d '\r' | awk -v p="$P" '$1==p {print $2; exit}')
+            [ -z "$U" ] && { echo "::notice::Kwanko $P ($NOM) : adresse absente du secret"; continue; }
+            echo "::add-mask::$U"
+            curl -sSfL --retry 4 --retry-all-errors --retry-delay 20 -m 1200 "$U" -o /tmp/kwanko-$P.tsv \
+              && python3 scripts/kwanko-vers-awin.py /tmp/kwanko-$P.tsv "$P" "$NOM" /tmp/gfeeds/K$P.csv \
+              && K_FIDS="$K_FIDS K$P" \
+              || echo "::notice::Kwanko $P ($NOM) : téléchargement refusé"
+            rm -f /tmp/kwanko-$P.tsv
+          done
+          echo "KWANKO_FIDS=$(echo $K_FIDS | tr ' ' ',')" >> "$GITHUB_ENV"
+
       - name: Import des flux Awin
         env:
           GOOGLE_FEED_DIR: /tmp/gfeeds
@@ -223,7 +254,7 @@ jobs:
           for i in $(seq 1 60); do curl -s -o /dev/null localhost:8000 && break; sleep 2; done
           OKS=0
           # Nouveaux partenaires d'abord (petits flux), puis les flux historiques.
-          LISTE="${EXTRA_FIDS//,/ } ${DAISYCON_FIDS//,/ } 48225 87190 87833 90621 111256 112989 119715"
+          LISTE="${EXTRA_FIDS//,/ } ${DAISYCON_FIDS//,/ } ${KWANKO_FIDS//,/ } 48225 87190 87833 90621 111256 112989 119715"
           TEST="${{ github.event.inputs.test_fids }}"
           [ -n "$TEST" ] && LISTE="${TEST//,/ }"
           for FID in $LISTE; do

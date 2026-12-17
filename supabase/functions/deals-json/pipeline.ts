@@ -26,6 +26,10 @@ export const PROTECTED_MERCHANTS = [
   "Place des Tendances FR",
   "Blue Tomato FR",
   "Zadig&Voltaire FR",
+  // Kwanko (acceptés le 17/12/2026)
+  "Kaporal FR",
+  "Geographical Norway FR",
+  "Deeluxe FR",
 ];
 
 export const PER_MERCHANT_CAP = 2500;
@@ -62,6 +66,10 @@ export const MERCHANT_CAPS: Record<string, number> = {
   "Place des Tendances FR": 9000,
   // Blue Tomato (Awin, flux « Model Feed ») : une ligne par modèle, rayon streetwear et chaussures seulement.
   "Blue Tomato FR": 6000,
+  // Kwanko (flux Shopify) : une ligne par taille.
+  "Kaporal FR": 6000,
+  "Geographical Norway FR": 9000,
+  "Deeluxe FR": 9000,
 };
 export const PAGE = 1000;
 export const RECENT_DISCOVERY_LIMIT = 5000;
