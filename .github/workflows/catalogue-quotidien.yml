@@ -154,6 +154,20 @@ jobs:
               && python3 scripts/daisycon-vers-awin.py /tmp/daisycon-$P.csv "$P" "$NOM" /tmp/gfeeds/D$P.csv \
               && D_FIDS="$D_FIDS D$P" \
               || echo "::notice::Daisycon $P : téléchargement refusé"
+            # Mode test : colonnes et deux lignes en promo du flux brut, pour régler la conversion.
+            if [ -n "$TEST" ] && [ -f /tmp/daisycon-$P.csv ]; then
+              python3 -c "
+          import csv,sys
+          csv.field_size_limit(10**8)
+          r=csv.DictReader(open(sys.argv[1],encoding='utf-8-sig',errors='replace'),delimiter=';')
+          print('::notice::COLS', ', '.join(r.fieldnames or []))
+          n=0
+          for x in r:
+              if x.get('price_old') and n<3:
+                  n+=1
+                  print('::notice::RAW', ' | '.join(f'{k}={v[:90]}' for k,v in x.items() if v and 'image' not in k and 'link' not in k)[:1800])
+          " /tmp/daisycon-$P.csv || true
+            fi
             rm -f /tmp/daisycon-$P.csv
           done
           echo "DAISYCON_FIDS=$(echo $D_FIDS | tr ' ' ',')" >> "$GITHUB_ENV"
