@@ -36,14 +36,14 @@ if (!dryRun && (!PAGE_ID || !TOKEN)) {
 
 // goldeals-tiktok-<thème>-<style>-<date>.mp4
 const theme = (path.basename(video).match(/^goldeals-tiktok-([a-z]+)-/) || [])[1] || "sneakers";
-const images = (suffixe) => [1, 2, 3, 4, 5]
+const images = (suffixe) => [1, 2, 3, 4, 5, 6]
   .map((i) => video.replace(/\.mp4$/, `.${suffixe}-${i}.jpg`))
   .filter((f) => fs.existsSync(f));
 const photos = images("carrousel");
-const cartes = images("carrousel-carre");
+const cartes = images("carrousel-carre").slice(0, 5); // Facebook affiche 5 cartes au plus
 const manifestPath = video.replace(/\.mp4$/, ".deals.json");
 const offres = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, "utf8")) : [];
-if (photos.length < 2 || offres.length < photos.length) {
+if (photos.length < 2 || offres.length < Math.min(photos.length, 5)) {
   console.log(`ℹ️  Carrousel : images ou liste d'articles absentes (${photos.length} images, ${offres.length} articles), rien à publier.`);
   process.exit(0);
 }
@@ -57,18 +57,22 @@ const remise = (o) => o.originalPrice > o.salePrice ? Math.round((1 - o.salePric
 const boutique = (o) => String(o.merchant || "").replace(/\s+(FR|EU|BE)$/i, "");
 const utm = "utm_source=facebook&utm_medium=social&utm_campaign=carrousel";
 const MARQUEUR_FB = "Touche une photo";
+// Le principe du site, en une ligne (Facebook n'affiche que 5 cartes : pas de place pour une 6e image).
+const CONFIANCE = "✅ Boutiques officielles uniquement · prix vérifiés chaque nuit · même prix qu'en direct";
 
 const messageFacebook = [
   ...accroche, "",
   `👉 ${MARQUEUR_FB} pour voir l'article et son prix du jour.`,
+  CONFIANCE,
   "", hashtags,
 ].join("\n").trim();
 
 const legendeInstagram = [
   ...accroche, "",
-  `➡️ Fais défiler les ${photos.length} photos`,
+  "➡️ Fais défiler jusqu'à la dernière photo",
   "🔗 Tous les articles : lien en bio (goldealsclub.com)",
-  `💬 Tu prends laquelle : ${photos.map((_, i) => i + 1).join(", ")} ? Dis-le en commentaire`,
+  CONFIANCE,
+  `💬 Tu prends laquelle : ${offres.slice(0, 5).map((_, i) => i + 1).join(", ")} ? Dis-le en commentaire`,
   "📌 Enregistre ce post pour retrouver ces prix",
   "", hashtags,
 ].join("\n").trim();

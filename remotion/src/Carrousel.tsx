@@ -21,13 +21,85 @@ export type CarrouselProps = {
   lien?: string;
   /** Format carré 1080 × 1080 (cartes du carrousel Facebook, où chaque carte a son lien cliquable) */
   carre?: boolean;
+  /** Chiffres du catalogue du jour pour la dernière image (index = nombre d'articles) */
+  stats?: { offres: number; boutiques: number; marques: number };
+};
+
+/** Arrondi vers le bas, pour ne jamais annoncer plus que la réalité (13 547 → « 13 500 »). */
+const environ = (n: number, pas: number) => (Math.floor(n / pas) * pas).toLocaleString("fr-FR");
+
+/**
+ * Dernière image : le principe du site et pourquoi lui faire confiance.
+ * Uniquement des faits vérifiables (17/12/2026) :
+ *  - boutiques officielles partenaires, contrôlées avant d'entrer (scripts/verification-boutiques.py) ;
+ *  - prix et prix barrés contrôlés chaque nuit (scripts/verification-remises, catalogue quotidien) ;
+ *  - commande, paiement, livraison et retours sur le site de la boutique ;
+ *  - même prix qu'en direct : la boutique verse une commission à Goldeals Club.
+ */
+const Principe: React.FC<{ stats?: CarrouselProps["stats"]; lien: string }> = ({ stats, lien }) => {
+  const s = useStyle();
+  const bg = `linear-gradient(180deg, ${s.paper} 0%, ${s.paperDeep} 100%)`;
+  const points = [
+    ["Boutiques officielles uniquement", "Chaque boutique partenaire est vérifiée avant d'apparaître sur le site."],
+    ["Prix vérifiés chaque nuit", "Prix et prix barrés sont contrôlés : les fausses remises sont corrigées ou retirées."],
+    ["Tu commandes chez la boutique", "Paiement, livraison et retours se font sur son site, comme d'habitude."],
+    ["0 € de plus pour toi", "Même prix qu'en direct : c'est la boutique qui nous verse une commission."],
+  ];
+  return (
+    <AbsoluteFill style={{ background: bg, color: s.ink }}>
+      <div style={{
+        position: "absolute", top: 56, left: 64, right: 64,
+        fontFamily: s.fonts.body, fontWeight: 500, fontSize: 22, color: s.inkSoft, letterSpacing: 8, textTransform: "uppercase",
+      }}>Goldeals Club · le principe</div>
+      <div style={{
+        position: "absolute", top: 130, left: 64, right: 64,
+        fontFamily: s.fonts.display, fontWeight: 500, fontSize: 62, lineHeight: 1.1,
+      }}>Les vraies promos des boutiques officielles, réunies au même endroit.</div>
+
+      <div style={{ position: "absolute", top: 410, left: 64, right: 64, display: "flex", flexDirection: "column", gap: 34 }}>
+        {points.map(([titre, texte], i) => (
+          <div key={i} style={{ display: "flex", gap: 26, alignItems: "flex-start" }}>
+            <div style={{
+              flex: "0 0 56px", height: 56, borderRadius: 28, background: s.ink, color: s.paper,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontFamily: s.fonts.body, fontWeight: 600, fontSize: 28,
+            }}>✓</div>
+            <div>
+              <div style={{ fontFamily: s.fonts.body, fontWeight: 600, fontSize: 32, lineHeight: 1.2 }}>{titre}</div>
+              <div style={{ fontFamily: s.fonts.body, fontSize: 25, lineHeight: 1.35, color: s.inkSoft, marginTop: 6 }}>{texte}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {stats && stats.offres > 0 && (
+        <div style={{
+          position: "absolute", top: 990, left: 64, right: 64, textAlign: "center",
+          fontFamily: s.fonts.kinetic, fontSize: 24, letterSpacing: 4, color: s.ink, textTransform: "uppercase",
+        }}>
+          {environ(stats.offres, 100)} promos · {stats.boutiques} boutiques · {environ(stats.marques, 10)} marques
+        </div>
+      )}
+
+      <div style={{
+        position: "absolute", bottom: 52, left: 64, right: 64,
+        display: "flex", justifyContent: "space-between", alignItems: "center",
+        borderTop: `1px solid ${s.inkSoft}`, paddingTop: 22,
+        fontFamily: s.fonts.body, fontSize: 24, letterSpacing: 2,
+      }}>
+        <span>🔗 <b>{lien}</b></span>
+        <span style={{ color: s.inkSoft }}>lien en bio</span>
+      </div>
+    </AbsoluteFill>
+  );
 };
 
 const prix = (n: number) =>
   `${Number(n).toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })} €`;
 
-const Slide: React.FC<CarrouselProps> = ({ index, lien, carre }) => {
+const Slide: React.FC<CarrouselProps> = ({ index, lien, carre, stats }) => {
   const s = useStyle();
+  if (index >= deals.length) return <Principe stats={stats} lien={lien || "goldealsclub.com"} />;
   const deal = deals[Math.max(0, Math.min(deals.length - 1, index))];
   const total = deals.length;
   const remise = deal.originalPrice > deal.salePrice
@@ -108,7 +180,7 @@ const Slide: React.FC<CarrouselProps> = ({ index, lien, carre }) => {
         <span style={{ color: s.inkSoft }}>chez {deal.merchant.replace(/\s+(FR|EU|BE)$/i, "")}</span>
       </div>}
 
-      {!carre && index < total - 1 && (
+      {!carre && (
         <div style={{
           position: "absolute", right: 64, top: Y.suivant,
           fontFamily: s.fonts.body, fontSize: 20, letterSpacing: 6, color: s.inkSoft, textTransform: "uppercase",

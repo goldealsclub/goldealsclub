@@ -392,15 +392,24 @@ try {
 // cartes Facebook (chaque carte a son lien). Activé seulement avec VIDEO_CARROUSEL=1.
 if (process.env.VIDEO_CARROUSEL === "1") {
   try {
+    // Chiffres réels du catalogue du jour pour la dernière image (« le principe »).
+    const stats = {
+      offres: allDeals.length,
+      boutiques: new Set(allDeals.map((d) => d.merchant).filter(Boolean)).size,
+      marques: new Set(allDeals.map((d) => brandKey(d.brand)).filter(Boolean)).size,
+    };
     for (const [id, suffixe] of [["carrousel", "carrousel"], ["carrousel-carre", "carrousel-carre"]]) {
-      for (let i = 0; i < deals.length; i++) {
-        const inputProps = { index: i, lien: `goldealsclub.com/video/${THEME}`, carre: id === "carrousel-carre" };
+      // Instagram (4:5) : les articles + une dernière image sur le principe du site.
+      // Facebook (carré) : 5 cartes au plus, toutes cliquables vers un article.
+      const nb = id === "carrousel" ? deals.length + 1 : deals.length;
+      for (let i = 0; i < nb; i++) {
+        const inputProps = { index: i, lien: `goldealsclub.com/video/${THEME}`, carre: id === "carrousel-carre", stats };
         const comp = await selectComposition({ serveUrl: bundled, id, inputProps, puppeteerInstance: browser });
         await renderStill({ composition: comp, serveUrl: bundled, output: outputPath.replace(/\.mp4$/, `.${suffixe}-${i + 1}.jpg`),
           inputProps, imageFormat: "jpeg", jpegQuality: 92, puppeteerInstance: browser });
       }
     }
-    console.log(`🖼️  Carrousel : ${deals.length} images 4:5 et ${deals.length} cartes carrées`);
+    console.log(`🖼️  Carrousel : ${deals.length + 1} images 4:5 (dont « le principe ») et ${deals.length} cartes carrées`);
   } catch (e) {
     console.log(`::warning title=Carrousel::Images du carrousel non générées (${e.message}) : pas de carrousel pour cette vidéo`);
   }
