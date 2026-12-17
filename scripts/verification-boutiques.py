@@ -42,7 +42,7 @@ def boutique_fermee(finales):
 # Liens de suivi des réseaux d'affiliation : les ouvrir compterait un clic chez l'annonceur
 # (Daisycon a compté 102 « clics » du 14 au 16/12/2026, presque tous venus de ce contrôle).
 # On ouvre seulement l'adresse de la boutique ; si on ne peut pas la retrouver, on ne teste pas.
-HOTES_SUIVI = ("awin1.com", "jf79.net", "rkn3.net", "partners.tradeinn.com", "daisycon.io", "ds1.nl", "lt45.net", "prf.hn",
+HOTES_SUIVI = ("awin1.com", "jf79.net", "rkn3.net", "partners.tradeinn.com", "daisycon.io", "ds1.nl", "lt45.net", "jdt8.net", "prf.hn",
                "metaffiliation.com", "netaffiliation.com", "kwanko.com")
 # Kwanko (ex-NetAffiliation) : liens de suivi souvent hébergés sur un sous-domaine de la boutique
 # (« https://enx.kaporal.fr/?P513DF758F0C915S1UB413be301000V4 ») ; reconnus à leur paramètre unique.
@@ -121,6 +121,8 @@ def test_adresses():
     assert adresse_directe("https://rkn3.net/c/?si=14965&li=1&wi=460459&pid=x&dl=link%3Fid%3Dp5Z%26offerid%3D1") is None
     assert adresse_directe("https://partners.tradeinn.com/c/?si=20602&li=1&wi=460459&pid=x&dl=dressinn%2Ffr%2Fsweat%2F1%2Fp") == "https://www.tradeinn.com/dressinn/fr/sweat/1/p"
     assert adresse_directe("https://enx.kaporal.fr/?P513DF758F0C915S1UB413be301000V4") is None
+    # Citadium (Daisycon 17192)
+    assert adresse_directe("https://jdt8.net/c/?si=17192&li=1801013&wi=460459&pid=eac6bb") is None
     assert adresse_directe("https://action.metaffiliation.com/trk.php?mclic=P1&redir=https%3A%2F%2Fx.fr") is None
     assert adresse_directe("https://kaporal.fr/products/aipteroral?variant=1") == "https://kaporal.fr/products/aipteroral?variant=1"
     d = [{"merchant": "Superdry FR", "product_url": "https://rkn3.net/c/?si=1&wi=2&dl=link%3Fid%3D1"}]

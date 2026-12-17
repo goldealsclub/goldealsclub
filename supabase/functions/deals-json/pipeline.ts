@@ -26,6 +26,7 @@ export const PROTECTED_MERCHANTS = [
   "Place des Tendances FR",
   "Blue Tomato FR",
   "Zadig&Voltaire FR",
+  "Citadium FR",
   // Kwanko (acceptés le 17/12/2026)
   "Kaporal FR",
   "Geographical Norway FR",
@@ -64,6 +65,8 @@ export const MERCHANT_CAPS: Record<string, number> = {
   "TrainInn FR": 6000,
   // Place des Tendances (Daisycon) : marques sport / streetwear seulement, une ligne par taille.
   "Place des Tendances FR": 9000,
+  // Citadium (Daisycon) : concept store streetwear, ~14 000 lignes en promo (une par taille) pour ~5 900 modèles.
+  "Citadium FR": 15000,
   // Blue Tomato (Awin, flux « Model Feed ») : une ligne par modèle, rayon streetwear et chaussures seulement.
   "Blue Tomato FR": 6000,
   // Kwanko (flux Shopify) : une ligne par taille.

@@ -31,8 +31,23 @@ def propre(v):
     return re.sub(r"\s+", " ", (v or "")).strip()
 
 
+# Citadium : « Marque - Type - Taille M », sans nom de modèle dans le flux. On en fait
+# « Type Marque – Couleur » (« Baskets New Balance – Bleu ») : la taille n'a rien à faire
+# dans le titre, et la couleur distingue les modèles d'une même marque.
+CITADIUM = re.compile(r"^(?P<marque>.+?) - (?P<type>.+?) - Taille\b.*$", re.I)
+# Citadium : sous-vêtements et lingerie hors du site.
+CITADIUM_HORS = re.compile(r"sous-v[êe]tements|lingerie|culotte|soutien-gorge|maillots? de bain", re.I)
+
+
 def titre(r):
     t = propre(r.get("title"))
+    m = CITADIUM.match(t)
+    if m:
+        genre = m.group("type").strip()
+        genre = genre[:1].upper() + genre[1:]
+        couleur = propre(r.get("color_primary"))
+        t = f"{genre} {m.group('marque').strip()}"
+        return f"{t} – {couleur[:1].upper() + couleur[1:].lower()}" if couleur else t
     # Superdry : « … Navy Taille: XXL » ; PUMA : « …, Vêtements, Rouge, S ».
     t = re.sub(r"\s*Taille\s*:.*$", "", t, flags=re.I)
     if t.count(", ") >= 2:
@@ -44,6 +59,14 @@ def titre(r):
     return t.strip(" ,")
 
 
+def marque(r):
+    b = propre(r.get("brand"))
+    m = CITADIUM.match(propre(r.get("title")))
+    if m and m.group("marque").strip().lower() == b.lower():
+        return m.group("marque").strip()
+    return b
+
+
 gardes = total = 0
 with open(src, encoding="utf-8-sig", errors="replace", newline="") as f, open(dst, "w", encoding="utf-8", newline="") as out:
     w = csv.writer(out)
@@ -52,6 +75,8 @@ with open(src, encoding="utf-8-sig", errors="replace", newline="") as f, open(ds
         total += 1
         prix, barre = nombre(r.get("price")), nombre(r.get("price_old"))
         if not (barre > prix > 0) or (r.get("in_stock") or "").lower() == "false":
+            continue
+        if prog == "17192" and CITADIUM_HORS.search(f"{r.get('category_path')} {r.get('title')}"):
             continue
         image = (r.get("image_large") or r.get("image_default") or r.get("image_medium") or "").strip()
         image = re.sub(r"^http://", "https://", image)
@@ -65,7 +90,7 @@ with open(src, encoding="utf-8-sig", errors="replace", newline="") as f, open(ds
         w.writerow([
             r["link"].strip(), titre(r), ident, f"D{prog}", marchand, propre(r.get("description"))[:1500],
             propre(r.get("category_path")).replace("|", " > "), f"{prix:.2f}", f"{barre:.2f}",
-            propre(r.get("brand")), "", image, propre(r.get("gender_target")), r.get("currency") or "EUR",
+            marque(r), "", image, propre(r.get("gender_target")), r.get("currency") or "EUR",
             (r.get("ean") or "").strip(), propre(r.get("size"))[:24], "1", "daisycon",
         ])
         gardes += 1
