@@ -93,7 +93,9 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
     // text-foreground : la carte fixe sa propre couleur de texte. Dans une section sombre
     // (« Nike » sur l'accueil, texte clair), le titre et le prix héritaient du texte clair
     // sur le fond clair de la carte et devenaient invisibles (seul le prix barré restait).
-    <div className={`group relative border border-foreground/8 bg-background text-foreground transition-all duration-300 ${featured ? "col-span-2 row-span-2" : ""}`}
+    // Grande carte seulement à partir de 2 colonnes : sur téléphone (1 colonne), « col-span-2 »
+    // créait une 2e colonne invisible où la dernière carte de la page tombait, écrasée (17/12/2026).
+    <div className={`group relative border border-foreground/8 bg-background text-foreground transition-all duration-300 ${featured ? "sm:col-span-2 sm:row-span-2" : ""}`}
       data-offre={deal.id} data-marque={deal.brand} data-marchand={deal.merchant} data-prix={deal.sale_price} data-remise={deal.discount_percent ?? 0}
       data-categorie={deal.category} data-genre={deal.gender || ""} data-verif={deal.verif || ""}>
       {/* Image */}
