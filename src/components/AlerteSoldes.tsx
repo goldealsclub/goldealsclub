@@ -24,7 +24,8 @@ const champ = "w-full px-3 py-2 text-base sm:text-xs font-body border border-for
  * visiteur venu d'une vidéo ou d'une pub en contact qui reviendra le jour des soldes.
  * Masqué si Brevo n'est pas installé ou une fois l'e-mail parti.
  */
-const AlerteSoldes = ({ source, className = "" }: { source: string; className?: string }) => {
+const AlerteSoldes = ({ source, className = "", replie = false }: { source: string; className?: string; replie?: boolean }) => {
+  const [ouvert, setOuvert] = useState(!replie);
   const [visible, setVisible] = useState(false);
   const [genre, setGenre] = useState("tous");
   const [pointure, setPointure] = useState("");
@@ -64,6 +65,25 @@ const AlerteSoldes = ({ source, className = "" }: { source: string; className?: 
       setEtat("erreur");
     }
   };
+
+  // Version repliée (fiche produit) : une ligne et un bouton, le formulaire s'ouvre au clic.
+  if (!ouvert) {
+    return (
+      <div className={`border border-foreground/15 bg-foreground/[0.03] px-4 py-4 mb-6 flex items-start gap-3 ${className}`}>
+        <BellRing className="w-5 h-5 shrink-0 mt-0.5" strokeWidth={1.5} />
+        <div className="flex-1 min-w-0">
+          <p className="font-display text-xs uppercase tracking-widest mb-1">Alerte soldes · 6 janvier</p>
+          <p className="text-xs font-body text-foreground/60 leading-snug mb-3">
+            Pas pour toi ? Reçois le matin des soldes les meilleures promos dans ta taille et tes marques. Gratuit, un seul e-mail.
+          </p>
+          <button type="button" onClick={() => setOuvert(true)}
+            className="px-4 py-2.5 text-[10px] font-display uppercase tracking-widest bg-primary text-primary-foreground hover:bg-foreground/80 transition-colors">
+            Activer l'alerte soldes
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (etat === "ok") {
     return (

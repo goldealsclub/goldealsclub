@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Heart, ArrowLeft, Eye, ExternalLink, Star, Clock } from "lucide-react";
+import { Heart, ArrowLeft, Eye, ExternalLink, Star, Clock, TrendingDown } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { taillesTriees, afficherTaille, normaliserTaille, mesTaillesEnregistrees } from "@/lib/sizes";
 import { deals, dealsHorsListe, isTrustedMerchant } from "@/lib/data";
@@ -16,6 +16,8 @@ import FlameIndicator from "@/components/FlameIndicator";
 import ShareMenu from "@/components/ShareMenu";
 import PriceAlertButton from "@/components/PriceAlertButton";
 import AlertesBonsPlans from "@/components/AlertesBonsPlans";
+import AlerteSoldes from "@/components/AlerteSoldes";
+import { FIN_INSCRIPTION_SOLDES } from "@/lib/alerte-soldes.js";
 import { usePopulaires, libelleInteret } from "@/hooks/use-populaires";
 import DealCard from "@/components/DealCard";
 import { trackOutboundClick, buildAwinUrl } from "@/lib/track-click";
@@ -227,6 +229,13 @@ const DealPage = () => {
                 <span className="text-xs font-body text-foreground/50">(-{deal.discount_percent}% {t.off})</span>
               )}
             </div>
+            {deal.bas ? (
+              <p className="flex items-center gap-1.5 mt-2 mb-4 text-[11px] font-display uppercase tracking-wider text-foreground/80">
+                <TrendingDown className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                {t.prixBas.replace("{n}", String(deal.bas))}
+                <span className="normal-case tracking-normal font-body text-foreground/50">· relevé chaque nuit chez {deal.merchant}</span>
+              </p>
+            ) : null}
             {promoPrice && bestPromo && (
               <p className="text-[11px] font-body text-foreground/50 mb-6">
                 Prix estimé après application du code <span className="font-display tracking-wider text-foreground">{bestPromo.code}</span> ({bestPromo.discountLabel})
@@ -296,7 +305,8 @@ const DealPage = () => {
               </p>
             )}
 
-            <AlertesBonsPlans variant="fiche" />
+            {/* Jusqu'au 6 janvier : l'alerte soldes (taille, marques) ; ensuite, les alertes Telegram et réseaux. */}
+            {Date.now() < FIN_INSCRIPTION_SOLDES ? <AlerteSoldes source="fiche" replie /> : <AlertesBonsPlans variant="fiche" />}
 
             {/* Actions */}
             <div className="flex items-center gap-4 pt-6 border-t border-foreground/8">

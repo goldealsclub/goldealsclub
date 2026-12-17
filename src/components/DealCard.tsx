@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { normaliserTaille, afficherTaille } from "@/lib/sizes";
-import { Heart, ExternalLink, Star, Clock, GitCompareArrows, BadgeCheck } from "lucide-react";
+import { Heart, ExternalLink, Star, Clock, GitCompareArrows, BadgeCheck, TrendingDown } from "lucide-react";
 import { Deal, isTrustedMerchant } from "@/lib/data";
 import { useI18n } from "@/lib/i18n";
 import { useFavorites } from "@/lib/favorites";
@@ -201,6 +201,14 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
             <span className="font-body text-sm text-foreground/40 line-through">{formatCurrency(deal.original_price, deal.currency)}</span>
           )}
         </div>
+
+        {deal.bas ? (
+          <p className="flex items-center gap-1 -mt-1 mb-3 text-[10px] font-display uppercase tracking-wider text-foreground/70"
+            title="Prix relevé chaque nuit chez la boutique : aujourd'hui, c'est le plus bas de la période.">
+            <TrendingDown className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+            {t.prixBas.replace("{n}", String(deal.bas))}
+          </p>
+        ) : null}
 
         {promoCodes.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-3">

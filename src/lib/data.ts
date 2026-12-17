@@ -29,6 +29,8 @@ export interface Deal {
   verif?: "partenaire" | "corrige";
   /** Tailles proposées par le marchand pour ce coloris (brutes ; voir src/lib/sizes.ts). */
   sizes?: string[];
+  /** Prix le plus bas relevé depuis N jours, après une vraie baisse (scripts/prix-bas.py). */
+  bas?: number;
   deal_level: DealLevel;
   flame_count: number;
   popularity: number;

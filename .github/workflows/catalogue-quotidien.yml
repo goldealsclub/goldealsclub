@@ -368,6 +368,12 @@ jobs:
           # présentées seulement sur leur page de marque (engagement pris auprès de chaque marque).
           python3 scripts/separer-premium.py --test
           python3 scripts/separer-premium.py /tmp/deals.json public/premium.json
+          # Badge « Prix le plus bas depuis N jours » (17/12/2026) : comparaison avec les
+          # catalogues publiés les 30 jours précédents (historique git de public/deals.json).
+          # Sans historique lisible, le catalogue part sans badge plutôt que pas du tout.
+          git fetch -q --shallow-since="$(date -u -d '32 days ago' +%F)" origin main || echo "::warning::historique du catalogue incomplet"
+          python3 scripts/prix-bas.py --test
+          python3 scripts/prix-bas.py /tmp/deals.json || echo "::warning::badge prix le plus bas non calculé"
           cp /tmp/deals.json public/deals.json
           cp /tmp/retraits.json public/catalogue-retraits.json
 
