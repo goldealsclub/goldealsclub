@@ -186,6 +186,14 @@ function inferCategory(category: string, title: string): Category {
   const pantsExclude = ["shortsleeve","short sleeve","short-sleeve"];
   if (pantsKw.some(k => t.includes(k)) && !pantsExclude.some(k => t.includes(k))) return "pantalons";
 
+  // 3b. Hauts nommés « Top » ou à manches longues (« Total 90 Dri-FIT Long-Sleeve Soccer Top »,
+  //     17/12/2026) : à classer avant les noms de modèles de sneakers (« total 90 »).
+  //     « High Top » / « Mid Top » (chaussures) et le modèle « Top » d'Havaianas (titre qui
+  //     commence par « Top ») restent des chaussures.
+  if (!/\b(robes?|dress|jumpsuit|combinaisons?|bodys?|set|ensembles?|pulls?|zip)\b/.test(t)
+    && (/long[- ]?sleeve|longsleeve|manches? longues/.test(t)
+      || (/\w \btops?\b/.test(t) && !/\b(high|hi|mid|low)[- ]?tops?\b/.test(t)))) return "t-shirts";
+
   // 4. T-shirts
   const tshirtKw = ["t-shirt","tee ","tee,","tee-","jersey","polo ","maillot","débardeur","tank top","tanktop","shortsleeve","short sleeve","short-sleeve"," crew ","trikot","chemise","pintuck t ","cropped t ","baseball shirt","baseballshirt"," shirt ","shirt,","crop top","v-neck","mesh button front","dress ","swingman"];
   if (tshirtKw.some(k => t.includes(k))) return "t-shirts";

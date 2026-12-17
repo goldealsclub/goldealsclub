@@ -313,10 +313,24 @@ const outputPath = `/mnt/documents/goldeals-tiktok-${THEME}-${STYLE_ID}-${date}.
   });
   const tag = (b) => "#" + String(b || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
   const brandTags = [...new Set(deals.map((d) => tag(d.brand)).filter((t) => t.length > 2))];
+  // Accroche (17/12/2026) : les vidéos « produit précis + prix » font ~20 fois plus de vues que
+  // « La sélection du jour » ; la 1re ligne (titre YouTube, aperçu TikTok/Instagram/Telegram)
+  // nomme donc le premier article de la vidéo et son prix. « sélection <thème> du jour » reste
+  // dans la 2e ligne : remotion/scripts/reseaux/collecte.mjs y lit le thème de la vidéo.
+  const nomDe = (d) => (d.title.toLowerCase().includes(String(d.brand || "").toLowerCase()) ? d.title : `${d.brand} ${d.title}`);
+  const h = deals[0];
+  const accroche = h
+    ? `🔥 ${nomDe(h)} à ${fmt(h.salePrice)}${h.originalPrice > h.salePrice ? ` au lieu de ${fmt(h.originalPrice)} (-${h.discountPercent} %)` : ""}`
+    : `🔥 La sélection ${THEMES[THEME].label.toLowerCase()} du jour Goldeals Club`;
   const caption = [
-    `🔥 La sélection ${THEMES[THEME].label.toLowerCase()} du jour Goldeals Club`,
+    accroche,
+    `Et ${deals.length - 1} autres bons plans dans la sélection ${THEMES[THEME].label.toLowerCase()} du jour Goldeals Club 👇`,
     "",
     ...lines,
+    "",
+    // Engagement : une question simple (commentaires) et une invitation à enregistrer.
+    `💬 Tu prends laquelle : ${deals.map((_, i) => i + 1).join(", ").replace(/, (\d+)$/, " ou $1")} ? Dis-le en commentaire`,
+    "📌 Enregistre la vidéo pour retrouver ces prix",
     "",
     "📲 Sur Instagram les liens ne sont pas cliquables : tous les articles de cette vidéo sont sur goldealsclub.com (lien en bio)",
     // Page « Vu en vidéo » : les articles de cette vidéo, au prix du jour (src/pages/VideoPage.tsx).
