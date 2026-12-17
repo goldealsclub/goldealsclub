@@ -153,6 +153,9 @@ const Index = () => {
       {/* Scroll target for gender filter */}
       <div id="deals-section" />
 
+      {/* Dans ta taille (si le visiteur a enregistré ses tailles) : en tête, avant les Hot Deals */}
+      {!loading && <DansTaTaille />}
+
       {/* Skeleton state — premium shimmer while deals load */}
       {loading && (
         <>
@@ -298,9 +301,6 @@ const Index = () => {
           </div>
         </section>
       )}
-
-      {/* Dans ta taille (si le visiteur a enregistré ses tailles) */}
-      <DansTaTaille />
 
       {/* Alerte soldes (jusqu'au 6 janvier) */}
       <div className="container mx-auto px-4">

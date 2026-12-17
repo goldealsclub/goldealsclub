@@ -5,6 +5,7 @@ import { useGender } from "@/lib/gender-context";
 import DealCard from "@/components/DealCard";
 import { mesTaillesEnregistrees, taillesDe, libelleTaille } from "@/lib/sizes";
 import { marquePhare, scoreOffre } from "@/lib/selections.js";
+import { HORS_SUJET } from "@/lib/alerte-soldes.js";
 import type { Deal } from "@/lib/data";
 
 /**
@@ -22,18 +23,25 @@ const DansTaTaille = () => {
     const voulues = new Set(tailles);
     const ok = filteredDeals
       .filter((d) => (Number(d.discount_percent) || 0) >= 30 && (Number(d.discount_percent) || 0) <= 80 && d.image_url
-        && taillesDe(d).some((t) => voulues.has(t)))
+        && d.category !== "autres" && !HORS_SUJET.test(d.title || "") && taillesDe(d).some((t) => voulues.has(t)))
       .sort((a, b) => (Number(marquePhare(b)) - Number(marquePhare(a))) || (scoreOffre(b) - scoreOffre(a)));
-    // Variété : deux offres au plus par marque.
-    const parMarque = new Map<string, number>();
+    // Variété : deux offres au plus par marque, sneakers et vêtements en alternance.
+    const choisir = (liste: Deal[], n: number) => {
+      const parMarque = new Map<string, number>();
+      const out: Deal[] = [];
+      for (const d of liste) {
+        const m = String(d.brand || "").toLowerCase();
+        if ((parMarque.get(m) || 0) >= 2) continue;
+        parMarque.set(m, (parMarque.get(m) || 0) + 1);
+        out.push(d);
+        if (out.length === n) break;
+      }
+      return out;
+    };
+    const a = choisir(ok.filter((d) => d.category === "sneakers"), 8);
+    const b = choisir(ok.filter((d) => d.category !== "sneakers"), 8);
     const out: Deal[] = [];
-    for (const d of ok) {
-      const m = String(d.brand || "").toLowerCase();
-      if ((parMarque.get(m) || 0) >= 2) continue;
-      parMarque.set(m, (parMarque.get(m) || 0) + 1);
-      out.push(d);
-      if (out.length === 8) break;
-    }
+    for (let i = 0; i < 8 && out.length < 8; i++) { if (a[i]) out.push(a[i]); if (b[i] && out.length < 8) out.push(b[i]); }
     return out;
   }, [filteredDeals, tailles]);
 
