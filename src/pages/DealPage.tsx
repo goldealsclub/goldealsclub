@@ -230,9 +230,11 @@ const DealPage = () => {
               )}
             </div>
             {deal.bas ? (
-              <p className="flex items-center gap-1.5 mt-2 mb-4 text-[11px] font-display uppercase tracking-wider text-foreground/80">
+              <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-2 mb-4 text-[11px] font-display uppercase tracking-wider">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-600/10 text-emerald-800 dark:text-emerald-300">
                 <TrendingDown className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                 {t.prixBas.replace("{n}", String(deal.bas))}
+                </span>
                 <span className="normal-case tracking-normal font-body text-foreground/50">· relevé chaque nuit chez {deal.merchant}</span>
               </p>
             ) : null}

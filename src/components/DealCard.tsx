@@ -205,7 +205,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
         </div>
 
         {deal.bas ? (
-          <p className="flex items-center gap-1 -mt-1 mb-3 text-[10px] font-display uppercase tracking-wider text-foreground/70"
+          <p className="inline-flex w-fit items-center gap-1 -mt-1 mb-3 px-2 py-0.5 bg-emerald-600/10 text-emerald-800 dark:text-emerald-300 text-[10px] font-display uppercase tracking-wider"
             title="Prix relevé chaque nuit chez la boutique : aujourd'hui, c'est le plus bas de la période.">
             <TrendingDown className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
             {t.prixBas.replace("{n}", String(deal.bas))}
