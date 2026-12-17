@@ -8,7 +8,7 @@
  */
 import { AbsoluteFill, useCurrentFrame, interpolate, useVideoConfig, Img } from "remotion";
 import type { Deal } from "../data";
-import { brandLogos } from "../data";
+import { brandLogos, accroche } from "../data";
 import { snap, smooth, smoothEnter, gpuLayer, TIMING } from "../lib/motion";
 import { useStyle } from "../lib/style-context";
 import { SAFE_ZONE as SAFE } from "../lib/LayoutQA";
@@ -68,7 +68,10 @@ export const DealScene: React.FC<DealSceneProps> = ({ deal, index, total = 5 }) 
   // Header marque
   const head = enter(TIMING.headerDelay, 12, -26);
   // Produit
-  const img = enter(TIMING.imageDelay, 18, 0);
+  // Intro « accroche » : le 1er article y est déjà affiché au même endroit, à la même taille.
+  // Il reste donc à l'écran pendant le fondu au lieu de disparaître puis réapparaître.
+  const continuite = accroche && index === 0 && s.deal.layout === "full-bleed-serif";
+  const img = continuite ? { t: 1, y: 0 } : enter(TIMING.imageDelay, 18, 0);
   const imgScale = smooth(interpolate(img.t, [0, 1], [0.96, 1]));
   // Le drift se termine avant la phase stable QA : aucun mouvement perpétuel
   // du packshot, donc pas de vibration pendant la lecture du prix.

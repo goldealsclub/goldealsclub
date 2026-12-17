@@ -1,0 +1,119 @@
+/**
+ * Carrousel photo (Instagram / Facebook / TikTok mode photo) : une image par article
+ * de la vidéo du jour, au format 4:5 (1080 × 1350), dans le style « zara » des vidéos.
+ *
+ * Chaque image porte le numéro de l'article, son prix, sa remise et le lien où le
+ * retrouver. Sur Instagram et TikTok les liens ne sont pas cliquables : l'image
+ * renvoie à la page « Vu en vidéo » (lien en bio) ; sur Facebook et Telegram, chaque
+ * photo peut avoir son propre lien cliquable dans sa légende.
+ *
+ * Aperçu seulement (17/12/2026) : rien n'est publié tant que Goldy n'a pas validé.
+ */
+import React from "react";
+import { AbsoluteFill, Img } from "remotion";
+import { deals, edition } from "./data";
+import { StyleProvider, useStyle } from "./lib/style-context";
+
+export type CarrouselProps = {
+  /** 0 à 4 : l'article montré sur cette image */
+  index: number;
+  /** Lien imprimé sur l'image, sans « https:// » */
+  lien?: string;
+};
+
+const prix = (n: number) =>
+  `${Number(n).toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })} €`;
+
+const Slide: React.FC<CarrouselProps> = ({ index, lien }) => {
+  const s = useStyle();
+  const deal = deals[Math.max(0, Math.min(deals.length - 1, index))];
+  const total = deals.length;
+  const remise = deal.originalPrice > deal.salePrice
+    ? Math.round((1 - deal.salePrice / deal.originalPrice) * 100) : 0;
+  const bg = `linear-gradient(180deg, ${s.paper} 0%, ${s.paperDeep} 100%)`;
+  const adresse = lien || "goldealsclub.com";
+
+  return (
+    <AbsoluteFill style={{ background: bg, color: s.ink }}>
+      {/* En-tête : sélection du jour + numéro */}
+      <div style={{
+        position: "absolute", top: 56, left: 64, right: 64,
+        display: "flex", justifyContent: "space-between", alignItems: "center",
+        fontFamily: s.fonts.body, fontWeight: 500, fontSize: 22, color: s.inkSoft, letterSpacing: 8,
+        textTransform: "uppercase",
+      }}>
+        <span>{edition} du jour</span>
+        <span style={{ fontFamily: s.fonts.kinetic, letterSpacing: 6 }}>
+          {String(index + 1).padStart(2, "0")} — {String(total).padStart(2, "0")}
+        </span>
+      </div>
+
+      {/* Remise */}
+      {remise > 0 && (
+        <div style={{
+          position: "absolute", top: 120, left: 64,
+          background: s.ink, color: s.paper, padding: "10px 18px",
+          fontFamily: s.fonts.body, fontWeight: 600, fontSize: 30, letterSpacing: 2,
+        }}>-{remise} %</div>
+      )}
+
+      {/* Produit */}
+      <div style={{
+        position: "absolute", top: 170, left: 80, right: 80, height: 640,
+        display: "flex", alignItems: "center", justifyContent: "center",
+        filter: "drop-shadow(0 40px 30px rgba(0,0,0,0.16))",
+      }}>
+        <Img src={deal.imageUrl} style={{ maxWidth: "92%", maxHeight: "100%", width: "auto", height: "auto", objectFit: "contain" }} />
+      </div>
+
+      {/* Marque et titre (2 lignes au plus), puis prix à hauteur fixe sur toutes les images */}
+      <div style={{ position: "absolute", top: 840, left: 64, right: 64, textAlign: "center" }}>
+        <div style={{
+          fontFamily: s.fonts.body, fontWeight: 500, fontSize: 22, color: s.inkSoft, letterSpacing: 8,
+          textTransform: "uppercase",
+        }}>{deal.brand}</div>
+        <div style={{
+          marginTop: 14, fontFamily: s.fonts.display, fontWeight: 500, fontSize: deal.title.length > 34 ? 42 : 50, lineHeight: 1.1,
+          display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden",
+        }}>
+          {deal.title}
+        </div>
+      </div>
+      <div style={{
+        position: "absolute", top: 1020, left: 64, right: 64,
+        display: "flex", justifyContent: "center", alignItems: "baseline", gap: 24,
+      }}>
+        <span style={{ fontFamily: s.fonts.display, fontSize: 110, lineHeight: 1, letterSpacing: -2 }}>{prix(deal.salePrice)}</span>
+        {deal.originalPrice > deal.salePrice && (
+          <span style={{ fontFamily: s.fonts.body, fontSize: 38, color: s.inkSoft, textDecoration: "line-through" }}>
+            {prix(deal.originalPrice)}
+          </span>
+        )}
+      </div>
+
+      {/* Lien */}
+      <div style={{
+        position: "absolute", bottom: 52, left: 64, right: 64,
+        display: "flex", justifyContent: "space-between", alignItems: "center",
+        borderTop: `1px solid ${s.inkSoft}`, paddingTop: 22,
+        fontFamily: s.fonts.body, fontSize: 24, letterSpacing: 2,
+      }}>
+        <span>🔗 <b>{adresse}</b></span>
+        <span style={{ color: s.inkSoft }}>chez {deal.merchant.replace(/\s+(FR|EU|BE)$/i, "")}</span>
+      </div>
+
+      {index < total - 1 && (
+        <div style={{
+          position: "absolute", right: 64, top: 790,
+          fontFamily: s.fonts.body, fontSize: 20, letterSpacing: 6, color: s.inkSoft, textTransform: "uppercase",
+        }}>Suivant →</div>
+      )}
+    </AbsoluteFill>
+  );
+};
+
+export const Carrousel: React.FC<CarrouselProps> = (props) => (
+  <StyleProvider styleId="zara">
+    <Slide {...props} />
+  </StyleProvider>
+);

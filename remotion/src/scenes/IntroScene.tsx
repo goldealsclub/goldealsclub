@@ -71,42 +71,47 @@ export const IntroScene: React.FC = () => {
   // commençait par 1/3 de seconde de fond vide puis le seul mot « Sélection ».
   const hero = deals[0];
   if (accroche && isCentered && hero) {
-    const zoom = interpolate(frame, [0, 60], [1.06, 1], { extrapolateRight: "clamp" });
     const prix = (n: number) => `${Number(n).toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 })} €`;
     return (
       <AbsoluteFill style={{ background: bg }}>
         <div data-qa-decor style={{
-          position: "absolute", top: SAFE.top, left: SAFE.left + 20, right: 1080 - SAFE.right + 20,
-          display: "flex", justifyContent: "space-between",
-          fontFamily: s.fonts.body, fontWeight: 500, fontSize: 22, color: s.inkSoft, letterSpacing: 8,
+          position: "absolute", top: SAFE.top + 20, left: SAFE.left + 10, right: 1080 - SAFE.right + 10,
+          display: "flex", justifyContent: "space-between", alignItems: "center",
+          fontFamily: s.fonts.body, fontWeight: 500, fontSize: 20, color: s.inkSoft, letterSpacing: 8,
         }}>
           <span style={{ textTransform: "uppercase" }}>{edition} du jour</span>
-          <span style={{ fontFamily: s.fonts.kinetic, letterSpacing: 4 }}>{dateLabel}</span>
+          <span style={{ fontFamily: s.fonts.kinetic, fontSize: 22, letterSpacing: 6 }}>{dateLabel}</span>
         </div>
 
+        {/* Même cadre, même taille et même position que le produit dans la 1re offre
+            (DealScene, layout zara) : le fondu vers l'offre se fait sans saut d'image. */}
         <div style={{
-          position: "absolute", top: SAFE.top + 70, left: SAFE.left, width: SAFE.right - SAFE.left, height: 560,
+          position: "absolute", top: SAFE.top + 80, left: 40, right: 120, height: 720,
           display: "flex", alignItems: "center", justifyContent: "center",
         }}>
-          <Img src={hero.imageUrl} style={{
-            maxWidth: "88%", maxHeight: "100%", width: "auto", height: "auto", objectFit: "contain",
-            transform: `scale(${zoom})`, filter: "drop-shadow(0 30px 40px rgba(0,0,0,0.12))",
-          }} />
+          <div style={{
+            width: "90%", height: "100%",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            filter: "drop-shadow(0 50px 36px rgba(0,0,0,0.18))",
+            transform: "translate3d(-2px, 0, 0)",
+          }}>
+            <Img src={hero.imageUrl} style={{ maxWidth: "100%", maxHeight: "100%", width: "auto", height: "auto", objectFit: "contain" }} />
+          </div>
         </div>
 
         <div style={{
-          position: "absolute", top: SAFE.top + 660, left: SAFE.left, width: SAFE.right - SAFE.left,
+          position: "absolute", top: SAFE.top + 800, left: SAFE.left, width: SAFE.right - SAFE.left,
           textAlign: "center", color: s.ink,
         }}>
           {hero.discountPercent > 0 && (
-            <div style={{ fontFamily: s.fonts.display, fontSize: 200, lineHeight: 1, letterSpacing: -4 }}>
+            <div style={{ fontFamily: s.fonts.display, fontSize: 170, lineHeight: 1, letterSpacing: -4 }}>
               -{Math.round(hero.discountPercent)} %
             </div>
           )}
-          <div style={{ fontFamily: heroFamily, fontSize: 44, marginTop: 28, lineHeight: 1.15 }}>
+          <div style={{ fontFamily: heroFamily, fontSize: 42, marginTop: 24, lineHeight: 1.15 }}>
             {hero.title.length > 34 ? hero.title.slice(0, 33).trim() + "…" : hero.title}
           </div>
-          <div style={{ fontFamily: s.fonts.body, fontSize: 38, marginTop: 18 }}>
+          <div style={{ fontFamily: s.fonts.body, fontSize: 38, marginTop: 14 }}>
             <span style={{ fontWeight: 600 }}>{prix(hero.salePrice)}</span>
             {hero.originalPrice > hero.salePrice && (
               <span style={{ color: s.inkSoft, textDecoration: "line-through", marginLeft: 18, fontSize: 30 }}>{prix(hero.originalPrice)}</span>
@@ -115,7 +120,7 @@ export const IntroScene: React.FC = () => {
         </div>
 
         <div style={{
-          position: "absolute", top: SAFE.bottom - 40, left: SAFE.left, width: SAFE.right - SAFE.left,
+          position: "absolute", top: SAFE.bottom - 50, left: SAFE.left, width: SAFE.right - SAFE.left,
           textAlign: "center", fontFamily: s.fonts.body, fontWeight: 500, fontSize: 20, color: s.ink, letterSpacing: 8,
           textTransform: "uppercase",
         }}>+ {Math.max(0, deals.length - 1)} autres promos · goldealsclub.com</div>

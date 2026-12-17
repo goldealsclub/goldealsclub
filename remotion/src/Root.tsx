@@ -5,6 +5,7 @@ import { DealScene } from "./scenes/DealScene";
 import { OutroScene } from "./scenes/OutroScene";
 import { Cover, type CoverProps } from "./Cover";
 import { StoryAnnonce } from "./StoryAnnonce";
+import { Carrousel, type CarrouselProps } from "./Carrousel";
 import { deals } from "./data";
 import { StyleProvider } from "./lib/style-context";
 import { STYLES, type StyleId } from "./lib/styles";
@@ -136,6 +137,17 @@ export const RemotionRoot = () => (
       width={1080}
       height={1920}
       defaultProps={{ themeLabel: "Sneakers", heroIndex: 0 } as CoverProps}
+    />
+
+    {/* Carrousel photo 4:5 (une image par article) : aperçu, pas encore publié. */}
+    <Composition
+      id="carrousel"
+      component={Carrousel}
+      durationInFrames={1}
+      fps={30}
+      width={1080}
+      height={1350}
+      defaultProps={{ index: 0, lien: "goldealsclub.com/video/sneakers" } as CarrouselProps}
     />
 
     {/* Export pour debug : la liste des styles disponibles */}
