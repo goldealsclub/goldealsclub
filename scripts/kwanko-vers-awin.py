@@ -8,8 +8,11 @@ Colonnes Kwanko (flux v4, boutiques Shopify comme Kaporal et Geographical Norway
 ProductName, ProductSKU, Id, ParentId, Price (« 64.90 EUR »), CompareAtPrice, Category,
 ProductURL (lien de suivi Kwanko), ProductURLClean, imageURL, AdditionalImageURL,
 ManufacturerName, Description, DeliveryCost, DeliveryTime, Availability, InStock, Quantity,
-Color, Size, Gender, Material, Condition, Adult, PromoIndicator. Les noms sont lus sans tenir
-compte de la casse, avec quelques variantes courantes, car chaque annonceur a son propre flux.
+Color, Size, Gender, Material, Condition, Adult, PromoIndicator. Deeluxe (flux v4, PrestaShop) :
+ean, title, merchant_ref, category, product_url, main_image, brand, description, additional_color,
+additional_size, additional_gender, final_price (prix payé), price (prix de référence), availability.
+Les noms sont lus sans tenir compte de la casse, avec quelques variantes courantes, car chaque
+annonceur a son propre flux.
 
 Seules les vraies promos en stock sont gardées (prix barré > prix) : le site n'affiche
 rien d'autre, et le fichier reste petit.
@@ -29,21 +32,26 @@ COLONNES = [
 # Variantes de noms de colonnes, par ordre de préférence (en minuscules).
 CHAMPS = {
     "titre": ["productname", "name", "title", "nom"],
-    "id": ["id", "productsku", "sku", "productid", "ean"],
-    "prix": ["price", "saleprice", "prix"],
-    "barre": ["compareatprice", "oldprice", "price_old", "priceold", "rrp", "prixbarre"],
-    "lien": ["producturl", "url", "trackingurl", "link"],
-    "propre": ["producturlclean"],
-    "image": ["imageurl", "image", "image_link", "largeimage"],
+    "id": ["id", "productsku", "sku", "productid", "merchant_ref", "supplier_ref", "ean"],
+    # « final_price » (Deeluxe) est le prix payé ; « price » y est alors le prix de référence.
+    "prix": ["final_price", "saleprice", "sale_price", "price", "prix"],
+    "barre": ["compareatprice", "oldprice", "old_price", "price_old", "priceold", "rrp", "prixbarre"],
+    "lien": ["producturl", "product_url", "url", "trackingurl", "link"],
+    "image": ["imageurl", "main_image", "image", "image_link", "largeimage"],
     "marque": ["manufacturername", "brand", "marque"],
     "categorie": ["category", "categorie", "productcategory"],
     "description": ["description"],
-    "genre": ["gender", "genre"],
-    "taille": ["size", "taille"],
-    "couleur": ["color", "colour", "couleur"],
+    "genre": ["gender", "additional_gender", "genre"],
+    "taille": ["size", "additional_size", "taille"],
+    "couleur": ["color", "additional_color", "colour", "couleur"],
     "ean": ["ean", "gtin"],
     "stock": ["instock", "availability", "stock"],
 }
+
+# Matériel et bagagerie, hors du périmètre mode du site (Deeluxe : boots et fixations de snowboard,
+# valises ; les vêtements de snow restent).
+HORS = re.compile(r"boots? de snow|snow ?boots?|chaussures? de (snow|ski)|fixations?\b|planches?\b|\bskis\b|"
+                  r"valises?\b|bagages?\b|trolley|casques?\b|masques? de (ski|snow)|wax\b|housse", re.I)
 
 
 def nombre(v):
@@ -94,7 +102,11 @@ def convertir(src, prog, marchand, dst):
             for r in lecteur:
                 total += 1
                 prix, barre = nombre(col(r, "prix")), nombre(col(r, "barre"))
+                if not barre and "final_price" in noms and "price" in noms:
+                    barre = nombre(r.get(noms["price"]))
                 if not (barre > prix > 0) or not en_stock(col(r, "stock")):
+                    continue
+                if HORS.search(f"{col(r, 'titre')} {col(r, 'categorie')}"):
                     continue
                 image = re.sub(r"^http://", "https://", col(r, "image").strip())
                 ident = col(r, "id").strip()
@@ -102,10 +114,13 @@ def convertir(src, prog, marchand, dst):
                 if not image or not ident or not lien.startswith("http"):
                     continue
                 taille = propre(col(r, "taille"))
+                marque = propre(col(r, "marque")) or marchand.replace(" FR", "")
+                if marque.islower():  # « deeluxe » → « Deeluxe »
+                    marque = marque.title()
                 w.writerow([
                     lien, titre(col(r, "titre"), taille, propre(col(r, "couleur"))), ident, f"K{prog}", marchand,
                     propre(col(r, "description"))[:1500], propre(col(r, "categorie")).replace("|", " > "),
-                    f"{prix:.2f}", f"{barre:.2f}", propre(col(r, "marque")) or marchand.replace(" FR", ""),
+                    f"{prix:.2f}", f"{barre:.2f}", marque,
                     # Pas d'adresse directe : dans le flux configuré, ProductURLClean est aussi un lien
                     # de suivi (sous-domaine de la boutique, ex. enx.kaporal.fr/?P513…V4).
                     "", image, propre(col(r, "genre")), "EUR",
@@ -138,6 +153,22 @@ def test():
         assert r["product_name"] == "AIPTERORAL BASIC Kaporal Homme - Doudoune - Noir", r["product_name"]
         assert (r["search_price"], r["rrp_price"], r["merchant_id"], r["Fashion:size"]) == ("64.90", "99.00", "K81399", "S")
         assert r["aw_deep_link"].startswith("https://enx.kaporal.fr/?P5") and r["merchant_deep_link"] == ""
+        # Deeluxe : final_price / price, matériel et valises écartés.
+        entete = ["ean", "title", "merchant_ref", "category", "product_url", "main_image", "brand", "additional_size",
+                  "additional_gender", "final_price", "price", "availability"]
+        lignes = [
+            ["1", "Veste de snowboard RIDE", "R1", "DEELUXE > Vêtements homme", "https://nou.deeluxe.fr/?P4D09958F0C91DS1U1V4",
+             "https://www.deeluxe.fr/1-medium_default/a.jpg", "deeluxe", "L", "Homme", "89.99", "149.99", "1"],
+            ["2", "Boots de snowboard ID", "R2", "DEELUXE > Boots", "https://nou.deeluxe.fr/?P2", "https://d/b.jpg", "deeluxe", "42", "", "199.99", "299.99", "1"],
+            ["3", "Valise cabine 55 cm", "R3", "DEELUXE > Les valises Deeluxe", "https://nou.deeluxe.fr/?P3", "https://d/c.jpg", "deeluxe", "", "", "79.99", "109.99", "1"],
+            ["4", "Short CERISE", "R4", "DEELUXE > Femme", "https://nou.deeluxe.fr/?P4", "https://d/d.jpg", "deeluxe", "40", "Femme", "29.99", "29.99", "1"],
+        ]
+        with open(src, "w", encoding="utf-8", newline="") as f:
+            csv.writer(f, delimiter="\t", quoting=csv.QUOTE_ALL).writerows([entete] + lignes)
+        assert convertir(src, "53401", "Deeluxe FR", dst) == (1, 4)
+        r = next(csv.DictReader(open(dst, encoding="utf-8")))
+        assert (r["product_name"], r["search_price"], r["rrp_price"], r["brand_name"], r["gender"], r["Fashion:size"]) == \
+            ("Veste de snowboard RIDE", "89.99", "149.99", "Deeluxe", "Homme", "L"), r
     print("kwanko-vers-awin : tests OK")
 
 

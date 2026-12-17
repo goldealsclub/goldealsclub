@@ -162,10 +162,10 @@ jobs:
         # Chaque flux a sa propre adresse avec une clé d'accès : elles sont dans le secret KWANKO_FLUX,
         # une ligne par campagne « <programme> <adresse> » (configuration « Goldeals catalogue » :
         # CSV à tabulations). Picture FR (74507) est acceptée mais son flux n'est plus mis à jour
-        # depuis le 03/09/2026 : pas branchée. Deeluxe (53401, snow / surf / streetwear) : à ajouter
-        # (« 53401:Deeluxe FR ») une fois son flux examiné et filtré (planches, fixations, skis…).
+        # depuis le 03/09/2026 : pas branchée. Deeluxe (53401, flux v4) : boots et fixations de
+        # snowboard, valises et matériel écartés par le convertisseur.
         env:
-          KWANKO_PROGRAMMES: "81399:Kaporal FR,81137:Geographical Norway FR"
+          KWANKO_PROGRAMMES: "81399:Kaporal FR,81137:Geographical Norway FR,53401:Deeluxe FR"
           KWANKO_FLUX: ${{ secrets.KWANKO_FLUX }}
         run: |
           mkdir -p /tmp/gfeeds
