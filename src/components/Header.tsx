@@ -211,7 +211,7 @@ const Header = () => {
         <div className="border-b border-foreground/6 bg-background">
           {/* Deux rangées de logos (17/12/2026) : deux fois plus de boutiques visibles sans faire défiler. */}
           <div className="container mx-auto px-4 py-1.5 flex items-center gap-3">
-            <span className="text-[9px] md:text-[10px] font-display uppercase tracking-[0.18em] md:tracking-[0.2em] text-foreground/40 shrink-0 leading-tight [writing-mode:vertical-rl] rotate-180 md:[writing-mode:horizontal-tb] md:rotate-0 md:w-20">
+            <span className="text-[9px] md:text-[10px] font-display uppercase tracking-[0.18em] md:tracking-[0.2em] text-foreground/40 shrink-0 leading-tight [writing-mode:vertical-rl] rotate-180 md:[writing-mode:horizontal-tb] md:rotate-0 md:w-28">
               <span className="md:hidden">Partenaires</span>
               <span className="hidden md:inline">En partenariat avec</span>
             </span>
