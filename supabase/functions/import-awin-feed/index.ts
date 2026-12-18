@@ -182,7 +182,8 @@ export const SNEAKIDS_ID = "70849";
 export const FOOT_STORE_ID = "55619";
 // Boutiques Tradeinn via Daisycon (acceptées le 14/12/2026) : DressInn (~113 000 lignes, 1 756 marques),
 // RunnerInn (~57 000), GoalInn (~108 000, surtout du textile de club), TrainInn (~65 000).
-const TRADEINN_IDS = ["D20602", "D20607", "D20601", "D20617"];
+// KidInn (20605), TrekkInn (20618), XtremeInn (20620) et SnowInn (20614) : acceptées le 14/12/2026, testées le 18/12/2026.
+const TRADEINN_IDS = ["D20602", "D20607", "D20601", "D20617", "D20605", "D20618", "D20620", "D20614"];
 // Place des Tendances via Daisycon (acceptée le 15/12/2026) : grand magasin mode en ligne (prêt-à-porter,
 // créateurs, sneakers) ; on n'en garde que les marques sport / streetwear, comme les autres généralistes.
 export const PLACE_DES_TENDANCES_ID = "D21630";
