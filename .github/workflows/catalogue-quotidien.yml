@@ -168,7 +168,10 @@ jobs:
                   print('::notice::RAW', ' | '.join(f'{k}={v[:90]}' for k,v in x.items() if v and 'image' not in k and 'link' not in k)[:1800])
                   # Colonnes d'images du flux brut (Citadium, 18/12/2026 : images refusées par le contrôle).
                   print('::notice::IMGRAW', ' | '.join(f'{k}={v[:250]}' for k,v in x.items() if v and 'image' in k)[:1800])
+                  print(x.get('image_large') or x.get('image_default') or x.get('image_medium') or '', file=open('/tmp/imgbrut.txt', 'a'))
           " /tmp/daisycon-$P.csv || true
+              [ -f /tmp/imgbrut.txt ] && python3 scripts/diag/images.py --brut /tmp/imgbrut.txt "Daisycon $P" || true
+              rm -f /tmp/imgbrut.txt
             fi
             rm -f /tmp/daisycon-$P.csv
           done

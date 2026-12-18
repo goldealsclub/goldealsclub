@@ -12,7 +12,9 @@ boutique l'adresse de l'image, celle de la fiche, et la réponse obtenue de plus
 N'ouvre aucun lien d'affiliation (seulement les images).
 
 Usage : python3 scripts/diag/images.py <fichier> où chaque ligne vaut
-        « boutique<TAB>titre<TAB>adresse de l'image<TAB>adresse de la fiche ».
+        « boutique<TAB>titre<TAB>adresse de l'image<TAB>adresse de la fiche » ;
+        python3 scripts/diag/images.py --brut <fichier> <nom> : adresses d'images telles que
+        données par le flux (une par ligne), avant toute réécriture à l'import.
 """
 import sys
 import urllib.error
@@ -63,8 +65,18 @@ def main(chemin):
         print(f"::notice::IMG {boutique} | " + " ; ".join(f"{nom} : {essai(u, h)}" for nom, u, h in modes))
 
 
+def brut(chemin, nom):
+    for url in [l.strip() for l in open(chemin, encoding="utf-8") if l.strip()][:3]:
+        print(f"::notice::IMGBRUT {nom} | {url[:300]}")
+        print(f"::notice::IMGBRUT {nom} | contrôle : {essai(url, CONTROLE)} ; navigateur : {essai(url, NAVIGATEUR)} ; "
+              f"proxy : {essai(par_proxy(url), CONTROLE)}")
+
+
 if __name__ == "__main__":
     try:
-        main(sys.argv[1])
+        if sys.argv[1] == "--brut":
+            brut(sys.argv[2], sys.argv[3])
+        else:
+            main(sys.argv[1])
     except Exception as e:  # diagnostic seulement : ne fait jamais échouer le test
         print(f"::warning::Diagnostic des images impossible : {e}")
