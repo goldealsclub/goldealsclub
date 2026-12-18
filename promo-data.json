@@ -1,0 +1,83 @@
+{
+  "logo": "(png)",
+  "siteFrames": "(150 images)",
+  "deals": [
+    {
+      "brand": "Nike",
+      "title": "Air Superfly",
+      "price": 25,
+      "was": 99.99,
+      "band": 0,
+      "pct": 75,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Aasset.snipes.com%2Fimage%2Fupload%2Ff_jpg%2F02549113_1&feedId=112989&k=9b576f9e09b90a76813a140e10c574b65ec942bf",
+      "merchant": "Snipes EU"
+    },
+    {
+      "brand": "adidas",
+      "title": "Sweatshirt à capuche adidas Power Workout",
+      "price": 30.67,
+      "was": 85,
+      "band": 2,
+      "pct": 64,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fa%2Fd%2Fadidas-ke4651-wosa-1.webp&feedId=89055&k=65a402797a4f422218e4ede832b13aab8156c2bd",
+      "merchant": "Direct Running FR"
+    },
+    {
+      "brand": "Jordan",
+      "title": "Apex Bucket - PSG",
+      "price": 10,
+      "was": 32.99,
+      "band": 2,
+      "pct": 70,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Aasset.snipes.com%2Fimage%2Fupload%2Ff_jpg%2F02550137_1&feedId=112989&k=267724bd84d3a9749b6260c4f93042969e54511d",
+      "merchant": "Snipes EU"
+    },
+    {
+      "brand": "adidas",
+      "title": "Predator Sala (GS)",
+      "price": 30,
+      "was": 89.99,
+      "band": 1,
+      "pct": 67,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Aasset.snipes.com%2Fimage%2Fupload%2Ff_jpg%2F02498576_1&feedId=112989&k=a7ec14490173bf706ee8bfae8f6db4f5458d1091",
+      "merchant": "Snipes EU"
+    }
+  ],
+  "merchants": 21,
+  "offers": 21200,
+  "shops": [
+    "Snipes",
+    "Sneakin",
+    "Sport Is Good",
+    "PlanetFoot"
+  ],
+  "offersLabel": "21 200+",
+  "dateLabel": "18 décembre 2026",
+  "scenes": [
+    {
+      "id": "s1",
+      "start": 0,
+      "end": 3.2
+    },
+    {
+      "id": "s2",
+      "start": 3.2,
+      "end": 11.157
+    },
+    {
+      "id": "s3",
+      "start": 11.157,
+      "end": 20.135
+    },
+    {
+      "id": "s4",
+      "start": 20.135,
+      "end": 27.146
+    },
+    {
+      "id": "s5",
+      "start": 27.146,
+      "end": 32.251
+    }
+  ]
+}
