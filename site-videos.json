@@ -1,144 +1,144 @@
 {
-  "updatedAt": "2026-12-17T17:13:44.165Z",
+  "updatedAt": "2026-12-18T17:13:02.942Z",
   "branch": "site-videos",
   "videos": [
     {
-      "theme": "enfants",
-      "label": "Enfants",
-      "date": "2026-12-17",
-      "style": "zara",
-      "video": "enfants-2026-12-17.mp4",
-      "poster": "enfants-2026-12-17.jpg",
-      "offres": [
-        {
-          "id": "awin-13316-46164213746",
-          "titre": "adidas Originals Firebird TS Disney Kids Set blanc",
-          "marque": "adidas"
-        },
-        {
-          "id": "awin-55619-35987858447",
-          "titre": "Ensemble domicile bébé PSG 2022/23",
-          "marque": "Nike"
-        },
-        {
-          "id": "awin-114822-41137296922",
-          "titre": "Pantalons Nike Jordan Jumpman Rouge durable Enfant",
-          "marque": "Jordan"
-        },
-        {
-          "id": "awin-70849-42815853690",
-          "titre": "Pantalon de jogging enfant Jordan Essential",
-          "marque": "Jordan"
-        },
-        {
-          "id": "awin-114822-41137290108",
-          "titre": "Sweat Nike Sportswear Club Fleece Garçons Noir",
-          "marque": "Nike"
-        }
-      ]
-    },
-    {
       "theme": "sneakers",
       "label": "Sneakers",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "style": "zara",
-      "video": "sneakers-2026-12-17.mp4",
-      "poster": "sneakers-2026-12-17.jpg",
+      "video": "sneakers-2026-12-18.mp4",
+      "poster": "sneakers-2026-12-18.jpg",
       "offres": [
         {
-          "id": "awin-D20602-151783956",
-          "titre": "Baskets Adidas Originals Sl 72 Rs Bleu Homme",
-          "marque": "adidas"
-        },
-        {
-          "id": "awin-114822-46859493713",
-          "titre": "Chaussures New Balance 530 Gris",
+          "id": "awin-D20602-152514435",
+          "titre": "Baskets New Balance 2002r Bleu",
           "marque": "New Balance"
         },
         {
-          "id": "awin-D17002-398846_94_4070032856056",
-          "titre": "PUMA Souliers Speedcat OG Unisexes",
+          "id": "awin-D20602-152937675",
+          "titre": "Baskets Puma Speedcat Og Rouge",
           "marque": "Puma"
         },
         {
-          "id": "awin-7322-45128612116",
-          "titre": "Saucony ProGrid Omni 9 OG - Blanc",
-          "marque": "Saucony"
+          "id": "awin-D20601-148382932",
+          "titre": "Baskets Adidas Samba Messi Noir Homme",
+          "marque": "adidas"
         },
         {
-          "id": "awin-122628-43698254072",
-          "titre": "1000",
-          "marque": "New Balance"
+          "id": "awin-D20602-153156296",
+          "titre": "Baskets Reebok Classic Leather Noir Homme",
+          "marque": "Reebok"
+        },
+        {
+          "id": "awin-122628-44942546658",
+          "titre": "Air Force 1 Retro Premium",
+          "marque": "Nike"
         }
       ]
     },
     {
       "theme": "vetements",
       "label": "Vêtements",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "style": "zara",
-      "video": "vetements-2026-12-17.mp4",
-      "poster": "vetements-2026-12-17.jpg",
+      "video": "vetements-2026-12-18.mp4",
+      "poster": "vetements-2026-12-18.jpg",
       "offres": [
         {
-          "id": "awin-55619-36696548690",
-          "titre": "Veste de survêtement Prematch Bayern Munich",
+          "id": "awin-114822-42568734896",
+          "titre": "Sweat de Montagne The North Face Raglan Box Nse Crew Tnf Noir Homme",
+          "marque": "The North Face"
+        },
+        {
+          "id": "awin-13316-46108532839",
+          "titre": "Patagonia Garden Island Pantalon vert",
+          "marque": "Patagonia"
+        },
+        {
+          "id": "awin-D20602-151778950",
+          "titre": "Adidas Originals Liberty London Firebird Mid Rise Straight Jeans Bleu Femme",
           "marque": "adidas"
         },
         {
-          "id": "awin-D20601-152054871",
-          "titre": "Survêtement Puma Rouge Femme",
-          "marque": "Puma"
+          "id": "awin-D20601-15300301",
+          "titre": "Survêtement Kappa Dalcito Rouge,Noir Femme",
+          "marque": "Kappa"
         },
         {
-          "id": "awin-D20601-152411169",
-          "titre": "Sweat Adidas Liverpool Fc 26/27 Away Warm Pre Match Blanc Homme",
-          "marque": "adidas"
-        },
-        {
-          "id": "awin-55619-35987864199",
-          "titre": "T-shirt PSG x Jordan 2022/23",
-          "marque": "Nike"
-        },
-        {
-          "id": "awin-122628-45131351494",
-          "titre": "Graphic T-Shirt",
-          "marque": "Jordan"
+          "id": "awin-114822-41137341697",
+          "titre": "Sweat New Balance Logo en polaire Sport Essentials Homme",
+          "marque": "New Balance"
         }
       ]
     },
     {
       "theme": "accessoires",
       "label": "Accessoires",
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "style": "zara",
-      "video": "accessoires-2026-12-17.mp4",
-      "poster": "accessoires-2026-12-17.jpg",
+      "video": "accessoires-2026-12-18.mp4",
+      "poster": "accessoires-2026-12-18.jpg",
       "offres": [
         {
-          "id": "awin-122628-43825285030",
-          "titre": "Pro Cap FB DC Essential 6 Panel",
+          "id": "awin-65154-46737443577",
+          "titre": "Sac à dos 3 bandes à rabat adidas",
+          "marque": "adidas"
+        },
+        {
+          "id": "awin-114822-41137307831",
+          "titre": "Casquette New Balance V990 Block N Curved Brim",
+          "marque": "New Balance"
+        },
+        {
+          "id": "awin-13316-46108523788",
+          "titre": "Patagonia Bonnet marron",
+          "marque": "Patagonia"
+        },
+        {
+          "id": "awin-114822-45045926737",
+          "titre": "Sac à dos Montagne The North Face de Borealis Black",
+          "marque": "The North Face"
+        },
+        {
+          "id": "awin-122628-45352664132",
+          "titre": "Jumpman Tote",
+          "marque": "Jordan"
+        }
+      ]
+    },
+    {
+      "theme": "enfants",
+      "label": "Enfants",
+      "date": "2026-12-18",
+      "style": "zara",
+      "video": "enfants-2026-12-18.mp4",
+      "poster": "enfants-2026-12-18.jpg",
+      "offres": [
+        {
+          "id": "awin-65154-46339479437",
+          "titre": "Ensemble sweatshirt et pantalon de jogging bébé adidas Tiro_Nster",
+          "marque": "adidas"
+        },
+        {
+          "id": "awin-70849-40349021894",
+          "titre": "Sweatshirt à capuche enfant Jordan MJ Essentials",
           "marque": "Jordan"
         },
         {
-          "id": "awin-13316-46108538071",
-          "titre": "Columbia Creek Side 5 Panel Casquette à motifs",
-          "marque": "Columbia"
+          "id": "awin-13316-46108532906",
+          "titre": "Patagonia Crew Sweat enfant bleu",
+          "marque": "Patagonia"
         },
         {
-          "id": "awin-114822-44723350403",
-          "titre": "Bonnet adidas Bonnet Big Logo Coldready Bleu",
-          "marque": "adidas"
+          "id": "awin-70849-45287069323",
+          "titre": "Baskets enfant Asics Gel-1130 Grade School",
+          "marque": "ASICS"
         },
         {
-          "id": "awin-13316-46108531246",
-          "titre": "adidas Originals Cl Ac Sac à dos",
-          "marque": "adidas"
-        },
-        {
-          "id": "awin-53373-36729453129",
-          "titre": "Sacoche à rabat monogramme Project X Paris",
-          "marque": "Project X Paris"
+          "id": "awin-122628-45075419460",
+          "titre": "Chuck Taylor All Star EVA Lift (GS)",
+          "marque": "Converse"
         }
       ]
     }
