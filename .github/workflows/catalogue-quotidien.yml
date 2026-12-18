@@ -166,7 +166,12 @@ jobs:
               if x.get('price_old') and n<3:
                   n+=1
                   print('::notice::RAW', ' | '.join(f'{k}={v[:90]}' for k,v in x.items() if v and 'image' not in k and 'link' not in k)[:1800])
+                  # Colonnes d'images du flux brut (Citadium, 18/12/2026 : images refusées par le contrôle).
+                  print('::notice::IMGRAW', ' | '.join(f'{k}={v[:250]}' for k,v in x.items() if v and 'image' in k)[:1800])
+                  print(x.get('image_large') or x.get('image_default') or x.get('image_medium') or '', file=open('/tmp/imgbrut.txt', 'a'))
           " /tmp/daisycon-$P.csv || true
+              [ -f /tmp/imgbrut.txt ] && python3 scripts/diag/images.py --brut /tmp/imgbrut.txt "Daisycon $P" || true
+              rm -f /tmp/imgbrut.txt
             fi
             rm -f /tmp/daisycon-$P.csv
           done
@@ -311,6 +316,10 @@ jobs:
           k=[c for c in r[0] if 'categ' in c.lower()]
           for c in k: print('::notice::MCAT', c, '|', ' ; '.join(f'{a}={b}' for a,b in collections.Counter(x[c] for x in r).most_common(12))[:700])
           "; done
+          # Images (18/12/2026, Citadium retiré pour images illisibles) : 3 offres par boutique,
+          # adresses complètes de l'image et de la fiche, et réponse de l'image (scripts/diag/images.py).
+          docker exec $(docker ps -qf name=supabase_db) psql -U postgres -tA -F $'\t' -c "select merchant, title, image_url, product_url from (select merchant, title, image_url, product_url, row_number() over (partition by merchant order by random()) rk from deals where coalesce(image_url,'')<>'') x where rk<=3" > /tmp/diag-images.tsv || true
+          python3 scripts/diag/images.py /tmp/diag-images.tsv || true
 
       - name: Garder les prix barrés pour la prochaine fois
         if: ${{ !cancelled() }}
