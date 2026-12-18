@@ -54,7 +54,9 @@ function eclatPourFondBlanc(img: HTMLImageElement): number | null {
     const ecart = Math.max(...px.flatMap((p) => [0, 1, 2].map((k) => Math.abs(p[k] - moy[k]))));
     if (ecart > 10 || px.some((p) => p[3] < 250)) return null;
     const plusSombre = Math.min(...moy);
-    if (plusSombre >= 250 || plusSombre < 200) return null;
+    // Seulement les fonds presque blancs (gris très clair) : au-delà de +7 % de luminosité, les
+    // parties blanches du produit se fondent dans le fond (photos Geographical Norway, 18/12/2026).
+    if (plusSombre >= 250 || plusSombre < 238) return null;
     return Math.round((255 / plusSombre) * 1000) / 1000 + 0.01;
   } catch {
     return null;
