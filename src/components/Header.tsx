@@ -26,6 +26,9 @@ import partnerDirectRunning from "@/assets/partner-directrunning.svg";
 import partnerAtmosfera from "@/assets/partner-atmosferasport.png";
 import partnerBasketCenter from "@/assets/partner-basketcenter.svg";
 import partnerSneakids from "@/assets/partner-sneakids.svg";
+import partnerGeographicalNorway from "@/assets/partner-geographicalnorway.png";
+import partnerKaporal from "@/assets/partner-kaporal.png";
+import partnerDeeluxe from "@/assets/partner-deeluxe.svg";
 import partnerFootStore from "@/assets/partner-foot-store.svg";
 import partnerBlueTomato from "@/assets/partner-bluetomato.png";
 import BrandBanner from "@/components/BrandBanner";
@@ -255,6 +258,9 @@ const Header = () => {
                   { key: "runnerinn", render: logo(partnerRunnerInn, "RunnerInn") },
                   { key: "goalinn", render: logo(partnerGoalInn, "GoalInn") },
                   { key: "traininn", render: logo(partnerTrainInn, "TrainInn") },
+                  { key: "geographical norway", render: logo(partnerGeographicalNorway, "Geographical Norway") },
+                  { key: "kaporal", render: logo(partnerKaporal, "Kaporal") },
+                  { key: "deeluxe", render: logo(partnerDeeluxe, "Deeluxe") },
                 ];
                 // Nouveaux partenaires (ajoutés au catalogue automatiquement) : affichés en texte,
                 // sans devoir modifier le code à chaque nouvelle acceptation.
@@ -276,7 +282,7 @@ const Header = () => {
                 // Kappa : boutique verrouillée le 11/12/2026, offres retirées tant qu'elle est fermée.
                 // Sport Outlet : images du flux Awin cassées depuis le 15/12/2026 (passage de la
                 // boutique sur Shopify), offres retirées chaque nuit tant que le flux n'est pas réparé.
-                const AVEC_OFFRES: Record<string, string> = { kappa: "Kappa", "sport-outlet": "Sport Outlet", planetfoot: "PlanetFoot", "jd sports": "JD Sports", "direct running": "Direct Running", atmosfera: "Atmosfera Sport", "basket center": "Basket Center", sneakids: "Sneakids", "foot store": "Foot Store", "blue tomato": "Blue Tomato", puma: "Puma", superdry: "Superdry", "training fit": "Training Fit", dressinn: "DressInn", runnerinn: "RunnerInn", goalinn: "GoalInn", traininn: "TrainInn" };
+                const AVEC_OFFRES: Record<string, string> = { kappa: "Kappa", "sport-outlet": "Sport Outlet", planetfoot: "PlanetFoot", "jd sports": "JD Sports", "direct running": "Direct Running", atmosfera: "Atmosfera Sport", "basket center": "Basket Center", sneakids: "Sneakids", "foot store": "Foot Store", "blue tomato": "Blue Tomato", puma: "Puma", superdry: "Superdry", "training fit": "Training Fit", dressinn: "DressInn", runnerinn: "RunnerInn", goalinn: "GoalInn", traininn: "TrainInn", "geographical norway": "Geographical Norway", kaporal: "Kaporal", deeluxe: "Deeluxe" };
                 const visibles = partners.filter((p) => !AVEC_OFFRES[p.key] || (counts.get(AVEC_OFFRES[p.key]) || 0) > 0);
                 // Marques premium : affichées seulement quand leur sélection est en ligne ; le clic
                 // ouvre leur page sobre (/brand/hugo-boss), à l'écart des bons plans de tous les jours.
