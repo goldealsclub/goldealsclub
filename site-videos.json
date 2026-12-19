@@ -1,144 +1,144 @@
 {
-  "updatedAt": "2026-12-18T17:13:02.942Z",
+  "updatedAt": "2026-12-19T17:12:32.712Z",
   "branch": "site-videos",
   "videos": [
     {
       "theme": "sneakers",
       "label": "Sneakers",
-      "date": "2026-12-18",
+      "date": "2026-12-19",
       "style": "zara",
-      "video": "sneakers-2026-12-18.mp4",
-      "poster": "sneakers-2026-12-18.jpg",
+      "video": "sneakers-2026-12-19.mp4",
+      "poster": "sneakers-2026-12-19.jpg",
       "offres": [
         {
-          "id": "awin-D20602-152514435",
-          "titre": "Baskets New Balance 2002r Bleu",
-          "marque": "New Balance"
-        },
-        {
-          "id": "awin-D20602-152937675",
-          "titre": "Baskets Puma Speedcat Og Rouge",
-          "marque": "Puma"
-        },
-        {
-          "id": "awin-D20601-148382932",
-          "titre": "Baskets Adidas Samba Messi Noir Homme",
+          "id": "awin-D20602-144174264",
+          "titre": "Baskets Adidas Originals Stan Smith Cs Vert Femme",
           "marque": "adidas"
         },
         {
-          "id": "awin-D20602-153156296",
-          "titre": "Baskets Reebok Classic Leather Noir Homme",
-          "marque": "Reebok"
+          "id": "awin-7322-44937428322",
+          "titre": "Nike P-6000 - Bleu",
+          "marque": "Nike"
         },
         {
-          "id": "awin-122628-44942546658",
-          "titre": "Air Force 1 Retro Premium",
-          "marque": "Nike"
+          "id": "awin-D20601-151922242",
+          "titre": "Baskets Adidas Superstar Messi Noir",
+          "marque": "adidas"
+        },
+        {
+          "id": "awin-D20602-152937680",
+          "titre": "Puma Speedcat Metallic Mary Jane Argenté Femme",
+          "marque": "Puma"
+        },
+        {
+          "id": "awin-D17002-396463_98_4070032778693",
+          "titre": "PUMA Sneakers Palermo",
+          "marque": "Puma"
         }
       ]
     },
     {
       "theme": "vetements",
       "label": "Vêtements",
-      "date": "2026-12-18",
+      "date": "2026-12-19",
       "style": "zara",
-      "video": "vetements-2026-12-18.mp4",
-      "poster": "vetements-2026-12-18.jpg",
+      "video": "vetements-2026-12-19.mp4",
+      "poster": "vetements-2026-12-19.jpg",
       "offres": [
         {
-          "id": "awin-114822-42568734896",
-          "titre": "Sweat de Montagne The North Face Raglan Box Nse Crew Tnf Noir Homme",
-          "marque": "The North Face"
+          "id": "awin-D20602-13671293",
+          "titre": "Helly Hansen Welsey Ii Parka Bleu Femme",
+          "marque": "Helly Hansen"
         },
         {
-          "id": "awin-13316-46108532839",
-          "titre": "Patagonia Garden Island Pantalon vert",
-          "marque": "Patagonia"
+          "id": "awin-122628-44057270716",
+          "titre": "Signature Sidestripe Pique Trackjacket",
+          "marque": "Karl Kani"
         },
         {
-          "id": "awin-D20602-151778950",
-          "titre": "Adidas Originals Liberty London Firebird Mid Rise Straight Jeans Bleu Femme",
+          "id": "awin-122628-46772941600",
+          "titre": "Brooklyn Chore Jacket",
+          "marque": "Jordan"
+        },
+        {
+          "id": "awin-D20602-145728181",
+          "titre": "Sweat à capuche Adidas Future Icons 3 Bar Logo Blanc Homme",
           "marque": "adidas"
         },
         {
-          "id": "awin-D20601-15300301",
-          "titre": "Survêtement Kappa Dalcito Rouge,Noir Femme",
-          "marque": "Kappa"
-        },
-        {
-          "id": "awin-114822-41137341697",
-          "titre": "Sweat New Balance Logo en polaire Sport Essentials Homme",
-          "marque": "New Balance"
+          "id": "awin-D20602-148064744",
+          "titre": "Veste Adidas Originals Coach Marron",
+          "marque": "adidas"
         }
       ]
     },
     {
       "theme": "accessoires",
       "label": "Accessoires",
-      "date": "2026-12-18",
+      "date": "2026-12-19",
       "style": "zara",
-      "video": "accessoires-2026-12-18.mp4",
-      "poster": "accessoires-2026-12-18.jpg",
+      "video": "accessoires-2026-12-19.mp4",
+      "poster": "accessoires-2026-12-19.jpg",
       "offres": [
         {
-          "id": "awin-65154-46737443577",
-          "titre": "Sac à dos 3 bandes à rabat adidas",
+          "id": "awin-D20601-17957486",
+          "titre": "Bonnet Adidas Tiro L Noir",
           "marque": "adidas"
         },
         {
-          "id": "awin-114822-41137307831",
-          "titre": "Casquette New Balance V990 Block N Curved Brim",
-          "marque": "New Balance"
+          "id": "awin-13316-46108521213",
+          "titre": "Nike Nsw Rpm 2.0 Sac à dos bleu",
+          "marque": "Nike"
         },
         {
-          "id": "awin-13316-46108523788",
-          "titre": "Patagonia Bonnet marron",
-          "marque": "Patagonia"
+          "id": "awin-114822-41137337406",
+          "titre": "Sac à dos Reebok Brooklyn Couleurs beige",
+          "marque": "Reebok"
         },
         {
-          "id": "awin-114822-45045926737",
-          "titre": "Sac à dos Montagne The North Face de Borealis Black",
+          "id": "awin-13316-46164213084",
+          "titre": "THE NORTH FACE Norm Casquette noir",
           "marque": "The North Face"
         },
         {
-          "id": "awin-122628-45352664132",
-          "titre": "Jumpman Tote",
-          "marque": "Jordan"
+          "id": "awin-114822-41137344055",
+          "titre": "Bonnet Salomon Snowbird Noir profond",
+          "marque": "Salomon"
         }
       ]
     },
     {
       "theme": "enfants",
       "label": "Enfants",
-      "date": "2026-12-18",
+      "date": "2026-12-19",
       "style": "zara",
-      "video": "enfants-2026-12-18.mp4",
-      "poster": "enfants-2026-12-18.jpg",
+      "video": "enfants-2026-12-19.mp4",
+      "poster": "enfants-2026-12-19.jpg",
       "offres": [
         {
-          "id": "awin-65154-46339479437",
-          "titre": "Ensemble sweatshirt et pantalon de jogging bébé adidas Tiro_Nster",
-          "marque": "adidas"
-        },
-        {
-          "id": "awin-70849-40349021894",
-          "titre": "Sweatshirt à capuche enfant Jordan MJ Essentials",
+          "id": "awin-D20602-154023848",
+          "titre": "T-shirt manches longues Jordan Jumpman Air Gris 14 ans Enfants",
           "marque": "Jordan"
         },
         {
-          "id": "awin-13316-46108532906",
-          "titre": "Patagonia Crew Sweat enfant bleu",
+          "id": "awin-122628-45490435035",
+          "titre": "Round Serif 89 Layered Longsleeve Junior",
+          "marque": "Karl Kani"
+        },
+        {
+          "id": "awin-114822-41137339973",
+          "titre": "Chaussures Tennis Reebok du Club C Enfant",
+          "marque": "Reebok"
+        },
+        {
+          "id": "awin-13316-46108518700",
+          "titre": "Patagonia Outdoor Everyday Veste enfant bleu",
           "marque": "Patagonia"
         },
         {
-          "id": "awin-70849-45287069323",
-          "titre": "Baskets enfant Asics Gel-1130 Grade School",
-          "marque": "ASICS"
-        },
-        {
-          "id": "awin-122628-45075419460",
-          "titre": "Chuck Taylor All Star EVA Lift (GS)",
-          "marque": "Converse"
+          "id": "awin-55619-35987860365",
+          "titre": "Veste de survêtement Anthem enfant Chelsea 2022/23",
+          "marque": "Nike"
         }
       ]
     }
