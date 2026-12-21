@@ -1,16 +1,16 @@
 {
- "maj": "2026-12-20T02:09+00:00",
- "offres": 16293,
+ "maj": "2026-12-21T02:33+00:00",
+ "offres": 16085,
  "partenaires": 22,
- "marques": 363,
- "remise_moyenne": 38,
- "prix_median": 45.99,
+ "marques": 328,
+ "remise_moyenne": 37,
+ "prix_median": 46.99,
  "videos_par_jour": 4,
  "tranches_remise": {
-  "20-29 %": 2938,
-  "30-49 %": 7731,
-  "50 % et +": 3882,
-  "moins de 20 %": 1742
+  "20-29 %": 3055,
+  "30-49 %": 7665,
+  "50 % et +": 3482,
+  "moins de 20 %": 1883
  },
  "par_partenaire": [
   {
@@ -20,42 +20,42 @@
   },
   {
    "nom": "Geographical Norway",
-   "offres": 1659,
+   "offres": 1656,
    "remise_moyenne": 47
   },
   {
    "nom": "Snipes",
-   "offres": 1547,
+   "offres": 1443,
    "remise_moyenne": 44
   },
   {
    "nom": "Atmosfera Sport",
-   "offres": 1395,
+   "offres": 1396,
    "remise_moyenne": 37
   },
   {
+   "nom": "Sport Is Good",
+   "offres": 1358,
+   "remise_moyenne": 23
+  },
+  {
    "nom": "RunnerInn",
-   "offres": 1158,
+   "offres": 1150,
    "remise_moyenne": 35
   },
   {
-   "nom": "Sport Is Good",
-   "offres": 1069,
-   "remise_moyenne": 24
-  },
-  {
    "nom": "Direct Running",
-   "offres": 793,
-   "remise_moyenne": 34
+   "offres": 776,
+   "remise_moyenne": 35
   },
   {
    "nom": "PlanetFoot",
-   "offres": 706,
+   "offres": 702,
    "remise_moyenne": 17
   },
   {
    "nom": "Superdry",
-   "offres": 688,
+   "offres": 677,
    "remise_moyenne": 38
   },
   {
@@ -65,43 +65,38 @@
   },
   {
    "nom": "Foot Store",
-   "offres": 560,
+   "offres": 545,
    "remise_moyenne": 37
   },
   {
    "nom": "GoalInn",
-   "offres": 546,
+   "offres": 542,
    "remise_moyenne": 36
   },
   {
    "nom": "Blue Tomato",
-   "offres": 530,
+   "offres": 527,
    "remise_moyenne": 45
   },
   {
    "nom": "Sneakin",
-   "offres": 490,
-   "remise_moyenne": 38
+   "offres": 493,
+   "remise_moyenne": 37
   },
   {
    "nom": "Basket Center",
-   "offres": 484,
+   "offres": 473,
    "remise_moyenne": 44
   },
   {
    "nom": "TrainInn",
-   "offres": 430,
+   "offres": 431,
    "remise_moyenne": 37
   },
   {
    "nom": "Sneakids",
-   "offres": 420,
-   "remise_moyenne": 37
-  },
-  {
-   "nom": "Sport Outlet",
-   "offres": 393,
-   "remise_moyenne": 62
+   "offres": 417,
+   "remise_moyenne": 38
   },
   {
    "nom": "Deeluxe",
@@ -110,83 +105,88 @@
   },
   {
    "nom": "Kaporal",
-   "offres": 274,
+   "offres": 271,
    "remise_moyenne": 38
   },
   {
    "nom": "Training Fit",
-   "offres": 150,
-   "remise_moyenne": 22
+   "offres": 191,
+   "remise_moyenne": 20
   },
   {
    "nom": "Puma",
    "offres": 52,
    "remise_moyenne": 31
+  },
+  {
+   "nom": "Sport Outlet",
+   "offres": 36,
+   "remise_moyenne": 48
   }
  ],
  "categories": {
-  "sneakers": 4310,
-  "vestes": 3324,
-  "pantalons": 2708,
-  "hoodies": 2176,
-  "t-shirts": 2144,
-  "accessoires": 970,
-  "autres": 661
+  "sneakers": 4289,
+  "vestes": 3321,
+  "pantalons": 2745,
+  "hoodies": 2211,
+  "t-shirts": 2112,
+  "accessoires": 958,
+  "autres": 449
  },
  "genres": {
-  "homme": 7164,
-  "femme": 5338,
-  "enfant": 2066,
-  "unisexe": 1725
+  "homme": 7082,
+  "femme": 5468,
+  "enfant": 2040,
+  "unisexe": 1495
  },
  "top_marques": [
   {
    "nom": "adidas",
-   "offres": 3878
+   "offres": 3777
   },
   {
    "nom": "Geographical Norway",
-   "offres": 1659
+   "offres": 1656
   },
   {
    "nom": "Superdry",
-   "offres": 1207
+   "offres": 1218
   },
   {
    "nom": "Nike",
-   "offres": 1185
+   "offres": 1176
   },
   {
    "nom": "PUMA",
-   "offres": 1094
+   "offres": 1085
   },
   {
    "nom": "New Balance",
-   "offres": 593
+   "offres": 585
   },
   {
    "nom": "Reebok",
-   "offres": 329
+   "offres": 322
   },
   {
    "nom": "Deeluxe",
-   "offres": 307
-  },
-  {
-   "nom": "Mizuno",
-   "offres": 277
+   "offres": 308
   },
   {
    "nom": "Under Armour",
-   "offres": 275
+   "offres": 288
+  },
+  {
+   "nom": "Mizuno",
+   "offres": 283
   },
   {
    "nom": "Kaporal",
-   "offres": 274
+   "offres": 271
   },
   {
    "nom": "Napapijri",
-   "offres": 267
+   "offres": 265
   }
  ],
  "reseaux": {
