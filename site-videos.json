@@ -1,42 +1,7 @@
 {
-  "updatedAt": "2026-12-20T17:26:31.626Z",
+  "updatedAt": "2026-12-21T17:11:06.970Z",
   "branch": "site-videos",
   "videos": [
-    {
-      "theme": "vetements",
-      "label": "Vêtements",
-      "date": "2026-12-20",
-      "style": "zara",
-      "video": "vetements-2026-12-20.mp4",
-      "poster": "vetements-2026-12-20.jpg",
-      "offres": [
-        {
-          "id": "awin-65156-44992261290",
-          "titre": "Doudoune sans manches femme adidas Adizero",
-          "marque": "adidas"
-        },
-        {
-          "id": "awin-D20601-147709009",
-          "titre": "Survêtement Puma 689346 Beige Femme",
-          "marque": "Puma"
-        },
-        {
-          "id": "awin-55619-35987859809",
-          "titre": "Sweatshirt à capuche PSG Jordan 2022/23",
-          "marque": "Nike"
-        },
-        {
-          "id": "awin-D20607-14793408",
-          "titre": "T-shirt manches courtes Salomon Cross Rebel Noir Homme",
-          "marque": "Salomon"
-        },
-        {
-          "id": "awin-114822-41137300565",
-          "titre": "Pantalons de randonnée Columbia Silver Ridge™ Utility Cargo Marron Homme",
-          "marque": "Columbia"
-        }
-      ]
-    },
     {
       "theme": "accessoires",
       "label": "Accessoires",
@@ -139,6 +104,41 @@
           "id": "awin-D20607-155005777",
           "titre": "Chaussures de running Hoka Clifton 11 Refurbished Beige Femme",
           "marque": "Hoka"
+        }
+      ]
+    },
+    {
+      "theme": "vetements",
+      "label": "Vêtements",
+      "date": "2026-12-21",
+      "style": "zara",
+      "video": "vetements-2026-12-21.mp4",
+      "poster": "vetements-2026-12-21.jpg",
+      "offres": [
+        {
+          "id": "awin-114822-41137329951",
+          "titre": "Pantalons adidas Femme Tiro Cut 3 Band Summer Blue",
+          "marque": "adidas"
+        },
+        {
+          "id": "awin-122628-44147219190",
+          "titre": "Club Basketball Hoodie",
+          "marque": "Nike"
+        },
+        {
+          "id": "awin-122628-44045099128",
+          "titre": "PSG Dri-FIT Practice Tee",
+          "marque": "Jordan"
+        },
+        {
+          "id": "awin-122628-45839564527",
+          "titre": "OG Corduroy Relaxed Baggy Pants",
+          "marque": "Karl Kani"
+        },
+        {
+          "id": "awin-65156-43622119722",
+          "titre": "Parka Helly Hansen patrol",
+          "marque": "Helly Hansen"
         }
       ]
     }
