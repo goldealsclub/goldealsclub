@@ -1,144 +1,144 @@
 {
-  "updatedAt": "2026-12-21T17:11:06.970Z",
+  "updatedAt": "2026-12-22T17:33:44.141Z",
   "branch": "site-videos",
   "videos": [
     {
-      "theme": "accessoires",
-      "label": "Accessoires",
-      "date": "2026-12-20",
-      "style": "zara",
-      "video": "accessoires-2026-12-20.mp4",
-      "poster": "accessoires-2026-12-20.jpg",
-      "offres": [
-        {
-          "id": "awin-13316-46108521628",
-          "titre": "adidas Originals Casquette à oreillettes noir",
-          "marque": "adidas"
-        },
-        {
-          "id": "awin-13316-46164212516",
-          "titre": "Columbia Spring Canyon II Ball Casquette bleu",
-          "marque": "Columbia"
-        },
-        {
-          "id": "awin-13316-46108525842",
-          "titre": "THE NORTH FACE Salty Lined Bonnet",
-          "marque": "The North Face"
-        },
-        {
-          "id": "awin-D20602-152145121",
-          "titre": "Sac Adidas Hermanos Koumori Tote 27l Shopper Gris",
-          "marque": "adidas"
-        },
-        {
-          "id": "awin-13316-46108531960",
-          "titre": "Patagonia Corduroy Casquette à motifs",
-          "marque": "Patagonia"
-        }
-      ]
-    },
-    {
       "theme": "enfants",
       "label": "Enfants",
-      "date": "2026-12-20",
+      "date": "2026-12-22",
       "style": "zara",
-      "video": "enfants-2026-12-20.mp4",
-      "poster": "enfants-2026-12-20.jpg",
+      "video": "enfants-2026-12-22.mp4",
+      "poster": "enfants-2026-12-22.jpg",
       "offres": [
         {
-          "id": "awin-70849-44719152375",
-          "titre": "Baskets bébé Puma Suede One Piece V Inf",
-          "marque": "Puma"
-        },
-        {
-          "id": "awin-122628-45957068229",
-          "titre": "Kani Jeans Check Flannel Shirt Junior blue",
-          "marque": "Karl Kani"
-        },
-        {
-          "id": "awin-70849-46576501329",
-          "titre": "Baskets en cuir enfant Puma Palermo",
-          "marque": "Puma"
-        },
-        {
-          "id": "awin-70849-46948642462",
-          "titre": "Ensemble t-shirt enfant adidas Minecraft",
+          "id": "awin-70849-46405922267",
+          "titre": "Ensemble de survêtement à capuche bébé adidas Seasonal Essentials",
           "marque": "adidas"
         },
         {
-          "id": "awin-55619-36028324167",
-          "titre": "Pantalon de survêtement enfant Liverpool FC Strike 2023/24",
-          "marque": "Nike"
+          "id": "awin-122628-43698255076",
+          "titre": "PSG Jordan Fourth Stadium 2025/26",
+          "marque": "Jordan"
+        },
+        {
+          "id": "awin-D20602-145735728",
+          "titre": "Sweat à capuche Adidas Z.n.e Noir 9-10 ans Enfants",
+          "marque": "adidas"
+        },
+        {
+          "id": "awin-65154-36522192014",
+          "titre": "Chaussures enfant Reebok Club C",
+          "marque": "Reebok"
+        },
+        {
+          "id": "awin-114822-41137336042",
+          "titre": "Ensemble Jordan Mj Brklyn Fleecec Pullover Set Enfant Rouge",
+          "marque": "Jordan"
         }
       ]
     },
     {
       "theme": "sneakers",
       "label": "Sneakers",
-      "date": "2026-12-20",
+      "date": "2026-12-22",
       "style": "zara",
-      "video": "sneakers-2026-12-20.mp4",
-      "poster": "sneakers-2026-12-20.jpg",
+      "video": "sneakers-2026-12-22.mp4",
+      "poster": "sneakers-2026-12-22.jpg",
       "offres": [
         {
-          "id": "awin-D20602-143329798",
-          "titre": "Baskets Reebok Bb 1000 Noir",
-          "marque": "Reebok"
+          "id": "awin-13316-46108531818",
+          "titre": "adidas Originals Superstar II Sneakers rose",
+          "marque": "adidas"
         },
         {
-          "id": "awin-D20602-152514472",
-          "titre": "Baskets New Balance 2002r Marron",
+          "id": "awin-122628-44073940070",
+          "titre": "1906",
           "marque": "New Balance"
         },
         {
-          "id": "awin-D17002-410232_02_4070034463009",
-          "titre": "PUMA Sneakers Speedcat Ballet Fleur Métallique Femme",
-          "marque": "Puma"
+          "id": "awin-122628-44553213244",
+          "titre": "740",
+          "marque": "New Balance"
         },
         {
-          "id": "awin-65154-36486069308",
-          "titre": "Baskets femme Reebok Club C Double Revenge",
+          "id": "awin-D20602-149883953",
+          "titre": "Baskets Nike Cortez Beige Femme",
+          "marque": "Nike"
+        },
+        {
+          "id": "awin-D20602-153156296",
+          "titre": "Baskets Reebok Classic Leather Noir Homme",
           "marque": "Reebok"
-        },
-        {
-          "id": "awin-D20607-155005777",
-          "titre": "Chaussures de running Hoka Clifton 11 Refurbished Beige Femme",
-          "marque": "Hoka"
         }
       ]
     },
     {
       "theme": "vetements",
       "label": "Vêtements",
-      "date": "2026-12-21",
+      "date": "2026-12-22",
       "style": "zara",
-      "video": "vetements-2026-12-21.mp4",
-      "poster": "vetements-2026-12-21.jpg",
+      "video": "vetements-2026-12-22.mp4",
+      "poster": "vetements-2026-12-22.jpg",
       "offres": [
         {
-          "id": "awin-114822-41137329951",
-          "titre": "Pantalons adidas Femme Tiro Cut 3 Band Summer Blue",
+          "id": "awin-13316-46108538280",
+          "titre": "Patagonia Airshed Pro Pullover Sweat à capuche gris",
+          "marque": "Patagonia"
+        },
+        {
+          "id": "awin-114822-44858971865",
+          "titre": "Veste adidas Haut Homme House Of Tiro Half Zip Track Grey",
           "marque": "adidas"
         },
         {
-          "id": "awin-122628-44147219190",
-          "titre": "Club Basketball Hoodie",
-          "marque": "Nike"
+          "id": "awin-13316-46108518647",
+          "titre": "Patagonia Go To Chemise vert",
+          "marque": "Patagonia"
         },
         {
-          "id": "awin-122628-44045099128",
-          "titre": "PSG Dri-FIT Practice Tee",
-          "marque": "Jordan"
-        },
-        {
-          "id": "awin-122628-45839564527",
-          "titre": "OG Corduroy Relaxed Baggy Pants",
+          "id": "awin-122628-43822183972",
+          "titre": "Heritage Emblem Shadow Pinstripe Soccer Jersey",
           "marque": "Karl Kani"
         },
         {
-          "id": "awin-65156-43622119722",
-          "titre": "Parka Helly Hansen patrol",
-          "marque": "Helly Hansen"
+          "id": "awin-D20602-150479130",
+          "titre": "Veste New Balance Coach Beige Homme",
+          "marque": "New Balance"
+        }
+      ]
+    },
+    {
+      "theme": "accessoires",
+      "label": "Accessoires",
+      "date": "2026-12-22",
+      "style": "zara",
+      "video": "accessoires-2026-12-22.mp4",
+      "poster": "accessoires-2026-12-22.jpg",
+      "offres": [
+        {
+          "id": "awin-122628-44634171970",
+          "titre": "P6 Element Duffel Brasil",
+          "marque": "Jordan"
+        },
+        {
+          "id": "awin-114822-41137344449",
+          "titre": "Bonnet New Balance Tricot Linéaire à Revers Vert Olive",
+          "marque": "New Balance"
+        },
+        {
+          "id": "awin-13316-46108524191",
+          "titre": "Carhartt WIP Madison Logo Casquette bleu",
+          "marque": "Carhartt Wip"
+        },
+        {
+          "id": "awin-61919-46965470974",
+          "titre": "Sac à dos adidas",
+          "marque": "adidas"
+        },
+        {
+          "id": "awin-65154-37870831618",
+          "titre": "Sacoche poitrine à logo Project X Paris",
+          "marque": "Project X Paris"
         }
       ]
     }
