@@ -96,7 +96,7 @@ async function publishFacebook() {
   catch (e) { warn("Story Facebook", `story « Nouveau réel » non publiée (${e.message})`); }
 }
 
-async function publishInstagram() {
+async function publishInstagramUneFois() {
   // URL publique (hébergement du site) si disponible ; sinon envoi direct du fichier
   // à Instagram (upload « resumable »), sans hébergement intermédiaire.
   const urlFile = `${video}.url`;
@@ -190,6 +190,22 @@ const igCaption = caption
     if (status_code === "ERROR" || status_code === "EXPIRED") throw new Error(`traitement Instagram : ${status_code}`);
   }
   throw new Error("traitement Instagram trop long (> 6 min)");
+}
+
+// Instagram refuse parfois de traiter la vidéo à l'envoi direct (« ProcessingFailedError »,
+// statut ERROR) alors que le même fichier passe au deuxième essai : 17/12 (sneakers),
+// 19/12 (vêtements, accessoires) et 20/12 (sneakers) ; republication réussie le 17/12.
+// Nouvel essai complet, jusqu'à 3 fois, avec un nouveau conteneur. Chaque essai vérifie
+// d'abord que la vidéo n'est pas déjà publiée, donc pas de doublon.
+async function publishInstagram() {
+  for (let essai = 1; ; essai++) {
+    try { return await publishInstagramUneFois(); }
+    catch (e) {
+      if (essai >= 3 || !/ProcessingFailedError|traitement Instagram : ERROR/.test(e.message)) throw e;
+      console.log(`   ⏳ Instagram : vidéo refusée au traitement (${e.message.slice(0, 120)}), nouvel essai dans 60 s (${essai}/2)`);
+      await new Promise((r) => setTimeout(r, 60000));
+    }
+  }
 }
 
 const failures = [];
