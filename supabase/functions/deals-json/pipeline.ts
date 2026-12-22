@@ -30,6 +30,8 @@ export const PROTECTED_MERCHANTS = [
   "Place des Tendances FR",
   "Blue Tomato FR",
   "Zadig&Voltaire FR",
+  "Stella McCartney FR",
+  "Giglio FR",
   "Citadium FR",
   // Kwanko (acceptés le 17/12/2026)
   "Kaporal FR",

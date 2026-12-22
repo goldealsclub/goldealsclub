@@ -212,6 +212,10 @@ const ZV_HORS = /enfant|kids|b[ée]b[ée]|junior|fille|gar[çc]on|parfum|eau de 
 export function zadigVoltaireRetenu(category: string, title: string): boolean {
   return !ZV_HORS.test(category || "") && !ZV_HORS.test(title || "");
 }
+// Espace Luxe via Daisycon, acceptés le 21/12/2026 : Stella McCartney (15224) et Giglio (19810, multimarque
+// de luxe italien). Pages masquées tant que les marques n'ont pas validé l'aperçu ; même tri que Zadig&Voltaire
+// (ni enfant, ni parfum, beauté, montres, bijoux, lingerie ou maison).
+export const LUXE_DAISYCON_IDS = ["D15224", "D19810"];
 export function blueTomatoRetenu(category: string): boolean {
   const c = category || "";
   return BT_GARDE.test(c) && !BT_HORS.test(c);
@@ -635,7 +639,7 @@ Deno.serve(async (req) => {
         continue;
       }
 
-      if (r.merchant_id === ZADIG_VOLTAIRE_ID && !zadigVoltaireRetenu(r.merchant_product_category_path || r.merchant_category || "", title)) {
+      if ((r.merchant_id === ZADIG_VOLTAIRE_ID || LUXE_DAISYCON_IDS.includes(r.merchant_id)) && !zadigVoltaireRetenu(r.merchant_product_category_path || r.merchant_category || "", title)) {
         skippedOffTopic++;
         continue;
       }

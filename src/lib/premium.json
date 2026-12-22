@@ -35,6 +35,38 @@
         "hoodies"
       ],
       "consignes": "Page masquée tant que Zadig&Voltaire n'a pas validé l'aperçu (promis le 16/12/2026 par ticket Daisycon). Seulement les démarques officielles (soldes, ventes privées) ; aucun code promo ; aucune pub payante sans accord écrit ; aucune enchère sur la marque ; retrait sous 24 h sur demande."
+    },
+    {
+      "slug": "stella-mccartney",
+      "nom": "Stella McCartney",
+      "boutiques": [
+        "stella mccartney"
+      ],
+      "site": "stellamccartney.com",
+      "programme": "Daisycon 15224 (INT, France incluse), accepté le 21/12/2026",
+      "masquee": true,
+      "priorites": [
+        "sneakers",
+        "vestes",
+        "hoodies"
+      ],
+      "consignes": "Page masquée tant que Stella McCartney n'a pas validé l'aperçu (promis le 16/12/2026 par ticket Daisycon « Contacter l'annonceur »). Seulement les démarques officielles ; aucun code promo ; aucune pub payante sans accord écrit ; aucune enchère sur la marque ; retrait sous 24 h sur demande."
+    },
+    {
+      "slug": "giglio",
+      "nom": "Giglio",
+      "boutiques": [
+        "giglio"
+      ],
+      "site": "giglio.com",
+      "programme": "Daisycon 19810 (INT, France incluse), multimarque de luxe italien, accepté le 21/12/2026",
+      "masquee": true,
+      "priorites": [
+        "sneakers",
+        "vestes",
+        "hoodies"
+      ],
+      "consignes": "Page masquée tant que Giglio n'a pas validé l'aperçu (promis le 16/12/2026 par ticket Daisycon « Contacter l'annonceur »). Seulement les démarques officielles ; aucun code promo ; aucune pub payante sans accord écrit ; aucune enchère sur la marque ; retrait sous 24 h sur demande."
     }
   ]
 }
