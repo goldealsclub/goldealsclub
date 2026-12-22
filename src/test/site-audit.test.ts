@@ -33,7 +33,11 @@ const MIN_TOTAL_DEALS = 4000;
 const MIN_PER_MERCHANT: Record<string, number> = {
   Snipes: 300,
   Sneakin: 300,
-  "Sport Outlet": 150, // 14/12/2026 : textile de club (Zeus, Macron…) retiré par scripts/selection-marchands.py
+  // 14/12/2026 : textile de club (Zeus, Macron…) retiré par scripts/selection-marchands.py.
+  // 22/12/2026 : minimum ramené de 150 à 20. Sport Outlet republie son flux Awin après son passage
+  // sur Shopify (nouvelles fiches /products/) : 40 offres valides le 21/12, et le seuil de 150 a bloqué
+  // toutes les mises en ligne du site du 21 au 22/12. À remonter quand le flux sera complet.
+  "Sport Outlet": 20,
   "Sport Is Good": 500,
 };
 const ALLOWED_GENDERS = new Set(["homme", "femme", "enfant", "unisexe"]);
