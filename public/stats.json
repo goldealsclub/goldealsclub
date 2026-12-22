@@ -1,62 +1,62 @@
 {
- "maj": "2026-12-21T02:33+00:00",
- "offres": 16085,
+ "maj": "2026-12-22T01:21+00:00",
+ "offres": 16101,
  "partenaires": 22,
- "marques": 328,
+ "marques": 345,
  "remise_moyenne": 37,
- "prix_median": 46.99,
+ "prix_median": 48,
  "videos_par_jour": 4,
  "tranches_remise": {
-  "20-29 %": 3055,
-  "30-49 %": 7665,
-  "50 % et +": 3482,
-  "moins de 20 %": 1883
+  "20-29 %": 2923,
+  "30-49 %": 7550,
+  "50 % et +": 3682,
+  "moins de 20 %": 1946
  },
  "par_partenaire": [
   {
    "nom": "DressInn",
    "offres": 2000,
-   "remise_moyenne": 39
+   "remise_moyenne": 40
   },
   {
    "nom": "Geographical Norway",
-   "offres": 1656,
+   "offres": 1674,
    "remise_moyenne": 47
   },
   {
    "nom": "Snipes",
-   "offres": 1443,
-   "remise_moyenne": 44
-  },
-  {
-   "nom": "Atmosfera Sport",
-   "offres": 1396,
-   "remise_moyenne": 37
+   "offres": 1404,
+   "remise_moyenne": 43
   },
   {
    "nom": "Sport Is Good",
-   "offres": 1358,
-   "remise_moyenne": 23
+   "offres": 1403,
+   "remise_moyenne": 21
+  },
+  {
+   "nom": "Atmosfera Sport",
+   "offres": 1392,
+   "remise_moyenne": 37
   },
   {
    "nom": "RunnerInn",
-   "offres": 1150,
-   "remise_moyenne": 35
+   "offres": 1127,
+   "remise_moyenne": 37
   },
   {
    "nom": "Direct Running",
-   "offres": 776,
+   "offres": 726,
    "remise_moyenne": 35
   },
   {
    "nom": "PlanetFoot",
-   "offres": 702,
+   "offres": 696,
    "remise_moyenne": 17
   },
   {
    "nom": "Superdry",
-   "offres": 677,
-   "remise_moyenne": 38
+   "offres": 695,
+   "remise_moyenne": 37
   },
   {
    "nom": "JD Sports",
@@ -65,38 +65,38 @@
   },
   {
    "nom": "Foot Store",
-   "offres": 545,
-   "remise_moyenne": 37
+   "offres": 633,
+   "remise_moyenne": 39
   },
   {
    "nom": "GoalInn",
-   "offres": 542,
+   "offres": 553,
    "remise_moyenne": 36
   },
   {
    "nom": "Blue Tomato",
-   "offres": 527,
+   "offres": 525,
+   "remise_moyenne": 45
+  },
+  {
+   "nom": "Basket Center",
+   "offres": 478,
    "remise_moyenne": 45
   },
   {
    "nom": "Sneakin",
-   "offres": 493,
-   "remise_moyenne": 37
-  },
-  {
-   "nom": "Basket Center",
-   "offres": 473,
-   "remise_moyenne": 44
-  },
-  {
-   "nom": "TrainInn",
-   "offres": 431,
-   "remise_moyenne": 37
+   "offres": 458,
+   "remise_moyenne": 38
   },
   {
    "nom": "Sneakids",
-   "offres": 417,
-   "remise_moyenne": 38
+   "offres": 440,
+   "remise_moyenne": 37
+  },
+  {
+   "nom": "TrainInn",
+   "offres": 435,
+   "remise_moyenne": 37
   },
   {
    "nom": "Deeluxe",
@@ -110,75 +110,75 @@
   },
   {
    "nom": "Training Fit",
-   "offres": 191,
-   "remise_moyenne": 20
+   "offres": 151,
+   "remise_moyenne": 22
   },
   {
    "nom": "Puma",
-   "offres": 52,
-   "remise_moyenne": 31
+   "offres": 51,
+   "remise_moyenne": 32
   },
   {
    "nom": "Sport Outlet",
-   "offres": 36,
+   "offres": 40,
    "remise_moyenne": 48
   }
  ],
  "categories": {
-  "sneakers": 4289,
-  "vestes": 3321,
-  "pantalons": 2745,
-  "hoodies": 2211,
-  "t-shirts": 2112,
-  "accessoires": 958,
-  "autres": 449
+  "sneakers": 4337,
+  "vestes": 3343,
+  "pantalons": 2701,
+  "hoodies": 2231,
+  "t-shirts": 2015,
+  "accessoires": 959,
+  "autres": 515
  },
  "genres": {
-  "homme": 7082,
-  "femme": 5468,
-  "enfant": 2040,
-  "unisexe": 1495
+  "homme": 6988,
+  "femme": 5432,
+  "enfant": 2125,
+  "unisexe": 1556
  },
  "top_marques": [
   {
    "nom": "adidas",
-   "offres": 3777
+   "offres": 3826
   },
   {
    "nom": "Geographical Norway",
-   "offres": 1656
+   "offres": 1674
   },
   {
    "nom": "Superdry",
-   "offres": 1218
+   "offres": 1256
   },
   {
    "nom": "Nike",
-   "offres": 1176
+   "offres": 1187
   },
   {
    "nom": "PUMA",
-   "offres": 1085
+   "offres": 1087
   },
   {
    "nom": "New Balance",
-   "offres": 585
+   "offres": 568
   },
   {
    "nom": "Reebok",
-   "offres": 322
+   "offres": 337
   },
   {
    "nom": "Deeluxe",
-   "offres": 308
+   "offres": 292
   },
   {
    "nom": "Under Armour",
-   "offres": 288
+   "offres": 281
   },
   {
    "nom": "Mizuno",
-   "offres": 283
+   "offres": 280
   },
   {
    "nom": "Kaporal",
@@ -186,13 +186,13 @@
   },
   {
    "nom": "Napapijri",
-   "offres": 265
+   "offres": 254
   }
  ],
  "reseaux": {
   "facebook": {
    "url": "https://www.facebook.com/1068818392976969",
-   "abonnes": 7
+   "abonnes": 8
   }
  }
 }
