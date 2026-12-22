@@ -141,7 +141,7 @@ jobs:
         # Citadium (17192), acceptée le 17/12/2026 : concept store streetwear et sneakers du groupe
         # Printemps ; remises de son rayon « Outlet » officiel (−30 à −40 %).
         env:
-          DAISYCON_PROGRAMMES: "17002:7:Puma FR,14965:7:Superdry FR,20602:7:DressInn FR,20607:1:RunnerInn FR,20601:1:GoalInn FR,20617:1:TrainInn FR,21630:7:Place des Tendances FR,15679:7:Zadig&Voltaire FR,17192:7:Citadium FR"
+          DAISYCON_PROGRAMMES: "17002:7:Puma FR,14965:7:Superdry FR,20602:7:DressInn FR,20607:1:RunnerInn FR,20601:1:GoalInn FR,20617:1:TrainInn FR,21630:7:Place des Tendances FR,15679:7:Zadig&Voltaire FR,17192:7:Citadium FR,20605:1:KidInn FR,20618:1:TrekkInn FR,20620:1:XtremeInn FR,20614:1:SnowInn FR"
         run: |
           mkdir -p /tmp/gfeeds
           TEST="${{ github.event.inputs.test_fids }}"
