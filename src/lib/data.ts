@@ -67,6 +67,10 @@ export const sellers: Seller[] = [
   { name: "RunnerInn", logo: "", dealCount: 0, trusted: true },
   { name: "GoalInn", logo: "", dealCount: 0, trusted: true },
   { name: "TrainInn", logo: "", dealCount: 0, trusted: true },
+  { name: "KidInn", logo: "", dealCount: 0, trusted: true },
+  { name: "TrekkInn", logo: "", dealCount: 0, trusted: true },
+  { name: "XtremeInn", logo: "", dealCount: 0, trusted: true },
+  { name: "SnowInn", logo: "", dealCount: 0, trusted: true },
   { name: "Place des Tendances", logo: "", dealCount: 0, trusted: true },
   { name: "Blue Tomato", logo: "", dealCount: 0, trusted: true },
 ];

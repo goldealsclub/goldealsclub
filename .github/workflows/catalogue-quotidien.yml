@@ -140,6 +140,9 @@ jobs:
         # est vide, la campagne n'apporte simplement aucune offre.
         # Citadium (17192), acceptée le 17/12/2026 : concept store streetwear et sneakers du groupe
         # Printemps ; remises de son rayon « Outlet » officiel (−30 à −40 %).
+        # KidInn (20605), TrekkInn (20618), XtremeInn (20620) et SnowInn (20614) : boutiques Tradeinn acceptées
+        # le 14/12/2026, testées le 18/12 (TrekkInn 18 105 offres retenues, XtremeInn 735, SnowInn 480, KidInn 919),
+        # en ligne à partir du catalogue de la nuit du 22 au 23/12 ; même filtre de marques que DressInn.
         env:
           DAISYCON_PROGRAMMES: "17002:7:Puma FR,14965:7:Superdry FR,20602:7:DressInn FR,20607:1:RunnerInn FR,20601:1:GoalInn FR,20617:1:TrainInn FR,21630:7:Place des Tendances FR,15679:7:Zadig&Voltaire FR,17192:7:Citadium FR,20605:1:KidInn FR,20618:1:TrekkInn FR,20620:1:XtremeInn FR,20614:1:SnowInn FR"
         run: |
