@@ -45,7 +45,10 @@ const MIN_SNIPES_DEALS = 100;
 const MIN_DEALS_PER_MERCHANT: Record<string, number> = {
   Snipes: 300,
   Sneakin: 300,
-  "Sport Outlet": 150, // 14/12/2026 : textile de club (Zeus, Macron…) retiré par scripts/selection-marchands.py
+  // 14/12/2026 : textile de club (Zeus, Macron…) retiré par scripts/selection-marchands.py.
+  // 23/12/2026 : ramené de 150 à 20, comme dans site-audit.test.ts : Sport Outlet republie son flux
+  // après son passage sur Shopify (105 offres le 23/12). À remonter quand le flux sera complet.
+  "Sport Outlet": 20,
 };
 // Réaliste vu le flux Awin actuel (≈30 % des Snipes ont un RRP).
 // Si ce taux chute brutalement, c'est probablement une régression du mapping.
