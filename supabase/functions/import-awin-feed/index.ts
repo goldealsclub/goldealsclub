@@ -216,6 +216,16 @@ export function zadigVoltaireRetenu(category: string, title: string): boolean {
 // de luxe italien). Pages masquées tant que les marques n'ont pas validé l'aperçu ; même tri que Zadig&Voltaire
 // (ni enfant, ni parfum, beauté, montres, bijoux, lingerie ou maison).
 export const LUXE_DAISYCON_IDS = ["D15224", "D19810"];
+// Wilson (INT) via Daisycon (campagne 23314), acceptée le 23/12/2026 : marque de tennis, basket et golf.
+// Demande de Goldy (24/12/2026) : seulement ce qui intéresse notre public, chaussures, vêtements, casquettes
+// et bonnets ; raquettes, balles, ballons, cordages, grips, sacs, golf et tout autre matériel restent hors du site.
+export const WILSON_ID = "D23314";
+const WILSON_GARDE = /chaussure|basket|sneaker|footwear|\bshoes?\b|v[êe]tement|apparel|clothing|t-shirt|tee-shirt|\btee\b|sweat|hoodie|veste|blouson|doudoune|parka|coupe-vent|jacket|gilet|pull|polo|chemise|pantalon|pants|jogging|\bshorts?\b|jupe|skirt|robe|dress|legging|d[ée]bardeur|\btank\b|\btop\b|brassi[èe]re|casquette|\bcap\b|bonnet|beanie/i;
+const WILSON_HORS = /raquette|racket|racquet|\bballes?\b|\bballs?\b|ballon|cordage|\bstrings?\b|\bgrips?\b|surgrip|overgrip|\bsacs?\b|\bbags?\b|thermo|golf|filet|\bnets?\b|[ée]quipement|equipment|mat[ée]riel|chaussettes?|\bsocks?\b|poignet|wristband|bandeau|headband|anti-?vibr|dampener|protection|\bgants?\b|\bgloves?\b|pickleball|padel|badminton|squash|volley|batte|\bbat\b|baseball|softball|panier|\bhoop\b|pompe|trophy|troph[ée]e/i;
+export function wilsonRetenu(category: string, title: string): boolean {
+  const t = `${category || ""} ${title || ""}`;
+  return WILSON_GARDE.test(t) && !WILSON_HORS.test(t);
+}
 export function blueTomatoRetenu(category: string): boolean {
   const c = category || "";
   return BT_GARDE.test(c) && !BT_HORS.test(c);
@@ -640,6 +650,11 @@ Deno.serve(async (req) => {
       }
 
       if ((r.merchant_id === ZADIG_VOLTAIRE_ID || LUXE_DAISYCON_IDS.includes(r.merchant_id)) && !zadigVoltaireRetenu(r.merchant_product_category_path || r.merchant_category || "", title)) {
+        skippedOffTopic++;
+        continue;
+      }
+
+      if (r.merchant_id === WILSON_ID && !wilsonRetenu(r.merchant_product_category_path || r.merchant_category || "", title)) {
         skippedOffTopic++;
         continue;
       }

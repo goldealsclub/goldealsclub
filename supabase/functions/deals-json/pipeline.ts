@@ -33,6 +33,8 @@ export const PROTECTED_MERCHANTS = [
   "Stella McCartney FR",
   "Giglio FR",
   "Citadium FR",
+  // Wilson (Daisycon, acceptée le 23/12/2026) : chaussures et vêtements seulement.
+  "Wilson FR",
   // Kwanko (acceptés le 17/12/2026)
   "Kaporal FR",
   "Geographical Norway FR",
