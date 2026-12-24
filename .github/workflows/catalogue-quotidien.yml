@@ -161,6 +161,13 @@ jobs:
               && python3 scripts/daisycon-vers-awin.py /tmp/daisycon-$P.csv "$P" "$NOM" /tmp/gfeeds/D$P.csv \
               && D_FIDS="$D_FIDS D$P" \
               || echo "::notice::Daisycon $P : téléchargement refusé"
+            # Mode test, flux vide : quels standards / langues sont servis pour cette campagne ?
+            if [ -n "$TEST" ] && [ ! -s /tmp/daisycon-$P.csv ]; then
+              for S in 1 3 7 9 11; do for L in "fr&locale_id=5" "en&locale_id=2" "en" "fr" "de&locale_id=3" "nl&locale_id=1"; do
+                C=$(curl -sS --http1.1 --compressed -m 300 -o /tmp/diag.csv -w "%{http_code}" "https://daisycon.io/datafeed/?media_id=460459&standard_id=$S&language_code=$L&type=csv&program_id=$P&html_transform=none&encoding=utf8&general=false" || echo err)
+                echo "::notice::DIAG $P standard=$S langue=$L → HTTP $C, $(wc -l < /tmp/diag.csv 2>/dev/null || echo 0) lignes"
+              done; done
+            fi
             # Mode test : colonnes et deux lignes en promo du flux brut, pour régler la conversion.
             if [ -n "$TEST" ] && [ -f /tmp/daisycon-$P.csv ]; then
               python3 -c "
