@@ -17,7 +17,7 @@ Usage : python3 scripts/selection-marchands.py chemin/deals.json   (réécrit le
 import json, re, sys, datetime
 from collections import Counter, defaultdict
 
-PLAFONDS = {"Direct Running FR": 1500, "Atmosfera Sport FR": 1500, "Basket Center FR": 1500, "Sneakids FR": 1500, "Foot Store FR": 1500, "Puma FR": 1500, "Superdry FR": 800, "DressInn FR": 2000, "RunnerInn FR": 1500, "GoalInn FR": 1000, "TrainInn FR": 1000, "KidInn FR": 1000, "TrekkInn FR": 1000, "XtremeInn FR": 1000, "SnowInn FR": 800, "Giglio FR": 1500, "Stella McCartney FR": 800, "Wilson FR": 600, "Place des Tendances FR": 1500, "Citadium FR": 2000, "Blue Tomato FR": 1500}
+PLAFONDS = {"Direct Running FR": 1500, "Atmosfera Sport FR": 1500, "Basket Center FR": 1500, "Sneakids FR": 1500, "Foot Store FR": 1500, "Puma FR": 1500, "Superdry FR": 800, "DressInn FR": 2000, "RunnerInn FR": 1500, "GoalInn FR": 1000, "TrainInn FR": 1000, "KidInn FR": 1000, "TrekkInn FR": 1000, "XtremeInn FR": 1000, "SnowInn FR": 800, "Giglio FR": 1500, "Stella McCartney FR": 800, "Place des Tendances FR": 1500, "Citadium FR": 2000, "Blue Tomato FR": 1500}
 COLORIS_MAX = 3
 SCORE_MIN = 8  # en dessous : article banal (t-shirt basique, legging, enfant à petite remise…)
 
@@ -70,6 +70,8 @@ MARQUES_HORS_PERIMETRE = {
 }
 # Marques dont on ne garde que les chaussures (le reste : textile d'équipe, ballons, raquettes).
 MARQUES_SNEAKERS_SEULEMENT = {"hummel", "wilson"}
+# Boutique officielle de la marque : la règle ci-dessus ne s'applique pas à ses vêtements.
+BOUTIQUES_DE_MARQUE = {"Wilson FR"}
 ARTICLES_HORS_PERIMETRE = re.compile(
     r"\bballons?\b(?! de basket\b)|match ?ball|d[ée]guisement|costume (enfant|adulte)|justaucorps|tablier|gants? de gardien|"
     r"prot[èe]ge-?tibias?|tapis de (cso|selle)|pantalon de travail|high ?viz|haute visibilit[ée]|"
@@ -143,7 +145,9 @@ def nettoyage(deals):
         m = (d.get("brand") or "").strip().lower()
         if m in MARQUES_HORS_PERIMETRE or ARTICLES_HORS_PERIMETRE.search(d.get("title") or ""):
             continue
-        if m in MARQUES_SNEAKERS_SEULEMENT and d.get("category") != "sneakers":
+        # Wilson vendu par Wilson (Daisycon, 24/12/2026) : ses vêtements restent ; le matériel est déjà
+        # écarté à l'import (supabase/functions/import-awin-feed, wilsonRetenu).
+        if m in MARQUES_SNEAKERS_SEULEMENT and d.get("category") != "sneakers" and d.get("merchant") not in BOUTIQUES_DE_MARQUE:
             continue
         gardes.append(d)
     # Écriture des marques : la forme imposée, sinon la plus fréquente (en évitant le tout-majuscules).

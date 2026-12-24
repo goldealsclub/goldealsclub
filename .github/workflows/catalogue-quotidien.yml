@@ -312,6 +312,18 @@ jobs:
           docker exec $(docker ps -qf name=supabase_db) psql -U postgres -tAc "select string_agg(brand||'='||n, ', ') from (select brand, count(distinct image_url) n from deals group by 1 order by 2 desc limit 25) t" | while IFS= read -r l; do echo "::notice::MARQUES $l"; done
           docker exec $(docker ps -qf name=supabase_db) psql -U postgres -tAc "select title||' | '||sale_price||'/'||original_price||' -'||discount_percent||'% | '||category||' | '||left(product_url,60) from deals where category='sneakers' order by random() limit 6" | while IFS= read -r l; do echo "::notice::ECH $l"; done
           docker exec $(docker ps -qf name=supabase_db) psql -U postgres -tAc "select merchant||' : '||count(size)||'/'||count(*)||' avec taille ; '||string_agg(size||'='||n, ', ') from (select merchant, size, count(*) n, row_number() over (partition by merchant order by count(*) desc) rk from deals group by merchant, size) x where rk<=40 group by merchant" | while IFS= read -r l; do echo "::notice::TAILLES $l"; done
+          # Images : comme le contrôle de la nuit (proxy wsrv.nl, puis l'image d'origine), sur 6 images
+          # par flux testé : une boutique dont les images ne se chargent pas serait retirée du catalogue.
+          for N in $(echo "${{ github.event.inputs.test_fids }}" | tr ',' ' '); do [ -f /tmp/gfeeds/$N.csv ] && python3 - /tmp/gfeeds/$N.csv <<'PY' || true
+          import csv, random, sys
+          sys.path.insert(0, "scripts")
+          from importlib import import_module
+          vi = import_module("verification-images")
+          urls = sorted({x["large_image"] for x in csv.DictReader(open(sys.argv[1], encoding="utf-8-sig")) if x.get("large_image")})
+          for u in random.sample(urls, min(6, len(urls))):
+              print(f"::notice::IMG proxy={vi.image_ok(vi.par_proxy(u))} directe={vi.image_ok(u)} {u[:140]}")
+          PY
+          done
           for N in $(echo "${{ github.event.inputs.test_fids }}" | tr ',' ' '); do [ -f /tmp/gfeeds/$N.csv ] && python3 -c "
           import csv,collections
           r=list(csv.DictReader(open('/tmp/gfeeds/$N.csv',encoding='utf-8-sig')))
