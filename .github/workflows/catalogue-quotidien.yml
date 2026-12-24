@@ -145,10 +145,10 @@ jobs:
         # en ligne à partir du catalogue de la nuit du 22 au 23/12 ; même filtre de marques que DressInn.
         # Stella McCartney (15224) et Giglio (19810), acceptées le 21/12/2026 : espace Luxe, pages masquées
         # (src/lib/premium.json) tant que les marques n'ont pas validé l'aperçu ; filtre enfant / parfum / maison.
-        # Wilson (INT) (23314), acceptée le 23/12/2026 : chaussures, vêtements, casquettes et bonnets seulement
+        # Wilson (INT) (23314, flux servi seulement en standard 1), acceptée le 23/12/2026 : chaussures, vêtements, casquettes et bonnets seulement
         # (raquettes, balles, ballons, sacs, golf et autre matériel écartés à l'import, demande de Goldy du 24/12).
         env:
-          DAISYCON_PROGRAMMES: "17002:7:Puma FR,14965:7:Superdry FR,20602:7:DressInn FR,20607:1:RunnerInn FR,20601:1:GoalInn FR,20617:1:TrainInn FR,21630:7:Place des Tendances FR,15679:7:Zadig&Voltaire FR,17192:7:Citadium FR,20605:1:KidInn FR,20618:1:TrekkInn FR,20620:1:XtremeInn FR,20614:1:SnowInn FR,15224:7:Stella McCartney FR,19810:7:Giglio FR,23314:7:Wilson FR"
+          DAISYCON_PROGRAMMES: "17002:7:Puma FR,14965:7:Superdry FR,20602:7:DressInn FR,20607:1:RunnerInn FR,20601:1:GoalInn FR,20617:1:TrainInn FR,21630:7:Place des Tendances FR,15679:7:Zadig&Voltaire FR,17192:7:Citadium FR,20605:1:KidInn FR,20618:1:TrekkInn FR,20620:1:XtremeInn FR,20614:1:SnowInn FR,15224:7:Stella McCartney FR,19810:7:Giglio FR,23314:1:Wilson FR"
         run: |
           mkdir -p /tmp/gfeeds
           TEST="${{ github.event.inputs.test_fids }}"
@@ -161,13 +161,6 @@ jobs:
               && python3 scripts/daisycon-vers-awin.py /tmp/daisycon-$P.csv "$P" "$NOM" /tmp/gfeeds/D$P.csv \
               && D_FIDS="$D_FIDS D$P" \
               || echo "::notice::Daisycon $P : téléchargement refusé"
-            # Mode test, flux vide : quels standards / langues sont servis pour cette campagne ?
-            if [ -n "$TEST" ] && [ ! -s /tmp/daisycon-$P.csv ]; then
-              for S in 1 3 7 9 11; do for L in "fr&locale_id=5" "en&locale_id=2" "en" "fr" "de&locale_id=3" "nl&locale_id=1"; do
-                C=$(curl -sS --http1.1 --compressed -m 300 -o /tmp/diag.csv -w "%{http_code}" "https://daisycon.io/datafeed/?media_id=460459&standard_id=$S&language_code=$L&type=csv&program_id=$P&html_transform=none&encoding=utf8&general=false" || echo err)
-                echo "::notice::DIAG $P standard=$S langue=$L → HTTP $C, $(wc -l < /tmp/diag.csv 2>/dev/null || echo 0) lignes"
-              done; done
-            fi
             # Mode test : colonnes et deux lignes en promo du flux brut, pour régler la conversion.
             if [ -n "$TEST" ] && [ -f /tmp/daisycon-$P.csv ]; then
               python3 -c "
