@@ -1,0 +1,102 @@
+name: Flux Partnerize (diagnostic)
+
+# Liste les campagnes acceptées et les flux produits Partnerize de Goldeals Club (éditeur
+# 1011l447538) avec les clés API des secrets, puis affiche les colonnes, le volume et deux
+# exemples de chaque flux demandé, pour brancher l'espace Luxe (LN-CC, Off-White, Palm Angels,
+# Stuart Weitzman, Scarosso, Brooks Brothers) au catalogue.
+# Le dépôt est public : aucune adresse de flux ni clé n'est affichée dans le journal.
+on:
+  workflow_dispatch:
+    inputs:
+      campagnes:
+        description: "Mots du nom des campagnes à analyser (séparés par des virgules, vide = toutes)"
+        required: false
+        default: "ln-cc,off-white,palm angels,stuart weitzman,scarosso,brooks brothers"
+
+jobs:
+  flux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Campagnes et flux
+        env:
+          PZ_APP: ${{ secrets.PARTNERIZE_APPLICATION_KEY }}
+          PZ_KEY: ${{ secrets.PARTNERIZE_API_KEY }}
+          CAMPAGNES: ${{ github.event.inputs.campagnes }}
+        run: |
+          python3 - <<'PY'
+          import base64, csv, gzip, io, json, os, re, sys, urllib.request, urllib.parse, zipfile
+          csv.field_size_limit(10_000_000)
+          PUB = "1011l447538"
+          auth = "Basic " + base64.b64encode(f"{os.environ['PZ_APP']}:{os.environ['PZ_KEY']}".encode()).decode()
+          voulues = [c.strip().lower() for c in (os.environ.get("CAMPAGNES") or "").split(",") if c.strip()]
+
+          def api(chemin):
+              req = urllib.request.Request("https://api.partnerize.com" + chemin, headers={"Authorization": auth, "Accept": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      return r.status, json.loads(r.read().decode("utf-8", "replace") or "{}")
+              except urllib.error.HTTPError as e:
+                  return e.code, {"erreur": e.read().decode("utf-8", "replace")[:300]}
+
+          def forme(o, profondeur=0):
+              """Structure d'une réponse sans les valeurs (le journal est public)."""
+              if isinstance(o, dict):
+                  return {k: forme(v, profondeur + 1) for k, v in list(o.items())[:25]} if profondeur < 4 else "{…}"
+              if isinstance(o, list):
+                  return [forme(o[0], profondeur + 1)] if o else []
+              return type(o).__name__
+
+          def cache(u):
+              p = urllib.parse.urlparse(str(u))
+              return f"{p.scheme}://{p.hostname}/…{' (+paramètres)' if p.query else ''}"
+
+          code, camp = api(f"/user/publisher/{PUB}/campaign/a")
+          print(f"::notice::Campagnes acceptées HTTP {code}")
+          noms = {}
+          for c in (camp.get("campaigns") or []):
+              c = c.get("campaign", c)
+              noms[str(c.get("campaign_id"))] = c.get("title") or c.get("name") or ""
+              print(f"::notice::CAMPAGNE {c.get('campaign_id')} {noms[str(c.get('campaign_id'))]}")
+          if not noms:
+              print("STRUCTURE campagnes", json.dumps(forme(camp))[:1500])
+
+          code, flux = api(f"/user/publisher/{PUB}/feed")
+          print(f"::notice::Flux HTTP {code}")
+          liste = flux.get("feeds") or flux.get("feed") or []
+          if not liste:
+              print("STRUCTURE flux", json.dumps(forme(flux))[:1500])
+          for f in liste:
+              f = f.get("feed", f) if isinstance(f, dict) else f
+              cid = str(f.get("campaign_id") or "")
+              nom = noms.get(cid, f.get("campaign_title") or f.get("campaign_name") or "")
+              titre = f"{f.get('feed_id') or f.get('id')} campagne {cid} {nom} « {f.get('name') or f.get('title') or ''} »"
+              champs = {k: (cache(v) if isinstance(v, str) and v.startswith("http") else v) for k, v in f.items() if k not in ("campaign_id",)}
+              print(f"::notice::FLUX {titre} {json.dumps(champs, ensure_ascii=False)[:700]}")
+              if voulues and not any(v in (nom + ' ' + str(f.get('name') or '')).lower() for v in voulues):
+                  continue
+              adresse = next((v for k, v in f.items() if isinstance(v, str) and v.startswith("http") and "compress" not in k), None) \
+                  or next((v for v in f.values() if isinstance(v, str) and v.startswith("http")), None)
+              if not adresse:
+                  continue
+              try:
+                  req = urllib.request.Request(adresse, headers={"Authorization": auth})
+                  with urllib.request.urlopen(req, timeout=300) as r:
+                      brut = r.read()
+              except Exception as e:
+                  print(f"::warning::FLUX {titre} : téléchargement impossible ({type(e).__name__} {getattr(e, 'code', '')})")
+                  continue
+              if brut[:2] == b"\x1f\x8b":
+                  brut = gzip.decompress(brut)
+              elif brut[:2] == b"PK":
+                  z = zipfile.ZipFile(io.BytesIO(brut)); brut = z.read(z.namelist()[0])
+              texte = brut.decode("utf-8-sig", "replace")
+              premiere = texte.split("\n", 1)[0]
+              sep = max([",", ";", "\t", "|"], key=premiere.count)
+              lignes = list(csv.DictReader(io.StringIO(texte), delimiter=sep))
+              cols = list(lignes[0].keys()) if lignes else []
+              print(f"::notice::FLUX {titre} : {len(lignes)} lignes, séparateur {sep!r}, COLONNES {' '.join(cols)[:900]}")
+              for r in lignes[:2]:
+                  court = {k: (cache(v) if v.startswith("http") else v[:80]) for k, v in r.items() if v}
+                  print(f"::notice::EXEMPLE {json.dumps(court, ensure_ascii=False)[:900]}")
+          PY
