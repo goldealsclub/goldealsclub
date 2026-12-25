@@ -59,13 +59,20 @@ jobs:
               noms[str(c.get("campaign_id"))] = c.get("title") or c.get("name") or ""
               print(f"::notice::CAMPAGNE {c.get('campaign_id')} {noms[str(c.get('campaign_id'))]}")
           if not noms:
-              print("STRUCTURE campagnes", json.dumps(forme(camp))[:1500])
+              print("::notice::STRUCTURE campagnes " + json.dumps(forme(camp))[:900])
 
           code, flux = api(f"/user/publisher/{PUB}/feed")
           print(f"::notice::Flux HTTP {code}")
           liste = flux.get("feeds") or flux.get("feed") or []
-          if not liste:
-              print("STRUCTURE flux", json.dumps(forme(flux))[:1500])
+          print("::notice::STRUCTURE flux " + json.dumps(forme(flux))[:900])
+          # Flux par campagne (les ID donnés par The Level Group : LN-CC 1011l1707, Scarosso
+          # 1011l2669, Stuart Weitzman 1011l2715, Brooks Brothers 1011l1878).
+          for cid in noms:
+              for chemin in (f"/user/publisher/{PUB}/campaign/{cid}/feed", f"/campaign/{cid}/feed"):
+                  code, rep = api(chemin)
+                  print(f"::notice::{chemin.replace(PUB, 'PUB')} HTTP {code} " + json.dumps(forme(rep))[:500])
+                  for f in (rep.get("feeds") or []):
+                      liste.append(f)
           for f in liste:
               f = f.get("feed", f) if isinstance(f, dict) else f
               cid = str(f.get("campaign_id") or "")
