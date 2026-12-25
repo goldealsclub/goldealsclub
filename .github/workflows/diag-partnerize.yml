@@ -25,7 +25,7 @@ jobs:
           CAMPAGNES: ${{ github.event.inputs.campagnes }}
         run: |
           python3 - <<'PY'
-          import base64, csv, gzip, io, json, os, re, sys, urllib.request, urllib.parse, zipfile
+          import base64, collections, csv, gzip, io, json, os, re, sys, urllib.request, urllib.parse, zipfile
           csv.field_size_limit(10_000_000)
           PUB = "1011l447538"
           auth = "Basic " + base64.b64encode(f"{os.environ['PZ_APP']}:{os.environ['PZ_KEY']}".encode()).decode()
@@ -47,39 +47,26 @@ jobs:
                   return [forme(o[0], profondeur + 1)] if o else []
               return type(o).__name__
 
+          RESUME = open(os.environ.get("GITHUB_STEP_SUMMARY", "/dev/null"), "a")
+          def note(t):
+              print(t); RESUME.write(t.replace("::notice::", "").replace("::warning::", "⚠ ") + "\n\n")
+
           def cache(u):
               p = urllib.parse.urlparse(str(u))
               return f"{p.scheme}://{p.hostname}/…{' (+paramètres)' if p.query else ''}"
 
-          code, camp = api(f"/user/publisher/{PUB}/campaign/a")
-          print(f"::notice::Campagnes acceptées HTTP {code}")
-          noms = {}
-          for c in (camp.get("campaigns") or []):
-              c = c.get("campaign", c)
-              noms[str(c.get("campaign_id"))] = c.get("title") or c.get("name") or ""
-              print(f"::notice::CAMPAGNE {c.get('campaign_id')} {noms[str(c.get('campaign_id'))]}")
-          if not noms:
-              print("::notice::STRUCTURE campagnes " + json.dumps(forme(camp))[:900])
-
           code, flux = api(f"/user/publisher/{PUB}/feed")
-          print(f"::notice::Flux HTTP {code}")
-          liste = flux.get("feeds") or flux.get("feed") or []
-          print("::notice::STRUCTURE flux " + json.dumps(forme(flux))[:900])
-          # Flux par campagne (les ID donnés par The Level Group : LN-CC 1011l1707, Scarosso
-          # 1011l2669, Stuart Weitzman 1011l2715, Brooks Brothers 1011l1878).
-          for cid in noms:
-              for chemin in (f"/user/publisher/{PUB}/campaign/{cid}/feed", f"/campaign/{cid}/feed"):
-                  code, rep = api(chemin)
-                  print(f"::notice::{chemin.replace(PUB, 'PUB')} HTTP {code} " + json.dumps(forme(rep))[:500])
-                  for f in (rep.get("feeds") or []):
-                      liste.append(f)
-          for f in liste:
-              f = f.get("feed", f) if isinstance(f, dict) else f
-              cid = str(f.get("campaign_id") or "")
-              nom = noms.get(cid, f.get("campaign_title") or f.get("campaign_name") or "")
+          liste = []
+          for item in (flux.get("campaigns") or []):
+              c = item.get("campaign", item)
+              for f in (c.get("feeds") or []):
+                  f = f.get("feed", f) if isinstance(f, dict) else {}
+                  liste.append((str(c.get("campaign_id")), c.get("title") or "", f))
+          note(f"::notice::Flux HTTP {code} : {len(liste)} flux ; " + " ; ".join(f"{cid} {nom} → {f.get('feed_id') or f.get('id')}" for cid, nom, f in liste)[:850])
+          if liste:
+              note("::notice::STRUCTURE d'un flux " + json.dumps(forme(liste[0][2]))[:850])
+          for cid, nom, f in liste:
               titre = f"{f.get('feed_id') or f.get('id')} campagne {cid} {nom} « {f.get('name') or f.get('title') or ''} »"
-              champs = {k: (cache(v) if isinstance(v, str) and v.startswith("http") else v) for k, v in f.items() if k not in ("campaign_id",)}
-              print(f"::notice::FLUX {titre} {json.dumps(champs, ensure_ascii=False)[:700]}")
               if voulues and not any(v in (nom + ' ' + str(f.get('name') or '')).lower() for v in voulues):
                   continue
               adresse = next((v for k, v in f.items() if isinstance(v, str) and v.startswith("http") and "compress" not in k), None) \
@@ -91,19 +78,26 @@ jobs:
                   with urllib.request.urlopen(req, timeout=300) as r:
                       brut = r.read()
               except Exception as e:
-                  print(f"::warning::FLUX {titre} : téléchargement impossible ({type(e).__name__} {getattr(e, 'code', '')})")
+                  note(f"::warning::FLUX {titre} : téléchargement impossible ({type(e).__name__} {getattr(e, 'code', '')})")
                   continue
               if brut[:2] == b"\x1f\x8b":
                   brut = gzip.decompress(brut)
               elif brut[:2] == b"PK":
                   z = zipfile.ZipFile(io.BytesIO(brut)); brut = z.read(z.namelist()[0])
               texte = brut.decode("utf-8-sig", "replace")
+              if texte.lstrip().startswith("<"):
+                  balises = collections.Counter(re.findall(r"<([A-Za-z_:][\w:.-]*)", texte[:400000]))
+                  note(f"FLUX {titre} : XML {len(texte)} caractères, balises {dict(balises.most_common(40))}")
+                  bloc = re.search(r"<(product|item|entry|offer)\b.*?</\1>", texte, re.S)
+                  if bloc:
+                      note("EXEMPLE XML " + re.sub(r"https?://[^<\s\"]+", "URL", bloc.group(0))[:1500])
+                  continue
               premiere = texte.split("\n", 1)[0]
               sep = max([",", ";", "\t", "|"], key=premiere.count)
               lignes = list(csv.DictReader(io.StringIO(texte), delimiter=sep))
               cols = list(lignes[0].keys()) if lignes else []
-              print(f"::notice::FLUX {titre} : {len(lignes)} lignes, séparateur {sep!r}, COLONNES {' '.join(cols)[:900]}")
+              note(f"FLUX {titre} : {len(lignes)} lignes, séparateur {sep!r}, COLONNES {' '.join(cols)[:900]}")
               for r in lignes[:2]:
                   court = {k: (cache(v) if v.startswith("http") else v[:80]) for k, v in r.items() if v}
-                  print(f"::notice::EXEMPLE {json.dumps(court, ensure_ascii=False)[:900]}")
+                  note(f"EXEMPLE {json.dumps(court, ensure_ascii=False)[:1500]}")
           PY
