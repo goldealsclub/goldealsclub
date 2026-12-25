@@ -1,0 +1,83 @@
+{
+  "logo": "(png)",
+  "siteFrames": "(150 images)",
+  "deals": [
+    {
+      "brand": "Nike",
+      "title": "Air Superfly",
+      "price": 25,
+      "was": 99.99,
+      "band": 1,
+      "pct": 75,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Aasset.snipes.com%2Fimage%2Fupload%2Ff_jpg%2F02549113_1&feedId=112989&k=9b576f9e09b90a76813a140e10c574b65ec942bf",
+      "merchant": "Snipes EU"
+    },
+    {
+      "brand": "adidas",
+      "title": "Veste Adidas Adizero Blanc Femme",
+      "price": 51.99,
+      "was": 180,
+      "band": 2,
+      "pct": 71,
+      "image_url": "https://storage.googleapis.com/tradeinn-images/web/products_image/14154/fotos/141541219.webp",
+      "merchant": "RunnerInn FR"
+    },
+    {
+      "brand": "Jordan",
+      "title": "Apex Bucket - PSG",
+      "price": 10,
+      "was": 32.99,
+      "band": 1,
+      "pct": 70,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Aasset.snipes.com%2Fimage%2Fupload%2Ff_jpg%2F02550137_1&feedId=112989&k=267724bd84d3a9749b6260c4f93042969e54511d",
+      "merchant": "Snipes EU"
+    },
+    {
+      "brand": "adidas",
+      "title": "Predator Sala (GS)",
+      "price": 30,
+      "was": 89.99,
+      "band": 1,
+      "pct": 67,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Aasset.snipes.com%2Fimage%2Fupload%2Ff_jpg%2F02498576_1&feedId=112989&k=a7ec14490173bf706ee8bfae8f6db4f5458d1091",
+      "merchant": "Snipes EU"
+    }
+  ],
+  "merchants": 28,
+  "offers": 18100,
+  "shops": [
+    "Snipes",
+    "Kappa",
+    "Sneakin",
+    "Sport Outlet"
+  ],
+  "offersLabel": "18 100+",
+  "dateLabel": "25 décembre 2026",
+  "scenes": [
+    {
+      "id": "s1",
+      "start": 0,
+      "end": 3.2
+    },
+    {
+      "id": "s2",
+      "start": 3.2,
+      "end": 11.469
+    },
+    {
+      "id": "s3",
+      "start": 11.469,
+      "end": 21.275
+    },
+    {
+      "id": "s4",
+      "start": 21.275,
+      "end": 27.93
+    },
+    {
+      "id": "s5",
+      "start": 27.93,
+      "end": 32.819
+    }
+  ]
+}
