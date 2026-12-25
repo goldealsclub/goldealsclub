@@ -16,6 +16,11 @@ import partnerDressInn from "@/assets/partner-dressinn.svg";
 import partnerRunnerInn from "@/assets/partner-runnerinn.svg";
 import partnerGoalInn from "@/assets/partner-goalinn.svg";
 import partnerTrainInn from "@/assets/partner-traininn.svg";
+import partnerKidInn from "@/assets/partner-kidinn.svg";
+import partnerTrekkInn from "@/assets/partner-trekkinn.svg";
+import partnerXtremeInn from "@/assets/partner-xtremeinn.svg";
+import partnerSnowInn from "@/assets/partner-snowinn.svg";
+import partnerWilson from "@/assets/partner-wilson.svg";
 import partnerKappa from "@/assets/partner-kappa.png";
 import partnerSneakin from "@/assets/partner-sneakin.svg";
 import partnerSportOutlet from "@/assets/partner-sportoutlet.svg";
@@ -258,6 +263,11 @@ const Header = () => {
                   { key: "runnerinn", render: logo(partnerRunnerInn, "RunnerInn") },
                   { key: "goalinn", render: logo(partnerGoalInn, "GoalInn") },
                   { key: "traininn", render: logo(partnerTrainInn, "TrainInn") },
+                  { key: "trekkinn", render: logo(partnerTrekkInn, "TrekkInn") },
+                  { key: "snowinn", render: logo(partnerSnowInn, "SnowInn") },
+                  { key: "kidinn", render: logo(partnerKidInn, "KidInn") },
+                  { key: "xtremeinn", render: logo(partnerXtremeInn, "XtremeInn") },
+                  { key: "wilson", render: logo(partnerWilson, "Wilson") },
                   { key: "geographical norway", render: logo(partnerGeographicalNorway, "Geographical Norway") },
                   { key: "kaporal", render: logo(partnerKaporal, "Kaporal") },
                   { key: "deeluxe", render: logo(partnerDeeluxe, "Deeluxe") },
@@ -282,7 +292,7 @@ const Header = () => {
                 // Kappa : boutique verrouillée le 11/12/2026, offres retirées tant qu'elle est fermée.
                 // Sport Outlet : images du flux Awin cassées depuis le 15/12/2026 (passage de la
                 // boutique sur Shopify), offres retirées chaque nuit tant que le flux n'est pas réparé.
-                const AVEC_OFFRES: Record<string, string> = { kappa: "Kappa", "sport-outlet": "Sport Outlet", planetfoot: "PlanetFoot", "jd sports": "JD Sports", "direct running": "Direct Running", atmosfera: "Atmosfera Sport", "basket center": "Basket Center", sneakids: "Sneakids", "foot store": "Foot Store", "blue tomato": "Blue Tomato", puma: "Puma", superdry: "Superdry", "training fit": "Training Fit", dressinn: "DressInn", runnerinn: "RunnerInn", goalinn: "GoalInn", traininn: "TrainInn", "geographical norway": "Geographical Norway", kaporal: "Kaporal", deeluxe: "Deeluxe" };
+                const AVEC_OFFRES: Record<string, string> = { kappa: "Kappa", "sport-outlet": "Sport Outlet", planetfoot: "PlanetFoot", "jd sports": "JD Sports", "direct running": "Direct Running", atmosfera: "Atmosfera Sport", "basket center": "Basket Center", sneakids: "Sneakids", "foot store": "Foot Store", "blue tomato": "Blue Tomato", puma: "Puma", superdry: "Superdry", "training fit": "Training Fit", dressinn: "DressInn", runnerinn: "RunnerInn", goalinn: "GoalInn", traininn: "TrainInn", trekkinn: "TrekkInn", snowinn: "SnowInn", kidinn: "KidInn", xtremeinn: "XtremeInn", wilson: "Wilson", "geographical norway": "Geographical Norway", kaporal: "Kaporal", deeluxe: "Deeluxe" };
                 const visibles = partners.filter((p) => !AVEC_OFFRES[p.key] || (counts.get(AVEC_OFFRES[p.key]) || 0) > 0);
                 // Marques premium : affichées seulement quand leur sélection est en ligne ; le clic
                 // ouvre leur page sobre (/brand/hugo-boss), à l'écart des bons plans de tous les jours.

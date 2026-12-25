@@ -190,6 +190,13 @@ const imagePinterestOk = (u) => {
   return !IMAGES_REFUSEES_PINTEREST.some((re) => re.test(clair));
 };
 
+// 25/12/2026 : Pinterest a rejeté le flux sneakers (« ne trouve pas d'images ») alors que ses 40 images
+// se chargeaient dans un navigateur. Les images Tradeinn sont en WebP alors que le flux annonce
+// image/jpeg : on les fait convertir en JPEG par wsrv.nl (le proxy déjà utilisé par le site).
+const imagePinterest = (u) => /\.webp\b/i.test((() => { try { return decodeURIComponent(String(u || "")); } catch { return String(u || ""); } })())
+  ? `https://wsrv.nl/?url=${encodeURIComponent(String(u).replace(/^https?:\/\//, ""))}&w=1000&output=jpg&q=90`
+  : u;
+
 function articlePinterest(d, flux) {
   const lien = `${SITE}${dealUrl(d)}?utm_source=pinterest&utm_medium=social&utm_campaign=${flux.fichier}&cat=${encodeURIComponent(d.category || "")}`;
   const prix = `${formatPrice(d.sale_price, d.currency)}${Number(d.discount_percent) > 0 ? ` (-${Math.round(d.discount_percent)} %)` : ""}`;
@@ -204,8 +211,8 @@ function articlePinterest(d, flux) {
 <guid isPermaLink="false">goldeals-${esc(d.id)}</guid>
 <pubDate>${(Number.isNaN(date.getTime()) ? new Date() : date).toUTCString()}</pubDate>
 <description>${esc(description.slice(0, 480))}</description>
-<enclosure url="${esc(d.image_url)}" type="image/jpeg" length="0" />
-<media:content url="${esc(d.image_url)}" medium="image" type="image/jpeg" />
+<enclosure url="${esc(imagePinterest(d.image_url))}" type="image/jpeg" length="0" />
+<media:content url="${esc(imagePinterest(d.image_url))}" medium="image" type="image/jpeg" />
 </item>`;
 }
 

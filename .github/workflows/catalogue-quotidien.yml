@@ -151,6 +151,7 @@ jobs:
           DAISYCON_PROGRAMMES: "17002:7:Puma FR,14965:7:Superdry FR,20602:7:DressInn FR,20607:1:RunnerInn FR,20601:1:GoalInn FR,20617:1:TrainInn FR,21630:7:Place des Tendances FR,15679:7:Zadig&Voltaire FR,17192:7:Citadium FR,20605:1:KidInn FR,20618:1:TrekkInn FR,20620:1:XtremeInn FR,20614:1:SnowInn FR,15224:7:Stella McCartney FR,19810:7:Giglio FR,23314:1:Wilson FR"
         run: |
           mkdir -p /tmp/gfeeds
+          python3 scripts/daisycon-vers-awin.py --test
           TEST="${{ github.event.inputs.test_fids }}"
           D_FIDS=""
           for E in $(echo "$DAISYCON_PROGRAMMES" | tr ',' '\n' | tr ' ' '_'); do
@@ -382,7 +383,9 @@ jobs:
           # ligne à cause d'elles (Sport Outlet, 15/12/2026 : tout le site était resté figé).
           echo "{\"date\": \"$(date -u +%F)\", \"boutiques\": {}}" > /tmp/retraits.json
           python3 scripts/verification-boutiques.py --test
-          python3 scripts/verification-boutiques.py /tmp/deals.json /tmp/retraits.json
+          # 3e argument : retraits de la veille (une boutique verrouillée reste retirée tant que sa
+          # réouverture n'est pas confirmée, Kappa FR le 25/12/2026).
+          python3 scripts/verification-boutiques.py /tmp/deals.json /tmp/retraits.json public/catalogue-retraits.json
           # Images illisibles chez une boutique (ex. Superdry le 14/12/2026) : réparation ou retrait.
           python3 scripts/verification-images.py /tmp/deals.json /tmp/retraits.json
           # Marques premium (HUGO BOSS depuis le 16/12/2026) : hors du catalogue de tous les jours,

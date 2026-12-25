@@ -10,7 +10,7 @@ la boutique reste en ligne (on ne retire que sur un signal certain).
 Chaque boutique retirée est notée dans le fichier de retraits (2e argument), lu par le test
 d'audit du site pour ne pas bloquer la mise en ligne à cause d'elle.
 
-Usage : python3 scripts/verification-boutiques.py chemin/deals.json [chemin/retraits.json]   (réécrit le fichier)
+Usage : python3 scripts/verification-boutiques.py chemin/deals.json [chemin/retraits.json [retraits-de-la-veille.json]]   (réécrit le fichier)
         python3 scripts/verification-boutiques.py --test
 """
 import json, re, sys, urllib.request, urllib.parse
@@ -37,6 +37,20 @@ def adresse_finale(url):
 def boutique_fermee(finales):
     """Fermée seulement si chaque essai a abouti et que tous finissent sur /password."""
     return len(finales) > 0 and all(f is not None and page_verrouillee(f) for f in finales)
+
+
+def boutique_rouverte(finales):
+    """Rouverte seulement si chaque essai a abouti sans finir sur /password."""
+    return len(finales) > 0 and all(f is not None and not page_verrouillee(f) for f in finales)
+
+
+def deja_verrouillees(precedents):
+    """Boutiques retirées comme verrouillées au contrôle précédent (public/catalogue-retraits.json)."""
+    try:
+        notes = json.load(open(precedents)) if precedents else {}
+    except Exception:
+        return set()
+    return {b for b, raison in (notes.get("boutiques") or {}).items() if "verrouill" in str(raison)}
 
 
 # Liens de suivi des réseaux d'affiliation : les ouvrir compterait un clic chez l'annonceur
@@ -95,15 +109,24 @@ def noter_retrait(fichier, boutique, raison):
     json.dump(notes, open(fichier, "w"), ensure_ascii=False, indent=1)
 
 
-def main(chemin, retraits=None):
+def main(chemin, retraits=None, precedents=None):
     deals = json.load(open(chemin))
     fermees = []
+    # 25/12/2026 : Kappa FR, verrouillée depuis le 11/12, est revenue sur le site parce que le
+    # contrôle de la nuit n'avait pas pu ouvrir ses fiches (réponse incertaine = boutique gardée).
+    # Une boutique déjà retirée comme verrouillée le reste tant qu'un contrôle complet ne l'a pas
+    # vue rouverte (3 fiches ouvertes, aucune sur « mot de passe »).
+    avant = deja_verrouillees(precedents)
     for marchand, urls in sorted(echantillons(deals).items()):
         finales = [adresse_finale(u) for u in urls]
         if boutique_fermee(finales):
             fermees.append(marchand)
             noter_retrait(retraits, marchand, "boutique verrouillée")
             print(f"::warning::{marchand} : boutique verrouillée ({finales[0]}), offres retirées du catalogue")
+        elif marchand in avant and not boutique_rouverte(finales):
+            fermees.append(marchand)
+            noter_retrait(retraits, marchand, "boutique verrouillée (pas encore vue rouverte)")
+            print(f"::warning::{marchand} : verrouillée au contrôle précédent, réouverture non confirmée ({finales}), offres toujours retirées")
     if not fermees:
         print("Boutiques : toutes ouvertes")
         return
@@ -150,8 +173,15 @@ def test():
     r = json.load(open(f))
     assert r["date"] == "2026-12-15" and r["boutiques"] == {"Kappa FR": "boutique verrouillée", "Sport Outlet FR": "images illisibles"}
     noter_retrait(None, "X", "y")  # sans fichier de retraits : rien n'est noté
+    assert boutique_rouverte(["https://k.com/products/a"] * 3)
+    assert not boutique_rouverte(["https://k.com/products/a", None])
+    assert not boutique_rouverte(["https://k.myshopify.com/password", "https://k.com/products/a"])
+    assert not boutique_rouverte([])
+    assert deja_verrouillees(f) == {"Kappa FR"}
+    assert deja_verrouillees(None) == set() and deja_verrouillees("/inexistant.json") == set()
     print("verification-boutiques : tests OK")
 
 
 if __name__ == "__main__":
-    test() if sys.argv[1:] == ["--test"] else main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
+    test() if sys.argv[1:] == ["--test"] else main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None,
+                                                   sys.argv[3] if len(sys.argv) > 3 else None)
