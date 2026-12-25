@@ -65,20 +65,30 @@ jobs:
           note(f"::notice::Flux HTTP {code} : {len(liste)} flux ; " + " ; ".join(f"{cid} {nom} → {f.get('feed_id') or f.get('id')}" for cid, nom, f in liste)[:850])
           if liste:
               note("::notice::STRUCTURE d'un flux " + json.dumps(forme(liste[0][2]))[:850])
-          for cid, nom, f in liste:
-              titre = f"{f.get('feed_id') or f.get('id')} campagne {cid} {nom} « {f.get('name') or f.get('title') or ''} »"
-              if voulues and not any(v in (nom + ' ' + str(f.get('name') or '')).lower() for v in voulues):
-                  continue
-              adresse = next((v for k, v in f.items() if isinstance(v, str) and v.startswith("http") and "compress" not in k), None) \
-                  or next((v for v in f.values() if isinstance(v, str) and v.startswith("http")), None)
-              if not adresse:
-                  continue
-              try:
-                  req = urllib.request.Request(adresse, headers={"Authorization": auth})
-                  with urllib.request.urlopen(req, timeout=300) as r:
-                      brut = r.read()
-              except Exception as e:
-                  note(f"::warning::FLUX {titre} : téléchargement impossible ({type(e).__name__} {getattr(e, 'code', '')})")
+          # Flux donnés par The Level Group (15-16/12/2026) : LN-CC 1011l1707, Scarosso 1011l2669,
+          # Stuart Weitzman 1011l2715, Brooks Brothers 1011l1878 ; plus les flux dont le nom parle de la France.
+          CIBLES = {"1011l1707", "1011l2669", "1011l2715", "1011l1878"}
+          def motif(u):
+              """Forme de l'adresse sans rien de secret : segments longs masqués."""
+              p = urllib.parse.urlparse(str(u))
+              segs = ["PUB" if x == PUB else ("ID" if re.fullmatch(r"\d+l\d+", x) else ("JETON" if len(x) >= 16 and not "." in x else x)) for x in p.path.split("/")]
+              return f"{p.scheme}://{p.hostname}{'/'.join(segs)}{' ?' + '&'.join(k + '=…' for k in urllib.parse.parse_qs(p.query)) if p.query else ''}"
+          francais = [(cid, nom, f) for cid, nom, f in liste if str(f.get("campaign_feeds_id")) in CIBLES or re.search(r"\bFR\b|france|fran[cç]ais", str(f.get("name") or ""), re.I)]
+          note(f"::notice::Flux ciblés : {len(francais)} — " + " ; ".join(f"{f.get('campaign_feeds_id')} {nom} « {f.get('name')} » {motif(f.get('location'))} {f.get('filesize')} o" for cid, nom, f in francais)[:3000])
+          for cid, nom, f in francais[:12]:
+              titre = f"{f.get('campaign_feeds_id')} campagne {cid} {nom} « {f.get('name') or ''} »"
+              adresse = f.get("location") or ""
+              brut = None
+              for essai, entetes in (("sans clé", {}), ("avec clé", {"Authorization": auth})):
+                  try:
+                      req = urllib.request.Request(adresse, headers=entetes)
+                      with urllib.request.urlopen(req, timeout=300) as r:
+                          brut = r.read()
+                      note(f"FLUX {titre} : téléchargé {essai} ({len(brut)} octets)")
+                      break
+                  except Exception as e:
+                      note(f"FLUX {titre} : {essai} → {type(e).__name__} {getattr(e, 'code', '')}")
+              if brut is None:
                   continue
               if brut[:2] == b"\x1f\x8b":
                   brut = gzip.decompress(brut)
