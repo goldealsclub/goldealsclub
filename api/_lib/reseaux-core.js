@@ -20,6 +20,9 @@ export const THEMES = ["sneakers", "vetements", "accessoires", "enfants"];
 const COMPTEURS = ["vues", "likes", "commentaires", "partages", "enregistrements"];
 export const TAILLE_PAGE = 20;
 
+/** Carrousel photos Instagram (lien /p/), publié en plus de la vidéo du jour. */
+export const estCarrousel = (p) => p.reseau === "instagram" && /instagram\.com\/p\//.test(String(p.lien || ""));
+
 const somme = (liste, cle) => {
   let s = null;
   for (const p of liste) if (typeof p[cle] === "number") s = (s ?? 0) + p[cle];
@@ -53,6 +56,13 @@ export function calculer(doc, req, maintenant = Date.now()) {
   const gran = req.granularite === "auto" ? granulariteAuto(P.debut, P.fin) : req.granularite;
 
   const toutes = (doc.publications || []).filter((p) => p.date).map((p) => ({ ...p, jour: jourParis(p.date) }));
+  // Telegram : la légende ne contient pas « Sélection … du jour », le thème restait vide et la
+  // grille affichait « Rien publié » (25/12/2026) alors que les 4 vidéos partaient chaque jour.
+  // On reprend le thème de la même vidéo publiée le même jour sur un autre réseau (même titre).
+  const cleTitre = (t) => String(t || "").toLowerCase().replace(/\s+/g, " ").trim().slice(0, 40);
+  const themeParTitre = new Map();
+  for (const p of toutes) if (p.theme && p.titre) themeParTitre.set(`${p.jour}|${cleTitre(p.titre)}`, p.theme);
+  for (const p of toutes) if (!p.theme && p.titre) p.theme = themeParTitre.get(`${p.jour}|${cleTitre(p.titre)}`) || p.theme;
   const releves = [...(doc.abonnes || [])].sort((a, b) => a.t.localeCompare(b.t));
   const premierReleve = releves[0]?.t || null;
   const debutSuivi = toutes.length ? toutes.reduce((m, p) => min(m, p.jour), "9999") : null;
@@ -138,7 +148,9 @@ export function calculer(doc, req, maintenant = Date.now()) {
   const suivi = jours.map((j) => {
     const ligne = { jour: j, reseaux: {} };
     for (const r of RESEAUX) {
-      const pubs = toutes.filter((p) => p.reseau === r && p.jour === j && p.enLigne !== false);
+      // Instagram : le carrousel photos des sneakers (lien /p/, depuis le 18/12/2026) est publié en
+      // plus du Reel ; ce n'est pas une vidéo en double.
+      const pubs = toutes.filter((p) => p.reseau === r && p.jour === j && p.enLigne !== false && !estCarrousel(p));
       const parTheme = Object.fromEntries(THEMES.map((th) => [th, pubs.filter((p) => p.theme === th).length]));
       const manquants = THEMES.filter((th) => !parTheme[th]);
       const doublons = THEMES.filter((th) => parTheme[th] > 1);

@@ -86,6 +86,18 @@ describe("réseaux sociaux : suivi des publications et alertes", () => {
     expect(codes).toContain("acces_meta_expire:");
     expect(codes).toContain("abonnes_en_baisse:instagram");
   });
+  it("Telegram sans thème dans la légende : thème repris de la même vidéo publiée ailleurs le même jour", () => {
+    const sansTheme = { ...doc, publications: doc.publications.map((p) => (p.reseau === "telegram" ? { ...p, theme: null } : p)) };
+    const r = calculer(sansTheme, lireRequete({ periode: "perso:2026-12-07:2026-12-08" }), MAINTENANT);
+    const j7 = r.suivi.find((l: { jour: string }) => l.jour === "2026-12-07");
+    expect(j7.reseaux.telegram.etat).toBe("ok");
+  });
+  it("carrousel photos Instagram (lien /p/) : pas compté comme vidéo en double", () => {
+    const carrousel = { ...pub("instagram", "ig-7-carrousel", "2026-12-07T07:10:00Z", "sneakers", { likes: 0, commentaires: 0 }), lien: "https://www.instagram.com/p/AbC123/" };
+    const r = calculer({ ...doc, publications: [...doc.publications, carrousel] }, lireRequete({ periode: "perso:2026-12-07:2026-12-08" }), MAINTENANT);
+    const j7 = r.suivi.find((l: { jour: string }) => l.jour === "2026-12-07");
+    expect(j7.reseaux.instagram.etat).toBe("ok");
+  });
   it("le matin, une journée pas encore publiée est « en attente », pas « absente »", () => {
     const matin = Date.parse("2026-12-09T05:00:00Z"); // 6 h à Paris
     const r = calculer(doc, lireRequete({ periode: "aujourdhui" }), matin);
