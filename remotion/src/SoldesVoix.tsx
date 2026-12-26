@@ -136,7 +136,7 @@ const Accroche: React.FC<{ mode: SoldesVoixProps["mode"]; deal: SoldesDeal; long
       <Tampon f={f} debut={14} pct={deal.discountPercent} style={{ left: 660, top: 640 }} />
       <Monte f={f} debut={18} style={{ position: "absolute", top: 1390, left: 96, right: 120 }}>
         <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 44, lineHeight: 1.3, color: INK }}>
-          On a déjà déniché les meilleures affaires pour vous.
+          {mode === "pendant" ? "On a déjà déniché les meilleures affaires pour vous." : "On a déjà déniché les meilleures promos pour vous."}
         </div>
       </Monte>
     </Scene>

@@ -35,6 +35,10 @@ on:
         default: non
         type: choice
         options: [non, oui]
+      modeles_voix:
+        description: "Modèles Gemini de la voix, dans l'ordre d'essai (vide = ceux de la vidéo de présentation)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -151,6 +155,7 @@ jobs:
           PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium-browser
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_VOICE: Puck
+          GEMINI_TTS_MODEL: ${{ github.event.inputs.modeles_voix || 'gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts' }}
         run: |
           sudo mkdir -p /mnt/documents && sudo chmod 777 /mnt/documents
           # Prises de voix des fabrications précédentes (quota Gemini gratuit limité par jour).
