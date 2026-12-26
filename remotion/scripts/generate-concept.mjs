@@ -193,10 +193,11 @@ function nomParle(d) {
     }
     return { n: `ces baskets${suffixe}`, pluriel: true };
   }
-  if (d.categorie === "vestes") {
-    const type = /doudoune/i.test(t) ? "cette doudoune" : /parka/i.test(t) ? "cette parka" : /polaire|fleece|pile/i.test(t) ? "cette polaire" : "cette veste";
-    return { n: `${type}${suffixe}`, pluriel: false };
-  }
+  // Le titre prime sur la catégorie (« Patagonia Retro Pile Veste » est rangée dans les sweats).
+  const type = /doudoune/i.test(t) ? "cette doudoune" : /parka/i.test(t) ? "cette parka" : /\bveste|blouson|coupe-vent/i.test(t) ? "cette veste"
+    : /polaire|fleece/i.test(t) ? "cette polaire" : null;
+  if (type) return { n: `${type}${suffixe}`, pluriel: false };
+  if (d.categorie === "vestes") return { n: `cette veste${suffixe}`, pluriel: false };
   if (d.categorie === "hoodies") return { n: `${/capuche|hoodie/i.test(t) ? "ce sweat à capuche" : "ce sweat"}${suffixe}`, pluriel: false };
   return { n: `cet article${suffixe}`, pluriel: false };
 }
@@ -208,12 +209,13 @@ function phraseOffre(d, i) {
   const S = BOUTIQUE_PARLEE[d.merchant] || d.merchant;
   const { n, pluriel } = nomParle(d);
   const P = prixParle(d.salePrice), pct = Math.round(d.discountPercent);
+  // Phrases courtes (une offre ≈ 3 s) ; tournures variées d'une offre à l'autre.
   const modeles = [
-    `Chez ${S}, ${n} à ${P}, soit moins ${pct} % !`,
+    `Chez ${S}, ${n} à ${P}, moins ${pct} % !`,
     `Chez ${S}, ${n} ${pluriel ? "passent" : "passe"} à ${P} !`,
-    `Chez ${S}, ${n} à seulement ${P}, moins ${pct} % !`,
-    `Et chez ${S}, ${n} à ${P} !`,
-    `Chez ${S}, ${n} : ${P} au lieu de ${prixParle(d.originalPrice)} !`,
+    `Chez ${S}, ${n} à seulement ${P} !`,
+    `Et chez ${S}, ${n} à ${P}, moins ${pct} % !`,
+    `Chez ${S}, ${n} à ${P} !`,
   ];
   const texte = modeles[i % modeles.length];
   return { texte, repere: texte.indexOf(P) / texte.length }; // repère : où la voix dit le prix
@@ -255,11 +257,11 @@ async function fabriquerAvecVoix() {
   // Texte de la voix, une phrase par scène.
   const milliers = Math.floor(nbOffres / 1000) * 1000;
   const lignes = [
-    { id: "accroche", texte: MODE === "pendant" ? "C'est les soldes ! Et Gold Deals Club a déjà déniché les meilleures affaires pour vous."
-      : "Les soldes arrivent ! Et Gold Deals Club a déjà déniché les meilleures promos pour vous.", min: 75 },
+    { id: "accroche", texte: MODE === "pendant" ? "C'est les soldes ! Gold Deals Club a déniché les meilleures affaires pour vous !"
+      : "Les soldes arrivent ! Gold Deals Club a déjà déniché les meilleures promos pour vous !", min: 75 },
     ...retenues.map((d, i) => { const ph = phraseOffre(d, i); return { id: `o${i + 1}`, texte: ph.texte, repere: ph.repere, min: 66 }; }),
-    { id: "montage", texte: `Et ce n'est pas tout : plus de ${milliers.toLocaleString("fr-FR").replace(/\u202f/g, " ")} promos dans ${nbBoutiques} boutiques partenaires, vérifiées chaque nuit.`, min: 100 },
-    { id: "fin", texte: "Gold Deals Club : on déniche, vous cliquez. Le lien est en bio !", min: 100, tail: 1.3 },
+    { id: "montage", texte: `Et plus de ${milliers.toLocaleString("fr-FR").replace(/\u202f/g, " ")} promos dans ${nbBoutiques} boutiques, vérifiées chaque nuit !`, min: 96 },
+    { id: "fin", texte: "On déniche, vous cliquez : le lien est en bio !", min: 96, tail: 1.3 },
   ];
   if (!process.env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY manquant : la voix de la vidéo de présentation est la voix Gemini");
   const dossierVoix = path.join(OUT, "voix");
@@ -267,8 +269,12 @@ async function fabriquerAvecVoix() {
   const scenes = [];
   for (const l of lignes) {
     const wav = path.join(dossierVoix, `${l.id}.wav`);
-    l.duree = await geminiSpeak(l.texte, wav, CONSIGNE);
-    l.wav = wav;
+    await geminiSpeak(l.texte, wav, CONSIGNE);
+    // Débit un peu plus vif (+10 %, sans changer la hauteur de la voix) : vidéo d'environ 30 s.
+    const vif = wav.replace(/\.wav$/, "-vif.wav");
+    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", wav, "-af", "atempo=1.1", vif]);
+    l.duree = ffDuration(vif);
+    l.wav = vif;
     const frames = Math.max(l.min, Math.ceil((LEAD + l.duree + (l.tail ?? TAIL)) * FPSV));
     const sc = { id: l.id, frames };
     if (l.repere !== undefined) sc.prix = Math.max(8, Math.round((LEAD + l.duree * l.repere) * FPSV) - 2);

@@ -113,8 +113,8 @@ jobs:
         continue-on-error: true
         run: |
           [ -s /mnt/documents/concept/voix-off.wav ] || exit 0
-          pip install --quiet faster-whisper || pip install --quiet --break-system-packages faster-whisper
-          python3 -c "
+          python3 -m venv /tmp/whisper && /tmp/whisper/bin/pip install --quiet faster-whisper
+          /tmp/whisper/bin/python -c "
           from faster_whisper import WhisperModel
           m = WhisperModel('small', device='cpu', compute_type='int8')
           segs, _ = m.transcribe('/mnt/documents/concept/voix-off.wav', language='fr')
