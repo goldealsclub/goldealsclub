@@ -1,144 +1,144 @@
 {
-  "updatedAt": "2026-12-25T17:13:30.606Z",
+  "updatedAt": "2026-12-26T17:13:28.497Z",
   "branch": "site-videos",
   "videos": [
     {
-      "theme": "vetements",
-      "label": "Vêtements",
-      "date": "2026-12-25",
-      "style": "zara",
-      "video": "vetements-2026-12-25.mp4",
-      "poster": "vetements-2026-12-25.jpg",
-      "offres": [
-        {
-          "id": "awin-13316-46108521266",
-          "titre": "Nike SB Df Jacq Jrsy T-Shirt noir",
-          "marque": "Nike"
-        },
-        {
-          "id": "awin-55619-36400639010",
-          "titre": "Maillot Prematch PSG Academy Pro Third 2023/24",
-          "marque": "Nike"
-        },
-        {
-          "id": "awin-122628-46387390564",
-          "titre": "Trackside Ringer T-Shirt",
-          "marque": "New Balance"
-        },
-        {
-          "id": "awin-122628-45938308147",
-          "titre": "Signature Corduroy Trackpants violet",
-          "marque": "Karl Kani"
-        },
-        {
-          "id": "awin-D20602-150480101",
-          "titre": "Sweat New Balance Reimagined Rose Femme",
-          "marque": "New Balance"
-        }
-      ]
-    },
-    {
       "theme": "accessoires",
       "label": "Accessoires",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "style": "zara",
-      "video": "accessoires-2026-12-25.mp4",
-      "poster": "accessoires-2026-12-25.jpg",
+      "video": "accessoires-2026-12-26.mp4",
+      "poster": "accessoires-2026-12-26.jpg",
       "offres": [
         {
-          "id": "awin-13316-47284690914",
-          "titre": "THE NORTH FACE Mudder Trucker Casquette noir",
+          "id": "awin-13316-46108538071",
+          "titre": "Columbia Creek Side 5 Panel Casquette à motifs",
+          "marque": "Columbia"
+        },
+        {
+          "id": "awin-13316-46108518665",
+          "titre": "Patagonia P-6 Label Maclure Casquette",
+          "marque": "Patagonia"
+        },
+        {
+          "id": "awin-114822-45045926737",
+          "titre": "Sac à dos Montagne The North Face de Borealis Black",
           "marque": "The North Face"
         },
         {
-          "id": "awin-122628-43825285030",
-          "titre": "Pro Cap FB DC Essential 6 Panel",
-          "marque": "Jordan"
-        },
-        {
-          "id": "awin-122628-45524234120",
-          "titre": "Sac Bowling",
+          "id": "awin-13316-46108531246",
+          "titre": "adidas Originals Cl Ac Sac à dos",
           "marque": "adidas"
         },
         {
-          "id": "awin-65156-43846750610",
-          "titre": "Sac à dos Helly Hansen lokka",
-          "marque": "Helly Hansen"
-        },
-        {
-          "id": "awin-13316-46108521628",
-          "titre": "adidas Originals Casquette à oreillettes noir",
-          "marque": "adidas"
+          "id": "awin-D20602-150610834",
+          "titre": "Casquette Nike Mlb Club Unstructured Pittsburgh Pirates Beige",
+          "marque": "Nike"
         }
       ]
     },
     {
       "theme": "enfants",
       "label": "Enfants",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "style": "zara",
-      "video": "enfants-2026-12-25.mp4",
-      "poster": "enfants-2026-12-25.jpg",
+      "video": "enfants-2026-12-26.mp4",
+      "poster": "enfants-2026-12-26.jpg",
       "offres": [
         {
-          "id": "awin-70849-45177284477",
-          "titre": "Maillot Extérieur enfant Manchester United 2024/25",
+          "id": "awin-55619-37071617509",
+          "titre": "Survêtement à capuche enfant Liverpool FC Dri-Fit Strike 2023/24",
+          "marque": "Nike"
+        },
+        {
+          "id": "awin-70849-45177285576",
+          "titre": "Veste de survêtement Prematch enfant Real Madrid EU 2025/26",
           "marque": "adidas"
         },
         {
-          "id": "awin-114822-41137296922",
-          "titre": "Pantalons Nike Jordan Jumpman Rouge durable Enfant",
+          "id": "awin-70849-43383107356",
+          "titre": "Sweatshirt à capuche enfant PSG Statement 2025/26",
           "marque": "Jordan"
         },
         {
-          "id": "awin-114822-44723350137",
-          "titre": "Veste Nike Enfant Sportswear Club Gris",
-          "marque": "Nike"
+          "id": "awin-70849-37195758458",
+          "titre": "Robe t-shirt fille Jordan 23",
+          "marque": "Jordan"
         },
         {
-          "id": "awin-55619-35987860000",
-          "titre": "Ensemble Third enfant PSG 2022/23",
-          "marque": "Nike"
-        },
-        {
-          "id": "awin-122628-46789997252",
-          "titre": "1906 phantom (GS)",
-          "marque": "New Balance"
+          "id": "awin-122628-45957068229",
+          "titre": "Kani Jeans Check Flannel Shirt Junior blue",
+          "marque": "Karl Kani"
         }
       ]
     },
     {
       "theme": "sneakers",
       "label": "Sneakers",
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "style": "zara",
-      "video": "sneakers-2026-12-25.mp4",
-      "poster": "sneakers-2026-12-25.jpg",
+      "video": "sneakers-2026-12-26.mp4",
+      "poster": "sneakers-2026-12-26.jpg",
       "offres": [
         {
-          "id": "awin-D20601-151911394",
-          "titre": "Baskets Adidas Juventus Fc Handball Spezial Beige",
+          "id": "awin-122628-43698245426",
+          "titre": "GEL-1130",
+          "marque": "ASICS"
+        },
+        {
+          "id": "awin-D20602-153156345",
+          "titre": "Baskets Reebok Classic Leather Noir Homme",
+          "marque": "Reebok"
+        },
+        {
+          "id": "awin-D20602-149883953",
+          "titre": "Baskets Nike Cortez Beige Femme",
+          "marque": "Nike"
+        },
+        {
+          "id": "awin-122628-44942546658",
+          "titre": "Air Force 1 Retro Premium",
+          "marque": "Nike"
+        },
+        {
+          "id": "awin-122628-43698252430",
+          "titre": "Handball Spezial",
+          "marque": "adidas"
+        }
+      ]
+    },
+    {
+      "theme": "vetements",
+      "label": "Vêtements",
+      "date": "2026-12-26",
+      "style": "zara",
+      "video": "vetements-2026-12-26.mp4",
+      "poster": "vetements-2026-12-26.jpg",
+      "offres": [
+        {
+          "id": "awin-114822-41137292624",
+          "titre": "Pantalons fitness Nike Homme de Pro Dri-FIT Flex GR",
+          "marque": "Nike"
+        },
+        {
+          "id": "awin-D20601-145829287",
+          "titre": "Pantalon Adidas Real Madrid Cny Violet Homme",
           "marque": "adidas"
         },
         {
-          "id": "awin-D20601-148383345",
-          "titre": "Baskets Adidas Samba Messi Noir Homme",
+          "id": "awin-122628-44333683482",
+          "titre": "Satin Football Jersey",
           "marque": "adidas"
         },
         {
-          "id": "awin-122628-46964737186",
-          "titre": "Superstar ST",
-          "marque": "adidas"
+          "id": "awin-122628-44079308721",
+          "titre": "Dri-FIT Practice Tee PSG",
+          "marque": "Jordan"
         },
         {
-          "id": "awin-D20602-152516306",
-          "titre": "Baskets New Balance 530 Rose",
-          "marque": "New Balance"
-        },
-        {
-          "id": "awin-D20602-148068930",
-          "titre": "Baskets Adidas Originals Gazelle Noir Femme",
-          "marque": "adidas"
+          "id": "awin-55619-35987860946",
+          "titre": "Pantalon de jogging femme Nike Sportswear Tech Fleece",
+          "marque": "Nike"
         }
       ]
     }
