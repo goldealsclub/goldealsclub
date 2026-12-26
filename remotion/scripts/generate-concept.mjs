@@ -24,12 +24,16 @@ import { loadDeals } from "./lib/load-deals.mjs";
 import { checkLiveOffer } from "./lib/live-offer.mjs";
 import { fetchStudioImage } from "./lib/studio-image.mjs";
 import { clearBorder, trimToContent } from "./lib/studio-cutout.mjs";
+import { geminiSpeak, ffDuration } from "../../scripts/promo/gemini-voix.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
 const repo = path.resolve(root, "..");
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || "").split("=")[1] || d;
-const MODE = arg("mode", "avant") === "pendant" ? "pendant" : "avant";
+// --format=voix (par défaut) : vidéo rythmée avec la voix off Gemini de la vidéo de présentation ;
+// --format=sobre : première version sans voix (composition concept-soldes).
+const FORMAT = arg("format", "voix") === "sobre" ? "sobre" : "voix";
+const MODE = arg("mode", FORMAT === "voix" ? "pendant" : "avant") === "pendant" ? "pendant" : "avant";
 const OUT = arg("out", "/mnt/documents/concept");
 const NB = 5;
 fs.mkdirSync(OUT, { recursive: true });
@@ -140,7 +144,7 @@ for (const [merchant, , fichierLogo, echelle] of BOUTIQUES) {
     const l = logo(fichierLogo, echelle);
     retenues.push({ title: titreVideo(d), brand: d.brand, merchant: nom(merchant), merchantLogo: l.src, logoCarre: l.carre, logoEchelle: l.echelle, imageUrl: photo,
       salePrice: Number(d.sale_price), originalPrice: Number(d.original_price), discountPercent: Number(d.discount_percent),
-      lien: d.product_url, id: d.id, categorie: d.category });
+      lien: d.product_url, id: d.id, categorie: d.category, titreBrut: d.title });
     modeles.add(cle);
     marques.add(String(d.brand).toLowerCase());
     const i = restantes.indexOf(d.category);
@@ -154,6 +158,200 @@ if (retenues.length < NB) {
   throw new Error(`seulement ${retenues.length} offre(s) confirmée(s) sur ${NB} : vidéo non fabriquée (voir offres.json)`);
 }
 
+// ═════════════════════════════════════════════════════════════════
+// Format « voix » : la voix Gemini de la vidéo de présentation présente chaque offre.
+// ═════════════════════════════════════════════════════════════════
+const MARQUE_PARLEE = { "adidas": "adidas", "new balance": "New Balance", "puma": "Puma", "asics": "Asics", "nike": "Nike", "jordan": "Jordan",
+  "the north face": "The North Face", "carhartt wip": "Carhartt", "salomon": "Salomon", "converse": "Converse", "vans": "Vans", "patagonia": "Patagonia",
+  "columbia": "Columbia", "timberland": "Timberland", "reebok": "Reebok", "napapijri": "Napapijri", "helly hansen": "Helly Hansen", "hoka": "Hoka",
+  "on": "On", "superdry": "Superdry", "geographical norway": "Geographical Norway", "wilson": "Wilson", "dickies": "Dickies", "levi's": "Levi's" };
+const BOUTIQUE_PARLEE = { "DressInn": "Dress Inn", "Planet Foot": "Planet Foot" };
+// Modèles connus, écrits comme on les prononce (« dix-neuf zéro six » pour la 1906).
+const MODELES = [
+  [/air jordan 1|jordan 1\b/i, "Air Jordan 1", true], [/air force 1|\baf ?1\b/i, "Air Force 1"], [/air max plus|\btn\b/i, "Air Max Plus"],
+  [/air max/i, "Air Max"], [/dunk/i, "Dunk"], [/campus/i, "Campus"], [/samba/i, "Samba"], [/gazelle/i, "Gazelle"], [/spezial/i, "Spezial"],
+  [/superstar/i, "Superstar"], [/stan smith/i, "Stan Smith"], [/forum/i, "Forum"], [/\b1906r?\b/i, "dix-neuf zéro six"], [/\b9060\b/, "quatre-vingt-dix soixante"],
+  [/\b2002r\b/i, "2002 R"], [/\b(530|550|327|574|990|480|740)\b/, null], [/gel-?nyc/i, "Gel NYC"], [/gel-?kayano/i, "Gel Kayano"], [/gel-?1130/i, "Gel 1130"],
+  [/gel-?lyte/i, "Gel Lyte"], [/palermo/i, "Palermo"], [/speedcat/i, "Speedcat"], [/suede/i, "Suede"], [/chuck/i, "Chuck Taylor"], [/old skool/i, "Old Skool"],
+  [/xt-?6/i, "XT-6"], [/club c/i, "Club C"], [/classic leather/i, "Classic Leather"], [/ultraboost/i, "Ultraboost"], [/supernova/i, "Supernova"],
+];
+
+/** « la New Balance dix-neuf zéro six », « l'adidas Campus », « cette veste Asics »… et si c'est un pluriel. */
+function nomParle(d) {
+  const t = String(d.titreBrut || d.title || "");
+  // Chez Superdry, « ce sweat » suffit (pas « ce sweat Superdry »).
+  const memeNom = String(d.merchant).toLowerCase() === String(d.brand).toLowerCase();
+  const marque = MARQUE_PARLEE[String(d.brand).toLowerCase()] || d.brand;
+  const suffixe = memeNom ? "" : ` ${marque}`;
+  if (d.categorie === "sneakers") {
+    for (const [re, nomModele, sansMarque] of MODELES) {
+      const m = t.match(re);
+      if (!m) continue;
+      const modele = nomModele || m[1];
+      const n = sansMarque ? modele : `${marque} ${modele}`;
+      return { n: /^[aeiouyéh]/i.test(n) ? `l'${n}` : `la ${n}`, pluriel: false };
+    }
+    return { n: `ces baskets${suffixe}`, pluriel: true };
+  }
+  if (d.categorie === "vestes") {
+    const type = /doudoune/i.test(t) ? "cette doudoune" : /parka/i.test(t) ? "cette parka" : /polaire|fleece|pile/i.test(t) ? "cette polaire" : "cette veste";
+    return { n: `${type}${suffixe}`, pluriel: false };
+  }
+  if (d.categorie === "hoodies") return { n: `${/capuche|hoodie/i.test(t) ? "ce sweat à capuche" : "ce sweat"}${suffixe}`, pluriel: false };
+  return { n: `cet article${suffixe}`, pluriel: false };
+}
+const prixParle = (v) => {
+  const e = Math.floor(v + 1e-6), c = Math.round((v - e) * 100);
+  return c ? `${e} euros ${String(c).padStart(2, "0")}` : `${e} euros`;
+};
+function phraseOffre(d, i) {
+  const S = BOUTIQUE_PARLEE[d.merchant] || d.merchant;
+  const { n, pluriel } = nomParle(d);
+  const P = prixParle(d.salePrice), pct = Math.round(d.discountPercent);
+  const modeles = [
+    `Chez ${S}, ${n} à ${P}, soit moins ${pct} % !`,
+    `Chez ${S}, ${n} ${pluriel ? "passent" : "passe"} à ${P} !`,
+    `Chez ${S}, ${n} à seulement ${P}, moins ${pct} % !`,
+    `Et chez ${S}, ${n} à ${P} !`,
+    `Chez ${S}, ${n} : ${P} au lieu de ${prixParle(d.originalPrice)} !`,
+  ];
+  const texte = modeles[i % modeles.length];
+  return { texte, repere: texte.indexOf(P) / texte.length }; // repère : où la voix dit le prix
+}
+
+/** Huit autres promos pour le passage rapide « Et ce n'est pas tout » (photos détourées, sans prix). */
+async function choisirMontage(dejaVus) {
+  const vus = new Set(dejaVus);
+  const items = [];
+  const parMarque = new Map();
+  const liste = [...candidats].filter((d) => !vus.has(d.id)).sort((a, b) => score(b) - score(a));
+  for (const d of liste) {
+    if (items.length >= 8) break;
+    const m = String(d.brand).toLowerCase();
+    if ((parMarque.get(m) || 0) >= 2 || !ICONES.test(d.title || "")) continue;
+    try {
+      const { buf } = await fetchStudioImage(d.image_url);
+      let propre = buf;
+      try { propre = trimToContent(clearBorder(buf)); } catch {}
+      const src = `concept/montage-${items.length + 1}.png`;
+      fs.writeFileSync(path.join(root, "public", src), propre);
+      items.push({ src, brand: MARQUE_PARLEE[m] || d.brand });
+      parMarque.set(m, (parMarque.get(m) || 0) + 1);
+    } catch {}
+  }
+  return items;
+}
+
+async function fabriquerAvecVoix() {
+  const FPSV = 30, LEAD = 0.2, TAIL = 0.3;
+  const CONSIGNE = "Voix off d'une publicité TikTok pour les soldes, en français. Ton enthousiaste, énergique et rythmé, débit plutôt rapide, "
+    + "comme un créateur de contenu qui annonce des bons plans à ses abonnés, sans crier. Lis uniquement la phrase suivante :\n";
+  const nbOffres = tous.length, nbBoutiques = new Set(tous.map((d) => d.merchant)).size;
+  const hero = retenues.reduce((b, d, i) => (d.discountPercent > retenues[b].discountPercent ? i : b), 0);
+
+  console.log("🎞️  Passage « Et ce n'est pas tout »…");
+  const montage = await choisirMontage(retenues.map((d) => d.id));
+
+  // Texte de la voix, une phrase par scène.
+  const milliers = Math.floor(nbOffres / 1000) * 1000;
+  const lignes = [
+    { id: "accroche", texte: MODE === "pendant" ? "C'est les soldes ! Et Gold Deals Club a déjà déniché les meilleures affaires pour vous."
+      : "Les soldes arrivent ! Et Gold Deals Club a déjà déniché les meilleures promos pour vous.", min: 75 },
+    ...retenues.map((d, i) => { const ph = phraseOffre(d, i); return { id: `o${i + 1}`, texte: ph.texte, repere: ph.repere, min: 66 }; }),
+    { id: "montage", texte: `Et ce n'est pas tout : plus de ${milliers.toLocaleString("fr-FR").replace(/\u202f/g, " ")} promos dans ${nbBoutiques} boutiques partenaires, vérifiées chaque nuit.`, min: 100 },
+    { id: "fin", texte: "Gold Deals Club : on déniche, vous cliquez. Le lien est en bio !", min: 100, tail: 1.3 },
+  ];
+  if (!process.env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY manquant : la voix de la vidéo de présentation est la voix Gemini");
+  const dossierVoix = path.join(OUT, "voix");
+  fs.mkdirSync(dossierVoix, { recursive: true });
+  const scenes = [];
+  for (const l of lignes) {
+    const wav = path.join(dossierVoix, `${l.id}.wav`);
+    l.duree = await geminiSpeak(l.texte, wav, CONSIGNE);
+    l.wav = wav;
+    const frames = Math.max(l.min, Math.ceil((LEAD + l.duree + (l.tail ?? TAIL)) * FPSV));
+    const sc = { id: l.id, frames };
+    if (l.repere !== undefined) sc.prix = Math.max(8, Math.round((LEAD + l.duree * l.repere) * FPSV) - 2);
+    scenes.push(sc);
+    console.log(`🎙️  ${l.id} ${l.duree.toFixed(2)} s — « ${l.texte} »`);
+  }
+  fs.writeFileSync(path.join(OUT, "voix-off.txt"), `Voix : Gemini (${process.env.GEMINI_VOICE || "Puck"})\n` + lignes.map((l) => `${l.id} : ${l.texte}`).join("\n") + "\n");
+
+  const props = { mode: MODE, deals: retenues, hero, montage, nbBoutiques, nbOffres, scenes };
+  console.log("🎬 Préparation du rendu…");
+  const bundled = await bundle({ entryPoint: path.join(root, "src/index.ts"), webpackOverride: (c) => c });
+  const browser = await openBrowser("chrome", {
+    browserExecutable: process.env.PUPPETEER_EXECUTABLE_PATH || "/usr/bin/google-chrome",
+    chromiumOptions: { args: ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"] },
+  });
+  const composition = await selectComposition({ serveUrl: bundled, id: "soldes-voix", puppeteerInstance: browser, inputProps: props });
+
+  // Début de chaque scène (images).
+  const debuts = [];
+  scenes.reduce((t, s) => { debuts.push(t); return t + s.frames; }, 0);
+  const reperes = scenes.map((s, i) => debuts[i] + (s.prix !== undefined ? Math.min(s.frames - 2, s.prix + 14) : Math.round(s.frames * 0.7)));
+  const planche = path.join(OUT, "planche");
+  fs.mkdirSync(planche, { recursive: true });
+  for (const [i, f] of reperes.entries()) {
+    await renderStill({ composition, serveUrl: bundled, output: path.join(planche, `${String(i).padStart(2, "0")}.png`), frame: f,
+      puppeteerInstance: browser, inputProps: props, imageFormat: "png" });
+  }
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.join(planche, "%02d.png"),
+    "-vf", `scale=432:768,tile=${reperes.length}x1:padding=8:color=white`, "-q:v", "3", path.join(OUT, "planche.jpg")]);
+  console.log("🖼️  planche.jpg");
+
+  const muette = path.join(OUT, "soldes-muette.mp4");
+  await renderMedia({ composition, serveUrl: bundled, codec: "h264", crf: 18, outputLocation: muette, puppeteerInstance: browser,
+    inputProps: props, muted: true, concurrency: 2 });
+  await browser.close({ silent: true });
+  console.log("🎞️  vidéo rendue");
+
+  // ── Son : voix, musique de la vidéo de présentation baissée sous la voix, « whoosh » et « ding » ──
+  const total = composition.durationInFrames / FPSV;
+  const audio = path.join(root, "public/audio");
+  const voixWav = path.join(OUT, "voix-off.wav");
+  {
+    const ins = [], parts = [];
+    lignes.forEach((l, i) => {
+      ins.push("-i", l.wav);
+      const ms = Math.round((debuts[i] / FPSV + LEAD) * 1000);
+      parts.push(`[${i}:a]aresample=44100,adelay=${ms}:all=1[l${i}]`);
+    });
+    parts.push(`${lignes.map((_, i) => `[l${i}]`).join("")}amix=inputs=${lignes.length}:normalize=0,apad=whole_dur=${total},atrim=0:${total},loudnorm=I=-15:TP=-1.5:LRA=7,aformat=channel_layouts=stereo[v]`);
+    execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...ins, "-filter_complex", parts.join(";"), "-map", "[v]", "-ar", "44100", voixWav]);
+  }
+  const musique = arg("music") && fs.existsSync(arg("music")) ? { file: arg("music"), start: Number(arg("music-start", "2.2")), nom: path.basename(arg("music")) }
+    : { file: path.join(audio, "lofi-bg.mp3"), start: 9.3, nom: "lofi du projet (musique de la présentation absente)" };
+  console.log(`🎵 Musique : ${musique.nom}`);
+  const coupes = debuts.slice(1).map((f) => f / FPSV);
+  const prix = scenes.map((s, i) => (s.prix !== undefined ? (debuts[i] + s.prix) / FPSV : null)).filter((x) => x !== null);
+  const ins = ["-i", muette, "-i", musique.file, "-i", voixWav];
+  const parts = [
+    `[1:a]aformat=channel_layouts=stereo,atrim=${musique.start}:${(musique.start + total).toFixed(2)},asetpts=PTS-STARTPTS,loudnorm=I=-20:TP=-2:LRA=11,aresample=44100,afade=t=in:st=0:d=0.3,afade=t=out:st=${(total - 1.8).toFixed(2)}:d=1.8[m0]`,
+    `[2:a]asplit=2[v][vk]`,
+    `[m0][vk]sidechaincompress=threshold=0.04:ratio=3:attack=20:release=500:knee=4[m]`,
+  ];
+  const labels = ["[m]", "[v]"];
+  let n = 3;
+  for (const t of coupes) {
+    ins.push("-i", path.join(audio, "whoosh.mp3"));
+    parts.push(`[${n}:a]aresample=44100,aformat=channel_layouts=stereo,volume=0.22,adelay=${Math.max(0, Math.round((t - 0.12) * 1000))}:all=1[x${n}]`);
+    labels.push(`[x${n}]`); n++;
+  }
+  for (const t of prix) {
+    ins.push("-i", path.join(audio, "ding.mp3"));
+    parts.push(`[${n}:a]aresample=44100,aformat=channel_layouts=stereo,volume=0.3,adelay=${Math.round(t * 1000)}:all=1[x${n}]`);
+    labels.push(`[x${n}]`); n++;
+  }
+  parts.push(`${labels.join("")}amix=inputs=${labels.length}:normalize=0:duration=first,alimiter=limit=0.95,loudnorm=I=-14:TP=-1.5:LRA=9[a]`);
+  const finale = path.join(OUT, `soldes-voix-${MODE}.mp4`);
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...ins, "-filter_complex", parts.join(";"), "-map", "0:v", "-map", "[a]",
+    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", total.toFixed(2), "-movflags", "+faststart", finale]);
+  fs.rmSync(muette);
+  fs.writeFileSync(path.join(OUT, "offres.json"), JSON.stringify({ mode: MODE, format: FORMAT, fabriquee: new Date().toISOString(), retenues, montage, scenes, audit }, null, 2));
+  console.log(`✅ ${finale} (${total.toFixed(1)} s, ${ffDuration(finale).toFixed(1)} s)`);
+}
+
 const props = {
   mode: MODE,
   deals: retenues,
@@ -162,6 +360,10 @@ const props = {
   nbOffres: tous.length,
 };
 fs.writeFileSync(path.join(OUT, "offres.json"), JSON.stringify({ mode: MODE, fabriquee: new Date().toISOString(), retenues, audit }, null, 2));
+if (FORMAT === "voix") {
+  await fabriquerAvecVoix();
+  process.exit(0);
+}
 
 // ── 3. Rendu : planche de validation puis vidéo ───────────────────
 console.log("🎬 Préparation du rendu…");
@@ -210,3 +412,4 @@ execFileSync("ffmpeg", ["-v", "error", "-y", ...entrees, "-filter_complex", filt
   "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", duree.toFixed(2), "-movflags", "+faststart", finale]);
 fs.rmSync(muette);
 console.log(`✅ ${finale} (${duree.toFixed(1)} s)`);
+

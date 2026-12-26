@@ -10,16 +10,24 @@ on:
     branches: [main]
     paths:
       - remotion/src/ConceptSoldes.tsx
+      - remotion/src/SoldesVoix.tsx
+      - scripts/promo/gemini-voix.mjs
       - remotion/scripts/generate-concept.mjs
       - .github/workflows/video-concept.yml
   workflow_dispatch:
     inputs:
-      mode:
-        description: "avant = « Soldes d'hiver dès mercredi » ; pendant = « Les soldes, c'est maintenant »"
+      format:
+        description: "voix = vidéo rythmée avec la voix Gemini de la vidéo de présentation ; sobre = première version sans voix"
         required: true
-        default: avant
+        default: voix
         type: choice
-        options: [avant, pendant]
+        options: [voix, sobre]
+      mode:
+        description: "pendant = « C'est les soldes ! » ; avant = « Les soldes arrivent ! »"
+        required: true
+        default: pendant
+        type: choice
+        options: [pendant, avant]
 
 permissions:
   contents: write
@@ -72,22 +80,58 @@ jobs:
           ln -sf "$(which ffmpeg)" node_modules/@remotion/compositor-linux-x64-gnu/ffmpeg
           ln -sf "$(which ffprobe)" node_modules/@remotion/compositor-linux-x64-gnu/ffprobe
 
+      - name: Cache de la musique
+        uses: actions/cache@v4
+        with:
+          path: ~/musique
+          key: promo-music-v2-523746-638761
+
+      - name: Musique de la vidéo de présentation
+        continue-on-error: true
+        run: |
+          # « Urban Hip Hop Beat » de prettyjohn1 — licence Pixabay (usage commercial, sans attribution,
+          # non enregistrée Content ID). Voir scripts/promo/MUSIQUE.md.
+          mkdir -p ~/musique && cd ~/musique
+          [ -s urban-hip-hop-beat.mp3 ] || curl -sSfL -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36" \
+            -e "https://pixabay.com/" -o urban-hip-hop-beat.mp3 \
+            "https://cdn.pixabay.com/download/audio/2026/04/23/audio_8593d985e3.mp3?filename=prettyjohn1-urban-hip-hop-beat-523746.mp3"
+          ffprobe -v error -show_entries format=duration -of csv=p=0 urban-hip-hop-beat.mp3
+
       - name: Fabriquer la vidéo
         working-directory: remotion
         env:
           PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium-browser
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_VOICE: Puck
         run: |
           sudo mkdir -p /mnt/documents && sudo chmod 777 /mnt/documents
-          node scripts/generate-concept.mjs --mode=${{ github.event.inputs.mode || 'avant' }} --out=/mnt/documents/concept
+          MUSIQUE=""
+          [ -s "$HOME/musique/urban-hip-hop-beat.mp3" ] && MUSIQUE="--music=$HOME/musique/urban-hip-hop-beat.mp3 --music-start=2.2"
+          node scripts/generate-concept.mjs --format=${{ github.event.inputs.format || 'voix' }} --mode=${{ github.event.inputs.mode || 'pendant' }} $MUSIQUE --out=/mnt/documents/concept
+
+      - name: Contrôle de la voix (transcription automatique)
+        continue-on-error: true
+        run: |
+          [ -s /mnt/documents/concept/voix-off.wav ] || exit 0
+          pip install --quiet faster-whisper || pip install --quiet --break-system-packages faster-whisper
+          python3 -c "
+          from faster_whisper import WhisperModel
+          m = WhisperModel('small', device='cpu', compute_type='int8')
+          segs, _ = m.transcribe('/mnt/documents/concept/voix-off.wav', language='fr')
+          with open('/mnt/documents/concept/voix-transcription.txt', 'w') as f:
+              for s in segs:
+                  print(f'{s.start:5.1f}s  {s.text.strip()}', file=f)
+                  print(f'::notice::{s.start:5.1f}s  {s.text.strip()}')
+          "
 
       - name: Déposer sur la branche video-concept (pour validation)
         if: ${{ always() }}
         run: |
           cd /mnt/documents/concept || exit 0
-          rm -rf planche
+          rm -rf planche voix voix-off.wav
           git init -q && git checkout -q --orphan video-concept
           git config user.name "goldealsclub-bot" && git config user.email "bot@goldealsclub.com"
           printf '# Vidéo concept des soldes\n\nFabriquée par le workflow « Vidéo concept des soldes » (run ${{ github.run_id }}). Non publiée : à valider par Goldy.\n' > README.md
-          git add -A && git commit -qm "Vidéo concept des soldes (${{ github.event.inputs.mode || 'avant' }}), run ${{ github.run_id }}"
+          git add -A && git commit -qm "Vidéo des soldes (${{ github.event.inputs.format || 'voix' }}, ${{ github.event.inputs.mode || 'pendant' }}), run ${{ github.run_id }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" video-concept
           ls -la

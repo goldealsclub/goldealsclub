@@ -1,0 +1,46 @@
+/**
+ * Voix off Gemini (voix « Puck » par défaut, celle de la vidéo de présentation, préférée par Goldy).
+ * Utilisée par scripts/promo/build.mjs et remotion/scripts/generate-concept.mjs.
+ */
+import fs from "fs";
+import { execFileSync } from "child_process";
+
+const GEMINI_MODELS = (process.env.GEMINI_TTS_MODEL || "gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts").split(",");
+export const CONSIGNE_PRESENTATION = "Voix off d'une publicité TikTok en français. Ton naturel, souriant et dynamique, "
+  + "comme un jeune créateur de contenu qui recommande un bon plan à ses amis. Lis uniquement la phrase suivante :\n";
+export const ffDuration = (f) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString().trim());
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Lit `text` dans `wav` (silences de début et de fin retirés) ; renvoie la durée en secondes. */
+export async function geminiSpeak(text, wav, consigne = CONSIGNE_PRESENTATION) {
+  const KEY = process.env.GEMINI_API_KEY;
+  const voiceName = process.env.GEMINI_VOICE || "Puck";
+  const body = {
+    contents: [{ parts: [{ text: consigne + text }] }],
+    generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } } },
+  };
+  let last = "";
+  for (const model of GEMINI_MODELS) {
+    for (let attempt = 1; attempt <= 6; attempt++) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST", headers: { "x-goog-api-key": KEY, "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      const j = await r.json().catch(() => ({}));
+      last = `${model} → ${r.status} ${(j.error && j.error.message || "").slice(0, 160)}`;
+      if (r.status === 404 || r.status === 400) break;               // modèle inconnu : modèle suivant
+      if (r.status === 401 || r.status === 403) throw new Error(last); // clé refusée
+      if (r.status === 429 || r.status >= 500) { await sleep(Math.min(60, 15 * attempt) * 1000); continue; }
+      const part = (j.candidates?.[0]?.content?.parts || []).find((x) => x.inlineData);
+      if (!part) { last = `${model} : pas d'audio`; await sleep(3000); continue; }
+      const rate = Number((part.inlineData.mimeType.match(/rate=(\d+)/) || [])[1] || 24000);
+      const raw = wav.replace(/\.wav$/, ".pcm");
+      fs.writeFileSync(raw, Buffer.from(part.inlineData.data, "base64"));
+      execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "s16le", "-ar", String(rate), "-ac", "1", "-i", raw,
+        "-af", "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse", wav]);
+      const d = ffDuration(wav);
+      if (d < 0.8 || d > 14) { last = `${model} : durée anormale (${d.toFixed(1)} s)`; continue; }
+      return d;
+    }
+  }
+  throw new Error(last || "Gemini : échec");
+}

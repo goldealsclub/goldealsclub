@@ -8,7 +8,7 @@ const props = JSON.parse(fs.readFileSync(propsFile, "utf8"));
 const frames = JSON.parse(framesArg);
 const bundled = await bundle({ entryPoint: path.resolve(root, "src/index.ts"), webpackOverride: (c) => c });
 const browser = await openBrowser("chrome", { browserExecutable: "/usr/bin/google-chrome", chromiumOptions: { args: ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"] } });
-const composition = await selectComposition({ serveUrl: bundled, id: "concept-soldes", puppeteerInstance: browser, inputProps: props });
+const composition = await selectComposition({ serveUrl: bundled, id: process.env.COMPO || "concept-soldes", puppeteerInstance: browser, inputProps: props });
 console.log("durée", composition.durationInFrames);
 let i = 0;
 for (const f of frames) {

@@ -8,6 +8,7 @@ import { StoryAnnonce } from "./StoryAnnonce";
 import { Carrousel, type CarrouselProps } from "./Carrousel";
 import { Pepite, PEPITE_FRAMES } from "./Pepite";
 import { ConceptSoldes, conceptFrames, type ConceptSoldesProps } from "./ConceptSoldes";
+import { SoldesVoix, soldesVoixFrames, type SoldesVoixProps } from "./SoldesVoix";
 import { deals } from "./data";
 import { StyleProvider } from "./lib/style-context";
 import { STYLES, type StyleId } from "./lib/styles";
@@ -129,6 +130,18 @@ export const RemotionRoot = () => (
       height={1920}
       defaultProps={{ mode: "avant", deals: [], logos: [], nbBoutiques: 27, nbOffres: 17000 } as ConceptSoldesProps}
       calculateMetadata={({ props }) => ({ durationInFrames: conceptFrames((props as ConceptSoldesProps).deals.length || 5) })}
+    />
+
+    {/* ── Soldes avec voix off (scripts/generate-concept.mjs) ───── */}
+    <Composition
+      id="soldes-voix"
+      component={SoldesVoix}
+      durationInFrames={600}
+      fps={30}
+      width={1080}
+      height={1920}
+      defaultProps={{ mode: "pendant", deals: [], hero: 0, montage: [], nbBoutiques: 27, nbOffres: 17000, scenes: [] } as SoldesVoixProps}
+      calculateMetadata={({ props }) => ({ durationInFrames: soldesVoixFrames((props as SoldesVoixProps).scenes) })}
     />
 
     {/* ── Couverture des vidéos (image fixe) ─────────────────────── */}

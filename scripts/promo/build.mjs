@@ -19,6 +19,7 @@ import { spawn, execFileSync } from "child_process";
 import { fileURLToPath } from "url";
 import { chromium } from "playwright";
 import { expandDeals } from "../../src/lib/catalogue-compact.js";
+import { geminiSpeak } from "./gemini-voix.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
@@ -258,41 +259,7 @@ function voiceLines({ offers, maxPct, shops, piper, cartes = [] }) {
 const ffDuration = (f) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString().trim());
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Gemini : renvoie du PCM 16 bits mono (24 kHz). On enlève les silences de début et de fin.
-const GEMINI_MODELS = (process.env.GEMINI_TTS_MODEL || "gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts").split(",");
-async function geminiSpeak(text, wav) {
-  const KEY = process.env.GEMINI_API_KEY;
-  const voiceName = process.env.GEMINI_VOICE || "Puck";
-  const body = {
-    contents: [{ parts: [{ text: "Voix off d'une publicité TikTok en français. Ton naturel, souriant et dynamique, "
-      + "comme un jeune créateur de contenu qui recommande un bon plan à ses amis. Lis uniquement la phrase suivante :\n" + text }] }],
-    generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } } },
-  };
-  let last = "";
-  for (const model of GEMINI_MODELS) {
-    for (let attempt = 1; attempt <= 6; attempt++) {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: "POST", headers: { "x-goog-api-key": KEY, "Content-Type": "application/json" }, body: JSON.stringify(body),
-      });
-      const j = await r.json().catch(() => ({}));
-      last = `${model} → ${r.status} ${(j.error && j.error.message || "").slice(0, 160)}`;
-      if (r.status === 404 || r.status === 400) break;               // modèle inconnu : modèle suivant
-      if (r.status === 401 || r.status === 403) throw new Error(last); // clé refusée
-      if (r.status === 429 || r.status >= 500) { await sleep(Math.min(60, 15 * attempt) * 1000); continue; }
-      const part = (j.candidates?.[0]?.content?.parts || []).find((x) => x.inlineData);
-      if (!part) { last = `${model} : pas d'audio`; await sleep(3000); continue; }
-      const rate = Number((part.inlineData.mimeType.match(/rate=(\d+)/) || [])[1] || 24000);
-      const raw = wav.replace(/\.wav$/, ".pcm");
-      fs.writeFileSync(raw, Buffer.from(part.inlineData.data, "base64"));
-      execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "s16le", "-ar", String(rate), "-ac", "1", "-i", raw,
-        "-af", "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse", wav]);
-      const d = ffDuration(wav);
-      if (d < 0.8 || d > 14) { last = `${model} : durée anormale (${d.toFixed(1)} s)`; continue; }
-      return d;
-    }
-  }
-  throw new Error(last || "Gemini : échec");
-}
+// Gemini : voix off dans gemini-voix.mjs (partagée avec la vidéo des soldes).
 
 // Durées de base des scènes (s) ; chaque scène s'allonge si sa phrase est plus longue.
 const MIN = NOEL ? { n1: 3.4, n2: 8.4, n3: 3.8, n4: 3.8 } : { s1: 3.2, s2: 6.0, s3: 7.2, s4: 4.4, s5: 4.0 };
