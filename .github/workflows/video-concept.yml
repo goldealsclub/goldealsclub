@@ -5,6 +5,13 @@ name: Vidéo concept des soldes
 # rendu. Rien n'est publié : la vidéo, sa planche (une image par scène) et la liste des offres
 # sont déposées sur la branche « video-concept » pour validation par Goldy.
 on:
+  # Refabriquée aussi à chaque modification de la vidéo, pour la revoir sans lancer à la main.
+  push:
+    branches: [main]
+    paths:
+      - remotion/src/ConceptSoldes.tsx
+      - remotion/scripts/generate-concept.mjs
+      - .github/workflows/video-concept.yml
   workflow_dispatch:
     inputs:
       mode:
@@ -71,7 +78,7 @@ jobs:
           PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium-browser
         run: |
           sudo mkdir -p /mnt/documents && sudo chmod 777 /mnt/documents
-          node scripts/generate-concept.mjs --mode=${{ github.event.inputs.mode }} --out=/mnt/documents/concept
+          node scripts/generate-concept.mjs --mode=${{ github.event.inputs.mode || 'avant' }} --out=/mnt/documents/concept
 
       - name: Déposer sur la branche video-concept (pour validation)
         if: ${{ always() }}
@@ -81,6 +88,6 @@ jobs:
           git init -q && git checkout -q --orphan video-concept
           git config user.name "goldealsclub-bot" && git config user.email "bot@goldealsclub.com"
           printf '# Vidéo concept des soldes\n\nFabriquée par le workflow « Vidéo concept des soldes » (run ${{ github.run_id }}). Non publiée : à valider par Goldy.\n' > README.md
-          git add -A && git commit -qm "Vidéo concept des soldes (${{ github.event.inputs.mode }}), run ${{ github.run_id }}"
+          git add -A && git commit -qm "Vidéo concept des soldes (${{ github.event.inputs.mode || 'avant' }}), run ${{ github.run_id }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" video-concept
           ls -la
