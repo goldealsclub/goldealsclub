@@ -22,11 +22,21 @@ export async function geminiSpeak(text, wav, consigne = CONSIGNE_PRESENTATION) {
   let last = "";
   for (const model of GEMINI_MODELS) {
     for (let attempt = 1; attempt <= 6; attempt++) {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: "POST", headers: { "x-goog-api-key": KEY, "Content-Type": "application/json" }, body: JSON.stringify(body),
-      });
+      // Délai maximal : une requête sans réponse ne bloque plus le rendu.
+      let r;
+      try {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: "POST", headers: { "x-goog-api-key": KEY, "Content-Type": "application/json" }, body: JSON.stringify(body),
+          signal: AbortSignal.timeout(90000),
+        });
+      } catch (e) {
+        last = `${model} : pas de réponse (${e.name})`;
+        console.warn(`   ⚠️  voix Gemini, essai ${attempt} : ${last}`);
+        continue;
+      }
       const j = await r.json().catch(() => ({}));
       last = `${model} → ${r.status} ${(j.error && j.error.message || "").slice(0, 160)}`;
+      if (r.status !== 200) console.warn(`   ⚠️  voix Gemini, essai ${attempt} : ${last}`);
       if (r.status === 404 || r.status === 400) break;               // modèle inconnu : modèle suivant
       if (r.status === 401 || r.status === 403) throw new Error(last); // clé refusée
       if (r.status === 429 || r.status >= 500) { await sleep(Math.min(60, 15 * attempt) * 1000); continue; }
@@ -38,7 +48,14 @@ export async function geminiSpeak(text, wav, consigne = CONSIGNE_PRESENTATION) {
       execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "s16le", "-ar", String(rate), "-ac", "1", "-i", raw,
         "-af", "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse", wav]);
       const d = ffDuration(wav);
-      if (d < 0.8 || d > 14) { last = `${model} : durée anormale (${d.toFixed(1)} s)`; continue; }
+      // Durée attendue d'après le texte (≈ 14 caractères par seconde) : une prise bien trop
+      // longue contient autre chose que la phrase (hésitations, mots ajoutés) et est refaite.
+      const attendue = Math.max(1.5, text.length / 14);
+      if (d < 0.8 || d > 14 || d > attendue * 1.7) {
+        last = `${model} : durée anormale (${d.toFixed(1)} s pour ${text.length} caractères)`;
+        console.warn(`   ⚠️  voix Gemini, essai ${attempt} : ${last}`);
+        continue;
+      }
       return d;
     }
   }
