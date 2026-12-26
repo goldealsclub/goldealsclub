@@ -43,7 +43,7 @@ const BOUTIQUES = [
   ["JD Sports FR", "JD Sports", "partner-jdsports.png"],
   ["Snipes EU", "Snipes", "partner-snipes.svg"],
   ["Atmosfera Sport FR", "Atmosfera Sport", "partner-atmosferasport.png"],
-  ["Blue Tomato FR", "Blue Tomato", "partner-bluetomato.png"],
+  ["Blue Tomato FR", "Blue Tomato", "partner-bluetomato.svg", 1.3], // logo vectoriel officiel (blue-tomato.com)
   ["DressInn FR", "DressInn", "partner-dressinn.svg"],
   ["Direct Running FR", "Direct Running", "partner-directrunning.svg"],
   ["Superdry FR", "Superdry", "partner-superdry.svg"],
@@ -72,12 +72,21 @@ fs.rmSync(publicDir, { recursive: true, force: true });
 fs.mkdirSync(publicDir, { recursive: true });
 
 /** Copie un logo dans public/concept et dit s'il est presque carré. */
-function logo(fichier) {
+function logo(fichier, echelle) {
   const src = path.join(assets, fichier);
   fs.copyFileSync(src, path.join(publicDir, fichier));
   let carre = false;
   try { const d = imageSize(fs.readFileSync(src)); carre = d.width && d.height ? d.width / d.height < 1.6 : false; } catch {}
-  return { src: `concept/${fichier}`, carre };
+  return { src: `concept/${fichier}`, carre, ...(echelle ? { echelle } : {}) };
+}
+
+/** Titre lisible : la marque devant si le titre ne la cite pas (« 1906 » → « New Balance 1906 »), sans « Chaussures ». */
+function titreVideo(d) {
+  let t = String(d.title || "").replace(/\s+/g, " ").trim();
+  const marque = String(d.brand || "").toLowerCase();
+  if (marque && t.toLowerCase().startsWith(`chaussures ${marque}`)) t = t.slice("chaussures ".length);
+  if (marque && !t.toLowerCase().includes(marque)) t = `${d.brand} ${t}`;
+  return t;
 }
 
 // ── 1. Catalogue du jour et candidats ─────────────────────────────
@@ -100,7 +109,7 @@ const audit = [];
 const restantes = [...VOULUES];
 const modeles = new Set();
 const marques = new Set(); // une marque différente par offre, pour varier
-for (const [merchant, , fichierLogo] of BOUTIQUES) {
+for (const [merchant, , fichierLogo, echelle] of BOUTIQUES) {
   if (retenues.length >= NB) break;
   const parBoutique = candidats.filter((d) => d.merchant === merchant).sort((a, b) => score(b) - score(a));
   const libre = (d) => !marques.has(String(d.brand).toLowerCase());
@@ -128,8 +137,8 @@ for (const [merchant, , fichierLogo] of BOUTIQUES) {
       console.log(`   ⏭️  ${nom(merchant)} — ${d.title.slice(0, 45)} — photo refusée (${e.message})`);
       continue;
     }
-    const l = logo(fichierLogo);
-    retenues.push({ title: d.title, brand: d.brand, merchant: nom(merchant), merchantLogo: l.src, logoCarre: l.carre, imageUrl: photo,
+    const l = logo(fichierLogo, echelle);
+    retenues.push({ title: titreVideo(d), brand: d.brand, merchant: nom(merchant), merchantLogo: l.src, logoCarre: l.carre, logoEchelle: l.echelle, imageUrl: photo,
       salePrice: Number(d.sale_price), originalPrice: Number(d.original_price), discountPercent: Number(d.discount_percent),
       lien: d.product_url, id: d.id, categorie: d.category });
     modeles.add(cle);
@@ -148,7 +157,7 @@ if (retenues.length < NB) {
 const props = {
   mode: MODE,
   deals: retenues,
-  logos: MUR.map((m) => { const b = BOUTIQUES.find((x) => x[0] === m); return b ? logo(b[2]) : null; }).filter(Boolean),
+  logos: MUR.map((m) => { const b = BOUTIQUES.find((x) => x[0] === m); return b ? logo(b[2], b[3]) : null; }).filter(Boolean),
   nbBoutiques: new Set(tous.map((d) => d.merchant)).size,
   nbOffres: tous.length,
 };

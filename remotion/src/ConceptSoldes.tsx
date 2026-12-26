@@ -37,6 +37,7 @@ export type ConceptDeal = {
   merchant: string; // nom affiché : « JD Sports »
   merchantLogo: string; // data URI du logo officiel
   logoCarre?: boolean; // logo presque carré (JD Sports, PUMA) : affiché plus haut
+  logoEchelle?: number; // logo dont le nom est petit dans le dessin (Blue Tomato) : agrandi
   imageUrl: string; // data URI de la photo détourée
   salePrice: number;
   originalPrice: number;
@@ -46,7 +47,7 @@ export type ConceptDeal = {
 export type ConceptSoldesProps = {
   mode: "avant" | "pendant";
   deals: ConceptDeal[];
-  logos: Array<{ src: string; carre?: boolean }>; // logos du mur des partenaires
+  logos: Array<{ src: string; carre?: boolean; echelle?: number }>; // logos du mur des partenaires
   nbBoutiques: number;
   nbOffres: number;
 };
@@ -144,7 +145,7 @@ const Concept: React.FC<{ logos: ConceptSoldesProps["logos"]; nbBoutiques: numbe
             const p = entree(f, 28 + i * 4, 16);
             return (
               <div key={i} style={{ height: 92, display: "flex", alignItems: "center", justifyContent: "center", opacity: p, transform: `translateY(${Math.round((1 - p) * 18)}px)` }}>
-                <Img src={fichier(logo.src)} style={{ height: logo.carre ? 84 : 58, width: "auto", maxWidth: 260, objectFit: "contain" }} />
+                <Img src={fichier(logo.src)} style={{ height: (logo.carre ? 84 : 58) * (logo.echelle || 1), width: "auto", maxWidth: 260, objectFit: "contain" }} />
               </div>
             );
           })}
@@ -169,7 +170,7 @@ const Offre: React.FC<{ deal: ConceptDeal; index: number; total: number }> = ({ 
           opacity: entree(f, 0, 14) }}>
           <div style={{ display: "flex", alignItems: "center", gap: 26 }}>
             <span style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 54, color: INK }}>chez</span>
-            <Img src={fichier(deal.merchantLogo)} style={{ height: deal.logoCarre ? 104 : 72, width: "auto", maxWidth: 440, objectFit: "contain" }} />
+            <Img src={fichier(deal.merchantLogo)} style={{ height: (deal.logoCarre ? 104 : 72) * (deal.logoEchelle || 1), width: "auto", maxWidth: 440, objectFit: "contain" }} />
           </div>
           <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 30, letterSpacing: 4, color: TAUPE }}>{index + 1}/{total}</span>
         </div>
@@ -249,12 +250,12 @@ const Fin: React.FC<{ mode: ConceptSoldesProps["mode"] }> = ({ mode }) => {
             {mode === "pendant" ? "Les soldes," : "Soldes d'hiver"}
           </div>
           <div style={{ fontFamily: SERIF, fontWeight: 500, fontStyle: "italic", fontSize: 116, lineHeight: 1.05, letterSpacing: -2, color: INK }}>
-            {mode === "pendant" ? "c'est maintenant." : "dès mercredi."}
+            {mode === "pendant" ? "c'est maintenant." : "le 6 janvier."}
           </div>
         </Ligne>
         <Ligne frame={f} debut={16} style={{ marginTop: 30 }}>
           <div style={{ fontFamily: SANS, fontWeight: 400, fontSize: 40, color: INK, opacity: 0.7 }}>
-            {mode === "pendant" ? "Jusqu'au 2 février" : "Le 6 janvier, à 8 h"}
+            {mode === "pendant" ? "Jusqu'au 2 février" : "Mercredi, dès 8 h"}
           </div>
         </Ligne>
         <Ligne frame={f} debut={26} style={{ marginTop: 80 }}>
