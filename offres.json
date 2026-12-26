@@ -1,0 +1,194 @@
+{
+  "mode": "avant",
+  "fabriquee": "2026-12-26T11:38:21.401Z",
+  "retenues": [
+    {
+      "title": "adidas Originals Campus 00s Beta - Beige",
+      "brand": "adidas",
+      "merchant": "JD Sports",
+      "merchantLogo": "concept/partner-jdsports.png",
+      "logoCarre": true,
+      "imageUrl": "concept/offre-1.png",
+      "salePrice": 65,
+      "originalPrice": 120,
+      "discountPercent": 46,
+      "lien": "https://www.jdsports.fr/product/beige-adidas-originals-campus-00s-beta/19715629_jdsportsfr/",
+      "id": "awin-7322-45026558194",
+      "categorie": "sneakers",
+      "titreBrut": "adidas Originals Campus 00s Beta - Beige"
+    },
+    {
+      "title": "New Balance 1906",
+      "brand": "New Balance",
+      "merchant": "Snipes",
+      "merchantLogo": "concept/partner-snipes.svg",
+      "logoCarre": false,
+      "imageUrl": "concept/offre-2.png",
+      "salePrice": 70,
+      "originalPrice": 169.99,
+      "discountPercent": 59,
+      "lien": "https://www.snipes.com/fr-fr/p/new-balance-1906-noir-93680/444924",
+      "id": "awin-122628-44048763048",
+      "categorie": "sneakers",
+      "titreBrut": "1906"
+    },
+    {
+      "title": "Chaussures de Running Asics Gel-Lyte Femme",
+      "brand": "ASICS",
+      "merchant": "Atmosfera Sport",
+      "merchantLogo": "concept/partner-atmosferasport.png",
+      "logoCarre": false,
+      "imageUrl": "concept/offre-3.png",
+      "salePrice": 39,
+      "originalPrice": 85,
+      "discountPercent": 54,
+      "lien": "https://www.atmosferasport.fr/asics/chaussures-de-running-asics-gel-lyte-femmes-16520.html",
+      "id": "awin-114822-43517885461",
+      "categorie": "sneakers",
+      "titreBrut": "Chaussures de Running Asics Gel-Lyte Femme"
+    },
+    {
+      "title": "Patagonia Retro Pile Veste blanc",
+      "brand": "Patagonia",
+      "merchant": "Blue Tomato",
+      "merchantLogo": "concept/partner-bluetomato.svg",
+      "logoCarre": false,
+      "logoEchelle": 1.3,
+      "imageUrl": "concept/offre-4.png",
+      "salePrice": 99.95,
+      "originalPrice": 149.95,
+      "discountPercent": 33,
+      "lien": "https://www.blue-tomato.com/fr-FR/product/--304509461-?campaign=affilinet%2Ffr%2Ffeed&utm_source=affiliate&utm_medium=cpo&utm_campaign=FR/Affilinet&ex_s=awin&ex_m=paid&ex_l=FR&_$ja=tsid:42904",
+      "id": "awin-13316-46108509816",
+      "categorie": "hoodies",
+      "titreBrut": "Patagonia Retro Pile Veste blanc"
+    },
+    {
+      "title": "Veste Superdry Campus Padded Harrington Beige Homme",
+      "brand": "Superdry",
+      "merchant": "DressInn",
+      "merchantLogo": "concept/partner-dressinn.svg",
+      "logoCarre": false,
+      "imageUrl": "concept/offre-5.png",
+      "salePrice": 57.99,
+      "originalPrice": 99.99,
+      "discountPercent": 42,
+      "lien": "https://partners.tradeinn.com/c/?si=20602&li=1961534&wi=460459&pid=7baa2c5aa8518034ed1d036c9f1866e0&dl=dressinn%2Ffr%2Fsuperdry-veste-campus-padded-harrington%2F143323685%2Fp%3Fid_producte%3D152789825%26country%3DFR&ws=",
+      "id": "awin-D20602-152789825",
+      "categorie": "vestes",
+      "titreBrut": "Veste Superdry Campus Padded Harrington Beige Homme"
+    }
+  ],
+  "audit": [
+    {
+      "merchant": "JD Sports FR",
+      "title": "adidas Originals Campus 00s Beta - Gris",
+      "prixFlux": 60,
+      "status": "non-verifiable",
+      "detail": "HTTP 403"
+    },
+    {
+      "merchant": "JD Sports FR",
+      "title": "adidas Originals Samba XLG - Blanc",
+      "prixFlux": 65,
+      "status": "ok",
+      "livePrice": 65,
+      "detail": "prix confirmé 65.00 €"
+    },
+    {
+      "merchant": "JD Sports FR",
+      "title": "adidas Originals Campus 00s Beta - Gris",
+      "prixFlux": 65,
+      "status": "non-verifiable",
+      "detail": "HTTP 403"
+    },
+    {
+      "merchant": "JD Sports FR",
+      "title": "adidas Originals Campus 00s Beta - Beige",
+      "prixFlux": 65,
+      "status": "ok",
+      "livePrice": 65,
+      "detail": "prix confirmé 65.00 €"
+    },
+    {
+      "merchant": "Snipes EU",
+      "title": "Air Jordan 1 Low SE",
+      "prixFlux": 50,
+      "status": "ok",
+      "livePrice": 50,
+      "detail": "prix confirmé 50.00 €"
+    },
+    {
+      "merchant": "Snipes EU",
+      "title": "Chuck  Taylor All Star",
+      "prixFlux": 20,
+      "status": "epuise",
+      "livePrice": 20,
+      "detail": "rupture de stock"
+    },
+    {
+      "merchant": "Snipes EU",
+      "title": "1906",
+      "prixFlux": 70,
+      "status": "ok",
+      "livePrice": 70,
+      "detail": "prix confirmé 70.00 €"
+    },
+    {
+      "merchant": "Atmosfera Sport FR",
+      "title": "Chaussures de running Asics Gel-Lyte Femmes",
+      "prixFlux": 34,
+      "status": "ok",
+      "livePrice": 34,
+      "detail": "prix confirmé 34.00 €"
+    },
+    {
+      "merchant": "Atmosfera Sport FR",
+      "title": "Chaussures Puma Sportswear Suede Heart Ep pour femmes",
+      "prixFlux": 40,
+      "status": "ok",
+      "livePrice": 40,
+      "detail": "prix confirmé 40.00 €"
+    },
+    {
+      "merchant": "Atmosfera Sport FR",
+      "title": "Chaussures de Running Asics Gel-Lyte Femme",
+      "prixFlux": 39,
+      "status": "ok",
+      "livePrice": 39,
+      "detail": "prix confirmé 39.00 €"
+    },
+    {
+      "merchant": "Blue Tomato FR",
+      "title": "Vans Retro Po Sweat à capuche marron",
+      "prixFlux": 39.95,
+      "status": "ok",
+      "livePrice": 39.95,
+      "detail": "prix confirmé 39.95 €"
+    },
+    {
+      "merchant": "Blue Tomato FR",
+      "title": "Patagonia Retro Pile 1/2 Snap Pull polaire demi-zip gris",
+      "prixFlux": 99.95,
+      "status": "ok",
+      "livePrice": 99.95,
+      "detail": "prix confirmé 99.95 €"
+    },
+    {
+      "merchant": "Blue Tomato FR",
+      "title": "Patagonia Retro Pile Veste blanc",
+      "prixFlux": 99.95,
+      "status": "ok",
+      "livePrice": 99.95,
+      "detail": "prix confirmé 99.95 €"
+    },
+    {
+      "merchant": "DressInn FR",
+      "title": "Veste Superdry Campus Padded Harrington Beige Homme",
+      "prixFlux": 57.99,
+      "status": "ok",
+      "livePrice": 57.99,
+      "detail": "prix confirmé 57.99 €"
+    }
+  ]
+}
