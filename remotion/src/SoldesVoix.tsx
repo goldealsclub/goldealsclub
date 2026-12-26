@@ -51,6 +51,7 @@ export type SoldesVoixProps = {
   nbBoutiques: number;
   nbOffres: number;
   scenes: SoldesScene[]; // accroche, o1…o5, montage, fin
+  fondTransparent?: boolean; // pour retoucher une scène seule par-dessus une vidéo déjà faite
 };
 
 /** Recouvrement entre deux scènes : la suivante pousse la précédente. */
@@ -261,11 +262,11 @@ const Fin: React.FC<{ mode: SoldesVoixProps["mode"] }> = ({ mode }) => {
   );
 };
 
-export const SoldesVoix: React.FC<SoldesVoixProps> = ({ mode, deals, hero, montage, nbBoutiques, nbOffres, scenes }) => {
+export const SoldesVoix: React.FC<SoldesVoixProps> = ({ mode, deals, hero, montage, nbBoutiques, nbOffres, scenes, fondTransparent }) => {
   let debut = 0;
   const total = soldesVoixFrames(scenes);
   return (
-    <AbsoluteFill style={{ background: PAPER }}>
+    <AbsoluteFill style={{ background: fondTransparent ? "transparent" : PAPER }}>
       {scenes.map((s, n) => {
         const from = debut;
         debut += s.frames;
