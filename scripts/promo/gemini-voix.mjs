@@ -39,7 +39,17 @@ export async function geminiSpeak(text, wav, consigne = CONSIGNE_PRESENTATION) {
       if (r.status !== 200) console.warn(`   ⚠️  voix Gemini, essai ${attempt} : ${last}`);
       if (r.status === 404 || r.status === 400) break;               // modèle inconnu : modèle suivant
       if (r.status === 401 || r.status === 403) throw new Error(last); // clé refusée
-      if (r.status === 429 || r.status >= 500) { await sleep(Math.min(60, 15 * attempt) * 1000); continue; }
+      if (r.status === 429) {
+        // Quota du jour épuisé pour ce modèle : inutile d'insister, on passe au modèle suivant.
+        // Limite par minute : on attend le délai indiqué par Google.
+        const details = (j.error && j.error.details) || [];
+        const parJour = details.some((d) => (d.violations || []).some((v) => /PerDay/i.test(v.quotaId || "")));
+        if (parJour) { console.warn(`   ⚠️  voix Gemini : quota du jour épuisé pour ${model}, modèle suivant`); break; }
+        const delai = Number(String((details.find((d) => d.retryDelay) || {}).retryDelay || "").replace(/s$/, "")) || 15 * attempt;
+        await sleep(Math.min(60, delai) * 1000);
+        continue;
+      }
+      if (r.status >= 500) { await sleep(Math.min(60, 15 * attempt) * 1000); continue; }
       const part = (j.candidates?.[0]?.content?.parts || []).find((x) => x.inlineData);
       if (!part) { last = `${model} : pas d'audio`; await sleep(3000); continue; }
       const rate = Number((part.inlineData.mimeType.match(/rate=(\d+)/) || [])[1] || 24000);
