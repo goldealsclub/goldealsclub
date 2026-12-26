@@ -1,0 +1,5 @@
+{
+  "_note": "Publication automatique de la vidéo des soldes (workflow video-concept.yml). Chaque format n'est publié qu'une fois sa première vidéo validée par Goldy : passer à true seulement après son accord.",
+  "avant": false,
+  "pendant": false
+}

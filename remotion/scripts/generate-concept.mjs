@@ -34,7 +34,17 @@ const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || "").
 // --format=voix (par défaut) : vidéo rythmée avec la voix off Gemini de la vidéo de présentation ;
 // --format=sobre : première version sans voix (composition concept-soldes).
 const FORMAT = arg("format", "voix") === "sobre" ? "sobre" : "voix";
-const MODE = arg("mode", FORMAT === "voix" ? "pendant" : "avant") === "pendant" ? "pendant" : "avant";
+// --mode=auto : d'après la date à Paris — « avant » du 1er au 5 janvier 2027 (« Les soldes arrivent »),
+// « pendant » du 6 janvier au 2 février 2027 (« C'est les soldes ») ; hors de ces dates, rien n'est fabriqué.
+const JOUR_PARIS = new Date().toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
+const modeDuJour = () => (JOUR_PARIS >= "2027-01-01" && JOUR_PARIS <= "2027-01-05" ? "avant"
+  : JOUR_PARIS >= "2027-01-06" && JOUR_PARIS <= "2027-02-02" ? "pendant" : null);
+const MODE_DEMANDE = arg("mode", FORMAT === "voix" ? "pendant" : "avant");
+const MODE = MODE_DEMANDE === "auto" ? modeDuJour() : MODE_DEMANDE === "pendant" ? "pendant" : "avant";
+if (!MODE) {
+  console.log(`ℹ️  ${JOUR_PARIS} : hors période des soldes d'hiver (1er janvier – 2 février 2027), pas de vidéo.`);
+  process.exit(0);
+}
 const OUT = arg("out", "/mnt/documents/concept");
 const CACHE_VOIX = arg("cache-voix", ""); // dossier des prises de voix déjà faites
 const NB = 5;
@@ -246,6 +256,28 @@ async function choisirMontage(dejaVus) {
   return items;
 }
 
+/** Légende des réseaux : accroche sur le premier article, puis les 5 offres avec leur lien. */
+function legende(offres, mode) {
+  const fmt = (n) => (Number(n) || 0).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+  const nomDe = (d) => (d.title.toLowerCase().includes(String(d.brand || "").toLowerCase()) ? d.title : `${d.brand} ${d.title}`);
+  const h = offres[0];
+  const prixDe = (d) => `${fmt(d.salePrice)} au lieu de ${fmt(d.originalPrice)} (-${Math.round(d.discountPercent)} %)`;
+  const tag = (b) => "#" + String(b || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+  const marques = [...new Set(offres.map((d) => tag(d.brand)).filter((t) => t.length > 2))];
+  return [
+    mode === "pendant" ? `🔥 Soldes : ${nomDe(h)} à ${prixDe(h)}` : `⏳ Les soldes arrivent ! ${nomDe(h)} déjà à ${prixDe(h)}`,
+    mode === "pendant" ? "Les meilleures affaires des soldes du jour, dénichées par Goldeals Club" : "Soldes d'hiver le mercredi 6 janvier à 8 h : en attendant, les meilleures promos du jour",
+    "",
+    ...offres.map((d, i) => `${i + 1}. Chez ${d.merchant} — ${nomDe(d)} — ${prixDe(d)}${d.id ? `\n   👉 https://www.goldealsclub.com/deal/${encodeURIComponent(d.id)}` : ""}`),
+    "",
+    "👉 Toutes les promos, vérifiées chaque nuit : https://www.goldealsclub.com",
+    "📲 Sur Instagram les liens ne sont pas cliquables : tous les articles de cette vidéo sont sur goldealsclub.com (lien en bio)",
+    "📲 Les bons plans en direct sur Telegram : t.me/goldealsclub",
+    "",
+    [...new Set(["#soldes", "#soldesdhiver", "#bonsplans", "#sneakers", "#streetwear", ...marques])].join(" "),
+  ].join("\n") + "\n";
+}
+
 async function fabriquerAvecVoix() {
   const FPSV = 30, LEAD = 0.2, TAIL = 0.3;
   const CONSIGNE = "Voix off d'une publicité TikTok pour les soldes, en français. Ton enthousiaste, énergique et rythmé, débit plutôt rapide, "
@@ -316,6 +348,10 @@ async function fabriquerAvecVoix() {
   execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.join(planche, "%02d.png"),
     "-vf", `scale=432:768,tile=${reperes.length}x1:padding=8:color=white`, "-q:v", "3", path.join(OUT, "planche.jpg")]);
   console.log("🖼️  planche.jpg");
+  // Couverture des réseaux (Goldy : uniquement des vidéos avec une couverture personnalisée) :
+  // l'accroche, titre et pastille de remise posés.
+  await renderStill({ composition, serveUrl: bundled, output: path.join(OUT, `soldes-voix-${MODE}.cover.jpg`), frame: Math.min(scenes[0].frames - 1, 40),
+    puppeteerInstance: browser, inputProps: props, imageFormat: "jpeg", jpegQuality: 90 });
 
   const muette = path.join(OUT, "soldes-muette.mp4");
   // Avancement affiché (un rendu bloqué se voit dans le journal) ; une image qui ne charge pas fait échouer vite.
@@ -368,6 +404,7 @@ async function fabriquerAvecVoix() {
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...ins, "-filter_complex", parts.join(";"), "-map", "0:v", "-map", "[a]",
     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", total.toFixed(2), "-movflags", "+faststart", finale]);
   fs.rmSync(muette);
+  fs.writeFileSync(finale.replace(/\.mp4$/, ".txt"), legende(retenues, MODE));
   fs.writeFileSync(path.join(OUT, "offres.json"), JSON.stringify({ mode: MODE, format: FORMAT, fabriquee: new Date().toISOString(), retenues, montage, scenes, audit }, null, 2));
   console.log(`✅ ${finale} (${total.toFixed(1)} s, ${ffDuration(finale).toFixed(1)} s)`);
 }

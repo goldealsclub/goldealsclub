@@ -1,19 +1,20 @@
-name: Vidéo concept des soldes
+name: Vidéo des soldes
 
-# Vidéo « Goldeals Club cherche les meilleures affaires pour toi » (demande de Goldy, 26/12/2026) :
-# une vraie offre par boutique partenaire, prix confirmé sur la page de la boutique au moment du
-# rendu. Rien n'est publié : la vidéo, sa planche (une image par scène) et la liste des offres
-# sont déposées sur la branche « video-concept » pour validation par Goldy.
+# Vidéo des soldes d'hiver avec voix off (demande de Goldy, 26/12/2026) : « Goldeals Club a déniché
+# pour vous… chez JD Sports, l'adidas Campus à 65 euros… ». Une vraie offre par boutique partenaire,
+# prix confirmé sur la page de la boutique au moment du rendu, nouveaux articles chaque jour.
+#
+# Calendrier (mode auto, date à Paris) :
+#   - du 1er au 5 janvier 2027 : « Les soldes arrivent ! » ;
+#   - du 6 janvier au 2 février 2027 : « C'est les soldes ! ».
+# Chaque jour vers 17 h 50 (Paris) : fabrication puis publication vers 18 h sur Facebook, Instagram,
+# TikTok, YouTube et Telegram, SEULEMENT si le format du jour a été validé par Goldy
+# (remotion/soldes-validation.json). Le 1er et le 6 janvier, un aperçu est aussi fabriqué le matin
+# (jamais publié) pour cette validation. Résultat de chaque fabrication : branche « video-concept ».
 on:
-  # Refabriquée aussi à chaque modification de la vidéo, pour la revoir sans lancer à la main.
-  push:
-    branches: [main]
-    paths:
-      - remotion/src/ConceptSoldes.tsx
-      - remotion/src/SoldesVoix.tsx
-      - scripts/promo/gemini-voix.mjs
-      - remotion/scripts/generate-concept.mjs
-      - .github/workflows/video-concept.yml
+  schedule:
+    - cron: "50 16 * 1,2 *"   # 17 h 50 à Paris : fabrication puis publication (si validée)
+    - cron: "41 8 1,6 1 *"    # 9 h 41 à Paris, 1er et 6 janvier : aperçu pour validation
   workflow_dispatch:
     inputs:
       format:
@@ -23,18 +24,24 @@ on:
         type: choice
         options: [voix, sobre]
       mode:
-        description: "pendant = « C'est les soldes ! » ; avant = « Les soldes arrivent ! »"
+        description: "auto = d'après la date ; pendant = « C'est les soldes ! » ; avant = « Les soldes arrivent ! »"
         required: true
-        default: pendant
+        default: auto
         type: choice
-        options: [pendant, avant]
+        options: [auto, pendant, avant]
+      publier:
+        description: "Publier sur les réseaux (seulement si le format est validé dans soldes-validation.json)"
+        required: true
+        default: non
+        type: choice
+        options: [non, oui]
 
 permissions:
   contents: write
 
 concurrency:
   group: video-concept
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   video:
@@ -44,10 +51,44 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Jour, format et publication
+        run: |
+          J=$(TZ=Europe/Paris date +%F)
+          M="${{ github.event.inputs.mode || 'auto' }}"
+          if [ "$M" = "auto" ]; then
+            if [[ "$J" > "2026-12-31" && "$J" < "2027-01-06" ]]; then M=avant
+            elif [[ "$J" > "2027-01-05" && "$J" < "2027-02-03" ]]; then M=pendant
+            else M=""; fi
+          fi
+          if [ -z "$M" ]; then
+            echo "::notice title=Soldes::$J : hors période des soldes d'hiver, rien à faire"
+            echo "skip=true" >> "$GITHUB_ENV"; exit 0
+          fi
+          echo "MODE=$M" >> "$GITHUB_ENV"
+          P=non
+          [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" = "50 16 * 1,2 *" ] && P=oui
+          [ "${{ github.event.inputs.publier }}" = "oui" ] && P=oui
+          VALIDE=$(node -e "console.log(require('./remotion/soldes-validation.json')[process.argv[1]] === true ? 'oui' : 'non')" "$M")
+          if [ "$P" = "oui" ] && [ "$VALIDE" != "oui" ]; then
+            echo "::notice title=Soldes::format « $M » pas encore validé par Goldy (soldes-validation.json) : fabrication sans publication"
+            P=non
+          fi
+          # Déjà publiée aujourd'hui (reprise d'un run) : pas de doublon sur TikTok et YouTube.
+          if [ "$P" = "oui" ] && git fetch -q --depth 1 origin video-concept 2>/dev/null \
+             && [ "$(git show FETCH_HEAD:publiee.txt 2>/dev/null | head -1)" = "$J" ]; then
+            echo "::notice title=Soldes::vidéo des soldes déjà publiée le $J, pas de doublon"
+            P=non
+          fi
+          echo "PUBLIER=$P" >> "$GITHUB_ENV"
+          echo "JOUR=$J" >> "$GITHUB_ENV"
+          echo "Jour $J · format $M · publication $P"
+
       - name: Setup Bun
+        if: ${{ env.skip != 'true' }}
         uses: oven-sh/setup-bun@v2
 
       - name: Install ffmpeg + chromium
+        if: ${{ env.skip != 'true' }}
         run: |
           for i in 1 2 3; do
             sudo apt-get update && sudo apt-get install -y ffmpeg chromium-browser && exit 0
@@ -56,22 +97,26 @@ jobs:
           exit 1
 
       - name: Install Remotion deps
+        if: ${{ env.skip != 'true' }}
         working-directory: remotion
         run: bun install --frozen-lockfile
 
       - name: Cache AI cutout models
+        if: ${{ env.skip != 'true' }}
         uses: actions/cache@v4
         with:
           path: ~/.u2net
           key: rembg-isnet-u2net-v2
 
       - name: Install AI cutout (rembg)
+        if: ${{ env.skip != 'true' }}
         run: |
           pip install --quiet "rembg[cpu]==2.0.85" scipy \
             || pip install --quiet --break-system-packages "rembg[cpu]==2.0.85" scipy
           python3 -c "from rembg import new_session; new_session('isnet-general-use'); new_session('u2net')"
 
       - name: Prepare Remotion compositor
+        if: ${{ env.skip != 'true' }}
         working-directory: remotion
         run: |
           mkdir -p node_modules/@remotion/compositor-linux-x64-gnu
@@ -81,12 +126,14 @@ jobs:
           ln -sf "$(which ffprobe)" node_modules/@remotion/compositor-linux-x64-gnu/ffprobe
 
       - name: Cache de la musique
+        if: ${{ env.skip != 'true' }}
         uses: actions/cache@v4
         with:
           path: ~/musique
           key: promo-music-v2-523746-638761
 
       - name: Musique de la vidéo de présentation
+        if: ${{ env.skip != 'true' }}
         continue-on-error: true
         run: |
           # « Urban Hip Hop Beat » de prettyjohn1 — licence Pixabay (usage commercial, sans attribution,
@@ -98,6 +145,7 @@ jobs:
           ffprobe -v error -show_entries format=duration -of csv=p=0 urban-hip-hop-beat.mp3
 
       - name: Fabriquer la vidéo
+        if: ${{ env.skip != 'true' }}
         working-directory: remotion
         env:
           PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium-browser
@@ -113,13 +161,15 @@ jobs:
           echo "Prises en cache : $(ls /mnt/documents/concept/voix-cache | wc -l)"
           MUSIQUE=""
           [ -s "$HOME/musique/urban-hip-hop-beat.mp3" ] && MUSIQUE="--music=$HOME/musique/urban-hip-hop-beat.mp3 --music-start=2.2"
-          node scripts/generate-concept.mjs --format=${{ github.event.inputs.format || 'voix' }} --mode=${{ github.event.inputs.mode || 'pendant' }} $MUSIQUE --cache-voix=/mnt/documents/concept/voix-cache --out=/mnt/documents/concept
+          node scripts/generate-concept.mjs --format=${{ github.event.inputs.format || 'voix' }} --mode=$MODE $MUSIQUE --cache-voix=/mnt/documents/concept/voix-cache --out=/mnt/documents/concept
 
       - uses: actions/setup-python@v5
+        if: ${{ env.skip != 'true' }}
         with:
           python-version: "3.11"
 
       - name: Contrôle de la voix (transcription automatique)
+        if: ${{ env.skip != 'true' }}
         continue-on-error: true
         run: |
           [ -s /mnt/documents/concept/voix-off.wav ] || exit 0
@@ -134,8 +184,58 @@ jobs:
                   print(f'::notice::{s.start:5.1f}s  {s.text.strip()}')
           "
 
+      - name: Contrôle avant publication
+        if: ${{ env.skip != 'true' && env.PUBLIER == 'oui' }}
+        run: |
+          V=/mnt/documents/concept/soldes-voix-$MODE.mp4
+          [ -s "$V" ] && [ -s "${V%.mp4}.txt" ] && [ -s "${V%.mp4}.cover.jpg" ] || { echo "::error::vidéo, légende ou couverture manquante"; exit 1; }
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$V")
+          A=$(ffprobe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 "$V")
+          python3 -c "import sys; d=float('$D'); sys.exit(0 if 20 <= d <= 50 else 1)" || { echo "::error::durée anormale ($D s)"; exit 1; }
+          [ -n "$A" ] || { echo "::error::pas de son"; exit 1; }
+          echo "VIDEO=$V" >> "$GITHUB_ENV"
+          echo "✅ $V : $D s, son $A"
+
+      - name: Publier sur Facebook + Instagram (Reels)
+        if: ${{ env.skip != 'true' && env.PUBLIER == 'oui' && env.VIDEO != '' }}
+        continue-on-error: true
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+        run: node remotion/scripts/publish-social.mjs "$VIDEO" --style=soldes
+
+      - name: Publier sur TikTok (Zernio)
+        if: ${{ env.skip != 'true' && env.PUBLIER == 'oui' && env.VIDEO != '' }}
+        continue-on-error: true
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ZERNIO_TIKTOK_ACCOUNT_ID: ${{ secrets.ZERNIO_TIKTOK_ACCOUNT_ID }}
+        run: node remotion/scripts/publish-tiktok.mjs "$VIDEO" --style=soldes
+
+      - name: Publier sur YouTube Shorts (Zernio)
+        if: ${{ env.skip != 'true' && env.PUBLIER == 'oui' && env.VIDEO != '' }}
+        continue-on-error: true
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ZERNIO_YOUTUBE_ACCOUNT_ID: ${{ secrets.ZERNIO_YOUTUBE_ACCOUNT_ID }}
+        run: node remotion/scripts/publish-youtube.mjs "$VIDEO" --style=soldes
+
+      - name: Publier sur Telegram
+        if: ${{ env.skip != 'true' && env.PUBLIER == 'oui' && env.VIDEO != '' }}
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node remotion/scripts/publish-telegram.mjs "$VIDEO" --style=soldes
+
+      - name: Noter la publication du jour
+        if: ${{ env.skip != 'true' && env.PUBLIER == 'oui' && env.VIDEO != '' }}
+        run: echo "$JOUR" > /mnt/documents/concept/publiee.txt
+
       - name: Déposer sur la branche video-concept (pour validation)
-        if: ${{ always() }}
+        if: ${{ always() && env.skip != 'true' }}
         run: |
           cd /mnt/documents/concept || exit 0
           rm -rf planche voix voix-off.wav
@@ -144,7 +244,7 @@ jobs:
           # Vercel lit le vercel.json de la branche poussée : sans lui, il tente de construire
           # le site sur cette branche (et envoie un mail « Preview deployment failed »).
           printf '{"git":{"deploymentEnabled":false}}\n' > vercel.json
-          printf '# Vidéo concept des soldes\n\nFabriquée par le workflow « Vidéo concept des soldes » (run ${{ github.run_id }}). Non publiée : à valider par Goldy.\n' > README.md
-          git add -A && git commit -qm "Vidéo des soldes (${{ github.event.inputs.format || 'voix' }}, ${{ github.event.inputs.mode || 'pendant' }}), run ${{ github.run_id }}"
+          printf '# Vidéo des soldes\n\nFabriquée par le workflow « Vidéo des soldes » (run ${{ github.run_id }}), format %s, publication : %s.\n' "$MODE" "$PUBLIER" > README.md
+          git add -A && git commit -qm "Vidéo des soldes (${{ github.event.inputs.format || 'voix' }}, ${{ github.event.inputs.mode || 'auto' }}), run ${{ github.run_id }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" video-concept
           ls -la
