@@ -308,8 +308,11 @@ async function fabriquerAvecVoix() {
   console.log("🖼️  planche.jpg");
 
   const muette = path.join(OUT, "soldes-muette.mp4");
+  // Avancement affiché (un rendu bloqué se voit dans le journal) ; une image qui ne charge pas fait échouer vite.
+  let palier = -1;
   await renderMedia({ composition, serveUrl: bundled, codec: "h264", crf: 18, outputLocation: muette, puppeteerInstance: browser,
-    inputProps: props, muted: true, concurrency: 2 });
+    inputProps: props, muted: true, concurrency: 2, timeoutInMilliseconds: 60000,
+    onProgress: ({ progress }) => { const p = Math.floor(progress * 10); if (p > palier) { palier = p; console.log(`   rendu ${p * 10} %`); } } });
   await browser.close({ silent: true });
   console.log("🎞️  vidéo rendue");
 
