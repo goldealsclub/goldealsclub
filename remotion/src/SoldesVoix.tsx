@@ -68,9 +68,9 @@ const euros = (v: number) => {
 const nombre = (n: number) => Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\s]/g, "\u00a0");
 
 /** Fond papier qui entre par la droite en poussant la scène précédente. */
-const Scene: React.FC<{ children: React.ReactNode; sombre?: boolean }> = ({ children, sombre }) => {
+const Scene: React.FC<{ children: React.ReactNode; sombre?: boolean; premiere?: boolean }> = ({ children, sombre, premiere }) => {
   const f = useCurrentFrame();
-  const x = (1 - p(f, 0, POUSSEE)) * 1080;
+  const x = premiere ? 0 : (1 - p(f, 0, POUSSEE)) * 1080; // la première scène est déjà là
   return (
     <AbsoluteFill style={{ transform: `translateX(${x.toFixed(1)}px)`,
       background: sombre ? INK : `linear-gradient(180deg, ${PAPER} 0%, ${PAPER} 55%, ${PAPER_DEEP} 100%)`,
@@ -121,7 +121,7 @@ const Accroche: React.FC<{ mode: SoldesVoixProps["mode"]; deal: SoldesDeal; long
   const f = useCurrentFrame();
   const [l1, l2] = mode === "pendant" ? ["C'est les", "soldes !"] : ["Les soldes", "arrivent !"];
   return (
-    <Scene>
+    <Scene premiere>
       <div style={{ position: "absolute", top: 250, left: 96, right: 96 }}>
         <Monte f={f} debut={0}><Surtitre texte="Goldeals Club" /></Monte>
         <Monte f={f} debut={3} style={{ marginTop: 26 }}>
