@@ -1,0 +1,86 @@
+name: Vidéo concept des soldes
+
+# Vidéo « Goldeals Club cherche les meilleures affaires pour toi » (demande de Goldy, 26/12/2026) :
+# une vraie offre par boutique partenaire, prix confirmé sur la page de la boutique au moment du
+# rendu. Rien n'est publié : la vidéo, sa planche (une image par scène) et la liste des offres
+# sont déposées sur la branche « video-concept » pour validation par Goldy.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "avant = « Soldes d'hiver dès mercredi » ; pendant = « Les soldes, c'est maintenant »"
+        required: true
+        default: avant
+        type: choice
+        options: [avant, pendant]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: video-concept
+  cancel-in-progress: true
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install ffmpeg + chromium
+        run: |
+          for i in 1 2 3; do
+            sudo apt-get update && sudo apt-get install -y ffmpeg chromium-browser && exit 0
+            echo "::warning::apt-get a échoué (tentative $i), nouvel essai dans 20 s"; sleep 20
+          done
+          exit 1
+
+      - name: Install Remotion deps
+        working-directory: remotion
+        run: bun install --frozen-lockfile
+
+      - name: Cache AI cutout models
+        uses: actions/cache@v4
+        with:
+          path: ~/.u2net
+          key: rembg-isnet-u2net-v2
+
+      - name: Install AI cutout (rembg)
+        run: |
+          pip install --quiet "rembg[cpu]==2.0.85" scipy \
+            || pip install --quiet --break-system-packages "rembg[cpu]==2.0.85" scipy
+          python3 -c "from rembg import new_session; new_session('isnet-general-use'); new_session('u2net')"
+
+      - name: Prepare Remotion compositor
+        working-directory: remotion
+        run: |
+          mkdir -p node_modules/@remotion/compositor-linux-x64-gnu
+          cp node_modules/@remotion/compositor-linux-x64-musl/remotion node_modules/@remotion/compositor-linux-x64-gnu/remotion
+          chmod +x node_modules/@remotion/compositor-linux-x64-gnu/remotion
+          ln -sf "$(which ffmpeg)" node_modules/@remotion/compositor-linux-x64-gnu/ffmpeg
+          ln -sf "$(which ffprobe)" node_modules/@remotion/compositor-linux-x64-gnu/ffprobe
+
+      - name: Fabriquer la vidéo
+        working-directory: remotion
+        env:
+          PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium-browser
+        run: |
+          sudo mkdir -p /mnt/documents && sudo chmod 777 /mnt/documents
+          node scripts/generate-concept.mjs --mode=${{ github.event.inputs.mode }} --out=/mnt/documents/concept
+
+      - name: Déposer sur la branche video-concept (pour validation)
+        if: ${{ always() }}
+        run: |
+          cd /mnt/documents/concept || exit 0
+          rm -rf planche
+          git init -q && git checkout -q --orphan video-concept
+          git config user.name "goldealsclub-bot" && git config user.email "bot@goldealsclub.com"
+          printf '# Vidéo concept des soldes\n\nFabriquée par le workflow « Vidéo concept des soldes » (run ${{ github.run_id }}). Non publiée : à valider par Goldy.\n' > README.md
+          git add -A && git commit -qm "Vidéo concept des soldes (${{ github.event.inputs.mode }}), run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" video-concept
+          ls -la

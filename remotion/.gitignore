@@ -38,3 +38,6 @@ qa/cutout/report.json
 # Finder (MacOS) folder config
 .DS_Store
 .history/
+
+# images de la vidéo concept des soldes (fabriquées dans GitHub, jamais versionnées)
+public/concept/

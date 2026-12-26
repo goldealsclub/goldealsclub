@@ -7,6 +7,7 @@ import { Cover, type CoverProps } from "./Cover";
 import { StoryAnnonce } from "./StoryAnnonce";
 import { Carrousel, type CarrouselProps } from "./Carrousel";
 import { Pepite, PEPITE_FRAMES } from "./Pepite";
+import { ConceptSoldes, conceptFrames, type ConceptSoldesProps } from "./ConceptSoldes";
 import { deals } from "./data";
 import { StyleProvider } from "./lib/style-context";
 import { STYLES, type StyleId } from "./lib/styles";
@@ -116,6 +117,18 @@ export const RemotionRoot = () => (
       component={wrapWithStyle(OutroScene, "adidas")}
       durationInFrames={SCENE_DURATIONS.outro}
       fps={30} width={1080} height={1920}
+    />
+
+    {/* ── Vidéo « concept » des soldes : une offre par boutique partenaire ── */}
+    <Composition
+      id="concept-soldes"
+      component={ConceptSoldes}
+      durationInFrames={conceptFrames()}
+      fps={30}
+      width={1080}
+      height={1920}
+      defaultProps={{ mode: "avant", deals: [], logos: [], nbBoutiques: 27, nbOffres: 17000 } as ConceptSoldesProps}
+      calculateMetadata={({ props }) => ({ durationInFrames: conceptFrames((props as ConceptSoldesProps).deals.length || 5) })}
     />
 
     {/* ── Couverture des vidéos (image fixe) ─────────────────────── */}
