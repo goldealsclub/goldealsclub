@@ -17,6 +17,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { execFileSync } from "child_process";
+import { createHash } from "crypto";
 import { imageSize } from "image-size";
 import { bundle } from "@remotion/bundler";
 import { openBrowser, renderMedia, renderStill, selectComposition } from "@remotion/renderer";
@@ -35,6 +36,7 @@ const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || "").
 const FORMAT = arg("format", "voix") === "sobre" ? "sobre" : "voix";
 const MODE = arg("mode", FORMAT === "voix" ? "pendant" : "avant") === "pendant" ? "pendant" : "avant";
 const OUT = arg("out", "/mnt/documents/concept");
+const CACHE_VOIX = arg("cache-voix", ""); // dossier des prises de voix déjà faites
 const NB = 5;
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -270,7 +272,15 @@ async function fabriquerAvecVoix() {
   const scenes = [];
   for (const l of lignes) {
     const wav = path.join(dossierVoix, `${l.id}.wav`);
-    await geminiSpeak(l.texte, wav, CONSIGNE);
+    // Cache des prises (branche video-concept, dossier voix-cache) : une phrase déjà dite avec la
+    // même voix n'est pas redemandée à Gemini, ce qui ménage le quota gratuit du jour.
+    const cle = createHash("sha1").update(`${process.env.GEMINI_VOICE || "Puck"}|${CONSIGNE}|${l.texte}`).digest("hex").slice(0, 16);
+    const enCache = CACHE_VOIX ? path.join(CACHE_VOIX, `${cle}.wav`) : null;
+    if (enCache && fs.existsSync(enCache)) { fs.copyFileSync(enCache, wav); console.log(`   ♻️  ${l.id} : prise déjà enregistrée`); }
+    else {
+      await geminiSpeak(l.texte, wav, CONSIGNE);
+      if (enCache) { fs.mkdirSync(CACHE_VOIX, { recursive: true }); fs.copyFileSync(wav, enCache); }
+    }
     // Débit un peu plus vif (+10 %, sans changer la hauteur de la voix) : vidéo d'environ 30 s.
     const vif = wav.replace(/\.wav$/, "-vif.wav");
     execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", wav, "-af", "atempo=1.1", vif]);

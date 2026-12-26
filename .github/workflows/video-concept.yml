@@ -105,9 +105,15 @@ jobs:
           GEMINI_VOICE: Puck
         run: |
           sudo mkdir -p /mnt/documents && sudo chmod 777 /mnt/documents
+          # Prises de voix des fabrications précédentes (quota Gemini gratuit limité par jour).
+          mkdir -p /mnt/documents/concept/voix-cache
+          if git fetch -q --depth 1 origin video-concept 2>/dev/null; then
+            git archive FETCH_HEAD voix-cache 2>/dev/null | tar -x -C /mnt/documents/concept 2>/dev/null || true
+          fi
+          echo "Prises en cache : $(ls /mnt/documents/concept/voix-cache | wc -l)"
           MUSIQUE=""
           [ -s "$HOME/musique/urban-hip-hop-beat.mp3" ] && MUSIQUE="--music=$HOME/musique/urban-hip-hop-beat.mp3 --music-start=2.2"
-          node scripts/generate-concept.mjs --format=${{ github.event.inputs.format || 'voix' }} --mode=${{ github.event.inputs.mode || 'pendant' }} $MUSIQUE --out=/mnt/documents/concept
+          node scripts/generate-concept.mjs --format=${{ github.event.inputs.format || 'voix' }} --mode=${{ github.event.inputs.mode || 'pendant' }} $MUSIQUE --cache-voix=/mnt/documents/concept/voix-cache --out=/mnt/documents/concept
 
       - uses: actions/setup-python@v5
         with:
