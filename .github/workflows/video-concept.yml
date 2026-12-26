@@ -109,12 +109,16 @@ jobs:
           [ -s "$HOME/musique/urban-hip-hop-beat.mp3" ] && MUSIQUE="--music=$HOME/musique/urban-hip-hop-beat.mp3 --music-start=2.2"
           node scripts/generate-concept.mjs --format=${{ github.event.inputs.format || 'voix' }} --mode=${{ github.event.inputs.mode || 'pendant' }} $MUSIQUE --out=/mnt/documents/concept
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Contrôle de la voix (transcription automatique)
         continue-on-error: true
         run: |
           [ -s /mnt/documents/concept/voix-off.wav ] || exit 0
-          python3 -m venv /tmp/whisper && /tmp/whisper/bin/pip install --quiet faster-whisper "av<14"
-          /tmp/whisper/bin/python -c "
+          pip install --quiet faster-whisper
+          python -c "
           from faster_whisper import WhisperModel
           m = WhisperModel('small', device='cpu', compute_type='int8')
           segs, _ = m.transcribe('/mnt/documents/concept/voix-off.wav', language='fr')
