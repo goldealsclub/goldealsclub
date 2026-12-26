@@ -187,8 +187,9 @@ const Offre: React.FC<{ deal: SoldesDeal; index: number; total: number; longueur
 const Montage: React.FC<{ items: SoldesVoixProps["montage"]; nbOffres: number; nbBoutiques: number; longueur: number }> = ({ items, nbOffres, nbBoutiques, longueur }) => {
   const f = useCurrentFrame();
   const compte = nbOffres * p(f, 2, 26);
-  const pas = Math.max(4, Math.floor((longueur - 12) / Math.max(1, items.length)));
-  const i = Math.min(items.length - 1, Math.max(0, Math.floor((f - 8) / pas)));
+  // Défilement continu jusqu'au bout (et pendant que la fin pousse la scène) : pas d'image figée.
+  const pas = Math.max(4, Math.floor((longueur - 8) / Math.max(1, items.length)));
+  const i = items.length ? Math.max(0, Math.floor((f - 8) / pas)) % items.length : 0;
   const local = f - 8 - i * pas;
   const k = p(local, 0, 4);
   const item = items[i];
@@ -228,19 +229,19 @@ const Fin: React.FC<{ mode: SoldesVoixProps["mode"] }> = ({ mode }) => {
   return (
     <Scene>
       <AbsoluteFill style={{ alignItems: "center", textAlign: "center", padding: "0 80px" }}>
-        <Monte f={f} debut={2} style={{ marginTop: 330 }}>
+        <Monte f={f} debut={0} style={{ marginTop: 330 }}>
           {/* Logo du site : seul le mot GOLDEALS CLUB (zone 129-670 × 222-276 de logo.png), agrandi. */}
           <div style={{ width: 649, height: 65, overflow: "hidden", position: "relative" }}>
             <Img src={staticFile("logo.png")} style={{ position: "absolute", width: 960, height: 614, left: -155, top: -266, mixBlendMode: "multiply" }} />
           </div>
         </Monte>
-        <Monte f={f} debut={7} style={{ marginTop: 100 }}>
+        <Monte f={f} debut={0} style={{ marginTop: 100 }}>
           <div style={{ fontFamily: SERIF, fontWeight: 500, fontSize: 132, lineHeight: 1.04, letterSpacing: -3, color: INK }}>On déniche.</div>
         </Monte>
-        <Monte f={f} debut={16}>
+        <Monte f={f} debut={14}>
           <div style={{ fontFamily: SERIF, fontWeight: 500, fontStyle: "italic", fontSize: 132, lineHeight: 1.1, letterSpacing: -3, color: INK }}>Vous cliquez.</div>
         </Monte>
-        <Monte f={f} debut={26} style={{ marginTop: 70 }}>
+        <Monte f={f} debut={22} style={{ marginTop: 70 }}>
           <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 56, color: INK, borderBottom: `3px solid ${INK}`, paddingBottom: 10 }}>goldealsclub.com</div>
         </Monte>
         {mode === "avant" ? (
@@ -248,7 +249,7 @@ const Fin: React.FC<{ mode: SoldesVoixProps["mode"] }> = ({ mode }) => {
             <div style={{ fontFamily: SANS, fontWeight: 400, fontSize: 38, color: INK, opacity: 0.7 }}>Soldes d'hiver : mercredi 6 janvier, dès 8 h</div>
           </Monte>
         ) : null}
-        <Monte f={f} debut={34} style={{ marginTop: 60 }}>
+        <Monte f={f} debut={28} style={{ marginTop: 60 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 18, background: INK, color: PAPER, borderRadius: 999, padding: "24px 48px",
             fontFamily: SANS, fontWeight: 600, fontSize: 42, transform: `scale(${pouls.toFixed(4)})` }}>
             Lien en bio

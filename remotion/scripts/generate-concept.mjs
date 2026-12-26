@@ -260,8 +260,9 @@ async function fabriquerAvecVoix() {
     { id: "accroche", texte: MODE === "pendant" ? "C'est les soldes ! Gold Deals Club a déniché les meilleures affaires pour vous !"
       : "Les soldes arrivent ! Gold Deals Club a déjà déniché les meilleures promos pour vous !", min: 75 },
     ...retenues.map((d, i) => { const ph = phraseOffre(d, i); return { id: `o${i + 1}`, texte: ph.texte, repere: ph.repere, min: 66 }; }),
-    { id: "montage", texte: `Et plus de ${milliers.toLocaleString("fr-FR").replace(/\u202f/g, " ")} promos dans ${nbBoutiques} boutiques, vérifiées chaque nuit !`, min: 96 },
-    { id: "fin", texte: "On déniche, vous cliquez : le lien est en bio !", min: 96, tail: 1.3 },
+    { id: "montage", texte: `Et plus de ${milliers.toLocaleString("fr-FR").replace(/\u202f/g, " ")} promos dans ${nbBoutiques} boutiques, vérifiées chaque nuit !`, min: 90, tail: 0.1 },
+    // Fin enchaînée sans blanc après « vérifiées chaque nuit » (Goldy, 26/12 : « une sorte de coupure »).
+    { id: "fin", texte: "On déniche, vous cliquez : le lien est en bio !", min: 96, lead: 0.05, tail: 1.3 },
   ];
   if (!process.env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY manquant : la voix de la vidéo de présentation est la voix Gemini");
   const dossierVoix = path.join(OUT, "voix");
@@ -275,7 +276,7 @@ async function fabriquerAvecVoix() {
     execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", wav, "-af", "atempo=1.1", vif]);
     l.duree = ffDuration(vif);
     l.wav = vif;
-    const frames = Math.max(l.min, Math.ceil((LEAD + l.duree + (l.tail ?? TAIL)) * FPSV));
+    const frames = Math.max(l.min, Math.ceil(((l.lead ?? LEAD) + l.duree + (l.tail ?? TAIL)) * FPSV));
     const sc = { id: l.id, frames };
     if (l.repere !== undefined) sc.prix = Math.max(8, Math.round((LEAD + l.duree * l.repere) * FPSV) - 2);
     scenes.push(sc);
@@ -320,7 +321,7 @@ async function fabriquerAvecVoix() {
     const ins = [], parts = [];
     lignes.forEach((l, i) => {
       ins.push("-i", l.wav);
-      const ms = Math.round((debuts[i] / FPSV + LEAD) * 1000);
+      const ms = Math.round((debuts[i] / FPSV + (l.lead ?? LEAD)) * 1000);
       parts.push(`[${i}:a]aresample=44100,adelay=${ms}:all=1[l${i}]`);
     });
     parts.push(`${lignes.map((_, i) => `[l${i}]`).join("")}amix=inputs=${lignes.length}:normalize=0,apad=whole_dur=${total},atrim=0:${total},loudnorm=I=-15:TP=-1.5:LRA=7,aformat=channel_layouts=stereo[v]`);

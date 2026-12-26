@@ -135,6 +135,9 @@ jobs:
           rm -rf planche voix voix-off.wav
           git init -q && git checkout -q --orphan video-concept
           git config user.name "goldealsclub-bot" && git config user.email "bot@goldealsclub.com"
+          # Vercel lit le vercel.json de la branche poussée : sans lui, il tente de construire
+          # le site sur cette branche (et envoie un mail « Preview deployment failed »).
+          printf '{"git":{"deploymentEnabled":false}}\n' > vercel.json
           printf '# Vidéo concept des soldes\n\nFabriquée par le workflow « Vidéo concept des soldes » (run ${{ github.run_id }}). Non publiée : à valider par Goldy.\n' > README.md
           git add -A && git commit -qm "Vidéo des soldes (${{ github.event.inputs.format || 'voix' }}, ${{ github.event.inputs.mode || 'pendant' }}), run ${{ github.run_id }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" video-concept
