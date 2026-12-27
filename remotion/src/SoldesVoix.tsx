@@ -40,6 +40,10 @@ export type SoldesDeal = {
   salePrice: number;
   originalPrice: number;
   discountPercent: number;
+  ratio?: number; // hauteur / largeur de la photo détourée
+  attache?: { x: number; y: number }; // point d'attache de l'étiquette (relatif à la photo)
+  talon?: "gauche" | "droite";
+  prixVerifie?: boolean; // prix remisé confirmé sur la page du marchand juste avant le rendu
 };
 
 export type SoldesScene = { id: string; frames: number; prix?: number }; // prix : image où la voix dit le prix

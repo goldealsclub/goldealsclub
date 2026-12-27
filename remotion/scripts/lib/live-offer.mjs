@@ -30,7 +30,10 @@ function fromJsonLd(html) {
       const type = [].concat(node["@type"] || []).join(",");
       if (/Offer/.test(type)) {
         const price = num(node.price ?? node.lowPrice ?? node.priceSpecification?.price);
-        if (price > 0) out.push({ price, availability: String(node.availability || "") });
+        // prix de référence barré publié par le marchand (ListPrice / StrikethroughPrice), s'il existe
+        const specs = [].concat(node.priceSpecification || []);
+        const ref = specs.find((p) => /ListPrice|StrikethroughPrice|MSRP/i.test(String(p?.priceType || "")));
+        if (price > 0) out.push({ price, availability: String(node.availability || ""), currency: String(node.priceCurrency || specs[0]?.priceCurrency || ""), reference: ref ? num(ref.price) : NaN });
       }
       for (const v of Object.values(node)) if (v && typeof v === "object") stack.push(v);
     }
@@ -77,7 +80,9 @@ export async function checkLiveOffer({ productUrl, salePrice }) {
   const soldOut = (o) => /OutOfStock|SoldOut|Discontinued/i.test(o.availability);
   if (match) {
     if (soldOut(match) && offers.every(soldOut)) return { status: "epuise", livePrice: match.price, detail: "rupture de stock" };
-    return { status: "ok", livePrice: match.price, detail: `prix confirmé ${match.price.toFixed(2)} €` };
+    if (match.currency && !/^EUR$/i.test(match.currency)) return { status: "non-verifiable", detail: `devise ${match.currency}` };
+    const reference = offers.map((o) => o.reference).find((v) => v > 0);
+    return { status: "ok", livePrice: match.price, livePriceReference: reference, detail: `prix confirmé ${match.price.toFixed(2)} €${reference ? `, prix de référence ${reference.toFixed(2)} €` : ""}` };
   }
   const shown = [...new Set(offers.map((o) => o.price.toFixed(2)))].slice(0, 3).join(" / ");
   return { status: "prix-different", livePrice: offers[0].price, detail: `page : ${shown} € ≠ flux ${Number(salePrice).toFixed(2)} €` };

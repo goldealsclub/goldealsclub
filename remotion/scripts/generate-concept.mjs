@@ -24,7 +24,7 @@ import { openBrowser, renderMedia, renderStill, selectComposition } from "@remot
 import { loadDeals } from "./lib/load-deals.mjs";
 import { checkLiveOffer } from "./lib/live-offer.mjs";
 import { fetchStudioImage } from "./lib/studio-image.mjs";
-import { clearBorder, trimToContent } from "./lib/studio-cutout.mjs";
+import { clearBorder, pointAttache, trimToContent, typeDeVue } from "./lib/studio-cutout.mjs";
 import { geminiSpeak, ffDuration } from "../../scripts/promo/gemini-voix.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -142,26 +142,41 @@ for (const [merchant, , fichierLogo, echelle] of BOUTIQUES) {
     const live = await checkLiveOffer({ productUrl: d.product_url, salePrice: Number(d.sale_price) });
     audit.push({ merchant, title: d.title, prixFlux: d.sale_price, ...live });
     if (live.status !== "ok") { console.log(`   ⏭️  ${nom(merchant)} — ${d.title.slice(0, 45)} — ${live.status} (${live.detail})`); continue; }
+    // prix de départ : celui publié par le marchand s'il est lisible ; sinon une remise énorme est jugée douteuse
+    const ref = Number(live.livePriceReference) || 0;
+    const ancienConfirme = ref > 0 && Math.abs(ref - Number(d.original_price)) <= Math.max(0.5, ref * 0.02);
+    if (ref > 0 && !ancienConfirme) d.original_price = ref;
+    if (!ancienConfirme && Number(d.discount_percent) >= 70) {
+      console.log(`   ⏭️  ${nom(merchant)} — ${d.title.slice(0, 45)} — prix de départ ${d.original_price} € non confirmé pour −${d.discount_percent} % : écartée`);
+      continue;
+    }
     if (live.livePrice && Math.abs(live.livePrice - Number(d.sale_price)) >= 0.01) {
       d.sale_price = live.livePrice;
       d.discount_percent = Math.round((1 - d.sale_price / d.original_price) * 100);
       if (d.discount_percent < 20) continue;
     }
-    let photo;
+    let photo, forme = {};
     try {
       const { buf } = await fetchStudioImage(d.image_url);
       let propre = buf;
       try { propre = trimToContent(clearBorder(buf)); } catch {}
       photo = `concept/offre-${retenues.length + 1}.png`;
       fs.writeFileSync(path.join(root, "public", photo), propre);
+      try { forme = pointAttache(propre); } catch {}
+      if (/chaussure|sneaker|basket|running/i.test(`${d.category} ${d.title}`)) {
+        const vue = typeDeVue(propre);
+        if (vue === "dessus") throw new Error("photo vue du dessus, on cherche une vue de profil");
+        forme.vue = vue;
+      }
     } catch (e) {
       console.log(`   ⏭️  ${nom(merchant)} — ${d.title.slice(0, 45)} — photo refusée (${e.message})`);
       continue;
     }
     const l = logo(fichierLogo, echelle);
-    retenues.push({ title: titreVideo(d), brand: d.brand, merchant: nom(merchant), merchantLogo: l.src, logoCarre: l.carre, logoEchelle: l.echelle, imageUrl: photo,
+    retenues.push({ title: titreVideo(d), brand: d.brand, merchant: nom(merchant), merchantLogo: l.src, logoCarre: l.carre, logoEchelle: l.echelle, imageUrl: photo, ...forme,
       salePrice: Number(d.sale_price), originalPrice: Number(d.original_price), discountPercent: Number(d.discount_percent),
-      lien: d.product_url, id: d.id, categorie: d.category, titreBrut: d.title });
+      lien: d.product_url, id: d.id, categorie: d.category, titreBrut: d.title,
+      prixVerifie: live.status === "ok", ancienConfirme });
     modeles.add(cle);
     marques.add(String(d.brand).toLowerCase());
     const i = restantes.indexOf(d.category);

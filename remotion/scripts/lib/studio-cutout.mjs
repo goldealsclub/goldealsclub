@@ -213,3 +213,49 @@ export function assertCleanCutout(buf, limits = CUTOUT_LIMITS) {
   }
   return metrics;
 }
+/**
+ * Point d'attache de l'étiquette de prix sur la photo détourée : le haut du col, côté talon
+ * (là où passent le dernier œillet et la boucle). Le talon est l'extrémité dont le haut est le
+ * plus élevé : la pointe d'une chaussure de profil est toujours plus basse que le col.
+ * Renvoie des coordonnées relatives (0 à 1) et le rapport hauteur / largeur de l'image.
+ */
+export function pointAttache(buf, seuil = 60) {
+  const { width, height, data } = PNG.sync.read(buf);
+  const haut = new Array(width).fill(-1);
+  for (let x = 0; x < width; x++) {
+    for (let y = 0; y < height; y++) if (data[(y * width + x) * 4 + 3] > seuil) { haut[x] = y; break; }
+  }
+  const cols = haut.map((y, x) => [x, y]).filter(([, y]) => y >= 0);
+  if (!cols.length) return { ratio: height / width, attache: { x: 0.6, y: 0.1 }, talon: "droite" };
+  const x0 = cols[0][0], x1 = cols[cols.length - 1][0], w = x1 - x0 + 1;
+  const plusHaut = (a, b) => cols.filter(([x]) => x >= a && x <= b).reduce((m, c) => (c[1] < m[1] ? c : m), [a, height]);
+  const g = plusHaut(x0, x0 + w * 0.25), d = plusHaut(x1 - w * 0.25, x1);
+  const talon = g[1] <= d[1] ? "gauche" : "droite";
+  const [ax, ay] = talon === "gauche" ? plusHaut(x0 + w * 0.08, x0 + w * 0.45) : plusHaut(x1 - w * 0.45, x1 - w * 0.08);
+  return { ratio: height / width, attache: { x: ax / width, y: Math.min(1, (ay + height * 0.03) / height) }, talon };
+}
+
+/**
+ * Type de vue d'une chaussure détourée : « profil » (semelle presque droite, silhouette allongée),
+ * « trois-quarts » ou « dessus ». Sert à écarter les photos vues du dessus, moins vendeuses.
+ */
+export function typeDeVue(buf, seuil = 60) {
+  const { width, height, data } = PNG.sync.read(buf);
+  const bas = [];
+  let x0 = width, x1 = -1, y0 = height, y1 = -1;
+  for (let x = 0; x < width; x++) {
+    let b = -1;
+    for (let y = height - 1; y >= 0; y--) if (data[(y * width + x) * 4 + 3] > seuil) { b = y; break; }
+    if (b >= 0) { bas.push([x, b]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y1 = Math.max(y1, b); }
+  }
+  for (let y = 0; y < height && y0 === height; y++) for (let x = 0; x < width; x++) if (data[(y * width + x) * 4 + 3] > seuil) { y0 = y; break; }
+  if (!bas.length) return "inconnue";
+  const w = x1 - x0 + 1, h = y1 - y0 + 1;
+  const milieu = bas.filter(([x]) => x > x0 + w * 0.1 && x < x1 - w * 0.1);
+  const plate = milieu.filter(([, b]) => y1 - b <= h * 0.06).length / Math.max(1, milieu.length);
+  const allonge = w / h;
+  // mesuré sur des photos réelles : profils ≥ 0,93 ; vue plongeante de la Reebok Royal Comp 2 : 0,49
+  if (plate >= 0.8 && allonge >= 1.7) return "profil";
+  if (plate >= 0.6 && allonge >= 1.4) return "trois-quarts";
+  return "dessus";
+}
