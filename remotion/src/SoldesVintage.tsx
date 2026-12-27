@@ -1,38 +1,39 @@
 /**
- * Vidéo des soldes « American vintage » (direction validée par Goldy le 27/12/2026, storyboard de la planche
- * « Soldes American Vintage »). Même scénario et même voix que SoldesVoix, habillé comme une affiche des années 50
- * qui prend vie : chaque élément est un calque animé à part.
+ * Vidéo des soldes Goldeals Club, direction « affiche imprimée 1955 » (validée par Goldy le 27/12).
  *
- * Calques, du fond vers l'avant : papier vieilli → rayons du soleil (rotation continue + pulsation) → étoiles →
- * décor → mannequin de la vitrine 1955 (socle tournant : arrivée, balancement, tour complet aux temps forts) → produit
- * (vraie photo, entrée en perspective) + étiquette (pendule amorti) → textes et prix.
- * Transition signature : volet en rayons (balayage d'horloge) entre deux scènes.
+ * Quatre encres (rouge cerise, bordeaux, ocre, noir) sur papier crème vieilli : le papier est le blanc.
+ * Bords d'encre irréguliers, léger décalage de repérage, ombres en trame de points, jamais de dégradé ni de halo.
+ * Produits, logos et prix sont les vraies ressources : photos découpées aux ciseaux et collées.
  *
- * Mouvements amortis, sans tremblement (retour de Goldy : « la vidéo saute »). 1080 × 1920, 30 i/s.
+ * Mouvement : un geste principal à la fois, de vraies pauses. Les rayons tournent seuls, lentement et sans arrêt
+ * (un rayon toutes les 8 s). Toutes les textures sont attachées à leur objet (rien ne scintille).
+ * La boutique ouvre sur le store qui remonte ; entre deux scènes, le store redescend puis remonte.
  */
 import React from "react";
 import { AbsoluteFill, Easing, Img, Sequence, cancelRender, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import "./lib/styles"; // polices du projet (Inter, Sora, Playfair…)
 import type { SoldesDeal, SoldesScene } from "./SoldesVoix";
 
 if (typeof document !== "undefined" && typeof FontFace !== "undefined") {
   const polices: Array<[string, string, string, string]> = [
-    ["Alfa Slab One", "alfa-slab-one-latin-400-normal.woff2", "400", "normal"],
     ["Yellowtail", "yellowtail-latin-400-normal.woff2", "400", "normal"],
+    ["League Gothic", "league-gothic-latin-400-normal.woff2", "400", "normal"],
+    ["Ultra", "ultra-latin-400-normal.woff2", "400", "normal"],
+    ["Jost", "jost-latin-500-normal.woff2", "500", "normal"],
+    ["Jost", "jost-latin-600-normal.woff2", "600", "normal"],
+    ["Jost", "jost-latin-700-normal.woff2", "700", "normal"],
     ["Playfair Display", "playfair-display-latin-500-italic.woff2", "500", "italic"],
   ];
-  const handle = delayRender("polices rétro");
+  const handle = delayRender("polices de l'affiche");
   Promise.all(polices.map(([f, file, weight, style]) =>
     new FontFace(f, `url(${staticFile(`fonts/${file}`)}) format("woff2")`, { weight, style }).load().then((face) => document.fonts.add(face))))
     .then(() => continueRender(handle))
     .catch((err) => cancelRender(err));
 }
 
-const CREME = "#F3E8D3", PAPIER = "#F7F1E4", NOIR = "#17130F", INK = "#2a241f", OR = "#C49A4A", OR_CLAIR = "#F2C45A";
-const ROUGE = "#B5231C", ROUGE_SOMBRE = "#8f1b15", BORDEAUX = "#6D1A24", ORANGE = "#E08A3C", TURQ = "#3E8C88", TAUPE = "#484442", PEAU = "#F0D9C0";
-const SLAB = "Alfa Slab One", SCRIPT = "Yellowtail", SERIF = "Playfair Display", SANS = "Sora";
+// ── Encres ─────────────────────────────────────────────────────────
+const PAPIER = "#E9DEC6", CARTON = "#F3EBD8", ROUGE = "#B3302A", BORDEAUX = "#6A2027", OCRE = "#C8963E", NOIR = "#1E1A16", ENCRE = "#26201B";
+const GOTHIC = "League Gothic", SCRIPT = "Yellowtail", PRIX = "Ultra", JOST = "Jost", ITALIQUE = "Playfair Display";
 
-export const TRANSITION = 12; // images du volet en rayons
 export type SoldesVintageProps = {
   mode: "avant" | "pendant";
   deals: SoldesDeal[];
@@ -42,642 +43,423 @@ export type SoldesVintageProps = {
   nbOffres: number;
   scenes: SoldesScene[];
 };
+export const TRANSITION = 0; // les scènes ne se chevauchent plus : c'est le store qui fait la transition
 export const soldesVintageFrames = (scenes: SoldesScene[]) => scenes.reduce((s, x) => s + x.frames, 0) || 300;
 
-const ease = Easing.bezier(0.22, 1, 0.36, 1);
-const p = (f: number, a: number, d: number) => interpolate(f, [a, a + d], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
-const fichier = (src: string) => (src.startsWith("data:") || src.startsWith("http") ? src : staticFile(src));
-const euros = (v: number) => {
-  const s = (Math.round(v * 100) / 100).toFixed(2).replace(".", ",");
-  return `${s.endsWith(",00") ? s.slice(0, -3) : s}\u00a0€`;
-};
 const TAU = Math.PI * 2;
+const sortie = Easing.bezier(0.2, 0.9, 0.3, 1); // part vite, se pose en douceur
+const pese = Easing.bezier(0.55, 0, 0.85, 0.4); // accélère comme un objet qui tombe
+const k = (f: number, a: number, d: number, e = sortie) => interpolate(f, [a, a + d], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: e });
+const fichier = (src: string) => (src.startsWith("data:") || src.startsWith("http") ? src : staticFile(src));
+const amorti = (t: number, amp: number, periode: number, tau: number) => (t <= 0 ? 0 : amp * Math.exp(-t / tau) * Math.sin((TAU * t) / periode));
+const euros = (v: number) => (Math.round(v * 100) % 100 === 0 ? `${Math.round(v)}` : v.toFixed(2).replace(".", ","));
 
-// ── Calques de fond (communs à toute la vidéo : ils ne s'arrêtent jamais) ──
-const Rayons: React.FC<{ cx: number; cy: number; decalage?: number }> = ({ cx, cy, decalage = 0 }) => {
-  const f = useCurrentFrame() + decalage; // image absolue : le soleil ne saute jamais d'une scène à l'autre
-  const angle = f * (20 / 240); // un rayon (20°) toutes les 8 s : boucle parfaite
-  const pulse = 0.25 + 0.05 * Math.sin((TAU * f) / 72);
-  const d = Array.from({ length: 18 }, (_, i) => {
-    const a0 = (i * 20 * Math.PI) / 180, a1 = a0 + Math.PI / 18, R = 2600;
-    return `M0 0 L${(R * Math.cos(a0)).toFixed(0)} ${(R * Math.sin(a0)).toFixed(0)} L${(R * Math.cos(a1)).toFixed(0)} ${(R * Math.sin(a1)).toFixed(0)} Z`;
-  }).join(" ");
-  return (
-    <svg width="1080" height="1920" style={{ position: "absolute", inset: 0 }} aria-hidden="true">
-      <defs>
-        <radialGradient id="lueur" cx={cx / 1080} cy={cy / 1920} r="0.75"><stop offset="0%" stopColor="#FFF3D6" stopOpacity="0.9" /><stop offset="100%" stopColor="#FFF3D6" stopOpacity="0" /></radialGradient>
-      </defs>
-      <g transform={`translate(${cx} ${cy}) rotate(${angle.toFixed(3)})`}><path d={d} fill={ORANGE} fillOpacity={pulse} /></g>
-      <rect width="1080" height="1920" fill="url(#lueur)" opacity={0.55 + 0.1 * Math.sin((TAU * f) / 72)} />
-    </svg>
-  );
-};
-
-const Papier: React.FC = () => (
-  <svg width="1080" height="1920" style={{ position: "absolute", inset: 0 }} aria-hidden="true">
-    <defs>
-      <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" /><feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.15  0 0 0 0.09 0" /></filter>
-      <radialGradient id="vieilli" cx="50%" cy="45%" r="75%"><stop offset="62%" stopColor={BORDEAUX} stopOpacity="0" /><stop offset="100%" stopColor={BORDEAUX} stopOpacity="0.28" /></radialGradient>
-    </defs>
-    <rect width="1080" height="1920" filter="url(#grain)" />
-    <rect width="1080" height="1920" fill="url(#vieilli)" />
-  </svg>
+// ── Filtres d'imprimerie ───────────────────────────────────────────
+const Defs: React.FC = () => (
+  <defs>
+    <filter id="encre" x="-4%" y="-4%" width="108%" height="108%" colorInterpolationFilters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves={2} seed={11} result="n1" />
+      <feDisplacementMap in="SourceGraphic" in2="n1" scale={3.6} xChannelSelector="R" yChannelSelector="G" result="d" />
+      <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves={3} seed={4} result="n2" />
+      <feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -12 0 0 0 10.6" result="trous" />
+      <feComposite in="d" in2="trous" operator="in" result="e" />
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves={2} seed={21} result="n3" />
+      <feColorMatrix in="n3" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.55 0 0 0 0.74" result="charge" />
+      <feComposite in="e" in2="charge" operator="in" />
+    </filter>
+    <filter id="trait" x="-4%" y="-4%" width="108%" height="108%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves={2} seed={7} result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale={3.2} xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <pattern id="papierfond" width="1080" height="1920" patternUnits="userSpaceOnUse"><image href={staticFile("campagne/papier.jpg")} width="1080" height="1920" /></pattern>
+    <pattern id="trame" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="4.5" cy="4.5" r="2.1" fill={ENCRE} /></pattern>
+    <pattern id="trame-fine" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.25" fill={ENCRE} /></pattern>
+    <pattern id="trame-ocre" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(75)"><circle cx="5" cy="5" r="2.6" fill={OCRE} /></pattern>
+  </defs>
 );
 
-/** Étoile vintage à 4 branches qui scintille de temps en temps (périodique : bannière en boucle possible). */
-const Etoile: React.FC<{ x: number; y: number; r: number; periode: number; decalage: number }> = ({ x, y, r, periode, decalage }) => {
+/** Découpe aux ciseaux : bord papier irrégulier, ombre nette qui se resserre quand le papier se pose. */
+const FiltreDecoupe: React.FC<{ id: string; levee: number }> = ({ id, levee }) => (
+  <filter id={id} x="-12%" y="-12%" width="124%" height="124%" colorInterpolationFilters="sRGB">
+    <feMorphology in="SourceAlpha" operator="dilate" radius={9} result="d0" />
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves={1} seed={3} result="n" />
+    <feDisplacementMap in="d0" in2="n" scale={7} xChannelSelector="R" yChannelSelector="G" result="d" />
+    <feFlood floodColor="#F4EDDC" /><feComposite in2="d" operator="in" result="bord" />
+    <feOffset in="d" dx={7 + 14 * levee} dy={9 + 20 * levee} result="o" />
+    <feFlood floodColor="#2a221a" floodOpacity={0.3 - 0.1 * levee} /><feComposite in2="o" operator="in" result="ombre" />
+    <feMerge><feMergeNode in="ombre" /><feMergeNode in="bord" /><feMergeNode in="SourceGraphic" /></feMerge>
+  </filter>
+);
+
+// ── Fond : papier fixe + rayons peints qui tournent seuls ─────────
+const Fond: React.FC = () => {
   const f = useCurrentFrame();
-  const t = ((f + decalage) % periode) / periode;
-  const k = t < 0.18 ? Math.sin((t / 0.18) * Math.PI) : 0;
-  if (k <= 0.001) return null;
+  const angle = (f * (360 / 22)) / 240; // un rayon toutes les 8 s
   return (
-    <svg width="1080" height="1920" style={{ position: "absolute", inset: 0 }} aria-hidden="true">
-      <g transform={`translate(${x} ${y}) scale(${k}) rotate(${t * 90})`}>
-        <path d={`M0 ${-r} L${r * 0.22} ${-r * 0.22} L${r} 0 L${r * 0.22} ${r * 0.22} L0 ${r} L${-r * 0.22} ${r * 0.22} L${-r} 0 L${-r * 0.22} ${-r * 0.22} Z`} fill={OR_CLAIR} />
-      </g>
-    </svg>
+    <AbsoluteFill>
+      <Img src={staticFile("campagne/papier.jpg")} style={{ position: "absolute", inset: 0, width: 1080, height: 1920 }} />
+      <Img src={staticFile("campagne/rayons.png")} style={{ position: "absolute", left: 250 - 1600, top: 1210 - 1600, width: 3200, height: 3200,
+        transform: `rotate(${angle.toFixed(3)}deg)`, opacity: 0.62, mixBlendMode: "multiply" }} />
+    </AbsoluteFill>
   );
 };
 
-// ── Le mannequin de la vitrine 1955 (sans visage) ──────────────────
-// Monté sur un socle tournant : arrive en glissant, se balance à l'arrêt, oscille doucement
-// et fait un tour complet sur lui-même aux temps forts. La rotation est simulée en 2,5D :
-// silhouette compressée, détails avant/arrière qui glissent, manches et visière projetées.
+// ── Le mannequin d'étalage (trois-quarts, tourné vers la gauche) ───
 type Tenue = "varsity" | "doudoune" | "hoodie";
-type MannequinProps = { id: string; x: number; y: number; s: number; entree?: number; tours?: number[]; tenue?: Tenue; sacs?: boolean; etiquette?: string };
-const FORME = "#E8DAC4";
-const borne = (v: number) => Math.max(0, Math.min(1, v));
-const TOUR = Easing.inOut(Easing.cubic);
-
-const TENUES: Record<Tenue, { corps: string; fonce: string; manche: string; poignet: string; casquette: string }> = {
-  varsity: { corps: BORDEAUX, fonce: "#4f1119", manche: CREME, poignet: BORDEAUX, casquette: NOIR },
-  doudoune: { corps: NOIR, fonce: "#000", manche: NOIR, poignet: TAUPE, casquette: BORDEAUX },
-  hoodie: { corps: ROUGE, fonce: ROUGE_SOMBRE, manche: ROUGE, poignet: ROUGE_SOMBRE, casquette: NOIR },
+const TENUES: Record<Tenue, { corps: string; bande: string; manche: string; ombre: string }> = {
+  varsity: { corps: BORDEAUX, bande: OCRE, manche: PAPIER, ombre: "url(#trame-ocre)" },
+  doudoune: { corps: NOIR, bande: OCRE, manche: NOIR, ombre: "url(#trame)" },
+  hoodie: { corps: ROUGE, bande: BORDEAUX, manche: ROUGE, ombre: "url(#trame)" },
+};
+const M = {
+  tete: "M226 50 C258 52 274 88 270 126 C266 160 246 182 222 186 C204 188 190 180 182 168 C178 160 177 152 178 146 C172 142 170 136 172 130 C174 124 176 118 176 110 C176 84 192 50 226 50 Z",
+  casquette: "M176 102 C174 60 206 32 244 34 C272 38 288 66 282 102 L278 110 C254 100 214 98 178 108 Z",
+  visiere: "M180 104 C156 106 128 114 108 130 C128 138 162 132 192 118 Z",
+  cou: "M210 176 C212 200 211 224 205 248 L252 248 C244 224 241 200 241 174 Z",
+  buste: "M150 270 C176 250 210 244 228 246 C254 246 290 252 306 272 C318 300 318 340 308 380 C300 412 298 440 304 476 C310 512 312 548 306 586 C280 606 180 608 152 590 C144 552 146 514 152 478 C158 440 156 412 148 382 C138 342 138 300 150 270 Z",
+  panLoin: "M206 250 C180 252 156 258 144 278 C134 332 132 432 138 560 L188 566 C192 470 196 384 202 300 Z",
+  panPres: "M236 250 C270 252 302 262 314 282 C326 334 330 424 326 562 L254 570 C252 482 246 386 240 302 Z",
+  manchePres: "M306 268 C326 276 338 300 342 336 C348 396 350 470 352 540 L322 546 C320 480 318 414 314 352 C312 318 310 292 306 268 Z",
+  mancheLoin: "M150 276 C134 290 126 320 124 360 C120 420 118 480 118 530 L140 532 C140 470 142 410 146 360 Z",
+  foulard: "M204 238 C222 250 240 252 256 240 L262 252 C244 268 216 268 198 252 Z",
+  noeud: "M200 248 C188 256 176 270 170 292 L186 286 L184 304 C196 288 204 270 206 254 Z",
+  pied: "M220 606 L232 606 L234 1000 L218 1000 Z",
+  trepied: "M226 992 C212 1010 186 1040 146 1066 L160 1072 C196 1050 214 1030 226 1012 Z M226 992 C240 1010 266 1040 306 1064 L292 1070 C258 1050 240 1030 226 1012 Z M222 1000 L230 1000 L232 1084 L220 1084 Z",
 };
 
-const Mannequin: React.FC<MannequinProps> = ({ id, x, y, s, entree = 0, tours = [], tenue = "varsity", sacs = false, etiquette }) => {
+/** Le mannequin glisse sur son trépied, freine, se balance par inertie puis ne bouge plus. */
+const Mannequin: React.FC<{ x: number; y: number; s: number; tenue: Tenue; entree: number }> = ({ x, y, s, tenue, entree }) => {
   const f = useCurrentFrame();
   const T = TENUES[tenue];
-  const arrivee = p(f, entree, 22);
-  const glisse = (1 - arrivee) * 760;
-  const t = Math.max(0, f - entree - 22) / 30;
-  const bascule = (f < entree + 22 ? 5 * (1 - arrivee) : -6 * Math.exp(-t / 0.4) * Math.sin((TAU * t) / 0.6)) + 0.6 * Math.sin((TAU * f) / 150);
-  const th = 0.22 * Math.sin((TAU * f) / 170) + tours.reduce((acc, a) => acc + interpolate(f, [a, a + 30], [0, TAU], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: TOUR }), 0);
-  const c = Math.cos(th), sn = Math.sin(th);
-  const W = Math.sqrt(c * c + 0.3 * sn * sn);
-  const fx = Math.max(Math.abs(c), 0.02);
-  const avant = borne(c * 2.5), arriere = borne(-c * 2.5);
-  const R = 26;
-  const detail = (sens: 1 | -1) => `translate(${(100 + sens * R * sn).toFixed(2)} 0) scale(${fx.toFixed(3)} 1) translate(-100 0)`;
-  // manches : x' = d·cos θ, profondeur z' = −d·sin θ
-  const manche = (d: number) => `translate(${(d * c - d).toFixed(2)} 0)`;
-  const gaucheDevant = sn > 0;
-  // visière de casquette projetée (vue légèrement plongeante)
-  const pts: [number, number][] = [[19, 12]];
-  for (let i = 0; i <= 8; i++) { const a = (i / 8) * Math.PI; pts.push([19 * Math.cos(a), 12 + 22 * Math.sin(a)]); }
-  pts.push([-19, 12]);
-  const visiere = "M" + pts.map(([vx, vz]) => `${(100 + vx * c + vz * sn).toFixed(1)} ${(36 + 0.28 * (-vx * sn + vz * c)).toFixed(1)}`).join(" L") + " Z";
-  const visiereDevant = c > 0;
-  const balancier = 10 * Math.sin((TAU * f) / 56) + (f < entree + 40 ? 14 * (1 - p(f, entree + 18, 22)) : 0);
-  const eclat = (f % 100) / 100;
-  const scintille = eclat < 0.16 ? Math.sin((eclat / 0.16) * Math.PI) : 0;
-
-  const silhouette = (
-    <g>
-      {tenue === "hoodie" ? <path d="M78 96 Q100 118 122 96 L120 84 Q100 100 80 84 Z" fill={T.fonce} /> : null}
-      {tenue === "doudoune" ? (
-        <path d="M60 100 C70 86 88 84 94 86 L106 86 C112 84 130 86 140 100 Q148 180 146 262 Q100 272 54 262 Q52 180 60 100 Z" fill={T.corps} />
-      ) : (
-        <path d="M62 100 C72 88 88 86 94 88 L106 88 C112 86 128 88 138 100 L144 262 L56 262 Z" fill={T.corps} />
-      )}
-      {tenue === "doudoune"
-        ? [128, 162, 196, 230].map((yy) => <path key={yy} d={`M58 ${yy} Q100 ${yy + 9} 142 ${yy}`} stroke={TAUPE} strokeWidth={1.8} fill="none" />)
-        : null}
-      {tenue === "doudoune" ? <path d="M84 90 L84 70 Q100 64 116 70 L116 90 Z" fill={T.corps} /> : null}
-      {tenue !== "doudoune" ? (
-        <g>
-          <path d="M56 248 L144 248 L144 262 L56 262 Z" fill={T.fonce} />
-          {tenue === "varsity" ? <path d="M56 253 L144 253" stroke={OR} strokeWidth={2.4} fill="none" /> : null}
-        </g>
+  const D = 22;
+  const a = k(f, entree, D);
+  const glisse = (1 - a) * 620;
+  const t = (f - entree - D) / 30;
+  const bascule = f < entree + D ? 2.2 * (1 - a) * a * 4 * 0.5 : amorti(t, -3.2, 0.62, 0.32);
+  return (
+    <g transform={`translate(${(x + glisse).toFixed(1)} ${y}) scale(${s}) rotate(${bascule.toFixed(3)} 226 1084)`}>
+      <g fill="url(#papierfond)" stroke="url(#papierfond)" strokeWidth={6}>
+        {[M.tete, M.cou, M.casquette, M.visiere, M.buste, M.panLoin, M.panPres, M.manchePres, M.mancheLoin, M.pied, M.trepied].map((d, i) => <path key={i} d={d} />)}
+      </g>
+      <g transform="translate(3.5 2.5)" style={{ mixBlendMode: "multiply" }} filter="url(#encre)">
+        <path d={M.casquette} fill={NOIR} /><path d={M.visiere} fill={NOIR} />
+        <path d={M.foulard} fill={ROUGE} /><path d={M.noeud} fill={ROUGE} />
+        <path d={M.mancheLoin} fill={T.manche} /><path d={M.panLoin} fill={T.corps} />
+        <path d={M.manchePres} fill={T.manche} /><path d={M.panPres} fill={T.corps} />
+        <path d="M140 540 L188 546 L188 566 L138 560 Z M254 552 L326 546 L326 562 L254 570 Z" fill={T.bande} />
+        <path d="M320 528 L352 524 L352 540 L322 546 Z M118 516 L140 518 L140 532 L118 530 Z" fill={T.corps} />
+        <path d={M.pied} fill={OCRE} /><path d={M.trepied} fill={NOIR} />
+      </g>
+      <g style={{ mixBlendMode: "multiply" }}>
+        <path d="M238 106 C258 112 266 132 262 152 C258 170 244 182 224 186 C244 166 250 140 238 106 Z" fill="url(#trame-fine)" />
+        <path d="M178 112 C176 124 176 134 182 140 C192 132 200 122 202 112 Z" fill="url(#trame-fine)" opacity={0.8} />
+        <path d="M226 180 C228 204 228 226 222 248 L252 248 C244 224 241 200 241 176 Z" fill="url(#trame-fine)" />
+        <path d="M206 300 C204 400 200 500 196 590 L240 596 C240 500 242 400 240 302 Z" fill="url(#trame-fine)" opacity={0.55} />
+        <path d={M.manchePres} fill={T.ombre} opacity={0.7} transform="translate(10 0) scale(0.92 1) translate(-10 0)" />
+        <path d="M290 300 C300 360 304 440 304 560 L326 562 C330 424 326 334 314 282 Z" fill="url(#trame)" opacity={0.55} />
+      </g>
+      <g fill="none" stroke={ENCRE} strokeLinecap="round" strokeLinejoin="round" filter="url(#trait)">
+        <path d={M.tete} strokeWidth={4.6} /><path d={M.cou} strokeWidth={3.4} />
+        <path d={M.casquette} strokeWidth={3.6} /><path d={M.visiere} strokeWidth={3.2} />
+        <path d="M212 40 C222 56 226 76 226 98" strokeWidth={1.8} opacity={0.7} />
+        <path d="M240 122 C250 122 252 140 242 146" strokeWidth={2.2} />
+        <path d="M186 124 C190 122 196 122 200 124" strokeWidth={1.6} opacity={0.55} />
+        <path d={M.foulard} strokeWidth={2.6} /><path d={M.noeud} strokeWidth={2.6} />
+        <path d={M.buste} strokeWidth={3} />
+        <path d="M222 252 C218 360 214 470 212 600" strokeWidth={1.8} opacity={0.8} />
+        <path d="M156 410 C190 420 250 420 300 404" strokeWidth={1.6} opacity={0.6} />
+        <path d={M.mancheLoin} strokeWidth={3} /><path d={M.panLoin} strokeWidth={3.6} />
+        <path d={M.manchePres} strokeWidth={3.4} /><path d={M.panPres} strokeWidth={5.2} />
+        <path d="M264 320 C268 380 270 460 268 540 M178 330 C176 400 174 470 174 530" strokeWidth={1.6} opacity={0.75} />
+        <path d="M320 528 L352 524 M118 516 L140 518" strokeWidth={2.2} />
+        <path d="M152 590 C180 608 280 606 306 586" strokeWidth={3} />
+        <path d={M.pied} strokeWidth={2.4} />
+        <ellipse cx="226" cy="640" rx="16" ry="7" fill={OCRE} strokeWidth={2.4} />
+        <ellipse cx="226" cy="972" rx="16" ry="7" fill={OCRE} strokeWidth={2.4} />
+        <path d={M.trepied} strokeWidth={2.2} />
+        <circle cx="244" cy="34" r="5" fill={OCRE} strokeWidth={2} />
+        <path d="M250 300 C254 340 252 380 246 420 M286 330 C292 380 294 430 290 480 M168 320 C164 370 164 420 168 470" strokeWidth={2.2} opacity={0.6} />
+      </g>
+      {tenue === "varsity" ? (
+        <text x="262" y="378" fontFamily={PRIX} fontSize="62" fill={PAPIER} stroke={OCRE} strokeWidth={4} paintOrder="stroke" transform="rotate(4 280 360)">G</text>
       ) : null}
+      {tenue === "doudoune" ? <path d="M238 258 L246 566" stroke={OCRE} strokeWidth={3} fill="none" filter="url(#trait)" /> : null}
+      {tenue === "hoodie" ? (
+        <text x="270" y="390" textAnchor="middle" fontFamily={SCRIPT} fontSize="40" fill={PAPIER} transform="rotate(-6 270 380)">Goldeals</text>
+      ) : null}
+      <text x="206" y="82" fontFamily={PRIX} fontSize="20" fill={OCRE} transform="rotate(-10 214 76)">G</text>
     </g>
   );
-
-  const brasManche = (d: number) => {
-    const g = d < 0;
-    const contour = g ? "M62 100 L48 200 L54 252 L70 250 L72 196 L78 118 Z" : "M138 100 L152 200 L146 252 L130 250 L128 196 L122 118 Z";
-    const poignet = g ? "M53 236 L70 235 L70 250 L54 252 Z" : "M147 236 L130 235 L130 250 L146 252 Z";
-    return (
-      <g transform={manche(d)}>
-        <path d={contour} fill={T.manche} />
-        {tenue === "doudoune" ? [140, 180, 218].map((yy) => <path key={yy} d={g ? `M52 ${yy} L74 ${yy + 3}` : `M148 ${yy} L126 ${yy + 3}`} stroke={TAUPE} strokeWidth={1.6} fill="none" />) : null}
-        <path d={poignet} fill={T.poignet} />
-        {tenue === "varsity" ? <path d={g ? "M53 241 L70 240" : "M147 241 L130 240"} stroke={OR} strokeWidth={2} fill="none" /> : null}
-        {!g && etiquette ? (
-          <g transform={`rotate(${balancier.toFixed(2)} 138 252)`}>
-            <path d="M138 252 L138 276" strokeWidth={1.4} fill="none" />
-            <path d="M138 272 L162 280 L162 304 L114 304 L114 280 Z" fill={PAPIER} strokeWidth={1.8} />
-            <circle cx="138" cy="279" r="2.4" fill={CREME} strokeWidth={1.2} />
-            <text x="138" y="299" textAnchor="middle" fontFamily={SLAB} fontSize="11" fill={ROUGE} stroke="none">{etiquette}</text>
-          </g>
-        ) : null}
-      </g>
-    );
-  };
-
-  return (
-    <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }} aria-hidden="true">
-      <defs>
-        <clipPath id={`tete-${id}`}><ellipse cx="100" cy="42" rx="18" ry="23" /></clipPath>
-        <radialGradient id={`ombre-${id}`}><stop offset="0" stopColor="#2a241f" stopOpacity="0.32" /><stop offset="1" stopColor="#2a241f" stopOpacity="0" /></radialGradient>
-      </defs>
-      <g transform={`translate(${x + glisse} ${y}) scale(${s})`} stroke={INK} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
-        <ellipse cx="100" cy="438" rx="78" ry="13" fill={`url(#ombre-${id})`} stroke="none" />
-        {/* socle tournant : les rivets avancent avec la rotation */}
-        <ellipse cx="100" cy="433" rx="46" ry="10" fill={NOIR} />
-        <ellipse cx="100" cy="429" rx="46" ry="9" fill="none" stroke={OR} strokeWidth={2} />
-        {[0, 1, 2, 3, 4, 5].map((k) => {
-          const phi = th + (k * Math.PI) / 3;
-          return Math.cos(phi) > 0 ? <circle key={k} cx={100 + 40 * Math.sin(phi)} cy={430 + 7 * Math.cos(phi)} r={2.4} fill={OR_CLAIR} stroke="none" /> : null;
-        })}
-        {sacs ? (
-          <g>
-            <path d="M12 371 Q24 352 36 371" fill="none" /><rect x="-4" y="371" width="54" height="66" fill={PAPIER} />
-            <text x="23" y="402" textAnchor="middle" fontFamily={SERIF} fontWeight={700} fontSize="7.5" fill={NOIR} stroke="none">GOLDEALS</text>
-            <path d="M58 383 Q68 366 78 383" fill="none" /><rect x="48" y="383" width="42" height="54" fill={NOIR} />
-            <text x="69" y="414" textAnchor="middle" fontFamily={SERIF} fontWeight={700} fontSize="9" fill={OR} stroke="none">CLUB</text>
-          </g>
-        ) : null}
-        <g transform={`rotate(${bascule.toFixed(2)} 100 432)`}>
-          {/* pied en laiton */}
-          <rect x="97" y="300" width="6" height="128" fill={OR} strokeWidth={1.6} />
-          <path d="M64 262 L136 262 C134 285 118 300 100 302 C82 300 66 285 64 262 Z" fill={FORME} transform={`translate(100 0) scale(${W.toFixed(3)} 1) translate(-100 0)`} />
-          <ellipse cx="100" cy="302" rx="9" ry="4" fill={OR} strokeWidth={1.6} />
-          {/* cou et tête polie */}
-          <rect x="93" y="62" width="14" height="34" fill={FORME} />
-          {!visiereDevant ? <path d={visiere} fill={T.casquette} /> : null}
-          <ellipse cx="100" cy="42" rx="18" ry="23" fill={FORME} />
-          <g clipPath={`url(#tete-${id})`} stroke="none">
-            <ellipse cx="92" cy="44" rx="5" ry="12" fill="#fff" opacity={0.55} />
-            <ellipse cx="112" cy="48" rx="6" ry="16" fill="#b9a585" opacity={0.35} />
-          </g>
-          <path d="M81 36 Q82 14 100 13 Q118 14 119 36 Z" fill={T.casquette} />
-          <circle cx="100" cy="13" r="2.6" fill={OR} strokeWidth={1.2} />
-          <g transform={detail(1)} opacity={avant}>
-            <text x="100" y="32" textAnchor="middle" fontFamily={SLAB} fontSize="11" fill={OR} stroke="none">G</text>
-          </g>
-          {visiereDevant ? <path d={visiere} fill={T.casquette} /> : null}
-          {scintille > 0 ? (
-            <path d="M90 26 L92 31 L97 33 L92 35 L90 40 L88 35 L83 33 L88 31 Z" fill="#fff" stroke="none" transform={`translate(90 33) scale(${scintille.toFixed(2)}) translate(-90 -33)`} />
-          ) : null}
-          {/* vêtement : manche arrière, buste, détails, manche avant */}
-          {brasManche(gaucheDevant ? 38 : -38)}
-          <g transform={`translate(100 0) scale(${W.toFixed(3)} 1) translate(-100 0)`}>{silhouette}</g>
-          <g transform={detail(1)} opacity={avant}>
-            {tenue === "varsity" ? (
-              <g>
-                <path d="M86 92 Q100 104 114 92" stroke={CREME} strokeWidth={6} fill="none" />
-                <path d="M86 92 Q100 104 114 92" stroke={OR} strokeWidth={2} fill="none" />
-                <path d="M100 100 L100 248" strokeWidth={1.6} fill="none" />
-                {[124, 152, 180, 208, 236].map((yy) => <circle key={yy} cx="100" cy={yy} r="2.6" fill={CREME} strokeWidth={1} />)}
-                <text x="80" y="168" textAnchor="middle" fontFamily={SLAB} fontSize="30" fill={OR} stroke={CREME} strokeWidth={1.4} paintOrder="stroke">G</text>
-              </g>
-            ) : null}
-            {tenue === "doudoune" ? (
-              <g>
-                <path d="M100 76 L100 262" stroke={OR} strokeWidth={3} fill="none" />
-                <rect x="96" y="96" width="8" height="14" rx="2" fill={OR} strokeWidth={1} />
-                <rect x="70" y="112" width="22" height="9" fill={OR} stroke="none" />
-                <text x="81" y="119" textAnchor="middle" fontFamily={SANS} fontWeight={700} fontSize="5.5" fill={NOIR} stroke="none">GOLDEALS</text>
-              </g>
-            ) : null}
-            {tenue === "hoodie" ? (
-              <g>
-                <path d="M92 100 L90 150 M108 100 L110 150" stroke={CREME} strokeWidth={2.4} fill="none" />
-                <rect x="87" y="148" width="6" height="8" fill={OR} strokeWidth={1} /><rect x="107" y="148" width="6" height="8" fill={OR} strokeWidth={1} />
-                <path d="M70 196 L130 196 L136 240 L64 240 Z" fill={T.fonce} />
-                <text x="100" y="140" textAnchor="middle" fontFamily={SCRIPT} fontSize="22" fill={CREME} stroke="none">Goldeals</text>
-              </g>
-            ) : null}
-          </g>
-          <g transform={detail(-1)} opacity={arriere}>
-            {tenue === "varsity" ? (
-              <g>
-                <text x="100" y="150" textAnchor="middle" fontFamily={SLAB} fontSize="15" fill={OR} stroke={CREME} strokeWidth={1} paintOrder="stroke">GOLDEALS</text>
-                <text x="100" y="186" textAnchor="middle" fontFamily={SCRIPT} fontSize="26" fill={CREME} stroke="none">Club</text>
-              </g>
-            ) : null}
-            {tenue === "hoodie" ? <path d="M78 96 Q100 104 122 96 L118 150 Q100 162 82 150 Z" fill={T.fonce} /> : null}
-            {tenue === "doudoune" ? <text x="100" y="132" textAnchor="middle" fontFamily={SANS} fontWeight={700} fontSize="9" letterSpacing="2" fill={OR} stroke="none">GOLDEALS</text> : null}
-          </g>
-          {brasManche(gaucheDevant ? -38 : 38)}
-        </g>
-      </g>
-    </svg>
-  );
 };
 
-// ── Petits éléments ────────────────────────────────────────────────
-const Eclats: React.FC<{ x: number; y: number; r: number; debut: number; couleur?: string }> = ({ x, y, r, debut, couleur = OR_CLAIR }) => {
+/** Vraie photo produit, collée d'un geste : elle arrive un peu levée, se plaque sur le papier, l'ombre se resserre. */
+const Colle: React.FC<{ id: string; src: string; x: number; y: number; w: number; h: number; rot: number; debut: number }> = ({ id, src, x, y, w, h, rot, debut }) => {
   const f = useCurrentFrame();
-  const k = p(f, debut, 10);
-  if (f < debut || f > debut + 14) return null;
+  const a = k(f, debut, 11);
+  if (a <= 0) return null;
+  const levee = 1 - a;
+  const cx = x + w / 2, cy = y + h / 2;
   return (
-    <svg width="1080" height="1920" style={{ position: "absolute", inset: 0 }} aria-hidden="true">
-      {Array.from({ length: 10 }, (_, i) => {
-        const a = (i / 10) * TAU, r1 = r * (0.9 + 0.5 * k), r2 = r * (1.1 + 0.8 * k);
-        return <path key={i} d={`M${x + r1 * Math.cos(a)} ${y + r1 * Math.sin(a)} L${x + r2 * Math.cos(a)} ${y + r2 * Math.sin(a)}`} stroke={couleur} strokeWidth={8} strokeLinecap="round" opacity={1 - k} />;
-      })}
-    </svg>
+    <g opacity={Math.min(1, a * 4)} transform={`translate(${(-36 * levee).toFixed(1)} ${(-48 * levee).toFixed(1)}) rotate(${(rot - 4 * levee).toFixed(2)} ${cx} ${cy}) translate(${cx} ${cy}) scale(${(1 + 0.07 * levee).toFixed(4)}) translate(${-cx} ${-cy})`}>
+      <FiltreDecoupe id={`decoupe-${id}`} levee={levee} />
+      <image href={fichier(src)} x={x} y={y} width={w} height={h} preserveAspectRatio="xMidYMid meet" filter={`url(#decoupe-${id})`} />
+    </g>
   );
 };
 
-/** Logo du site (le mot GOLDEALS CLUB de logo.png), tel quel. */
-const Logo: React.FC<{ largeur: number; style?: React.CSSProperties; clair?: boolean }> = ({ largeur, style, clair }) => {
-  const k = largeur / 649;
+/** Étiquette de prix en carton au bout de sa ficelle : elle descend, puis se balance et s'amortit. */
+const Etiquette: React.FC<{ x: number; y: number; texte: string; debut: number; ficelle?: number; rot?: number }> = ({ x, y, texte, debut, ficelle = 170, rot = -9 }) => {
+  const f = useCurrentFrame();
+  const a = k(f, debut, 10);
+  if (a <= 0) return null;
+  const t = (f - debut - 10) / 30;
+  const angle = rot + (f < debut + 10 ? 18 * (1 - a) : amorti(t, 14, 1.05, 0.7));
+  const w = 190, h = 92;
   return (
-    <div style={{ width: largeur, height: 65 * k, overflow: "hidden", position: "relative", ...style }}>
-      <Img src={staticFile("logo.png")} style={{ position: "absolute", width: 960 * k, height: 614 * k, left: -155 * k, top: -266 * k,
-        mixBlendMode: clair ? "screen" : "multiply", filter: clair ? "invert(1) sepia(0.6) saturate(2.4) hue-rotate(5deg) brightness(1.05)" : undefined }} />
+    <g transform={`translate(${x} ${y - ficelle}) rotate(${angle.toFixed(2)}) translate(0 ${(ficelle * a).toFixed(1)})`}>
+      <path d={`M0 ${-ficelle * a} C6 ${-ficelle * a * 0.6} -4 ${-ficelle * a * 0.3} 0 0`} fill="none" stroke={ENCRE} strokeWidth={2.4} filter="url(#trait)" />
+      <path d={`M-${w / 2} 18 L-${w / 2 - 22} -4 L${w / 2 - 22} -4 L${w / 2} 18 L${w / 2} ${h} L-${w / 2} ${h} Z`} fill={CARTON} stroke={ENCRE} strokeWidth={2.6} filter="url(#trait)" />
+      <circle cx="0" cy="12" r="7" fill={PAPIER} stroke={ENCRE} strokeWidth={2.2} />
+      <text x="0" y={h - 16} textAnchor="middle" fontFamily={PRIX} fontSize="54" fill={ROUGE} filter="url(#encre)">{texte}</text>
+    </g>
+  );
+};
+
+const Surtitre: React.FC<{ x: number; y: number; texte: string; taille?: number; couleur?: string; opacite?: number; decale?: number; largeur?: number; align?: "left" | "center" | "right" }> = ({ x, y, texte, taille = 26, couleur = NOIR, opacite = 1, decale = 0, largeur, align = "left" }) => (
+  <div style={{ position: "absolute", left: x, top: y + decale, width: largeur, textAlign: align, fontFamily: JOST, fontWeight: 600, fontSize: taille, letterSpacing: "0.32em",
+    color: couleur, textTransform: "uppercase", opacity: opacite, mixBlendMode: "multiply" }}>{texte}</div>
+);
+
+/** Prix composé façon réclame 1955 : gros chiffres, centimes en exposant soulignés, € à part. */
+const Prix: React.FC<{ valeur: number; taille: number; apparition: number }> = ({ valeur, taille, apparition }) => {
+  const [entier, cents] = euros(valeur).split(",");
+  const c = apparition;
+  return (
+    <div style={{ display: "flex", alignItems: "flex-start", color: NOIR, fontFamily: PRIX, lineHeight: 0.86, opacity: c > 0 ? 1 : 0, transformOrigin: "0% 60%",
+      transform: `scale(${(1 + 0.14 * (1 - c)).toFixed(4)})` }}>
+      <span style={{ fontSize: taille, textShadow: `6px 5px 0 ${OCRE}` }}>{entier}</span>
+      <span style={{ display: "flex", flexDirection: "column", alignItems: "center", marginLeft: 8, marginTop: taille * 0.08 }}>
+        {cents ? <span style={{ fontSize: taille * 0.42, borderBottom: `${Math.round(taille * 0.035)}px solid ${NOIR}`, paddingBottom: 4, textShadow: `4px 3px 0 ${OCRE}` }}>{cents}</span> : null}
+        <span style={{ fontSize: taille * (cents ? 0.34 : 0.46), marginTop: cents ? 6 : 0, textShadow: `3px 3px 0 ${OCRE}` }}>€</span>
+      </span>
     </div>
   );
 };
 
-// ── Scène 1 : accroche ─────────────────────────────────────────────
-const Accroche: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal }> = ({ mode, deal }) => {
+/** Vrai logo Goldeals Club (mot-symbole du fichier officiel). */
+const Logo: React.FC<{ x: number; y: number; largeur: number; opacite?: number }> = ({ x, y, largeur, opacite = 1 }) => {
+  const r = largeur / 649;
+  return (
+    <div style={{ position: "absolute", left: x, top: y, width: largeur, height: 65 * r, overflow: "hidden", opacity: opacite }}>
+      <Img src={staticFile("logo.png")} style={{ position: "absolute", width: 960 * r, height: 614 * r, left: -155 * r, top: -266 * r, mixBlendMode: "multiply" }} />
+    </div>
+  );
+};
+
+/** Poussée lente de caméra, avec un peu de profondeur entre les plans. */
+const Plan: React.FC<{ duree: number; profondeur: number; children: React.ReactNode }> = ({ duree, profondeur, children }) => {
+  const f = useCurrentFrame();
+  const z = 1 + profondeur * interpolate(f, [0, duree], [0, 1], { extrapolateRight: "clamp", easing: Easing.inOut(Easing.sin) });
+  return <AbsoluteFill style={{ transform: `scale(${z.toFixed(5)})`, transformOrigin: "50% 55%" }}>{children}</AbsoluteFill>;
+};
+
+// ── Scène 1 : l'accroche ───────────────────────────────────────────
+const Accroche: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; duree: number }> = ({ mode, deal, duree }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const lettres = "SOLDES".split("");
-  const produit = p(f, 20, 24);
-  const tampon = spring({ frame: f - 48, fps, config: { damping: 16, mass: 0.7 } });
+  const ecrit = k(f, 12, 24, Easing.bezier(0.45, 0.05, 0.35, 1));
+  const trait = k(f, 33, 10);
+  const chute = spring({ frame: f - 38, fps, config: { damping: 18, mass: 0.9, stiffness: 170 } });
+  const ruban = k(f, 46, 14);
+  const remise = `−${Math.round(deal.discountPercent)} %`;
   return (
     <AbsoluteFill>
-      <div style={{ position: "absolute", top: 220, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 6 }}>
-        {lettres.map((l, i) => {
-          const k = spring({ frame: f - 4 - i * 4, fps, config: { damping: 13, mass: 0.6, stiffness: 140 } });
-          return (
-            <span key={i} style={{ display: "inline-block", fontFamily: SLAB, fontSize: 200, lineHeight: 1, color: ROUGE, transform: `translateY(${((1 - k) * -340).toFixed(1)}px)`,
-              opacity: Math.min(1, k * 3), textShadow: `7px 7px 0 ${BORDEAUX}, -3px -3px 0 ${CREME}, 3px -3px 0 ${CREME}, -3px 3px 0 ${CREME}` }}>{l}</span>
-          );
-        })}
-      </div>
-      <div style={{ position: "absolute", top: 500, left: 0, right: 0, display: "flex", justifyContent: "center", opacity: p(f, 30, 12), transform: `translateY(${(1 - p(f, 30, 12)) * 24}px)` }}>
-        <Logo largeur={600} />
-      </div>
-      <div style={{ position: "absolute", top: 596, left: 0, right: 0, textAlign: "center", fontFamily: SANS, fontWeight: 600, fontSize: 30, letterSpacing: 8, color: BORDEAUX, opacity: p(f, 36, 12) }}>
-        {mode === "pendant" ? "LES MEILLEURES AFFAIRES DU JOUR" : "SOLDES D'HIVER · MERCREDI 6 JANVIER"}
-      </div>
-      <div style={{ position: "absolute", left: 40, top: 980, width: 620, height: 520, display: "flex", alignItems: "center", justifyContent: "center",
-        perspective: 1200 }}>
-        <div style={{ position: "absolute", bottom: 20, width: "80%", height: 60, borderRadius: "50%", background: "radial-gradient(ellipse at center, rgba(42,36,31,0.28) 0%, rgba(42,36,31,0) 70%)", opacity: produit }} />
-        <Img src={fichier(deal.imageUrl)} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", opacity: Math.min(1, produit * 1.5),
-          transform: `translateX(${(1 - produit) * -260}px) rotateY(${(1 - produit) * 48}deg) scale(${0.7 + 0.3 * produit})` }} />
-      </div>
-      <Eclats x={500} y={980} r={120} debut={48} />
-      <div style={{ position: "absolute", left: 500 - 125, top: 980 - 125, width: 250, height: 250, borderRadius: "50%", background: ROUGE, boxShadow: `0 0 0 8px ${CREME}, 0 18px 40px rgba(0,0,0,0.25)`,
-        display: "flex", alignItems: "center", justifyContent: "center", color: CREME, fontFamily: SLAB, fontSize: 74, opacity: Math.min(1, tampon * 2),
-        transform: `rotate(${-10 - (1 - tampon) * 12}deg) scale(${2.2 - 1.2 * tampon})` }}>
-        −{Math.round(deal.discountPercent)}%
-      </div>
-      <Mannequin id="accroche" x={620} y={720} s={2.0} entree={10} tours={[70]} tenue="varsity" sacs etiquette="SOLDES" />
-      <Etoile x={120} y={720} r={34} periode={90} decalage={20} />
-      <Etoile x={980} y={180} r={28} periode={110} decalage={60} />
-      <Etoile x={150} y={1700} r={26} periode={100} decalage={0} />
+      <Plan duree={duree} profondeur={0.018}>
+        <Surtitre x={96} y={150} texte="Goldeals Club présente" opacite={k(f, 10, 10)} decale={(1 - k(f, 10, 10)) * 14} />
+        <div style={{ position: "absolute", left: 96, top: 196, width: 150, height: 3, background: NOIR, opacity: 0.85, transform: `scaleX(${k(f, 14, 12)})`, transformOrigin: "0 0" }} />
+        <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+          <Defs />
+          <clipPath id="ecriture"><rect x="-40" y="-330" width={960 * ecrit} height="480" /></clipPath>
+          <clipPath id="trait-pinceau"><rect x="0" y="0" width={860 * trait} height="160" /></clipPath>
+          <g transform="translate(70 460) rotate(-7)">
+            <g clipPath="url(#ecriture)">
+              <text x="10" y="9" fontFamily={SCRIPT} fontSize="330" fill={NOIR} filter="url(#encre)" style={{ mixBlendMode: "multiply" }}>Soldes</text>
+              <text x="0" y="0" fontFamily={SCRIPT} fontSize="330" fill={ROUGE} filter="url(#encre)">Soldes</text>
+            </g>
+            <path d="M30 66 C260 119 560 109 820 26 C580 132 250 142 30 66 Z" fill={ROUGE} filter="url(#encre)" clipPath="url(#trait-pinceau)" style={{ mixBlendMode: "multiply" }} />
+          </g>
+          <g transform={`translate(0 ${((1 - chute) * -80).toFixed(1)})`} opacity={Math.min(1, chute * 3)}>
+            <text x="1010" y="800" textAnchor="end" fontFamily={GOTHIC} fontSize="236" letterSpacing="4" fill={OCRE} filter="url(#encre)" style={{ mixBlendMode: "multiply" }}>D'HIVER</text>
+            <text x="1003" y="793" textAnchor="end" fontFamily={GOTHIC} fontSize="236" letterSpacing="4" fill={NOIR} filter="url(#encre)" style={{ mixBlendMode: "multiply" }}>D'HIVER</text>
+          </g>
+          <g transform="translate(96 846) rotate(-2)">
+            <clipPath id="deroule"><rect x="-40" y="-10" width={(640 * ruban).toFixed(1)} height="110" /></clipPath>
+            <g clipPath="url(#deroule)">
+              <path d="M-34 14 L0 14 L0 84 L-34 84 L-18 49 Z" fill={BORDEAUX} filter="url(#encre)" style={{ mixBlendMode: "multiply" }} />
+              <path d="M560 14 L594 14 L578 49 L594 84 L560 84 Z" fill={BORDEAUX} filter="url(#encre)" style={{ mixBlendMode: "multiply" }} />
+              <rect x="0" y="0" width="560" height="70" fill={ROUGE} filter="url(#encre)" style={{ mixBlendMode: "multiply" }} />
+              <path d="M0 70 L0 84 L-34 84 M560 70 L560 84" stroke={ENCRE} strokeWidth={2} fill="none" filter="url(#trait)" />
+              <text x="280" y="46" textAnchor="middle" fontFamily={JOST} fontWeight={600} fontSize="30" letterSpacing="5" fill={PAPIER}>
+                {mode === "pendant" ? "LES MEILLEURES AFFAIRES DU JOUR" : "MERCREDI 6 JANVIER · DÈS 8 H"}
+              </text>
+            </g>
+          </g>
+        </svg>
+        <Logo x={96} y={1752} largeur={360} opacite={k(f, 70, 12)} />
+        <Surtitre x={96} y={1808} texte="Les meilleures promos, vérifiées chaque nuit" taille={19} opacite={k(f, 74, 12)} />
+      </Plan>
+      <Plan duree={duree} profondeur={0.03}>
+        <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+          <Defs />
+          <Colle id="hero" src={deal.imageUrl} x={30} y={1180} w={700} h={430} rot={-9} debut={54} />
+          <Etiquette x={400} y={1262} texte={remise} debut={64} />
+          <Mannequin x={560} y={790} s={1.12} tenue="varsity" entree={48} />
+        </svg>
+      </Plan>
     </AbsoluteFill>
   );
 };
 
 // ── Scène 2 : une offre ────────────────────────────────────────────
-const Offre: React.FC<{ deal: SoldesDeal; index: number; total: number; prix: number }> = ({ deal, index, total, prix }) => {
+const Offre: React.FC<{ deal: SoldesDeal; index: number; total: number; prix: number; duree: number }> = ({ deal, index, total, prix, duree }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const enseigne = spring({ frame: f - 4, fps, config: { damping: 15, mass: 0.7 } });
-  const produit = p(f, 6, 22);
-  const flottement = Math.sin((TAU * f) / 90) * 6;
-  const chute = spring({ frame: f - prix, fps, config: { damping: 15, mass: 0.6 } });
-  const barre = p(f, prix - 2, 6);
-  // étiquette : descend au bout de sa ficelle, se balance (pendule amorti), relancée quand le prix tombe
-  const descente = p(f, 14, 14);
-  const t1 = Math.max(0, f - 22) / fps, t2 = Math.max(0, f - prix - 4) / fps;
-  const balancier = 20 * Math.exp(-t1 / 0.9) * Math.cos((TAU * t1) / 1.1) + (f > prix + 4 ? 9 * Math.exp(-t2 / 0.6) * Math.sin((TAU * t2) / 0.9) : 0);
-  const compteur = p(f, 10, 8);
+  const plaque = spring({ frame: f - 8, fps, config: { damping: 15, mass: 0.8, stiffness: 150 } });
+  const plaqueRot = -2 + (f > 20 ? amorti((f - 20) / 30, 2.6, 0.7, 0.35) : 0);
+  const numero = k(f, 16, 6);
+  const fiche = spring({ frame: f - 22, fps, config: { damping: 17, mass: 0.8, stiffness: 140 } });
+  const crayon = k(f, prix - 8, 7, Easing.inOut(Easing.quad));
+  const tombe = k(f, prix, 5);
+  const tampon = k(f, prix + 4, 4, Easing.out(Easing.cubic));
+  const remise = `−${Math.round(deal.discountPercent)} %`;
+  const ficheT = `translate(${(64 - 90 * (1 - fiche)).toFixed(1)}px, ${(1150 + 160 * (1 - fiche)).toFixed(1)}px) rotate(${(-3 - 5 * (1 - fiche)).toFixed(2)}deg)`;
+  const tenue = (["hoodie", "doudoune", "varsity"] as Tenue[])[index % 3];
   return (
     <AbsoluteFill>
-      <div style={{ position: "absolute", left: 80, top: 230, height: 180, perspective: 1400, display: "flex" }}>
-        <div style={{ height: "100%", transformOrigin: "50% 0%", transform: `rotateX(${(1 - enseigne) * -88}deg)`, borderRadius: 26, background: NOIR,
-          boxShadow: `inset 0 0 0 8px ${NOIR}, inset 0 0 0 12px ${OR}, 0 20px 40px rgba(0,0,0,0.25)`, display: "flex", alignItems: "center", gap: 26, padding: "0 40px", boxSizing: "border-box" }}>
-          <span style={{ fontFamily: SCRIPT, fontSize: 82, color: OR_CLAIR, lineHeight: 1 }}>chez</span>
-          <div style={{ background: PAPIER, borderRadius: 14, padding: "14px 26px", display: "flex", alignItems: "center" }}>
-            <Img src={fichier(deal.merchantLogo)} style={{ height: (deal.logoCarre ? 96 : 70) * (deal.logoEchelle || 1), width: "auto", maxWidth: 380, objectFit: "contain" }} />
-          </div>
-        </div>
-      </div>
-      <div style={{ position: "absolute", left: 820, top: 254, display: "flex", gap: 6, perspective: 600 }}>
-        <div style={{ width: 64, height: 104, background: NOIR, color: CREME, fontFamily: SLAB, fontSize: 64, display: "flex", alignItems: "center",
-          justifyContent: "center", borderRadius: 8, transform: `rotateX(${(1 - compteur) * 90}deg)` }}>{index + 1}</div>
-        <div style={{ alignSelf: "center", fontFamily: SLAB, fontSize: 44, color: NOIR }}>/</div>
-        <div style={{ width: 64, height: 104, background: NOIR, color: OR_CLAIR, fontFamily: SLAB, fontSize: 64, display: "flex", alignItems: "center",
-          justifyContent: "center", borderRadius: 8 }}>{total}</div>
-      </div>
-      <div style={{ position: "absolute", left: 90, top: 500, width: 900, height: 680, display: "flex", alignItems: "center", justifyContent: "center", perspective: 1400 }}>
-        <div style={{ position: "absolute", bottom: 26, width: "74%", height: 70, borderRadius: "50%", background: "radial-gradient(ellipse at center, rgba(42,36,31,0.26) 0%, rgba(42,36,31,0) 70%)", opacity: produit }} />
-        <Img src={fichier(deal.imageUrl)} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", opacity: Math.min(1, produit * 1.6),
-          transform: `translate(${(1 - produit) * 320}px, ${(1 - produit) * 220 + flottement * produit}px) rotateY(${(1 - produit) * -42}deg) scale(${(0.62 + 0.38 * produit) * (1 + 0.03 * p(f, 28, 90))})` }} />
-      </div>
-      <div style={{ position: "absolute", left: 90, right: 120, top: 1196, opacity: p(f, 12, 10) }}>
-        <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 32, letterSpacing: 8, color: BORDEAUX, textTransform: "uppercase" }}>{deal.brand}</div>
-        <div style={{ marginTop: 10, fontFamily: SERIF, fontSize: 44, lineHeight: 1.2, color: NOIR, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", maxWidth: 820 }}>{deal.title}</div>
-      </div>
-      <div style={{ position: "absolute", left: 90, top: 1370, display: "flex", flexDirection: "column", gap: 4 }}>
-        <span style={{ position: "relative", alignSelf: "flex-start", fontFamily: SERIF, fontSize: 60, color: TAUPE, opacity: 0.9 * p(f, 8, 10), whiteSpace: "nowrap" }}>
-          {euros(deal.originalPrice)}
-          <span style={{ position: "absolute", left: -6, top: "52%", height: 6, width: `${(barre * 108).toFixed(1)}%`, background: ROUGE, transform: "rotate(-4deg)" }} />
-        </span>
-        <span style={{ fontFamily: SLAB, fontSize: 150, lineHeight: 1.05, color: NOIR, opacity: Math.min(1, chute * 2), display: "inline-block", transformOrigin: "left center",
-          transform: `scale(${1.5 - 0.5 * chute}) rotate(${(1 - chute) * -6}deg)`, textShadow: `5px 5px 0 ${OR}` }}>{euros(deal.salePrice)}</span>
-      </div>
-      <Eclats x={300} y={1530} r={150} debut={prix} />
-      <div style={{ position: "absolute", left: 900, top: 600, width: 0, height: 0, transform: `rotate(${balancier.toFixed(2)}deg)` }}>
-        <div style={{ position: "absolute", left: -6, top: -6, width: 12, height: 12, borderRadius: 6, background: OR }} />
-        <div style={{ position: "absolute", left: -1.5, top: 0, width: 3, height: 380 * descente, background: INK }} />
-        <div style={{ position: "absolute", left: -110, top: 380 * descente - 10, width: 220, height: 110, opacity: descente }}>
-          <svg width="220" height="110" viewBox="0 0 220 110" aria-hidden="true">
-            <path d="M110 4 L206 28 L206 106 L14 106 L14 28 Z" fill={PAPIER} stroke={INK} strokeWidth={3} />
-            <circle cx="110" cy="20" r="7" fill={CREME} stroke={INK} strokeWidth={2} />
-            <text x="110" y="86" textAnchor="middle" fontFamily={SLAB} fontSize="50" fill={ROUGE}>−{Math.round(deal.discountPercent)}%</text>
+      <Plan duree={duree} profondeur={0.018}>
+        <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+          <Defs />
+          {/* plaque émaillée de l'enseigne : elle descend, se balance sur sa vis, puis se fixe */}
+          <g transform={`translate(64 ${(150 - 330 * (1 - plaque)).toFixed(1)}) rotate(${plaqueRot.toFixed(3)} 310 0)`}>
+            <rect x="8" y="10" width="620" height="176" rx="22" fill={ENCRE} opacity={0.25} />
+            <rect width="620" height="176" rx="22" fill={NOIR} filter="url(#encre)" />
+            <rect x="12" y="12" width="596" height="152" rx="14" fill="none" stroke={OCRE} strokeWidth={4} filter="url(#trait)" />
+            <rect x="20" y="20" width="580" height="136" rx="10" fill="none" stroke={OCRE} strokeWidth={1.5} filter="url(#trait)" />
+            {[[34, 34], [586, 34], [34, 142], [586, 142]].map(([cx, cy], i) => (
+              <g key={i}><circle cx={cx} cy={cy} r="6" fill={OCRE} stroke={ENCRE} strokeWidth={1.5} /><path d={`M${cx - 4} ${cy} L${cx + 4} ${cy}`} stroke={ENCRE} strokeWidth={1.6} /></g>
+            ))}
+            <text x="58" y="118" fontFamily={SCRIPT} fontSize="96" fill={OCRE}>chez</text>
+            <rect x="250" y="34" width="320" height="108" rx="10" fill="#F2EADA" filter="url(#trait)" />
+            <image href={fichier(deal.merchantLogo)} x="270" y={88 - 46 * (deal.logoEchelle || 1)} width="280" height={92 * (deal.logoEchelle || 1)} preserveAspectRatio="xMidYMid meet" />
+          </g>
+          <g opacity={numero > 0 ? 1 : 0} transform={`translate(1010 290) scale(${(1 + 0.12 * (1 - numero)).toFixed(4)}) translate(-1010 -290)`}>
+            <text x="1010" y="290" textAnchor="end" fontFamily={GOTHIC} fontSize="190" fill={NOIR} filter="url(#encre)" style={{ mixBlendMode: "multiply" }}>N°{index + 1}</text>
+          </g>
+        </svg>
+        <Surtitre x={690} y={306} texte={`sur ${total} offres`} taille={22} largeur={320} align="right" opacite={numero} />
+        {/* fiche prix en carton */}
+        <div style={{ position: "absolute", left: 0, top: 0, width: 600, height: 470, transformOrigin: "0 0", transform: ficheT, opacity: Math.min(1, fiche * 3) }}>
+          <svg width="640" height="520" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+            <Defs />
+            <path d="M8 10 L608 10 L608 480 L8 480 Z" fill={ENCRE} opacity={0.22} />
+            <path d="M0 0 L25 3 L50 -2.2 L75 4.6 L100 -0.6 L125 3.2 L150 -3 L175 3.8 L200 -1.4 L225 4.2 L250 -2.2 L275 3 L300 -3 L325 3.8 L350 -1.4 L375 4.2 L400 -0.6 L425 3 L450 -3 L475 3.8 L500 -1.4 L525 4.2 L550 -2.2 L575 3 L600 0 L600 470 L0 470 Z"
+              fill={CARTON} stroke={ENCRE} strokeWidth={2.2} filter="url(#trait)" />
+            <path d="M44 178 L556 178" stroke={ENCRE} strokeWidth={1.6} strokeDasharray="3 7" filter="url(#trait)" />
           </svg>
+          <div style={{ position: "absolute", left: 44, top: 200, fontFamily: JOST, fontWeight: 500, fontSize: 54, color: NOIR, opacity: 0.75 }}>{euros(deal.originalPrice)} €</div>
+          {/* l'ancien prix barré au crayon rouge, juste avant que la voix dise le nouveau */}
+          <svg width="640" height="520" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+            <path d="M36 236 C90 226 150 222 214 214 M40 246 C100 236 160 232 220 226" stroke={ROUGE} strokeWidth={5} fill="none" strokeLinecap="round"
+              strokeDasharray="420" strokeDashoffset={(420 * (1 - crayon)).toFixed(1)} style={{ mixBlendMode: "multiply" }} />
+          </svg>
+          <div style={{ position: "absolute", left: 44, top: 52, fontFamily: JOST, fontWeight: 700, fontSize: 26, letterSpacing: "0.27em", color: ROUGE, textTransform: "uppercase", mixBlendMode: "multiply" }}>{deal.brand}</div>
+          <div style={{ position: "absolute", left: 44, top: 94, width: 520, fontFamily: ITALIQUE, fontStyle: "italic", fontWeight: 500, fontSize: 40, lineHeight: 1.08, color: NOIR,
+            display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", height: 88 }}>{deal.title}</div>
+          <div style={{ position: "absolute", left: 40, top: 280 }}><Prix valeur={deal.salePrice} taille={170} apparition={tombe} /></div>
         </div>
-      </div>
-      <Mannequin id={`offre-${index}`} x={760} y={1296} s={1.3} entree={4} tours={[prix + 4]} tenue={(["doudoune", "hoodie", "varsity"] as Tenue[])[index % 3]} />
-      <Etoile x={980} y={1150} r={24} periode={96} decalage={30} />
-      <Etoile x={110} y={1330} r={22} periode={120} decalage={80} />
+      </Plan>
+      <Plan duree={duree} profondeur={0.03}>
+        <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+          <Defs />
+          <Colle id={`o${index}`} src={deal.imageUrl} x={70} y={450} w={900} h={460} rot={7} debut={12} />
+          {/* coup de tampon « soldé » au moment où la voix dit le prix */}
+          {tampon > 0 ? (
+            <g transform={`translate(650 1118) rotate(${(-14 + 6 * (1 - tampon)).toFixed(2)}) scale(${(1 + 0.35 * (1 - tampon)).toFixed(4)})`} opacity={0.95 * Math.min(1, tampon * 2)}
+              style={{ mixBlendMode: "multiply" }} filter="url(#encre)">
+              <circle r="92" fill="none" stroke={ROUGE} strokeWidth={7} /><circle r="79" fill="none" stroke={ROUGE} strokeWidth={2.5} />
+              <text y="16" textAnchor="middle" fontFamily={PRIX} fontSize="40" fill={ROUGE}>{remise}</text>
+              <text y="-38" textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="15" letterSpacing="4" fill={ROUGE}>SOLDÉ</text>
+              <text y="57" textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="13" letterSpacing="3" fill={ROUGE}>PRIX VÉRIFIÉ</text>
+            </g>
+          ) : null}
+          <Mannequin x={700} y={1020} s={1.22} tenue={tenue} entree={18} />
+        </svg>
+      </Plan>
     </AbsoluteFill>
   );
 };
 
-// ── Scène 3 : la décapotable et son coffre (le montage) ────────────
-const nombreFr = (v: number) => Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-
-/** Compteur mécanique : chaque chiffre est un rouleau qui tourne jusqu'à sa valeur. */
-const Compteur: React.FC<{ valeur: number; debut: number; duree: number }> = ({ valeur, debut, duree }) => {
-  const f = useCurrentFrame();
-  const v = valeur * interpolate(f, [debut, debut + duree], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) });
-  const chiffres = Math.round(valeur).toString().length;
-  const H = 150;
-  const cases: React.ReactNode[] = [];
-  for (let i = 0; i < chiffres; i++) {
-    const rang = chiffres - 1 - i;
-    // odomètre : les unités tournent en continu, chaque rang ne bascule que pendant la retenue
-    const base = Math.pow(10, rang);
-    const pos = rang === 0 ? v % 10 : (Math.floor(v / base) % 10) + Math.max(0, Math.min(1, (v % base) - (base - 1)));
-    if (i > 0 && rang % 3 === 2) cases.push(<div key={`e${i}`} style={{ width: 26 }} />);
-    cases.push(
-      <div key={i} style={{ width: 104, height: H, background: NOIR, borderRadius: 12, overflow: "hidden", position: "relative",
-        boxShadow: `inset 0 0 0 4px ${NOIR}, inset 0 0 0 7px ${OR}, 0 10px 24px rgba(0,0,0,0.22)` }}>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 0, transform: `translateY(${(-pos * H).toFixed(1)}px)` }}>
-          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d, k) => (
-            <div key={k} style={{ height: H, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: SLAB, fontSize: 108, color: k % 10 === 0 && i === 0 ? OR_CLAIR : CREME }}>{d}</div>
-          ))}
-        </div>
-        <div style={{ position: "absolute", left: 7, right: 7, top: H / 2 - 1, height: 2, background: "rgba(0,0,0,0.55)" }} />
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 72%, rgba(0,0,0,0.45) 100%)" }} />
-      </div>
-    );
-  }
-  return <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>{cases}</div>;
-};
-
-/** Décapotable de profil, tournée vers la droite (sans marque ni logo). */
-const Decapotable: React.FC<{ arrivee: number; f: number; couvercle: number; phares: number; reflet: number; tangage: number; rebond: number; roue: number }> = ({ couvercle, phares, reflet, tangage, rebond, roue }) => {
-  const rayons = (cx: number) => (
-    <g transform={`rotate(${roue.toFixed(1)} ${cx} 124)`}>
-      <circle cx={cx} cy="124" r="27" fill={INK} />
-      <circle cx={cx} cy="124" r="16" fill={CREME} />
-      {[0, 45, 90, 135].map((a) => <path key={a} d={`M${cx} 108 L${cx} 140`} transform={`rotate(${a} ${cx} 124)`} stroke={OR} strokeWidth={2.4} />)}
-      <circle cx={cx} cy="124" r="5" fill={OR} />
-    </g>
-  );
+// ── Le store rayé de la vitrine (ouverture et transitions) ─────────
+const Store: React.FC<{ bas: number }> = ({ bas }) => {
+  if (bas <= -70) return null;
+  const n = 9, lg = 1080 / n;
   return (
-    <g stroke={INK} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round">
-      {/* faisceau des phares (vers l'avant = x négatif) */}
-      <path d="M14 96 L-190 60 L-190 150 Z" fill={OR_CLAIR} stroke="none" opacity={0.32 * phares} />
-      <g transform={`translate(0 ${rebond.toFixed(2)}) rotate(${tangage.toFixed(2)} 210 120)`}>
-        {/* coffre : boîtes et sac qui attendent dedans */}
-        <rect x="350" y="52" width="40" height="22" fill={PAPIER} />
-        <rect x="372" y="44" width="26" height="30" fill={ROUGE} />
-        <path d="M10 100 C10 84 26 76 52 74 L100 70 C110 54 124 46 140 46 L150 46 L168 70 L330 72 L410 76 C420 80 424 92 424 104 L424 120 L10 120 Z" fill={ROUGE} />
-        <path d="M60 78 C90 74 120 72 160 72" stroke="#fff" strokeOpacity={0.35} strokeWidth={4} fill="none" />
-        <path d="M140 46 L170 70" stroke={OR} strokeWidth={4} />
-        <path d="M188 72 C192 56 206 50 222 52 L226 72 Z M232 72 L236 50 C250 48 262 56 266 72 Z" fill={BORDEAUX} />
-        <path d="M396 78 L420 58 L416 82 Z" fill={ROUGE} />
-        <path d="M20 100 L414 100" stroke={OR} strokeWidth={5} />
-        <path d="M4 120 L430 120" stroke={OR} strokeWidth={8} />
-        {/* reflet qui court sur le chrome */}
-        {reflet > 0 && reflet < 1 ? <path d={`M${(430 - 440 * reflet).toFixed(1)} 100 L${(410 - 440 * reflet).toFixed(1)} 100 M${(434 - 440 * reflet).toFixed(1)} 120 L${(404 - 440 * reflet).toFixed(1)} 120`} stroke="#fff" strokeWidth={5} /> : null}
-        <circle cx="16" cy="96" r="8" fill={phares > 0.5 ? OR_CLAIR : CREME} />
-        <circle cx="418" cy="94" r="5" fill={ROUGE_SOMBRE} />
-        {/* couvercle du coffre, charnière côté habitacle */}
-        <g transform={`rotate(${(-74 * couvercle).toFixed(1)} 340 73)`}>
-          <path d="M340 70 L408 73 L408 79 L340 77 Z" fill={ROUGE} />
+    <svg width="1080" height="1920" style={{ position: "absolute", inset: 0 }}>
+      <Defs />
+      <g transform={`translate(0 ${(bas - 1920).toFixed(1)})`}>
+        <rect x="0" y="-2000" width="1080" height="3920" fill="url(#papierfond)" />
+        {Array.from({ length: n }, (_, i) => (i % 2 === 0 ? <rect key={i} x={i * lg} y="-2000" width={lg} height="3920" fill={ROUGE} filter="url(#encre)" style={{ mixBlendMode: "multiply" }} /> : null))}
+        {Array.from({ length: n }, (_, i) => (
+          <path key={`f${i}`} d={`M${i * lg} 1920 Q${(i + 0.5) * lg} 1976 ${(i + 1) * lg} 1920 Z`} fill={i % 2 === 0 ? ROUGE : "url(#papierfond)"} stroke={ENCRE} strokeWidth={2.6} filter="url(#trait)" />
+        ))}
+        <path d="M0 1920 L1080 1920" stroke={ENCRE} strokeWidth={3} filter="url(#trait)" />
+        <rect x="0" y="1880" width="1080" height="40" fill="url(#trame)" opacity={0.35} />
+        <g transform="translate(540 1500)">
+          <rect x="-330" y="-70" width="660" height="140" fill={NOIR} filter="url(#encre)" />
+          <rect x="-318" y="-58" width="636" height="116" fill="none" stroke={OCRE} strokeWidth={3} filter="url(#trait)" />
+          <svg x={-270} y={-27} width={540} height={54} viewBox="155 266 649 65">
+            <image href={staticFile("logo.png")} width={960} height={614} style={{ filter: "invert(1) sepia(0.7) saturate(2.2) hue-rotate(3deg) brightness(0.98)", mixBlendMode: "screen" }} />
+          </svg>
         </g>
       </g>
-      {rayons(86)}
-      {rayons(340)}
-    </g>
+    </svg>
   );
 };
 
-const Montage: React.FC<{ items: SoldesVintageProps["montage"]; nbOffres: number; nbBoutiques: number }> = ({ items, nbOffres, nbBoutiques }) => {
-  const f = useCurrentFrame();
-  const S = 2.1;
-  const arrivee = p(f, 0, 30);
-  const X = -1100 + (991 + 1100) * arrivee;
-  const t = Math.max(0, f - 28) / 30;
-  // freinage : le nez plonge, puis la suspension rebondit deux fois
-  const tangage = f < 28 ? -1.2 * arrivee : 2.6 * Math.exp(-t / 0.35) * Math.cos((TAU * t) / 0.45);
-  const rebond = f < 28 ? 0 : 5 * Math.exp(-t / 0.35) * Math.sin((TAU * t) / 0.45);
-  const roue = -((X + 1100) / (27 * S)) * (180 / Math.PI);
-  const phares = f < 34 ? 0 : [34, 35, 38, 39].includes(f) ? 0.3 : 1;
-  const couvercle = spring({ frame: f - 38, fps: 30, config: { damping: 12, mass: 0.7 } });
-  const coffre = { x: 991 - 372 * S, y: 1483 + 58 * S };
-  const places = [[175, 1190, -9], [330, 990, -5], [470, 870, -2], [620, 870, 2], [760, 990, 5], [910, 1190, 9]];
-  const n = Math.min(items.length, places.length);
-  return (
-    <AbsoluteFill>
-      <div style={{ position: "absolute", top: 236, left: 0, right: 0, textAlign: "center", fontFamily: SANS, fontWeight: 600, fontSize: 32, letterSpacing: 10, color: BORDEAUX, opacity: p(f, 0, 10) }}>
-        ET CE N'EST PAS TOUT
-      </div>
-      <div style={{ position: "absolute", top: 300, left: 0, right: 0, transform: `scale(${(0.9 + 0.1 * p(f, 0, 12)).toFixed(3)})` }}>
-        <Compteur valeur={nbOffres} debut={2} duree={40} />
-      </div>
-      <div style={{ position: "absolute", top: 452, left: 0, right: 0, textAlign: "center", fontFamily: SCRIPT, fontSize: 132, lineHeight: 1.2, color: ROUGE,
-        textShadow: `4px 4px 0 ${CREME}`, clipPath: `inset(0 ${((1 - p(f, 10, 16)) * 100).toFixed(1)}% 0 0)` }}>
-        promos
-      </div>
-      <div style={{ position: "absolute", top: 650, left: 0, right: 0, textAlign: "center", fontFamily: SANS, fontWeight: 600, fontSize: 38, letterSpacing: 3, color: NOIR, opacity: p(f, 20, 10) }}>
-        dans {nbBoutiques} boutiques · vérifiées chaque nuit
-      </div>
-      {/* les articles jaillissent du coffre en arc */}
-      {places.slice(0, n).map(([px, py, rot], i) => {
-        const d = 46 + i * 6;
-        const k = interpolate(f, [d, d + 16], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-        if (k <= 0) return null;
-        const pose = spring({ frame: f - d - 14, fps: 30, config: { damping: 10, mass: 0.5 } });
-        const x = coffre.x + (px - coffre.x) * k;
-        const y = coffre.y + (py - coffre.y) * k - 420 * k * (1 - k);
-        const flotte = k >= 1 ? 5 * Math.sin((TAU * (f + i * 9)) / 80) : 0;
-        const echelle = 0.25 + 0.75 * k + (k >= 1 ? 0.08 * (1 - pose) : 0);
-        return (
-          <div key={i} style={{ position: "absolute", left: x - 150, top: y - 120 + flotte, width: 300, height: 240, display: "flex", alignItems: "center", justifyContent: "center",
-            transform: `rotate(${(rot + (1 - k) * 160).toFixed(1)}deg) scale(${echelle.toFixed(3)})`, zIndex: i % 2 ? 2 : 1 }}>
-            <Img src={fichier(items[i].src)} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", filter: "drop-shadow(0 14px 14px rgba(42,36,31,0.25))" }} />
-          </div>
-        );
-      })}
-      <Eclats x={coffre.x} y={coffre.y - 40} r={130} debut={44} />
-      <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }} aria-hidden="true">
-        <ellipse cx={X - 215 * S} cy={1483 + 152 * S} rx={470} ry={20} fill="rgba(42,36,31,0.22)" opacity={arrivee} />
-        {/* traînées de vitesse, puis petit nuage au freinage */}
-        {[0, 1, 2].map((k) => (
-          <path key={k} d={`M${X - 440 * S - 40 - k * 60} ${1560 + k * 70} L${X - 440 * S - 260 - k * 60} ${1560 + k * 70}`} stroke={INK} strokeWidth={6} strokeLinecap="round" opacity={0.5 * (1 - arrivee) * (arrivee > 0 ? 1 : 0)} />
-        ))}
-        {f >= 26 && f < 50 ? [0, 1, 2].map((k) => {
-          const q = (f - 26) / 24;
-          return <circle key={`n${k}`} cx={X - 440 * S + 30 - k * 46 - q * 60} cy={1790 - k * 14 - q * 30} r={18 + k * 8 + q * 30} fill={CREME} stroke={INK} strokeWidth={2} opacity={0.8 * (1 - q)} />;
-        }) : null}
-        <g transform={`translate(${X.toFixed(1)} 1483) scale(${-S} ${S})`}>
-          <Decapotable arrivee={arrivee} f={f} couvercle={Math.max(0, couvercle)} phares={phares} reflet={interpolate(f, [40, 58], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}
-            tangage={tangage} rebond={rebond} roue={roue} />
-        </g>
-      </svg>
-      <Etoile x={960} y={720} r={26} periode={90} decalage={10} />
-      <Etoile x={110} y={860} r={22} periode={110} decalage={50} />
-    </AbsoluteFill>
-  );
-};
-
-// ── Scène 4 : la fin, l'enseigne Goldeals Club ─────────────────────
-const Fin: React.FC<{ mode: SoldesVintageProps["mode"] }> = ({ mode }) => {
-  const f = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const enseigne = spring({ frame: f - 2, fps, config: { damping: 14, mass: 0.8 } });
-  const W = 920, H = 250, NB = 34;
-  // ampoules : s'allument une à une, puis chenillard
-  const ampoules: React.ReactNode[] = [];
-  const per = 2 * (W + H);
-  for (let i = 0; i < NB; i++) {
-    let d = (i / NB) * per, bx: number, by: number;
-    if (d < W) { bx = d; by = 0; } else if ((d -= W) < H) { bx = W; by = d; } else if ((d -= H) < W) { bx = W - d; by = H; } else { d -= W; bx = 0; by = H - d; }
-    const allumee = f >= 6 + i * 0.6 && (f < 32 || (Math.floor(f / 5) + i) % 3 !== 0);
-    ampoules.push(<div key={i} style={{ position: "absolute", left: bx - 9, top: by - 9, width: 18, height: 18, borderRadius: 9,
-      background: allumee ? "#FFF1C4" : "#5b4a33", boxShadow: allumee ? `0 0 10px 4px ${OR_CLAIR}` : "none" }} />);
+/** Position du bas du store selon les limites de scène : il descend en accélérant, reste fermé un instant, puis remonte. */
+const basDuStore = (f: number, limites: number[]) => {
+  let bas = -80;
+  // ouverture de la boutique : le store remonte au début du film
+  if (f < 16) bas = Math.max(bas, interpolate(f, [0, 16], [2000, -80], { easing: Easing.inOut(Easing.cubic), extrapolateRight: "clamp" }));
+  for (const B of limites) {
+    if (f >= B - 10 && f < B - 2) bas = Math.max(bas, interpolate(f, [B - 10, B - 2], [-80, 2000], { easing: pese }));
+    else if (f >= B - 2 && f < B + 2) bas = 2000;
+    else if (f >= B + 2 && f < B + 13) bas = Math.max(bas, interpolate(f, [B + 2, B + 13], [2000, -80], { easing: Easing.inOut(Easing.cubic) }));
   }
-  // néon : grésille puis se fixe
-  const neon = f < 10 ? 0 : [12, 13, 17, 21, 22].includes(f) ? 0.25 : 1;
-  const reflet = interpolate(f, [30, 48], [-0.3, 1.3], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const ecrit = (debut: number) => `inset(-20% ${((1 - p(f, debut, 18)) * 100).toFixed(1)}% -20% 0)`;
-  const pouls = 1 + 0.035 * Math.sin(Math.max(0, f - 46) / 5);
-  return (
-    <AbsoluteFill>
-      <div style={{ position: "absolute", left: (1080 - W) / 2, top: 270, width: W, height: H, transformOrigin: "50% 0%",
-        transform: `translateY(${((1 - enseigne) * -500).toFixed(1)}px) rotate(${((1 - enseigne) * -4).toFixed(2)}deg)` }}>
-        <div style={{ position: "absolute", left: 220, top: -270, width: 4, height: 270, background: INK }} />
-        <div style={{ position: "absolute", right: 220, top: -270, width: 4, height: 270, background: INK }} />
-        <div style={{ position: "absolute", inset: 0, borderRadius: 24, background: NOIR, overflow: "hidden",
-          boxShadow: `inset 0 0 0 10px ${NOIR}, inset 0 0 0 14px ${OR}, 0 26px 50px rgba(0,0,0,0.3)` }}>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 70, display: "flex", justifyContent: "center",
-            filter: `drop-shadow(0 0 ${(14 * neon).toFixed(1)}px rgba(242,196,90,${(0.85 * neon).toFixed(2)}))`, opacity: 0.35 + 0.65 * neon }}>
-            <Logo largeur={780} clair />
-          </div>
-          <div style={{ position: "absolute", top: 166, left: 0, right: 0, textAlign: "center", fontFamily: SANS, fontWeight: 600, fontSize: 26, letterSpacing: 12, color: OR_CLAIR, opacity: neon }}>
-            LES MEILLEURES PROMOS
-          </div>
-          <div style={{ position: "absolute", top: -40, bottom: -40, width: 120, left: `${(reflet * 100).toFixed(1)}%`, transform: "skewX(-20deg)",
-            background: "linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0) 100%)" }} />
-        </div>
-        {ampoules}
-      </div>
-      <div style={{ position: "absolute", top: 630, left: 0, right: 0, textAlign: "center", fontFamily: SCRIPT, fontSize: 168, lineHeight: 1.1, color: ROUGE,
-        textShadow: `5px 5px 0 ${CREME}, 8px 8px 0 ${BORDEAUX}`, clipPath: ecrit(14) }}>On déniche.</div>
-      <div style={{ position: "absolute", top: 830, left: 0, right: 0, textAlign: "center", fontFamily: SCRIPT, fontSize: 168, lineHeight: 1.1, color: NOIR,
-        textShadow: `5px 5px 0 ${CREME}, 8px 8px 0 ${OR}`, clipPath: ecrit(28) }}>Vous cliquez.</div>
-      <div style={{ position: "absolute", top: 1100, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", opacity: p(f, 38, 10) }}>
-        <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 62, color: NOIR }}>goldealsclub.com</div>
-        <div style={{ marginTop: 8, height: 4, width: 480, background: OR, transform: `scaleX(${p(f, 42, 12).toFixed(3)})` }} />
-        {mode === "avant" ? (
-          <div style={{ marginTop: 26, fontFamily: SANS, fontWeight: 600, fontSize: 32, letterSpacing: 2, color: BORDEAUX }}>Soldes d'hiver : mercredi 6 janvier, dès 8 h</div>
-        ) : null}
-      </div>
-      <div style={{ position: "absolute", top: 1460, left: 90, display: "flex", opacity: Math.min(1, p(f, 44, 8) * 1.5) }}>
-        <div style={{ display: "inline-flex", alignItems: "center", gap: 20, background: ROUGE, color: CREME, borderRadius: 999, padding: "26px 52px",
-          fontFamily: SLAB, fontSize: 52, letterSpacing: 1, boxShadow: `0 0 0 5px ${CREME}, 0 0 0 9px ${OR}, 0 16px 30px rgba(0,0,0,0.25)`,
-          transform: `scale(${(pouls * (0.8 + 0.2 * p(f, 44, 10))).toFixed(4)})`, transformOrigin: "left center" }}>
-          LIEN EN BIO
-          <svg width="52" height="52" viewBox="0 0 24 24" style={{ transform: `translateX(${(4 * Math.sin(f / 4)).toFixed(1)}px)` }}>
-            <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke={CREME} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
-      </div>
-      <Mannequin id="fin" x={720} y={1236} s={1.45} entree={6} tours={[54]} tenue="varsity" sacs etiquette="SOLDES" />
-      <Etoile x={120} y={1560} r={30} periode={80} decalage={0} />
-      <Etoile x={960} y={640} r={26} periode={100} decalage={40} />
-      <Etoile x={150} y={560} r={22} periode={90} decalage={20} />
-    </AbsoluteFill>
-  );
+  return bas;
 };
 
-/** Volet en rayons : la scène suivante apparaît derrière un rayon d'or qui balaie l'écran comme une aiguille d'horloge. */
-const Volet: React.FC<{ children: React.ReactNode; actif: boolean; depart: number }> = ({ children, actif, depart }) => {
+export const SoldesVintage: React.FC<SoldesVintageProps> = ({ mode, deals, hero, scenes }) => {
   const f = useCurrentFrame();
-  if (!actif) return <AbsoluteFill>{children}</AbsoluteFill>;
-  const k = p(f, 0, TRANSITION);
-  if (k >= 1) return <AbsoluteFill>{children}</AbsoluteFill>;
-  const cx = 540, cy = 960, R = 2400, a0 = -90, a1 = -90 + 360 * k;
-  const pts = [`${cx}px ${cy}px`];
-  for (let a = a0; a <= a1; a += 6) pts.push(`${cx + R * Math.cos((a * Math.PI) / 180)}px ${cy + R * Math.sin((a * Math.PI) / 180)}px`);
-  pts.push(`${cx + R * Math.cos((a1 * Math.PI) / 180)}px ${cy + R * Math.sin((a1 * Math.PI) / 180)}px`);
-  return (
-    <AbsoluteFill>
-      <AbsoluteFill style={{ clipPath: `polygon(${pts.join(",")})`, background: CREME }}>
-        <Rayons cx={540} cy={1150} decalage={depart} />
-        <Papier />
-        {children}
-      </AbsoluteFill>
-      <svg width="1080" height="1920" style={{ position: "absolute", inset: 0 }} aria-hidden="true">
-        <g transform={`translate(${cx} ${cy}) rotate(${a1})`}>
-          <path d={`M0 -10 L${R} -70 L${R} 70 L0 10 Z`} fill={OR_CLAIR} opacity={0.85} />
-        </g>
-      </svg>
-    </AbsoluteFill>
-  );
-};
-
-export const SoldesVintage: React.FC<SoldesVintageProps> = ({ mode, deals, hero, montage, nbOffres, nbBoutiques, scenes }) => {
+  const limites: number[] = [];
   let debut = 0;
-  const total = soldesVintageFrames(scenes);
+  const sequences = scenes.map((s, n) => {
+    const from = debut;
+    debut += s.frames;
+    if (n > 0) limites.push(from);
+    let contenu: React.ReactNode = null;
+    if (s.id === "accroche") contenu = <Accroche mode={mode} deal={deals[hero] || deals[0]} duree={s.frames} />;
+    else if (/^o\d+$/.test(s.id)) {
+      const i = Number(s.id.slice(1)) - 1;
+      if (deals[i]) contenu = <Offre deal={deals[i]} index={i} total={deals.length} prix={s.prix ?? Math.round(s.frames * 0.45)} duree={s.frames} />;
+    }
+    return <Sequence key={s.id} from={from} durationInFrames={s.frames}>{contenu}</Sequence>;
+  });
   return (
-    <AbsoluteFill style={{ background: CREME }}>
-      <Rayons cx={540} cy={1150} />
-      <Papier />
-      {scenes.map((s, n) => {
-        const from = debut;
-        debut += s.frames;
-        const duree = Math.min(total - from, s.frames + (n < scenes.length - 1 ? TRANSITION : 0));
-        let contenu: React.ReactNode = null;
-        if (s.id === "accroche") contenu = <Accroche mode={mode} deal={deals[hero] || deals[0]} />;
-        else if (/^o\d+$/.test(s.id)) {
-          const i = Number(s.id.slice(1)) - 1;
-          if (deals[i]) contenu = <Offre deal={deals[i]} index={i} total={deals.length} prix={s.prix ?? Math.round(s.frames * 0.45)} />;
-        } else if (s.id === "montage") contenu = <Montage items={montage} nbOffres={nbOffres} nbBoutiques={nbBoutiques} />;
-        else if (s.id === "fin") contenu = <Fin mode={mode} />;
-        return (
-          <Sequence key={s.id} from={from} durationInFrames={duree}>
-            <Volet actif={n > 0} depart={from}>{contenu}</Volet>
-          </Sequence>
-        );
-      })}
-      {/* cadre d'affiche : marge crème et double filet, comme une affiche imprimée */}
-      <div style={{ position: "absolute", inset: 0, boxShadow: `inset 0 0 0 22px ${CREME}, inset 0 0 0 26px ${BORDEAUX}, inset 0 0 0 34px ${CREME}, inset 0 0 0 36px ${OR}`, pointerEvents: "none" }} />
+    <AbsoluteFill style={{ background: PAPIER }}>
+      <Fond />
+      {sequences}
+      <Store bas={basDuStore(f, limites)} />
     </AbsoluteFill>
   );
 };
