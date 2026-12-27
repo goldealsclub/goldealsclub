@@ -1,0 +1,306 @@
+/* Campagne soldes — identité « affiche imprimée 1955 » (validée le 27/12/2026).
+   Polices sous licence OFL, servies depuis /campagne/fonts. Préfixe sd- : aucun effet hors campagne. */
+@font-face { font-family: "SD Gothic"; src: url("/campagne/fonts/league-gothic-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "SD Ultra"; src: url("/campagne/fonts/ultra-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "SD Script"; src: url("/campagne/fonts/yellowtail-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "SD Jost"; src: url("/campagne/fonts/jost-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "SD Jost"; src: url("/campagne/fonts/jost-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "SD Jost"; src: url("/campagne/fonts/jost-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "SD Playfair"; src: url("/campagne/fonts/playfair-display-latin-500-italic.woff2") format("woff2"); font-style: italic; font-weight: 500; font-display: swap; }
+
+.sd {
+  --rouge: #B3302A; --bordeaux: #6A2027; --ocre: #C8963E; --noir: #1E1A16;
+  --carton: #F3EBD8; --papier: #E9DEC6; --or: #D9A53F; --encre: #2A221A;
+  --pad: clamp(16px, 4vw, 40px);
+  position: relative;
+  color: var(--noir);
+  /* Une seule texture pour toute la zone de campagne : aucun raccord entre les sections. */
+  background: var(--papier) url("/campagne/papier-tuile.jpg") repeat 0 0 / 512px 512px;
+  font-family: "SD Jost", "Sora", system-ui, sans-serif;
+  overflow-x: clip;
+}
+.sd *, .sd *::before, .sd *::after { box-sizing: border-box; }
+.sd a { color: inherit; text-decoration: none; }
+.sd :focus-visible { outline: 3px solid var(--rouge); outline-offset: 3px; }
+.sd :where(h1, h2, h3, p) { text-transform: none; letter-spacing: normal; }
+.sd-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ───────── Rayons ───────── */
+.sd-rayons-cadre { position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 72%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 0, #000 72%, transparent 100%); }
+.sd-rayons { position: absolute; left: var(--cx, 58%); top: var(--cy, 52%); width: max(2600px, 200vmax); aspect-ratio: 1;
+  translate: -50% -50%; background: url("/campagne/rayons.webp") center / 100% 100% no-repeat;
+  animation: sd-tourne 192s linear infinite; will-change: transform; }
+@keyframes sd-tourne { to { transform: rotate(360deg); } }
+
+/* ───────── Prix ───────── */
+.sd-prix { font-family: "SD Ultra", Georgia, serif; line-height: .9; color: var(--noir); white-space: nowrap; display: inline-flex; align-items: flex-start; }
+.sd-prix-exp { font-size: .46em; line-height: 1; margin-left: .06em; margin-top: .14em; display: inline-flex; flex-direction: column; align-items: flex-start; }
+.sd-prix-exp u { text-decoration: underline; text-decoration-thickness: .09em; text-underline-offset: .12em; }
+.sd-ancien { position: relative; display: inline-block; font-family: "SD Jost", sans-serif; font-weight: 600; color: rgba(30,26,22,.62); white-space: nowrap; }
+.sd-ancien::after { content: ""; position: absolute; left: -6%; right: -6%; top: 52%; height: 2.5px; background: var(--rouge); border-radius: 2px; transform: rotate(-7deg); opacity: .9; }
+
+/* ───────── Tampon ───────── */
+.sd-tampon { display: block; color: var(--rouge); filter: url(#sd-encre); overflow: visible; }
+.sd-tampon-g { transform-origin: 60px 60px; transform-box: view-box; transition: transform .3s ease; }
+.sd-tampon text { font-family: "SD Gothic", "Arial Narrow", sans-serif; fill: currentColor; }
+.sd-tampon .sd-tampon-arc { font-family: "SD Jost", sans-serif; font-weight: 700; letter-spacing: .12em; }
+
+/* ───────── Plaques (boutons) ───────── */
+.sd-plaque { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 20px;
+  background: var(--bordeaux); color: var(--carton) !important; border: 2px solid var(--noir); border-radius: 3px;
+  box-shadow: 3px 3px 0 var(--noir); font: 700 14px/1.15 "SD Jost", sans-serif; letter-spacing: .07em; text-transform: uppercase; text-align: center;
+  transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease; cursor: pointer; }
+.sd-plaque:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--noir); background: #7a2630; }
+.sd-plaque:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--noir); }
+.sd-plaque--clair { background: var(--carton); color: var(--noir) !important; }
+.sd-plaque--clair:hover { background: #fff7e6; }
+.sd-plaque--rouge { background: var(--rouge); }
+
+/* ───────── Ruban ───────── */
+.sd-ruban { display: inline-flex; align-items: center; gap: 8px; padding: 9px 26px; white-space: nowrap; max-width: 100%; background: var(--bordeaux); color: var(--carton);
+  font: 600 15px/1.2 "SD Jost", sans-serif; letter-spacing: .08em; text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%); }
+
+/* ═════════ Bannière (affiche) ═════════ */
+.sd-affiche { position: relative; isolation: isolate; }
+.sd-affiche-grille { position: relative; z-index: 1; max-width: 1420px; margin: 0 auto; padding: 36px var(--pad) 56px;
+  display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.42fr) minmax(0, .5fr);
+  grid-template-areas: "titre scene mannequin" "ruban scene mannequin" "rebours scene mannequin" "actions scene mannequin";
+  grid-template-rows: auto auto auto 1fr; column-gap: clamp(20px, 2.6vw, 44px); row-gap: 22px; align-items: start; }
+.sd-ruban-zone { grid-area: ruban; min-width: 0; }
+.sd-titre { grid-area: titre; min-width: 0; align-self: end; }
+.sd-rebours-zone { grid-area: rebours; min-width: 0; }
+.sd-actions-zone { grid-area: actions; min-width: 0; }
+.sd-scene { align-self: center; min-height: 380px; }
+.sd-mannequin { align-self: end; }
+.sd-scene { grid-area: scene; min-width: 0; }
+.sd-mannequin { grid-area: mannequin; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+
+.sd-presente { display: flex; align-items: center; gap: 10px; margin: 0 0 44px; font: 600 13px/1 "SD Jost", sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--noir); }
+.sd-presente img { height: 17px; width: auto; display: block; }
+.sd-mot-soldes { margin: 0; font: 400 clamp(88px, 9.4vw, 150px)/.78 "SD Script", cursive; color: var(--rouge);
+  text-shadow: 3px 4px 0 rgba(30,26,22,.16); padding: .06em 0 .1em; transform: rotate(-3deg); transform-origin: 0 80%; }
+.sd-saison { display: block; margin: 8px 0 16px; font: 400 clamp(34px, 3.3vw, 52px)/1 "SD Gothic", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.sd-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.sd-stats { text-wrap: balance; margin: 18px 0 0; font: 500 14px/1.5 "SD Jost", sans-serif; color: rgba(30,26,22,.82); }
+.sd-stats b { font-weight: 700; color: var(--noir); }
+.sd-info { display: inline-flex; align-items: center; gap: 8px; font: 600 14px/1.3 "SD Jost", sans-serif; }
+
+/* Compte à rebours mécanique */
+.sd-rebours { display: block; }
+.sd-rebours-titre { margin: 0 0 8px; font: 700 13px/1 "SD Jost", sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+.sd-rebours-ligne { display: flex; gap: clamp(8px, 1.2vw, 14px); align-items: flex-start; }
+.sd-bloc { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.sd-bloc > span:last-child { font: 600 12px/1 "SD Jost", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: rgba(30,26,22,.78); }
+.sd-volets { display: flex; gap: 3px; perspective: 300px; }
+.sd-volet { position: relative; width: clamp(28px, 2.5vw, 36px); height: clamp(42px, 3.6vw, 50px); border-radius: 4px; overflow: hidden;
+  background: linear-gradient(#2b2520 0 50%, #1e1a16 50% 100%); color: var(--carton);
+  box-shadow: 0 2px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.07);
+  font: 400 clamp(32px, 3vw, 42px)/1 "SD Gothic", sans-serif; display: grid; place-items: center; }
+.sd-volet::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0,0,0,.65); }
+.sd-volet span { display: block; animation: sd-volet .42s cubic-bezier(.3,1.4,.5,1) both; transform-origin: 50% 0; }
+@keyframes sd-volet { from { transform: rotateX(-80deg) translateY(-12%); opacity: .2; } to { transform: none; opacity: 1; } }
+
+/* Scène produits : chaque produit est un ensemble solidaire (photo, cordelette, étiquette, fiche, lien) */
+.sd-scene-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 36px); align-items: start; }
+.sd-article { container-type: inline-size; position: relative; transition: opacity .55s ease, transform .55s ease; }
+.sd-article[data-etat="sortie"] { opacity: 0; transform: translateY(14px); }
+.sd-article[data-etat="entree"] { opacity: 0; transform: translateY(-10px); }
+.sd-zone { position: relative; height: 80cqw; }
+.sd-zone > a { position: absolute; display: block; }
+.sd-photo { position: absolute; display: block; width: 100%; height: 100%; object-fit: contain;
+  filter: drop-shadow(2px 0 0 var(--carton)) drop-shadow(-2px 0 0 var(--carton)) drop-shadow(0 2px 0 var(--carton)) drop-shadow(0 -2px 0 var(--carton)) drop-shadow(0 8px 10px rgba(42,34,26,.22));
+  transition: transform .35s ease; }
+.sd-article:hover .sd-photo { transform: scale(1.03); }
+.sd-contact { position: absolute; height: 5cqw; border-radius: 50%; background: radial-gradient(closest-side, rgba(42,34,26,.42), rgba(42,34,26,0)); pointer-events: none; }
+.sd-cordon { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sd-etiquette { position: absolute; width: 25cqw; transform-origin: 50% 1.8cqw; animation: sd-balance 6s ease-in-out infinite; pointer-events: none; }
+.sd-etiquette svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sd-etiquette text { font-family: "SD Ultra", Georgia, serif; }
+@keyframes sd-balance { 0%, 100% { transform: rotate(var(--r0, 4deg)); } 50% { transform: rotate(calc(var(--r0, 4deg) - 5deg)); } }
+.sd-zone .sd-tampon { position: absolute; }
+
+.sd-fiche { position: relative; margin-top: 4px; padding: 14px 16px 16px; background: var(--carton); border: 2px solid var(--noir); border-radius: 3px;
+  box-shadow: 4px 5px 0 rgba(30,26,22,.16); transform: rotate(-.6deg); transition: transform .3s ease, box-shadow .3s ease; }
+.sd-article:nth-child(2) .sd-fiche { transform: rotate(.6deg); }
+.sd-article:hover .sd-fiche, .sd-article:focus-within .sd-fiche { transform: rotate(0) translateY(-2px); box-shadow: 6px 8px 0 rgba(30,26,22,.2); }
+.sd-chez { display: block; font: 600 13px/1.2 "SD Jost", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: rgba(30,26,22,.78); }
+.sd-chez b { color: var(--noir); font-weight: 700; }
+.sd-nom { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 6px 0 10px; min-height: 2.6em;
+  font: italic 500 17px/1.3 "SD Playfair", Georgia, serif; color: var(--noir); }
+.sd-prix-ligne { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.sd-fiche .sd-prix { font-size: clamp(32px, 9cqw, 44px); }
+.sd-fiche .sd-ancien { font-size: 16px; margin-bottom: 4px; }
+.sd-fiche .sd-plaque { width: 100%; margin-top: 14px; min-height: 46px; font-size: 13px; padding: 8px 12px; }
+
+/* Rotation : pastilles */
+.sd-pastilles { display: flex; justify-content: center; gap: 4px; margin-top: 16px; }
+.sd-pastilles button { width: 32px; height: 32px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; padding: 0; }
+.sd-pastilles button::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--noir); background: transparent; transition: background .2s, transform .2s; }
+.sd-pastilles button[aria-current="true"]::before { background: var(--rouge); border-color: var(--rouge); transform: scale(1.2); }
+
+/* Mannequin, sacs et enseigne */
+.sd-enseigne { position: relative; width: min(100%, 230px); padding: 12px 18px; margin-bottom: 14px; background: var(--noir); border-radius: 6px;
+  box-shadow: 0 6px 14px rgba(30,26,22,.25); }
+.sd-enseigne::before, .sd-enseigne::after { content: ""; position: absolute; top: -22px; width: 2px; height: 22px; background: var(--noir); }
+.sd-enseigne::before { left: 24%; } .sd-enseigne::after { right: 24%; }
+.sd-enseigne-logo { display: block; width: 100%; height: auto; filter: invert(1) sepia(1) saturate(3) hue-rotate(-12deg) brightness(1.05); }
+.sd-ampoules { position: absolute; inset: 4px; pointer-events: none; }
+.sd-ampoule { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #f7e3a8;
+  box-shadow: 0 0 6px 2px rgba(247,214,120,.7); opacity: .25; animation: sd-allume .5s ease-out forwards; }
+@keyframes sd-allume { to { opacity: 1; } }
+.sd-mannequin-img { display: block; width: 100%; max-width: 236px; height: auto; aspect-ratio: 640 / 1285; }
+
+/* ═════════ Transition bannière → vitrine : store bordeaux et crème ═════════ */
+.sd-store { position: relative; height: 34px; background: repeating-linear-gradient(90deg, var(--bordeaux) 0 44px, var(--carton) 44px 88px);
+  border-top: 3px solid var(--noir);
+  -webkit-mask: radial-gradient(22px at 22px 100%, transparent 98%, #000) 0 0 / 44px 100% repeat-x;
+          mask: radial-gradient(22px at 22px 100%, transparent 98%, #000) 0 0 / 44px 100% repeat-x; }
+
+/* ═════════ Vitrine ═════════ */
+.sd-vitrine { position: relative; padding: 0 var(--pad) 48px; }
+.sd-vitrine-boite { max-width: 1280px; margin: 0 auto; }
+.sd-vitrine-tete { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; margin: 0 0 18px; }
+.sd-vitrine-tete h2 { margin: 0; font: 400 clamp(32px, 4vw, 48px)/1 "SD Gothic", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.sd-vitrine-tete p { margin: 6px 0 0; font: 500 15px/1.45 "SD Jost", sans-serif; color: rgba(30,26,22,.82); }
+
+/* Filtres défilants (onglets) */
+.sd-filtres { position: relative; min-width: 0; max-width: 100%; }
+.sd-filtres-piste { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 4px 2px 6px;
+  -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.sd-filtres-piste::-webkit-scrollbar { display: none; }
+.sd-filtres[data-gauche="1"] .sd-filtres-piste { -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px); mask-image: linear-gradient(90deg, transparent, #000 36px); }
+.sd-filtres[data-droite="1"] .sd-filtres-piste { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
+.sd-filtres[data-gauche="1"][data-droite="1"] .sd-filtres-piste { -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 48px), transparent); }
+.sd-filtre { flex: 0 0 auto; scroll-snap-align: start; min-height: 42px; padding: 0 16px; border: 2px solid var(--noir); border-radius: 999px; background: var(--carton);
+  font: 600 14px/1 "SD Jost", sans-serif; letter-spacing: .04em; color: var(--noir); cursor: pointer; transition: background .15s, color .15s; white-space: nowrap; }
+.sd-filtre[aria-selected="true"] { background: var(--noir); color: var(--carton); }
+.sd-filtre:hover:not([aria-selected="true"]) { background: #fff7e6; }
+.sd-filtres-suite { position: absolute; right: 0; top: 50%; translate: 0 -50%; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--noir);
+  background: var(--carton); display: grid; place-items: center; cursor: pointer; box-shadow: 2px 2px 0 var(--noir); }
+.sd-filtres-suite[hidden] { display: none; }
+
+/* Cadre de la vitrine */
+.sd-cadre { position: relative; background: var(--noir); padding: clamp(8px, 1.2vw, 14px); border-radius: 6px; box-shadow: 0 14px 30px rgba(30,26,22,.28); }
+.sd-vitre { position: relative; overflow: hidden; border-radius: 2px; border: 2px solid var(--ocre);
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(255,246,222,.95), rgba(255,246,222,0) 60%),
+    linear-gradient(#efe3c8, #e6d6b6);
+  padding: clamp(14px, 2vw, 26px) clamp(10px, 2vw, 28px) clamp(8px, 1.4vw, 18px); }
+.sd-reflet { position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background: linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.22) 36%, rgba(255,255,255,0) 44%, rgba(255,255,255,0) 70%, rgba(255,255,255,.12) 74%, rgba(255,255,255,0) 78%); }
+.sd-vitre-tete { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; margin-bottom: clamp(10px, 1.6vw, 20px); }
+.sd-lettrage { margin: 0; font: 400 clamp(40px, 5vw, 68px)/1 "SD Script", cursive; color: var(--or);
+  text-shadow: -1px -1px 0 var(--encre), 1px -1px 0 var(--encre), -1px 1px 0 var(--encre), 1px 1px 0 var(--encre), 4px 4px 0 rgba(30,26,22,.85); }
+.sd-carton-suspendu { display: inline-flex; flex-direction: column; align-items: center; padding: 8px 16px 10px; background: var(--carton); border: 2px solid var(--noir); border-radius: 3px;
+  transform: rotate(2deg); box-shadow: 3px 4px 0 rgba(30,26,22,.2); text-align: center; }
+.sd-carton-suspendu small { font: 700 12px/1.2 "SD Jost", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.sd-carton-suspendu strong { font: 400 clamp(26px, 2.8vw, 36px)/1 "SD Ultra", serif; color: var(--rouge); }
+.sd-compteur { display: block; width: 100%; font: 500 14px/1.4 "SD Jost", sans-serif; color: rgba(30,26,22,.85); }
+.sd-compteur b { font-weight: 700; color: var(--noir); }
+
+/* Étagères : pages de N colonnes × 2 étagères, défilement horizontal par glissement */
+.sd-pages { position: relative; z-index: 2; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.sd-pages::-webkit-scrollbar { display: none; }
+.sd-page { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  column-gap: var(--gx, 22px); row-gap: 26px; padding: 0 2px; }
+.sd-case { container-type: inline-size; position: relative; min-width: 0; display: flex; flex-direction: column; }
+.sd-case-produit { position: relative; height: 86cqw; }
+.sd-case-photo { position: absolute; inset: 9cqw 6cqw 4cqw; display: block; }
+.sd-case-photo img { color: transparent; font-size: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; mix-blend-mode: multiply; transition: transform .35s ease; transform-origin: 50% 100%; }
+.sd-case .sd-contact { left: 14%; right: 14%; bottom: calc(4cqw - 2.5cqw); }
+/* La planche : chaque case dessine son morceau, qui rejoint ceux des voisines */
+.sd-planche { position: relative; height: 14px; margin: 0 calc(var(--gx, 22px) / -2 - 1px); background: linear-gradient(#b98a46, #8a6230 70%, #6c4b24);
+  box-shadow: 0 6px 8px -4px rgba(30,26,22,.45); }
+.sd-planche::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: rgba(255,236,190,.45); }
+.sd-case .sd-tampon { position: absolute; right: 0; top: 0; width: clamp(56px, 30cqw, 84px); height: auto; z-index: 2; }
+.sd-favori { position: absolute; left: 0; top: 0; z-index: 2; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%;
+  background: rgba(243,235,216,.92); border: 2px solid var(--noir); cursor: pointer; color: var(--noir); transition: transform .15s; }
+.sd-favori:active { transform: scale(.92); }
+.sd-favori[aria-pressed="true"] { color: var(--rouge); }
+.sd-ticket { position: relative; z-index: 2; margin: -6px 6% 0; padding: 10px 10px 11px; background: var(--carton); border: 2px solid var(--noir); border-radius: 2px;
+  box-shadow: 2px 3px 0 rgba(30,26,22,.18); transform: rotate(-1deg); transition: transform .3s ease, box-shadow .3s ease; text-align: center; }
+.sd-case:nth-child(even) .sd-ticket { transform: rotate(1deg); }
+.sd-ticket::before { content: ""; position: absolute; top: -7px; left: 50%; width: 30px; height: 10px; translate: -50% 0; background: rgba(200,150,62,.75); transform: rotate(-3deg); }
+.sd-ticket .sd-chez { font-size: 12px; letter-spacing: .08em; }
+.sd-ticket .sd-nom-court { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 4px 0 6px; min-height: 2.5em;
+  font: 500 13px/1.25 "SD Jost", sans-serif; color: var(--noir); }
+.sd-ticket .sd-prix-ligne { justify-content: center; gap: 8px; align-items: baseline; }
+.sd-ticket .sd-prix { font-size: clamp(22px, 15cqw, 30px); }
+.sd-ticket .sd-ancien { font-size: 14px; }
+.sd-voir { margin-top: 8px; min-height: 42px; width: 100%; padding: 6px 8px; font-size: 12px; letter-spacing: .06em; box-shadow: 2px 2px 0 var(--noir); }
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  .sd-case .sd-voir { opacity: 0; transform: translateY(-4px); transition: opacity .25s ease, transform .25s ease, background-color .16s; }
+  .sd-case:hover .sd-voir, .sd-case:focus-within .sd-voir { opacity: 1; transform: none; }
+  .sd-case:hover .sd-case-photo img { transform: scale(1.06); }
+  .sd-case:hover .sd-ticket { transform: rotate(0) scale(1.04); box-shadow: 4px 6px 0 rgba(30,26,22,.22); }
+  .sd-case:hover .sd-tampon-g { transform: rotate(-4deg) scale(1.04) !important; }
+  .sd-case:hover .sd-case-produit::before { opacity: 1; }
+}
+.sd-case-produit::before { content: ""; position: absolute; inset: 0 -4%; background: radial-gradient(60% 55% at 50% 45%, rgba(255,250,232,.85), rgba(255,250,232,0) 70%);
+  opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+.sd-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 16px; position: relative; z-index: 2; }
+.sd-nav[hidden] { display: none; }
+.sd-fleche { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--noir); background: var(--carton); display: grid; place-items: center; cursor: pointer; box-shadow: 2px 2px 0 var(--noir); }
+.sd-fleche:disabled { opacity: .35; cursor: default; box-shadow: none; }
+.sd-vitrine .sd-pastilles { margin: 0; }
+.sd-tout-voir { display: flex; justify-content: center; margin-top: 22px; }
+
+/* Bandeau de sortie : passage voulu de la zone de campagne au reste du site */
+.sd-bandeau { position: relative; background: var(--noir); color: var(--carton); text-align: center; padding: 14px var(--pad);
+  font: 400 clamp(20px, 2.4vw, 28px)/1.1 "SD Gothic", sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+.sd-bandeau::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px;
+  background: radial-gradient(circle at 7px 10px, var(--noir) 6px, transparent 6.5px) 0 0 / 14px 10px repeat-x; }
+
+/* Barre d'annonce (en-tête) */
+.sd-annonce { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 12px; min-height: 34px; padding: 6px 12px; background: #6A2027; color: #F3EBD8;
+  font: 600 13px/1.25 "SD Jost", "Sora", sans-serif; letter-spacing: .04em; text-align: center; }
+.sd-annonce a { text-decoration: underline; text-underline-offset: 3px; font-weight: 700; white-space: nowrap; }
+
+/* ═════════ Tablette ═════════ */
+@media (max-width: 1100px) {
+  .sd-affiche-grille { grid-template-columns: minmax(0, 1fr) minmax(0, .5fr); grid-template-areas: "titre mannequin" "ruban mannequin" "rebours mannequin" "actions mannequin" "scene scene"; grid-template-rows: auto auto auto auto auto; row-gap: 22px; }
+  .sd-mannequin-img { max-width: 250px; }
+  .sd-scene { max-width: 760px; width: 100%; justify-self: center; min-height: 0; }
+  .sd-scene-grille:empty { min-height: 420px; }
+}
+/* ═════════ Téléphone : affiche recomposée ═════════ */
+@media (max-width: 767px) {
+  .sd-affiche-grille { padding: 22px 16px 34px; grid-template-columns: minmax(0, 1fr) minmax(0, 42%); grid-template-areas: "titre mannequin" "ruban ruban" "rebours rebours" "scene scene" "actions actions"; column-gap: 8px; row-gap: 18px; align-items: end; }
+  .sd-presente { margin-bottom: 26px; font-size: 11px; letter-spacing: .16em; gap: 7px; flex-wrap: wrap; }
+  .sd-presente img { height: 14px; }
+  .sd-mot-soldes { font-size: clamp(64px, 21vw, 92px); }
+  .sd-saison { font-size: clamp(26px, 8.4vw, 36px); margin: 6px 0 12px; }
+  .sd-ruban { padding: 8px 18px; font-size: 12px; letter-spacing: .05em; }
+  .sd-mannequin { align-self: end; }
+  .sd-mannequin-img { max-width: 100%; max-height: 300px; width: auto; }
+  .sd-enseigne { display: none; }
+  .sd-actions { flex-direction: column; margin-top: 0; }
+  .sd-actions .sd-plaque { width: 100%; }
+  .sd-scene-grille { grid-template-columns: minmax(0, 1fr); }
+  .sd-scene-grille .sd-article:not([data-actif="1"]) { display: none; }
+  .sd-article { max-width: 400px; margin: 0 auto; width: 100%; }
+  .sd-zone { height: 72cqw; }
+  .sd-scene { min-height: 0; }
+  .sd-scene-grille:empty { min-height: 470px; }
+  .sd-stats { font-size: 13px; text-align: center; }
+  .sd-vitrine { padding: 0 10px 36px; }
+  .sd-vitre { padding: 12px 8px 8px; }
+  .sd-vitre-tete { justify-content: center; text-align: center; }
+  .sd-page { row-gap: 20px; }
+  .sd-ticket { margin: -6px 2% 0; padding: 8px 6px 9px; }
+  .sd-ticket .sd-chez { font-size: 11px; }
+  .sd-ticket .sd-nom-court { font-size: 12.5px; }
+  .sd-ticket .sd-prix-ligne { flex-direction: column-reverse; align-items: center; gap: 2px; }
+  .sd-voir { font-size: 11.5px; letter-spacing: .03em; }
+  .sd-annonce { font-size: 12px; }
+}
+
+/* Mouvement réduit : tout reste lisible, rien ne bouge seul */
+@media (prefers-reduced-motion: reduce) {
+  .sd-rayons, .sd-etiquette, .sd-volet span, .sd-ampoule { animation: none !important; }
+  .sd-ampoule { opacity: 1; }
+  .sd-article, .sd-photo, .sd-fiche, .sd-case *, .sd-plaque { transition: none !important; }
+}

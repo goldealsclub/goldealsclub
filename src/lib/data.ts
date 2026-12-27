@@ -31,6 +31,8 @@ export interface Deal {
   sizes?: string[];
   /** Prix le plus bas relevé depuis N jours, après une vraie baisse (scripts/prix-bas.py). */
   bas?: number;
+  /** Date d'arrivée dans le catalogue (AAAA-MM-JJ), offres arrivées depuis moins de 7 jours (scripts/prix-bas.py). */
+  vu?: string;
   deal_level: DealLevel;
   flame_count: number;
   popularity: number;

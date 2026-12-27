@@ -24,6 +24,7 @@ from urllib.parse import urlparse, parse_qs
 
 FENETRE = 30
 MINIMUM = 7
+NOUVEAU = 7
 
 
 def cle(d):
@@ -83,10 +84,17 @@ def marquer(deals, releves, aujourdhui):
     n = 0
     for d in deals:
         d.pop("bas", None)
+        d.pop("vu", None)
         p = prix(d)
         if p is None:
             continue
         hist = vus_id.get(d.get("id")) or vus_cle.get(cle(d))
+        # « vu » (ajouté le 27/12/2026) : date d'arrivée de l'offre dans le catalogue, seulement
+        # pour les offres arrivées depuis moins de NOUVEAU jours (section « Nouveautés » du site).
+        if releves:
+            arrivee = min(hist) if hist else aujourdhui
+            if (aujourdhui - arrivee).days < NOUVEAU:
+                d["vu"] = arrivee.isoformat()
         if not hist:
             continue
         premier = min(hist)

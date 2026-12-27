@@ -1,0 +1,113 @@
+{
+ "genere": "2026-12-27T14:44:54.924Z",
+ "nbOffres": 16838,
+ "nbBoutiques": 27,
+ "remiseMax": 69,
+ "offres": [
+  {
+   "id": "awin-7322-46344277614",
+   "title": "adidas Originals Campus 00s Femme - Marron",
+   "brand": "adidas",
+   "merchant": "JD Sports",
+   "salePrice": 75,
+   "originalPrice": 120,
+   "discountPercent": 38,
+   "ratio": 0.4595300261096606,
+   "attache": {
+    "x": 0.6357702349869452,
+    "y": 0.05272727272727273
+   },
+   "talon": "droite",
+   "vue": "profil",
+   "prixVerifie": true,
+   "ancienConfirme": false,
+   "lien": "https://www.jdsports.fr/product/marron-adidas-originals-campus-00s-femme/19729052_jdsportsfr/",
+   "categorie": "sneakers",
+   "image": "/campagne/produits/awin-7322-46344277614.webp"
+  },
+  {
+   "id": "awin-122628-44048763048",
+   "title": "New Balance 1906",
+   "brand": "New Balance",
+   "merchant": "Snipes",
+   "salePrice": 70,
+   "originalPrice": 169.99,
+   "discountPercent": 59,
+   "ratio": 0.4471598414795244,
+   "attache": {
+    "x": 0.6334214002642008,
+    "y": 0.05511078286558346
+   },
+   "talon": "droite",
+   "vue": "trois-quarts",
+   "prixVerifie": true,
+   "ancienConfirme": false,
+   "lien": "https://www.snipes.com/fr-fr/p/new-balance-1906-noir-93680/444924",
+   "categorie": "sneakers",
+   "image": "/campagne/produits/awin-122628-44048763048.webp"
+  },
+  {
+   "id": "awin-114822-43517885461",
+   "title": "Chaussures de Running Asics Gel-Lyte Femme",
+   "brand": "ASICS",
+   "merchant": "Atmosfera Sport",
+   "salePrice": 39,
+   "originalPrice": 85,
+   "discountPercent": 54,
+   "ratio": 0.4706266318537859,
+   "attache": {
+    "x": 0.360313315926893,
+    "y": 0.05496532593619972
+   },
+   "talon": "gauche",
+   "vue": "profil",
+   "prixVerifie": true,
+   "ancienConfirme": false,
+   "lien": "https://www.atmosferasport.fr/asics/chaussures-de-running-asics-gel-lyte-femmes-16520.html",
+   "categorie": "sneakers",
+   "image": "/campagne/produits/awin-114822-43517885461.webp"
+  },
+  {
+   "id": "awin-13316-46108529987",
+   "title": "Nike SB Collegial Cardigan noir",
+   "brand": "Nike",
+   "merchant": "Blue Tomato",
+   "salePrice": 39.95,
+   "originalPrice": 89.95,
+   "discountPercent": 56,
+   "ratio": 1.2830820770519262,
+   "attache": {
+    "x": 0.6842546063651591,
+    "y": 0.040443864229765016
+   },
+   "talon": "droite",
+   "vue": null,
+   "prixVerifie": true,
+   "ancienConfirme": false,
+   "lien": "https://www.blue-tomato.com/fr-FR/product/--305506829-?campaign=affilinet%2Ffr%2Ffeed&utm_source=affiliate&utm_medium=cpo&utm_campaign=FR/Affilinet&ex_s=awin&ex_m=paid&ex_l=FR&_$ja=tsid:42904",
+   "categorie": "hoodies",
+   "image": "/campagne/produits/awin-13316-46108529987.webp"
+  },
+  {
+   "id": "awin-D20602-152789825",
+   "title": "Veste Superdry Campus Padded Harrington Beige Homme",
+   "brand": "Superdry",
+   "merchant": "DressInn",
+   "salePrice": 57.99,
+   "originalPrice": 99.99,
+   "discountPercent": 42,
+   "ratio": 1.8347305389221558,
+   "attache": {
+    "x": 0.548502994011976,
+    "y": 0.06198433420365536
+   },
+   "talon": "droite",
+   "vue": null,
+   "prixVerifie": true,
+   "ancienConfirme": false,
+   "lien": "https://partners.tradeinn.com/c/?si=20602&li=1961534&wi=460459&pid=7baa2c5aa8518034ed1d036c9f1866e0&dl=dressinn%2Ffr%2Fsuperdry-veste-campus-padded-harrington%2F143323685%2Fp%3Fid_producte%3D152789825%26country%3DFR&ws=",
+   "categorie": "vestes",
+   "image": "/campagne/produits/awin-D20602-152789825.webp"
+  }
+ ]
+}

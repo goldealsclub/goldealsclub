@@ -28,6 +28,11 @@ const heroImages = [hero1, hero2, hero3, hero4];
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { vitrine, familyOf } from "@/lib/trending";
+import { useCampagne } from "@/lib/campagne";
+import SoldesAccueil from "@/components/soldes/SoldesAccueil";
+import { nouveautes, plusFortesRemises, populaires } from "@/lib/selection-soldes";
+import { usePopulaires } from "@/hooks/use-populaires";
+import { textesSoldes } from "@/components/soldes/elements";
 
 
 function sortByDate(a: Deal, b: Deal): number {
@@ -68,8 +73,20 @@ function sortPartnersFirst(a: Deal, b: Deal): number {
 const PREVIEW_LIMIT = 4;
 
 const Index = () => {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { filteredDeals: deals, loading } = useGender();
+  // Campagne soldes : bannière et vitrine ; leurs offres ne sont pas répétées plus bas.
+  const campagne = useCampagne();
+  const [exclusCampagne, setExclusCampagne] = useState<Set<string>>(() => new Set());
+  const surExclus = useCallback((ids: Set<string>) => {
+    setExclusCampagne((p) => (p.size === ids.size && [...ids].every((x) => p.has(x)) ? p : ids));
+  }, []);
+  const mesurePopulaires = usePopulaires();
+  useEffect(() => {
+    if (loading || window.location.hash !== "#alerte-soldes") return;
+    const id = window.setTimeout(() => document.getElementById("alerte-soldes")?.scrollIntoView({ block: "center" }), 400);
+    return () => window.clearTimeout(id);
+  }, [loading]);
 
   // Vitrine : articles tendance (modèles et marques recherchés), partenaires mélangés
   // (Snipes ≈ 2 sur 5), sans répéter un article d'une section à l'autre.
@@ -78,8 +95,8 @@ const Index = () => {
     bon: deals.filter((d) => d.deal_level === "bon-deal").length,
     promo: deals.filter((d) => d.deal_level === "promo-normale").length,
   }), [deals]);
-  const { hotDeals, bonDeals, promoNormales, popularDeals, newDeals } = useMemo(() => {
-    const vus = new Set<string>();
+  const { hotDeals, bonDeals, promoNormales, popularDeals, newDeals, fortesRemises } = useMemo(() => {
+    const vus = new Set<string>(campagne ? exclusCampagne : []);
     const famillesVues = new Set<string>();
     const section = (list: Deal[], limit = PREVIEW_LIMIT) => {
       const choix = vitrine(list.filter((d) => !vus.has(d.id) && !famillesVues.has(familyOf(d))), { limit: limit * 3 });
@@ -94,24 +111,40 @@ const Index = () => {
       res.forEach((d) => { vus.add(d.id); famillesVues.add(familyOf(d)); });
       return res;
     };
+    const prendre = (l: Deal[]) => { l.forEach((d) => { vus.add(d.id); famillesVues.add(familyOf(d)); }); return l; };
+    // Pendant la campagne : les plus fortes réductions vérifiées, juste après la vitrine.
+    const fortes = campagne ? prendre(plusFortesRemises(deals, vus, PREVIEW_LIMIT)) : [];
     const hot = section(deals.filter((d) => d.deal_level === "hot-deal"));
-    const popular = section(deals);
+    // Populaires : clics et favoris réels des 7 derniers jours quand la mesure est disponible.
+    const pop = populaires(deals, mesurePopulaires, vus, PREVIEW_LIMIT);
+    const popular = pop.length >= PREVIEW_LIMIT ? prendre(pop) : section(deals);
     const bon = section(deals.filter((d) => d.deal_level === "bon-deal"));
     const promo = section(deals.filter((d) => d.deal_level === "promo-normale"), 3);
-    const recent = section(deals);
-    return { hotDeals: hot, bonDeals: bon, promoNormales: promo, popularDeals: popular, newDeals: recent };
-  }, [deals]);
+    // Nouveautés : offres arrivées le plus récemment dans le catalogue (champ « vu »).
+    const nouv = nouveautes(deals, vus, PREVIEW_LIMIT);
+    const recent = nouv.length >= PREVIEW_LIMIT ? prendre(nouv) : section(deals);
+    return { hotDeals: hot, bonDeals: bon, promoNormales: promo, popularDeals: popular, newDeals: recent, fortesRemises: fortes };
+  }, [deals, campagne, exclusCampagne, mesurePopulaires]);
 
   // Batch-load votes for all visible deals
   const nikeDeals = useMemo(() => deals.filter(d => d.brand.toLowerCase() === "nike" || d.source?.toLowerCase() === "nike").sort(sortByDate), [deals]);
   const snipesDeals = useMemo(() => deals.filter(d => d.source?.toLowerCase() === "snipes" || d.merchant?.toLowerCase().includes("snipes")).sort(sortByDate), [deals]);
+  // Aperçus Nike et Snipes : sans les offres déjà montrées plus haut (repli si trop peu).
+  const { nikeVue, snipesVue } = useMemo(() => {
+    const vus = new Set<string>(campagne ? exclusCampagne : []);
+    [hotDeals, bonDeals, promoNormales, popularDeals, newDeals, fortesRemises].forEach((l) => l.slice(0, PREVIEW_LIMIT).forEach((d) => vus.add(d.id)));
+    const sans = (l: Deal[]) => { const r = l.filter((d) => !vus.has(d.id)).slice(0, PREVIEW_LIMIT); return r.length >= PREVIEW_LIMIT ? r : l.slice(0, PREVIEW_LIMIT); };
+    const n = sans(nikeDeals);
+    n.forEach((d) => vus.add(d.id));
+    return { nikeVue: n, snipesVue: sans(snipesDeals) };
+  }, [campagne, exclusCampagne, hotDeals, bonDeals, promoNormales, popularDeals, newDeals, fortesRemises, nikeDeals, snipesDeals]);
   const visibleDealIds = useMemo(() => {
     const ids = new Set<string>();
-    [hotDeals, bonDeals, promoNormales, popularDeals, newDeals, nikeDeals, snipesDeals].forEach(arr =>
+    [hotDeals, bonDeals, promoNormales, popularDeals, newDeals, nikeVue, snipesVue, fortesRemises].forEach(arr =>
       arr.slice(0, PREVIEW_LIMIT).forEach(d => ids.add(d.id))
     );
     return Array.from(ids);
-  }, [hotDeals, bonDeals, promoNormales, popularDeals, newDeals, nikeDeals, snipesDeals]);
+  }, [hotDeals, bonDeals, promoNormales, popularDeals, newDeals, nikeVue, snipesVue, fortesRemises]);
   useLoadVotes(visibleDealIds);
 
   const categoryKeys: Record<string, string> = {
@@ -141,8 +174,8 @@ const Index = () => {
       />
       <Header />
 
-      {/* Hero Slideshow */}
-      <HeroSlideshow t={t} />
+      {/* Campagne soldes (bannière + vitrine) ou, le reste de l'année, le diaporama habituel */}
+      {campagne ? <SoldesAccueil etat={campagne} onExclus={surExclus} /> : <HeroSlideshow t={t} />}
 
       {/* Brand Banner - only on homepage, below hero */}
       <BrandBanner deals={deals} />
@@ -152,6 +185,23 @@ const Index = () => {
 
       {/* Scroll target for gender filter */}
       <div id="deals-section" />
+
+      {/* Campagne : les plus fortes réductions vérifiées par les boutiques partenaires */}
+      {campagne && !loading && fortesRemises.length > 0 && (
+        <AnimatedSection className="container mx-auto px-4 py-10 md:py-20">
+          <div className="flex items-end justify-between gap-4 mb-6 md:mb-12">
+            <div>
+              <h2 className="font-display text-2xl md:text-3xl tracking-wider">{textesSoldes(lang).fortes}</h2>
+              <p className="font-body text-xs md:text-sm text-foreground/60 mt-2">{textesSoldes(lang).fortesSous}</p>
+            </div>
+          </div>
+          <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+            {fortesRemises.map((deal, i) => (
+              <AnimatedDealCard key={deal.id} deal={deal} index={i} />
+            ))}
+          </div>
+        </AnimatedSection>
+      )}
 
       {/* Dans ta taille (si le visiteur a enregistré ses tailles) : en tête, avant les Hot Deals */}
       {!loading && <DansTaTaille />}
@@ -167,8 +217,8 @@ const Index = () => {
 
       {/* Hot Deals — APERÇU */}
       {!loading && hotDeals.length > 0 && (
-        <AnimatedSection className="container mx-auto px-4 py-20">
-          <div className="flex items-end justify-between mb-12">
+        <AnimatedSection className="container mx-auto px-4 py-10 md:py-20">
+          <div className="flex items-end justify-between mb-6 md:mb-12">
             <div>
               <h2 className="font-display text-2xl md:text-3xl tracking-wider">{t.hotDeals} 🔥</h2>
               <p className="font-body text-xs text-foreground/50 mt-2">{t.premiumSub}</p>
@@ -177,7 +227,7 @@ const Index = () => {
               {t.allDeals} ({counts.hot}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
             </Link>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+          <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
             {hotDeals.slice(0, PREVIEW_LIMIT).map((deal, i) => (
               <AnimatedDealCard key={deal.id} deal={deal} index={i} />
             ))}
@@ -188,8 +238,8 @@ const Index = () => {
       {/* Nike Spotlight */}
       {nikeDeals.length > 0 && (
           <section className="bg-foreground text-background">
-            <div className="container mx-auto px-4 py-20">
-              <div className="flex items-end justify-between mb-12">
+            <div className="container mx-auto px-4 py-10 md:py-20">
+              <div className="flex items-end justify-between mb-6 md:mb-12">
                 <div>
                   <h2 className="font-display text-2xl md:text-3xl tracking-wider">Nike</h2>
                   <p className="font-body text-xs text-background/50 mt-2">{nikeDeals.length} offres exclusives</p>
@@ -198,8 +248,8 @@ const Index = () => {
                   Tout voir <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
                 </Link>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-background/10">
-                {nikeDeals.slice(0, PREVIEW_LIMIT).map((deal) => (
+              <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-background/10">
+                {nikeVue.map((deal) => (
                   <DealCard key={deal.id} deal={deal} />
                 ))}
               </div>
@@ -209,8 +259,8 @@ const Index = () => {
 
       {/* Snipes Spotlight */}
       {snipesDeals.length > 0 && (
-          <section className="container mx-auto px-4 py-20">
-            <div className="flex items-end justify-between mb-12">
+          <section className="container mx-auto px-4 py-10 md:py-20">
+            <div className="flex items-end justify-between mb-6 md:mb-12">
               <div>
                 <h2 className="font-display text-2xl md:text-3xl tracking-wider">Snipes</h2>
                 <p className="font-body text-xs text-foreground/50 mt-2">{snipesDeals.length} offres sélectionnées</p>
@@ -219,8 +269,8 @@ const Index = () => {
                 Tout voir <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
               </Link>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
-              {snipesDeals.slice(0, PREVIEW_LIMIT).map((deal) => (
+            <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+              {snipesVue.map((deal) => (
                 <DealCard key={deal.id} deal={deal} />
               ))}
             </div>
@@ -229,8 +279,8 @@ const Index = () => {
 
       {/* Categories */}
       <section className="bg-sable/30">
-        <div className="container mx-auto px-4 py-20">
-          <h2 className="font-display text-2xl md:text-3xl tracking-wider mb-12">{t.categories}</h2>
+        <div className="container mx-auto px-4 py-10 md:py-20">
+          <h2 className="font-display text-2xl md:text-3xl tracking-wider mb-6 md:mb-12">{t.categories}</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-px bg-foreground/8">
             {categoryList.map((cat) => (
               <Link
@@ -253,14 +303,14 @@ const Index = () => {
 
       {/* Bons Deals — APERÇU */}
       {bonDeals.length > 0 && (
-        <AnimatedSection className="container mx-auto px-4 py-20">
-          <div className="flex items-end justify-between mb-12">
+        <AnimatedSection className="container mx-auto px-4 py-10 md:py-20">
+          <div className="flex items-end justify-between mb-6 md:mb-12">
             <h2 className="font-display text-2xl md:text-3xl tracking-wider">{t.goodDeals}</h2>
             <Link to="/trends" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
               {t.allDeals} ({counts.bon}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
             </Link>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+          <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
             {bonDeals.slice(0, PREVIEW_LIMIT).map((deal, i) => (
               <AnimatedDealCard key={deal.id} deal={deal} index={i} />
             ))}
@@ -269,14 +319,14 @@ const Index = () => {
       )}
 
       {/* Popular — APERÇU */}
-      <AnimatedSection className="container mx-auto px-4 py-20">
-        <div className="flex items-end justify-between mb-12">
+      <AnimatedSection className="container mx-auto px-4 py-10 md:py-20">
+        <div className="flex items-end justify-between mb-6 md:mb-12">
           <h2 className="font-display text-2xl md:text-3xl tracking-wider">{t.popular}</h2>
           <Link to="/trends" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
             {t.allDeals} ({deals.length}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
           </Link>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+        <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
           {popularDeals.slice(0, PREVIEW_LIMIT).map((deal, i) => (
             <AnimatedDealCard key={deal.id} deal={deal} index={i} />
           ))}
@@ -286,7 +336,7 @@ const Index = () => {
       {/* Promos Normales — APERÇU */}
       {promoNormales.length > 0 && (
         <section className="bg-sable/30">
-          <div className="container mx-auto px-4 py-20">
+          <div className="container mx-auto px-4 py-10 md:py-20">
             <div className="flex items-end justify-between mb-8">
               <h2 className="font-display text-2xl md:text-3xl tracking-wider">{t.normalPromos}</h2>
               <Link to="/trends" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
@@ -304,18 +354,18 @@ const Index = () => {
 
       {/* Alerte soldes (jusqu'au 6 janvier) */}
       <div className="container mx-auto px-4">
-        <AlerteSoldes source="accueil" className="mt-12" />
+        <div id="alerte-soldes" className="scroll-mt-24"><AlerteSoldes source="accueil" className="mt-12" /></div>
       </div>
 
       {/* New Deals — APERÇU */}
-      <AnimatedSection className="container mx-auto px-4 py-20">
-        <div className="flex items-end justify-between mb-12">
+      <AnimatedSection className="container mx-auto px-4 py-10 md:py-20">
+        <div className="flex items-end justify-between mb-6 md:mb-12">
           <h2 className="font-display text-2xl md:text-3xl tracking-wider">{t.newDeals}</h2>
           <Link to="/trends" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
             {t.allDeals} ({deals.length}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
           </Link>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+        <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
           {newDeals.slice(0, PREVIEW_LIMIT).map((deal, i) => (
             <AnimatedDealCard key={deal.id} deal={deal} index={i} />
           ))}
@@ -323,7 +373,7 @@ const Index = () => {
       </AnimatedSection>
 
       {/* Trusted Sellers */}
-      <section className="container mx-auto px-4 py-20">
+      <section className="container mx-auto px-4 py-10 md:py-20">
         <h2 className="font-display text-2xl md:text-3xl tracking-wider mb-3">{t.trustedSellers}</h2>
         <p className="font-body text-xs text-foreground/50 mb-12">{t.trustedSellersSub}</p>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
@@ -482,15 +532,15 @@ const NewsletterSection = () => {
 
 const SectionSkeleton = ({ title, count = 4, dark = false }: { title: string; count?: number; dark?: boolean }) => (
   <section className={dark ? "bg-foreground text-background" : ""}>
-    <div className="container mx-auto px-4 py-20">
-      <div className="flex items-end justify-between mb-12">
+    <div className="container mx-auto px-4 py-10 md:py-20">
+      <div className="flex items-end justify-between mb-6 md:mb-12">
         <div className="space-y-2">
           <div className={`h-6 w-40 rounded-sm ${dark ? "bg-background/10" : "bg-foreground/8"}`} />
           <div className={`h-2 w-24 rounded-sm ${dark ? "bg-background/10" : "bg-foreground/8"}`} />
         </div>
         <div className={`h-2.5 w-20 rounded-sm ${dark ? "bg-background/10" : "bg-foreground/8"}`} />
       </div>
-      <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px ${dark ? "bg-background/10" : "bg-foreground/8"}`}>
+      <div className={`grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px ${dark ? "bg-background/10" : "bg-foreground/8"}`}>
         {Array.from({ length: count }).map((_, i) => (
           <DealCardSkeleton key={i} />
         ))}

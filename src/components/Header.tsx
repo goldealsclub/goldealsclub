@@ -38,6 +38,7 @@ import partnerFootStore from "@/assets/partner-foot-store.svg";
 import partnerBlueTomato from "@/assets/partner-bluetomato.png";
 import BrandBanner from "@/components/BrandBanner";
 import SearchOverlay from "@/components/SearchOverlay";
+import { BarreAnnonceSoldes } from "@/components/soldes/SoldesAccueil";
 import AlertPreferences from "@/components/AlertPreferences";
 import { ALERTES_EMAIL_ACTIVES } from "@/lib/fonctionnalites";
 import { format } from "date-fns";
@@ -199,9 +200,11 @@ const Header = () => {
       {/* Collapsible top bars */}
       <div
         className={`transition-all duration-300 overflow-hidden ${
-          scrolled ? "max-h-0 opacity-0" : "max-h-40 opacity-100"
+          scrolled ? "max-h-0 opacity-0" : "max-h-56 opacity-100"
         }`}
       >
+        {/* Campagne soldes : annonce selon la phase (rien hors campagne) */}
+        <BarreAnnonceSoldes />
         {/* Update date bar */}
         {getLastUpdatedDate() && (
           <div className="bg-primary/5 border-b border-foreground/6">
@@ -366,11 +369,12 @@ const Header = () => {
             {menuOpen ? <X className="w-5 h-5" strokeWidth={1.5} /> : <Menu className="w-5 h-5" strokeWidth={1.5} />}
           </button>
 
-          <Link to="/" className="flex-shrink-0">
+          {/* La zone cliquable du logo s'arrête à la rangée : le visuel déborde sans capter les clics voisins. */}
+          <Link to="/" className={`flex-shrink-0 flex items-center transition-all duration-300 ${scrolled ? "h-12 md:h-16" : "h-14 md:h-24"}`} aria-label="GOLDEALS CLUB, accueil">
             <img
               src={logo}
               alt="GOLDEALS CLUB"
-              className={`transition-all duration-300 w-auto logo-invert ${
+              className={`pointer-events-none transition-all duration-300 w-auto logo-invert ${
                 scrolled ? "h-12 md:h-28" : "h-16 md:h-44"
               }`}
             />
@@ -390,11 +394,11 @@ const Header = () => {
 
           <div className="flex items-center gap-1 md:gap-3 flex-shrink-0">
             <ThemeToggle />
-            <button onClick={() => setSearchOpen(true)} className="p-1.5 md:p-2">
+            <button onClick={() => setSearchOpen(true)} className="p-2 md:p-2" aria-label="Rechercher">
               <Search className="w-4 h-4 text-foreground/60 hover:text-foreground transition-colors" strokeWidth={1.5} />
             </button>
 
-            <Link to="/favorites" className="p-1.5 md:p-2 relative">
+            <Link to="/favorites" className="p-2 md:p-2 relative" aria-label="Favoris">
               <Heart className="w-4 h-4 text-foreground/60 hover:text-foreground transition-colors" strokeWidth={1.5} />
               {favorites.size > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-primary text-primary-foreground text-[8px] font-body flex items-center justify-center rounded-full">
@@ -436,6 +440,19 @@ const Header = () => {
               ))}
             </div>
           </div>
+        </div>
+        {/* Téléphone : accès direct à la recherche (le champ ouvre la recherche complète) */}
+        <div className={`md:hidden overflow-hidden transition-all duration-300 ${scrolled ? "max-h-0 opacity-0" : "max-h-20 opacity-100 pt-1.5 pb-2.5"}`}>
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="w-full h-11 flex items-center gap-2.5 px-3.5 border border-foreground/15 rounded-full bg-foreground/[0.03] text-left font-body text-[13px] text-foreground/60"
+            aria-label="Rechercher une marque, un modèle ou une boutique"
+            tabIndex={scrolled ? -1 : 0}
+          >
+            <Search className="w-4 h-4 shrink-0 text-foreground/60" strokeWidth={1.75} />
+            <span className="truncate">Rechercher une marque, un modèle…</span>
+          </button>
         </div>
 
         <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />

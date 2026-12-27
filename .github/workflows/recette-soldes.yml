@@ -1,0 +1,55 @@
+name: Recette campagne soldes
+
+# Recette visuelle et fonctionnelle de la campagne soldes (accueil) avec les vraies photos et le
+# vrai catalogue, sur 13 largeurs (320 → 1920 px) : scripts/recette-soldes.mjs.
+# Lancement manuel, sur la branche à vérifier. Rien n'est publié ni mis en production :
+# captures et rapport déposés sur la branche « recette-soldes ».
+on:
+  workflow_dispatch:
+    inputs:
+      largeurs:
+        description: "Largeurs testées (px, séparées par des virgules)"
+        default: "320,360,375,390,412,430,768,820,1024,1280,1366,1440,1920"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recette-soldes
+  cancel-in-progress: true
+
+jobs:
+  recette:
+    # Playwright 1.56 ne gère pas encore ubuntu-latest (26.04) : version d'Ubuntu fixée.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Navigateur de test
+        run: bunx playwright install --with-deps chromium
+      - name: Site en local (version de cette branche)
+        run: |
+          (bun run dev > /tmp/vite.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf http://localhost:8080 > /dev/null && exit 0; sleep 1; done
+          cat /tmp/vite.log; exit 1
+      - name: Recette
+        id: recette
+        continue-on-error: true
+        run: node scripts/recette-soldes.mjs --base=http://localhost:8080 --out=qa/recette-soldes --largeurs=${{ github.event.inputs.largeurs }}
+      - name: Résumé
+        if: always()
+        run: test -f qa/recette-soldes/report.md && head -3 qa/recette-soldes/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Déposer sur la branche recette-soldes
+        if: always()
+        run: |
+          cd qa/recette-soldes || exit 0
+          git init -q && git checkout -q --orphan recette-soldes
+          git config user.name "goldealsclub-bot" && git config user.email "bot@goldealsclub.com"
+          # Pas de déploiement Vercel pour cette branche de captures.
+          printf '{"git":{"deploymentEnabled":false}}\n' > vercel.json
+          git add -A && git commit -qm "Recette campagne soldes, run ${{ github.run_id }} (${{ github.sha }})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" recette-soldes

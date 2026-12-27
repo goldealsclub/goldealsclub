@@ -6,7 +6,7 @@ import { mesTaillesEnregistrees } from "@/lib/sizes";
 import { FIN_INSCRIPTION_SOLDES, GENRES, MARQUES_ALERTE, POINTURES, TAILLES } from "@/lib/alerte-soldes.js";
 
 let etatCache: Promise<boolean> | null = null;
-const alerteOuverte = () =>
+export const alerteOuverte = () =>
   (etatCache ??= fetch("/api/alerte-soldes")
     .then((r) => (r.ok ? r.json() : {}))
     .then((j: { actif?: boolean; ouvert?: boolean }) => !!(j.actif && j.ouvert))

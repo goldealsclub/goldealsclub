@@ -127,7 +127,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
     // sur le fond clair de la carte et devenaient invisibles (seul le prix barré restait).
     // Grande carte seulement à partir de 2 colonnes : sur téléphone (1 colonne), « col-span-2 »
     // créait une 2e colonne invisible où la dernière carte de la page tombait, écrasée (17/12/2026).
-    <div className={`group relative border border-foreground/8 bg-background text-foreground transition-all duration-300 ${featured ? "sm:col-span-2 sm:row-span-2 flex flex-col" : ""}`}
+    <div className={`carte-offre group relative border border-foreground/8 bg-background text-foreground transition-all duration-300 ${featured ? "sm:col-span-2 sm:row-span-2 flex flex-col" : ""}`}
       data-offre={deal.id} data-marque={deal.brand} data-marchand={deal.merchant} data-prix={deal.sale_price} data-remise={deal.discount_percent ?? 0}
       data-categorie={deal.category} data-genre={deal.gender || ""} data-verif={deal.verif || ""}>
       {/* Image */}
@@ -191,7 +191,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
             {t.dispoEn} {dispoEn.slice(0, 3).join(", ")}
           </div>
         )}
-        <div className="absolute bottom-3 right-3 flex items-center gap-1.5">
+        <div className="carte-pastilles absolute bottom-3 right-3 flex items-center gap-1.5">
           {deal.category && (
             <div className="bg-primary/80 backdrop-blur-sm text-primary-foreground px-2 py-0.5 text-[9px] font-body uppercase tracking-wider">
               {deal.category}
@@ -210,8 +210,8 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
       </Link>
 
       {/* Info */}
-      <div className="p-4">
-        <div className="flex items-center gap-2 mb-2">
+      <div className="carte-info p-4">
+        <div className="carte-marchand flex items-center gap-2 mb-2">
           <span className="text-[10px] font-body text-foreground/50 uppercase tracking-wider">{deal.merchant}</span>
           {trusted && (
             <span className="text-[9px] font-body text-foreground/40 border border-foreground/15 px-1.5 py-0.5 uppercase tracking-wider">
@@ -221,7 +221,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
         </div>
 
         <Link to={`/deal/${deal.id}`}>
-          <h3 className="font-display text-sm uppercase tracking-wide leading-tight mb-3 group-hover:text-foreground/70 transition-colors">
+          <h3 title={deal.title} className="carte-titre font-display text-sm uppercase tracking-wide leading-tight mb-3 line-clamp-2 min-h-[2.5em] group-hover:text-foreground/70 transition-colors">
             {deal.title}
           </h3>
         </Link>
@@ -257,8 +257,8 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
         )}
 
         {/* Actions */}
-        <div className="flex items-center justify-between pt-3 border-t border-foreground/8">
-          <div className="flex items-center gap-1">
+        <div className="carte-actions flex items-center justify-between pt-3 border-t border-foreground/8">
+          <div className="carte-icones flex items-center gap-1">
             <button
               onClick={() => toggle(deal.id)}
               className="p-2 hover:bg-accent/50 rounded-sm transition-colors"
@@ -296,7 +296,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
             target="_blank"
             rel="sponsored noopener noreferrer"
             onClick={() => { trackOutboundClick(deal.id, deal.affiliate_url || deal.product_url); trackEvent("merchant_redirect", { dealId: deal.id, metadata: { merchant: deal.merchant, source: "card" } }); }}
-            className="inline-flex items-center gap-1.5 text-[10px] font-display uppercase tracking-wider text-foreground/50 hover:text-foreground transition-colors"
+            className="carte-cta inline-flex items-center gap-1.5 text-[10px] font-display uppercase tracking-wider text-foreground/50 hover:text-foreground transition-colors"
           >
             {t.seeOffer}
             <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
