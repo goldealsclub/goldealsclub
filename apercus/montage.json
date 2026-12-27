@@ -1,13 +1,13 @@
 {
  "nom": "extrait-son-provisoire",
- "duree": 15.0,
+ "duree": 15.233,
  "duck_db": -7,
  "musiques": [
   {
    "id": "A",
-   "src_debut": 15.331,
+   "src_debut": 14.931,
    "t": 0,
-   "fin": 4.867,
+   "fin": 5.267,
    "points": [
     [
      0,
@@ -20,17 +20,17 @@
      -6
     ],
     [
-     0.4,
+     0.8,
      900,
      -10
     ],
     [
-     3.5666666666666664,
+     3.966666666666667,
      900,
      -11
     ],
     [
-     4.866666666666666,
+     5.266666666666667,
      700,
      -42
     ]
@@ -39,8 +39,8 @@
   {
    "id": "B",
    "src_debut": 0.025,
-   "t": 5.3,
-   "fin": 15.0,
+   "t": 5.7,
+   "fin": 15.233,
    "points": [
     [
      0,
@@ -48,12 +48,12 @@
      -2.5
     ],
     [
-     9.1,
+     8.933333333333334,
      16000,
      -2.5
     ],
     [
-     9.7,
+     9.533333333333333,
      16000,
      -30
     ]
@@ -63,34 +63,34 @@
  "bruitages": [
   {
    "k": "tampon",
-   "t": 0.567,
+   "t": 0.967,
    "db": -13,
    "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
    "dur": 0.4
   },
   {
    "k": "page",
-   "t": 0.867,
+   "t": 1.267,
    "db": -11,
    "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_71e4fc8a6e.mp3?filename=freesound_community-page-flip-47177.mp3",
    "dur": 0.4
   },
   {
    "k": "clochette",
-   "t": 4.933,
+   "t": 5.333,
    "db": -3,
    "url": "https://cdn.pixabay.com/download/audio/2021/08/04/audio_cbdaac3beb.mp3?filename=freesound_community-shop-door-bell-6405.mp3"
   },
   {
    "k": "page",
-   "t": 5.067,
+   "t": 5.467,
    "db": -17,
    "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_71e4fc8a6e.mp3?filename=freesound_community-page-flip-47177.mp3",
    "dur": 0.35
   },
   {
    "k": "store_haut",
-   "t": 5.267,
+   "t": 5.667,
    "db": -5,
    "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_0dbee58c00.mp3?filename=freesound_community-roller-shade-up-39139.mp3",
    "dur": 0.9,
@@ -98,42 +98,42 @@
   },
   {
    "k": "whoosh",
-   "t": 5.88,
+   "t": 6.28,
    "db": -11,
    "fichier": "remotion/public/audio/whoosh.mp3",
    "dur": 0.6
   },
   {
    "k": "ding",
-   "t": 9.333,
+   "t": 9.733,
    "db": -10,
    "fichier": "remotion/public/audio/ding.mp3",
    "dur": 0.8
   },
   {
    "k": "whoosh",
-   "t": 10.783,
+   "t": 11.183,
    "db": -9,
    "fichier": "remotion/public/audio/whoosh.mp3",
    "dur": 0.6
   },
   {
    "k": "whoosh",
-   "t": 11.167,
+   "t": 11.567,
    "db": -15,
    "fichier": "remotion/public/audio/whoosh.mp3",
    "dur": 0.5
   },
   {
    "k": "ding",
-   "t": 13.5,
+   "t": 13.9,
    "db": -10,
    "fichier": "remotion/public/audio/ding.mp3",
    "dur": 0.8
   },
   {
    "k": "tampon",
-   "t": 13.6,
+   "t": 14.0,
    "db": -12,
    "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
    "dur": 0.4
@@ -142,15 +142,15 @@
  "voix": [
   {
    "fichier": "apercus/voix-b/e1-alerte.mp3",
-   "t": 0.467
+   "t": 0.867
   },
   {
    "fichier": "apercus/voix-b/e2-parti.mp3",
-   "t": 5.667
+   "t": 6.067
   },
   {
    "fichier": "apercus/voix-b/e2-o1.mp3",
-   "t": 11.367
+   "t": 11.767
   }
  ]
 }
