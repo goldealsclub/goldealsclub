@@ -9,7 +9,7 @@ import { Carrousel, type CarrouselProps } from "./Carrousel";
 import { Pepite, PEPITE_FRAMES } from "./Pepite";
 import { ConceptSoldes, conceptFrames, type ConceptSoldesProps } from "./ConceptSoldes";
 import { SoldesVoix, soldesVoixFrames, type SoldesVoixProps } from "./SoldesVoix";
-import { SoldesVintage, soldesVintageFrames, type SoldesVintageProps } from "./SoldesVintage";
+import { CampagneElement, SoldesVintage, soldesVintageFrames, type SoldesVintageProps } from "./SoldesVintage";
 import { deals } from "./data";
 import { StyleProvider } from "./lib/style-context";
 import { STYLES, type StyleId } from "./lib/styles";
@@ -146,7 +146,8 @@ export const RemotionRoot = () => (
     />
 
     {/* ── Soldes « American vintage » (direction validée le 27/12/2026) ─ */}
-    <Composition
+    <Composition id="campagne-element" component={CampagneElement} durationInFrames={1} fps={30} width={1120} height={2048} defaultProps={{ element: "mannequin" as const }} />
+      <Composition
       id="soldes-vintage"
       component={SoldesVintage}
       durationInFrames={300}

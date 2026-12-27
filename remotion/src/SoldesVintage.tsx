@@ -838,3 +838,16 @@ export const SoldesVintage: React.FC<SoldesVintageProps> = ({ mode, deals, hero,
     </AbsoluteFill>
   );
 };
+
+/**
+ * Bibliothèque de la campagne : chaque élément validé, rendu seul sur fond transparent, à partir du même code
+ * que la vidéo (aucune illustration redessinée). Sert au site, aux visuels des réseaux et aux maquettes.
+ */
+export const CampagneElement: React.FC<{ element: "mannequin" }> = () => (
+  <AbsoluteFill>
+    <svg width="100%" height="100%" viewBox="-70 20 470 860" style={{ position: "absolute", inset: 0 }}>
+      <Defs />
+      <Mannequin x={0} y={0} s={1} entree={-60} />
+    </svg>
+  </AbsoluteFill>
+);
