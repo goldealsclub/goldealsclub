@@ -209,6 +209,7 @@ function nomParle(d) {
   const type = /doudoune/i.test(t) ? "cette doudoune" : /parka/i.test(t) ? "cette parka" : /\bveste|blouson|coupe-vent/i.test(t) ? "cette veste"
     : /polaire|fleece/i.test(t) ? "cette polaire" : null;
   if (type) return { n: `${type}${suffixe}`, pluriel: false };
+  if (/cardigan|\bgilet/i.test(t)) return { n: `ce gilet${suffixe}`, pluriel: false };
   if (d.categorie === "vestes") return { n: `cette veste${suffixe}`, pluriel: false };
   if (d.categorie === "hoodies") return { n: `${/capuche|hoodie/i.test(t) ? "ce sweat à capuche" : "ce sweat"}${suffixe}`, pluriel: false };
   return { n: `cet article${suffixe}`, pluriel: false };
