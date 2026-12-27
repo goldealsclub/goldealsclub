@@ -142,6 +142,17 @@ for (const [merchant, , fichierLogo, echelle] of BOUTIQUES) {
     const live = await checkLiveOffer({ productUrl: d.product_url, salePrice: Number(d.sale_price) });
     audit.push({ merchant, title: d.title, prixFlux: d.sale_price, ...live });
     if (live.status !== "ok") { console.log(`   ⏭️  ${nom(merchant)} — ${d.title.slice(0, 45)} — ${live.status} (${live.detail})`); continue; }
+    // la page vérifiée doit bien être celle du produit (marque ou modèle présent dans son titre)
+    if (live.pageTitle) {
+      const norme = (t) => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const page = norme(live.pageTitle);
+      const generiques = /^(chaussures?|baskets?|sneakers?|homme|femme|enfant|mixte|pour|avec|the|and|noir|blanc|veste|sweat)$/;
+      const mots = norme(d.title).split(/[^a-z0-9]+/).filter((m) => m.length >= 3 && !generiques.test(m));
+      if (!page.includes(norme(d.brand)) && !mots.some((m) => page.includes(m))) {
+        console.log(`   ⏭️  ${nom(merchant)} — ${d.title.slice(0, 45)} — la page ne correspond pas au produit (« ${live.pageTitle.slice(0, 50)} ») : écartée`);
+        continue;
+      }
+    }
     // prix de départ : celui publié par le marchand s'il est lisible ; sinon une remise énorme est jugée douteuse
     const ref = Number(live.livePriceReference) || 0;
     const ancienConfirme = ref > 0 && Math.abs(ref - Number(d.original_price)) <= Math.max(0.5, ref * 0.02);
@@ -268,6 +279,7 @@ async function choisirMontage(dejaVus) {
       const { buf } = await fetchStudioImage(d.image_url);
       let propre = buf;
       try { propre = trimToContent(clearBorder(buf)); } catch {}
+      if (typeDeVue(propre) === "dessus") continue; // la vitrine ne montre que des vues de profil ou de trois-quarts
       const src = `concept/montage-${items.length + 1}.png`;
       fs.writeFileSync(path.join(root, "public", src), propre);
       items.push({ src, brand: MARQUE_PARLEE[m] || d.brand });

@@ -72,6 +72,7 @@ export async function checkLiveOffer({ productUrl, salePrice }) {
   if (!r.ok) return { status: "non-verifiable", detail: `HTTP ${r.status}` };
   const html = await r.text();
   const offers = [...fromJsonLd(html), ...fromMeta(html)];
+  const titre = (html.match(/<meta[^>]+property=["']og:title["'][^>]*content=["']([^"']+)["']/i) || html.match(/<title[^>]*>([^<]+)<\/title>/i) || [])[1] || "";
   if (!offers.length) return { status: "non-verifiable", detail: "prix absent de la page" };
 
   // Le prix du flux doit correspondre à l'un des prix publiés (variantes de taille comprises).
@@ -82,7 +83,7 @@ export async function checkLiveOffer({ productUrl, salePrice }) {
     if (soldOut(match) && offers.every(soldOut)) return { status: "epuise", livePrice: match.price, detail: "rupture de stock" };
     if (match.currency && !/^EUR$/i.test(match.currency)) return { status: "non-verifiable", detail: `devise ${match.currency}` };
     const reference = offers.map((o) => o.reference).find((v) => v > 0);
-    return { status: "ok", livePrice: match.price, livePriceReference: reference, detail: `prix confirmé ${match.price.toFixed(2)} €${reference ? `, prix de référence ${reference.toFixed(2)} €` : ""}` };
+    return { status: "ok", livePrice: match.price, livePriceReference: reference, pageTitle: titre, detail: `prix confirmé ${match.price.toFixed(2)} €${reference ? `, prix de référence ${reference.toFixed(2)} €` : ""}` };
   }
   const shown = [...new Set(offers.map((o) => o.price.toFixed(2)))].slice(0, 3).join(" / ");
   return { status: "prix-different", livePrice: offers[0].price, detail: `page : ${shown} € ≠ flux ${Number(salePrice).toFixed(2)} €` };
