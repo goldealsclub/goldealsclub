@@ -524,8 +524,11 @@ const Offre: React.FC<{ deal: SoldesDeal; index: number; total: number; prix: nu
   const pourcent = Math.round((1 - deal.salePrice / deal.originalPrice) * 100);
   const nomProduit = deal.nom || deal.title.replace(new RegExp(`^${deal.brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+`, "i"), "");
   // Vêtements (photo plus haute que large) : un peu plus grands et décalés vers la droite, face à la fiche.
-  const haut = (deal.ratio ?? 0.5) >= 0.9;
-  const cadre = haut ? { x: 330, y: 416, w: 600, h: 524, rot: 4 } : { x: 70, y: 436, w: 880, h: 470, rot: 5 };
+  const ratio = deal.ratio ?? 0.5;
+  // Photo très haute (vêtement porté) : colonne de droite, de la plaque jusqu'au-dessus du mannequin,
+  // à côté de la fiche ; plus haute que large : un peu plus grande et décalée vers la droite ; sinon (chaussures) : en largeur.
+  const cadre = ratio >= 1.5 ? { x: 650, y: 418, w: 360, h: 650, rot: 3 }
+    : ratio >= 0.9 ? { x: 330, y: 416, w: 600, h: 524, rot: 4 } : { x: 70, y: 436, w: 880, h: 470, rot: 5 };
   const FX = 64, FY = 950;
   const ficheT = `translate(${(FX - 90 * (1 - fiche)).toFixed(1)}px, ${(FY + 160 * (1 - fiche)).toFixed(1)}px) rotate(${(-3 - 5 * (1 - fiche)).toFixed(2)}deg)`;
   return (
