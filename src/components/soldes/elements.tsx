@@ -100,6 +100,31 @@ export function LienBoutique({ deal, source, className, children }: { deal: Deal
   );
 }
 
+/**
+ * Fond gris clair d'une photo (lu dans ses quatre coins) : coefficient de luminosité qui le rend
+ * blanc ; le fondu « multiply » le change ensuite en crème de la vitrine. Même principe que les
+ * fiches du site (DealCard), avec un seuil un peu plus bas : la photo est posée sur l'étagère.
+ */
+export function eclatFond(img: HTMLImageElement, seuil = 226): number | null {
+  try {
+    const n = 16;
+    const c = document.createElement("canvas");
+    c.width = n; c.height = n;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0, n, n);
+    const px = [[0, 0], [n - 1, 0], [0, n - 1], [n - 1, n - 1]].map(([x, y]) => ctx.getImageData(x, y, 1, 1).data);
+    const moy = [0, 1, 2].map((k) => px.reduce((t, p) => t + p[k], 0) / px.length);
+    const ecart = Math.max(...px.flatMap((p) => [0, 1, 2].map((k) => Math.abs(p[k] - moy[k]))));
+    if (ecart > 12 || px.some((p) => p[3] < 250)) return null;
+    const plusSombre = Math.min(...moy);
+    if (plusSombre >= 250 || plusSombre < seuil) return null;
+    return Math.round((255 / plusSombre) * 1000) / 1000 + 0.01;
+  } catch {
+    return null;
+  }
+}
+
 /** Photo servie par le proxy d'images du site (mêmes réglages que les fiches). */
 export function imageProxy(url: string, w: number): string {
   const s = url.replace(/^https?:\/\//, "");

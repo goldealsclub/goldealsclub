@@ -10,13 +10,14 @@ import type { Deal } from "@/lib/data";
 import type { EtatCampagne } from "@/lib/campagne";
 import { useFavorites } from "@/lib/favorites";
 import { ONGLETS_VITRINE, selectionVitrine, type OngletVitrine } from "@/lib/selection-soldes";
-import { AncienPrix, LienBoutique, Prix, Tampon, imageProxy, nomBoutique, type TexteSoldes } from "./elements";
+import { AncienPrix, LienBoutique, Prix, Tampon, eclatFond, imageProxy, nomBoutique, type TexteSoldes } from "./elements";
 import { useMedia } from "./AfficheSoldes";
 
 function CaseVitrine({ deal, t, onCasse, prioritaire, court, rang }: { deal: Deal; t: TexteSoldes; onCasse: (id: string) => void; prioritaire: boolean; court: boolean; rang: number }) {
   const { toggle, isFav } = useFavorites();
   const fav = isFav(deal.id);
   const [direct, setDirect] = useState(false);
+  const [eclat, setEclat] = useState<number | null>(null);
   const remise = Math.round(deal.discount_percent ?? 0);
   const boutique = nomBoutique(deal.merchant);
   const titre = deal.title.replace(new RegExp(`^${deal.brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+`, "i"), "");
@@ -29,10 +30,16 @@ function CaseVitrine({ deal, t, onCasse, prioritaire, court, rang }: { deal: Dea
             srcSet={direct ? undefined : `${imageProxy(deal.image_url, 280)} 280w, ${imageProxy(deal.image_url, 420)} 420w, ${imageProxy(deal.image_url, 640)} 640w`}
             sizes="(max-width: 767px) 45vw, 300px"
             alt={deal.title}
+            crossOrigin={direct ? undefined : "anonymous"}
+            style={eclat ? { filter: `brightness(${eclat})` } : undefined}
             loading={prioritaire ? "eager" : "lazy"}
             decoding="async"
             onError={() => (direct ? onCasse(deal.id) : setDirect(true))}
-            onLoad={(e) => { const i = e.currentTarget; if (i.naturalWidth < 100 || i.naturalHeight < 100) onCasse(deal.id); }}
+            onLoad={(e) => {
+              const i = e.currentTarget;
+              if (i.naturalWidth < 100 || i.naturalHeight < 100) { onCasse(deal.id); return; }
+              if (!direct) setEclat(eclatFond(i));
+            }}
           />
         </Link>
         <span className="sd-contact" />

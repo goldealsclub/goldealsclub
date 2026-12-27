@@ -208,8 +208,13 @@
   column-gap: var(--gx, 22px); row-gap: 26px; padding: 0 2px; }
 .sd-case { container-type: inline-size; position: relative; min-width: 0; display: flex; flex-direction: column; }
 .sd-case-produit { position: relative; height: 86cqw; }
-.sd-case-photo { position: absolute; inset: 9cqw 6cqw 4cqw; display: block; }
-.sd-case-photo img { color: transparent; font-size: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; mix-blend-mode: multiply; transition: transform .35s ease; transform-origin: 50% 100%; }
+.sd-case-photo { position: absolute; inset: 9cqw 6cqw 4cqw; display: flex; align-items: flex-end; justify-content: center; }
+/* La photo garde ses proportions : son fond devient crème (éclat + fondu) et ses bords s'estompent,
+   sans cadre visible ; le produit paraît posé sur l'étagère. */
+.sd-case-photo img { color: transparent; font-size: 0; display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%), linear-gradient(180deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%), linear-gradient(180deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  mask-composite: intersect; transition: transform .35s ease; transform-origin: 50% 100%; }
 .sd-case .sd-contact { left: 14%; right: 14%; bottom: calc(4cqw - 2.5cqw); }
 /* La planche : chaque case dessine son morceau, qui rejoint ceux des voisines */
 .sd-planche { position: relative; height: 14px; margin: 0 calc(var(--gx, 22px) / -2 - 1px); background: linear-gradient(#b98a46, #8a6230 70%, #6c4b24);
@@ -220,7 +225,7 @@
   background: rgba(243,235,216,.92); border: 2px solid var(--noir); cursor: pointer; color: var(--noir); transition: transform .15s; }
 .sd-favori:active { transform: scale(.92); }
 .sd-favori[aria-pressed="true"] { color: var(--rouge); }
-.sd-ticket { position: relative; z-index: 2; margin: -6px 6% 0; padding: 10px 10px 11px; background: var(--carton); border: 2px solid var(--noir); border-radius: 2px;
+.sd-ticket { flex: 1 1 auto; position: relative; z-index: 2; margin: -6px 6% 0; padding: 10px 10px 11px; background: var(--carton); border: 2px solid var(--noir); border-radius: 2px;
   box-shadow: 2px 3px 0 rgba(30,26,22,.18); transform: rotate(-1deg); transition: transform .3s ease, box-shadow .3s ease; text-align: center; }
 .sd-case:nth-child(even) .sd-ticket { transform: rotate(1deg); }
 .sd-ticket::before { content: ""; position: absolute; top: -7px; left: 50%; width: 30px; height: 10px; translate: -50% 0; background: rgba(200,150,62,.75); transform: rotate(-3deg); }
@@ -287,7 +292,7 @@
   .sd-scene-grille { grid-template-columns: minmax(0, 1fr); }
   .sd-scene-grille .sd-article:not([data-actif="1"]) { display: none; }
   .sd-article { max-width: 400px; margin: 0 auto; width: 100%; }
-  .sd-zone { height: 72cqw; }
+  .sd-zone { height: 60cqw; }
   .sd-scene { min-height: 0; }
   .sd-scene-grille:empty { min-height: 470px; }
   .sd-stats { font-size: 13px; text-align: center; }

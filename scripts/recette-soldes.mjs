@@ -208,6 +208,7 @@ for (const w of LARGEURS) {
   note(w, "données affichées (prix, remises, liens, doublons)", d.length === 0, d.join(" | "));
   await capture(page, `page-${w}`, { fullPage: true });
   await page.addStyleTag({ content: "header{position:relative!important}" }); // gros plans sans l'en-tête collant
+  await page.waitForTimeout(600); // fin des transitions relancées par la capture pleine page
   await page.addStyleTag({ content: "[class*='fixed bottom-3 left-3'], [class*='fixed bottom-']{visibility:hidden!important}" }); // boutons flottants hors gros plans
   await capture(page.locator(".sd-affiche"), `banniere-${w}`);
   await capture(page.locator(".sd-vitrine"), `vitrine-${w}`);

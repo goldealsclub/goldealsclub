@@ -66,10 +66,9 @@ function CompteARebours({ cible, titre, t }: { cible: Date; titre: string; t: Te
 /* ───────── Disposition d'un produit dans sa case (repère : largeur 100, hauteur 80) ───────── */
 const Z = 80;
 type Rect = { x: number; y: number; w: number; h: number };
-function disposer(d: OffreDetouree, mobile: boolean) {
+function disposer(d: OffreDetouree, zh: number) {
   const r = d.ratio > 0 ? d.ratio : 1;
   const droite = d.talon !== "gauche"; // l'étiquette pend côté talon, hors de la silhouette
-  const zh = mobile ? 72 : Z;
   let pw: number, ph: number;
   if (r < 0.9) { pw = 66; ph = pw * r; if (ph > zh * 0.56) { ph = zh * 0.56; pw = ph / r; } }
   else { ph = zh - 10; pw = ph / r; if (pw > 58) { pw = 58; ph = pw * r; } }
@@ -91,9 +90,9 @@ function disposer(d: OffreDetouree, mobile: boolean) {
   return { p, tag, corde, A, zh, droite };
 }
 
-function ArticleEtiquete({ a, t, mobile, etat, actif, pos }: { a: ArticleBanniere; t: TexteSoldes; mobile: boolean; etat: string; actif: boolean; pos: number }) {
+function ArticleEtiquete({ a, t, zh, etat, actif, pos }: { a: ArticleBanniere; t: TexteSoldes; zh: number; etat: string; actif: boolean; pos: number }) {
   const { deal, detour } = a;
-  const g = useMemo(() => disposer(detour, mobile), [detour, mobile]);
+  const g = useMemo(() => disposer(detour, zh), [detour, zh]);
   const remise = Math.round(deal.discount_percent ?? 0);
   const boutique = nomBoutique(deal.merchant);
   return (
@@ -150,6 +149,9 @@ function Enseigne() {
 export default function AfficheSoldes({ etat, articles, deals, lang, t }: { etat: EtatCampagne; articles: ArticleBanniere[]; deals: Deal[]; lang: Lang; t: TexteSoldes }) {
   const alerte = useAlerteOuverte();
   const mobile = useMedia("(max-width: 767px)");
+  const tablette = useMedia("(max-width: 1100px)");
+  // Hauteur de la zone produit (en % de la largeur de la case) : plus basse sur tablette et téléphone.
+  const zh = mobile ? 60 : tablette ? 64 : Z;
   const reduit = useMedia("(prefers-reduced-motion: reduce)");
   const parVue = mobile ? 1 : 2;
   const pages = Math.max(1, Math.ceil(articles.length / parVue));
@@ -255,7 +257,7 @@ export default function AfficheSoldes({ etat, articles, deals, lang, t }: { etat
         >
           <div className="sd-scene-grille" aria-live={pause ? "polite" : "off"}>
             {visibles.map((a, k) => (
-              <ArticleEtiquete key={`${a.deal.id}-${page}`} a={a} t={t} mobile={mobile} etat={transition} actif pos={k} />
+              <ArticleEtiquete key={`${a.deal.id}-${page}`} a={a} t={t} zh={zh} etat={transition} actif pos={k} />
             ))}
           </div>
           {pages > 1 && (
