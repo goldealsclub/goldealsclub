@@ -41,8 +41,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OUT: sortie-apercus
         run: |
-          if grep -q '"maquettes"' apercus/commande.json; then python3 scripts/soldes/maquettes.py; cp voix-precedentes/voix-*.mp3 sortie-apercus/ 2>/dev/null || true
-          else node scripts/soldes/apercus.mjs; fi
+          if grep -q '"maquettes"' apercus/commande.json; then python3 scripts/soldes/maquettes.py
+          elif grep -q '"mixage"' apercus/commande.json; then python3 scripts/soldes/sons.py
+          else node scripts/soldes/apercus.mjs; [ -f scripts/soldes/sons.py ] && python3 scripts/soldes/sons.py || true; fi
+          cp voix-precedentes/voix-*.mp3 sortie-apercus/ 2>/dev/null || true
       - name: Dépôt sur la branche apercus-soldes
         run: |
           cd sortie-apercus

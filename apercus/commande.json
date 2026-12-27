@@ -1,1 +1,13 @@
-{"action": "controle_voix"}
+{ "action": "voix_b", "voix": "Algieba", "essais": 3,
+  "consigne": "Tu es un comédien voix-off français expérimenté : voix grave, chaude et souriante, avec l'élégance légèrement rétro d'un présentateur des années 60. Tu parles près du micro à une seule personne, comme si tu lui partageais une bonne affaire que tu connais bien. Diction naturelle et fluide, mots bien liés, aucune pause au milieu d'une phrase, pas de rire, pas de respiration appuyée, aucune exagération commerciale.",
+  "tons": {
+    "nuit": "À mi-voix, presque en confidence : mystérieux, chaleureux et complice, avec un sourire dans la voix.",
+    "jour": "Plus dynamique : souriant, enthousiaste et festif, l'énergie du premier jour des soldes, sans jamais crier."
+  },
+  "repliques": [
+    { "id": "e1-chut", "ton": "nuit", "texte": "Chut… les soldes arrivent.", "mots": ["chut", "soldes", "arrivent"] },
+    { "id": "e1-alerte", "ton": "nuit", "texte": "Activez votre alerte soldes, le lien est en bio.", "mots": ["activez", "alerte", "soldes", "bio"] },
+    { "id": "e2-parti", "ton": "jour", "texte": "C'est parti pour les soldes !", "mots": ["parti", "soldes"] },
+    { "id": "e2-vedette", "ton": "jour", "texte": "Les New Balance 530 à moins de 80 euros !", "mots": ["new balance", "moins de", "euros"] },
+    { "id": "e2-o1", "ton": "jour", "texte": "Et les Puma, à seulement 34 euros !", "mots": ["puma", "seulement", "euros"] }
+  ] }

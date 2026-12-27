@@ -71,6 +71,39 @@ if (cmd.action === "voix") {
     }
   }
 }
+/** Écoute une prise et renvoie sa transcription (contrôle automatique : je ne peux pas l'écouter moi-même). */
+async function ecoute(fichier) {
+  const b64 = fs.readFileSync(fichier).toString("base64");
+  const body = { contents: [{ parts: [{ inlineData: { mimeType: fichier.endsWith(".wav") ? "audio/wav" : "audio/mpeg", data: b64 } },
+    { text: "Transcris exactement ce qui est dit, en français, sans rien corriger. Puis une ligne : le ton est-il naturel ? Y a-t-il un défaut (mot déformé, pause étrange, rire, respiration forcée, ton robotique) ? Format : TEXTE: … | AVIS: …" }] }] };
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.MODELE_ECOUTE || "gemini-3.5-flash-lite"}:generateContent`, {
+    method: "POST", headers: { "x-goog-api-key": process.env.GEMINI_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json();
+  return (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join(" ").replace(/\s+/g, " ").trim();
+}
+const sansAccent = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+if (cmd.action === "voix_b") {
+  // prises de la voix de la campagne, contrôlées : si un mot clé manque à l'écoute (« soldats » pour « soldes »…), la prise est refaite
+  fs.mkdirSync(path.join(OUT, "voix"), { recursive: true });
+  process.env.GEMINI_VOICE = cmd.voix;
+  for (const l of cmd.repliques) {
+    const wav = path.join(OUT, "voix", `${l.id}.wav`);
+    let ok = false;
+    for (let essai = 1; essai <= (cmd.essais || 3) && !ok; essai++) {
+      try {
+        const d = await geminiSpeak(l.texte, wav, `${cmd.consigne} ${cmd.tons[l.ton]} Lis uniquement la phrase suivante :\n`);
+        const avis = await ecoute(wav);
+        const texte = sansAccent((avis.split("|")[0] || ""));
+        const manque = (l.mots || []).filter((m) => !texte.includes(sansAccent(m)));
+        log(`${l.id} essai ${essai} : ${d.toFixed(2)} s · ${avis}${manque.length ? ` · MANQUE : ${manque.join(", ")}` : ""}`);
+        ok = manque.length === 0 && !/soldat/.test(texte);
+      } catch (e) { log(`${l.id} essai ${essai} : ÉCHEC ${e.message}`); break; }
+    }
+    if (fs.existsSync(wav)) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", wav, "-ar", "44100", "-b:a", "192k", wav.replace(/\.wav$/, ".mp3")]);
+  }
+}
+
 if (cmd.action === "controle_voix") {
   // contrôle des prises (je ne peux pas les écouter) : transcription exacte et remarques d'un relecteur
   for (const f of fs.readdirSync("voix-precedentes").filter((x) => /^voix-[AB]-e\d-(debut|fin)\.mp3$/.test(x)).sort()) {
