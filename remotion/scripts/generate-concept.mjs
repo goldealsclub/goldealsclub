@@ -122,7 +122,10 @@ function nomCourt(d) {
   let t = String(d.titreBrut || d.title || "").replace(/\(.*?\)/g, " ").replace(/\s[-–|]\s.*$/, " ");
   // la marque une seule fois (première occurrence) : « Jordan Air Jordan 1 » → « Air Jordan 1 »
   if (marque) t = t.replace(new RegExp(`(^|\\s)${esc(marque)}(?=\\s|$)`, "i"), " ");
-  t = t.replace(GENERIQUES, " ").replace(COULEURS, " ").replace(/\b\d\b\s*$/, " ").replace(/\s+/g, " ").trim();
+  t = t.replace(GENERIQUES, " ").replace(COULEURS, " ").replace(/\s\d\s*$/, " ").replace(/\s+/g, " ").trim().replace(/[.,;:]+$/, "");
+  // type de chaussure placé devant (« … Raphia Espadrille » → « Espadrille … ») : il reste après la coupe à 30 caractères
+  const type = t.match(/\b(espadrilles?|mules?|sandales?|bottines?|boots?|sabots?|claquettes?)\b/i);
+  if (type && !t.toLowerCase().startsWith(type[0].toLowerCase())) t = `${type[0]} ${t.replace(type[0], " ")}`.replace(/\s+/g, " ").trim();
   let mots = t.split(" ").filter(Boolean).map((m, i) => (i > 0 && MINUSCULES.has(m.toLowerCase()) ? m.toLowerCase()
     : /^(i{1,3}|iv|vi{0,3}|ix)$/i.test(m) ? m.toUpperCase() // chiffres romains : « Iii » → « III »
     : m === m.toLowerCase() && /^[a-zà-ÿ]/.test(m) ? (m.includes("-") ? m.split("-").map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join("-") : m.charAt(0).toUpperCase() + m.slice(1)) : m));
@@ -142,13 +145,16 @@ function titreVideo(d) {
 }
 
 // ── 1. Catalogue du jour et candidats ─────────────────────────────
+// Hors saison (octobre à mars) : modèles d'été écartés de la vidéo
+const MOIS = Number(JOUR_PARIS.slice(5, 7));
+const HORS_SAISON = MOIS >= 10 || MOIS <= 3 ? /espadrille|sandale|claquette|\btongs?\b|\bmules?\b|slide/i : /doudoune|parka|moon ?boot/i;
 const tous = await loadDeals({ localPath: path.join(repo, "public/deals.json") });
 const rangMarque = (b) => { const i = MARQUES.indexOf(String(b || "").toLowerCase()); return i < 0 ? 99 : i; };
 const candidats = tous.filter((d) =>
   BOUTIQUES.some((b) => b[0] === d.merchant) && rangMarque(d.brand) < 99 && d.image_url && d.product_url &&
   Number(d.sale_price) >= 20 && d.original_price > d.sale_price &&
   d.discount_percent >= 25 && d.discount_percent <= 75 &&
-  ["sneakers", "vestes", "hoodies"].includes(d.category) && !HORS.test(d.title || ""));
+  ["sneakers", "vestes", "hoodies"].includes(d.category) && !HORS.test(d.title || "") && !HORS_SAISON.test(d.title || ""));
 console.log(`🛍️  ${candidats.length} offres candidates dans ${new Set(candidats.map((d) => d.merchant)).size} boutiques`);
 
 // Modèles que tout le monde reconnaît : mis en avant avant les autres.
@@ -279,6 +285,11 @@ function nomParle(d) {
       const modele = nomModele || m[1];
       const n = sansMarque ? modele : `${marque} ${modele}`;
       return { n: /^[aeiouyéh]/i.test(n) ? `l'${n}` : `la ${n}`, pluriel: false };
+    }
+    const court = nomCourt(d);
+    if (/^[A-Z0-9][\w.'-]*( [A-Z0-9][\w.'-]*)?$/.test(court) && !/^(sneakers|baskets|article)$/i.test(court)) {
+      const n2 = `${marque} ${court}`;
+      return { n: /^[aeiouyéh]/i.test(n2) ? `l'${n2}` : `la ${n2}`, pluriel: false };
     }
     return { n: `ces baskets${suffixe}`, pluriel: true };
   }

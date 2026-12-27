@@ -509,7 +509,7 @@ const Accroche: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; d
           );
         })()}
         {/* le prix soldé de l'offre d'accroche, sous le produit : la promesse tenue dès les premières secondes */}
-        <div style={{ position: "absolute", left: 96, top: 1414, display: "flex", alignItems: "center", gap: 26, opacity: prixVisible,
+        <div style={{ position: "absolute", left: 96, top: 1404, display: "flex", alignItems: "center", gap: 26, opacity: prixVisible,
           transform: `translateY(${((1 - prixVisible) * 14).toFixed(1)}px)` }}>
           <Prix valeur={deal.salePrice} taille={124} apparition={tombe} />
           <div style={{ display: "flex", flexDirection: "column", gap: 6, fontFamily: JOST, color: NOIR }}>
@@ -561,7 +561,7 @@ const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; inde
   // à côté de la fiche ; plus haute que large : un peu plus grande et décalée vers la droite ; sinon (chaussures) : en largeur.
   const cadre = ratio >= 1.5 ? { x: 650, y: 418, w: 360, h: 650, rot: 3 }
     : ratio >= 0.9 ? { x: 330, y: 416, w: 600, h: 524, rot: 4 } : { x: 70, y: 436, w: 880, h: 470, rot: 5 };
-  const FX = 64, FY = 950;
+  const FX = 64, FY = 944;
   const ficheT = `translate(${(FX - 90 * (1 - fiche)).toFixed(1)}px, ${(FY + 160 * (1 - fiche) + secousse).toFixed(1)}px) rotate(${(-3 - 5 * (1 - fiche)).toFixed(2)}deg)`;
   return (
     <AbsoluteFill>
@@ -598,7 +598,10 @@ const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; inde
             <path d="M44 204 L556 204" stroke={ENCRE} strokeWidth={1.6} strokeDasharray="3 7" filter="url(#trait)" />
           </svg>
           <div style={{ position: "absolute", left: 44, top: 44, fontFamily: JOST, fontWeight: 700, fontSize: 28, lineHeight: 1, letterSpacing: "0.22em", color: ROUGE, textTransform: "uppercase", mixBlendMode: "multiply" }}>{deal.brand}</div>
-          <div style={{ position: "absolute", left: 44, top: 88, width: 336, fontFamily: ITALIQUE, fontStyle: "italic", fontWeight: 500, fontSize: nomProduit.length > 20 ? 34 : 38, lineHeight: 1.12, color: NOIR }}>{nomProduit}</div>
+          <div style={{ position: "absolute", left: 44, top: 88, width: 336, fontFamily: ITALIQUE, fontStyle: "italic", fontWeight: 500, fontSize: nomProduit.length > 20 ? 34 : 38, lineHeight: 1.12, color: NOIR }}>
+            {/* retour à la ligne seulement entre deux mots (jamais au trait d'union : « B-Ambra ») */}
+            {nomProduit.split(" ").map((m, i) => <React.Fragment key={i}>{i ? " " : ""}<span style={{ whiteSpace: "nowrap" }}>{m}</span></React.Fragment>)}
+          </div>
           {/* ancien prix : la rature est dessinée sur toute sa largeur, au crayon rouge */}
           <div style={{ position: "absolute", left: 44, top: 226, display: "inline-block", fontFamily: JOST, fontWeight: 500, fontSize: 44, lineHeight: 1, color: NOIR, opacity: 0.72, whiteSpace: "nowrap" }}>
             {euros(deal.originalPrice)} €
@@ -625,7 +628,7 @@ const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; inde
             </svg>
           ) : null}
         </div>
-        <Invitation x={40} y={1440} ligne="Découvrez l'offre sur" debut={26} />
+        <Invitation x={40} y={1428} ligne="Découvrez l'offre sur" debut={26} />
       </Plan>
       <Plan duree={duree} profondeur={0.02}>
         <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
