@@ -1,0 +1,44 @@
+name: Aperçus des vidéos des soldes
+
+# Avant les rendus définitifs : repérage des musiques libres, extraits musicaux, échantillons de voix.
+# Lancé par une modification de apercus/commande.json sur la branche de prévisualisation.
+# Rien n'est publié : les fichiers sont déposés sur la branche « apercus-soldes ».
+on:
+  push:
+    branches: [finition-soldes-vintage]
+    paths:
+      - "apercus/commande.json"
+      - "scripts/soldes/apercus.mjs"
+      - ".github/workflows/apercus-soldes.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apercus-soldes
+  cancel-in-progress: false
+
+jobs:
+  apercus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Outils audio
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - name: Aperçus
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OUT: sortie-apercus
+        run: node scripts/soldes/apercus.mjs
+      - name: Dépôt sur la branche apercus-soldes
+        run: |
+          cd sortie-apercus
+          git init -q -b apercus-soldes
+          git config user.name "goldeals-bot"; git config user.email "bot@goldealsclub.com"
+          printf "# Aperçus des vidéos des soldes\n\nRun ${{ github.run_id }}. Rien n'est publié.\n" > README.md
+          git add -A && git commit -qm "Aperçus (run ${{ github.run_id }})"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" apercus-soldes

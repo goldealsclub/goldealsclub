@@ -1,0 +1,58 @@
+/**
+ * Aperçus des vidéos des soldes avant les rendus définitifs (demande de Goldy du 27/12, 20 h 38) :
+ * repérage des musiques libres sur Pixabay, extraits musicaux, échantillons de voix.
+ * Piloté par apercus/commande.json ; résultats déposés sur la branche « apercus-soldes ». Rien n'est publié.
+ */
+import fs from "fs";
+import path from "path";
+import { execFileSync } from "child_process";
+
+const OUT = process.env.OUT || "sortie-apercus";
+fs.mkdirSync(OUT, { recursive: true });
+const cmd = JSON.parse(fs.readFileSync("apercus/commande.json", "utf8"));
+const UA = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36",
+  "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.8", Accept: "text/html,application/xhtml+xml" };
+const journal = [];
+const log = (s) => { console.log(s); journal.push(s); };
+
+async function page(url) {
+  const r = await fetch(url, { headers: UA });
+  const t = await r.text();
+  return { statut: r.status, html: t };
+}
+
+/** Extrait les morceaux d'une page Pixabay (recherche ou fiche) : titre, lien, mp3, Content ID, IA. */
+function morceaux(html) {
+  const res = [];
+  const mp3 = [...new Set((html.match(/https:\\?\/\\?\/cdn\.pixabay\.com\\?\/(?:download\\?\/)?audio\\?\/[^"'\s<>]+?\.mp3[^"'\s<>]*/g) || []).map((u) => u.replace(/\\\//g, "/").replace(/\\u0026/g, "&").replace(/&amp;/g, "&")))];
+  // blocs JSON des morceaux (le site embarque ses données dans la page)
+  const blocs = html.match(/\{[^{}]*"(?:audioUrl|previewUrl|contentUrl|audio)"[^{}]*\}/g) || [];
+  for (const b of blocs) res.push(b.slice(0, 600));
+  return { mp3, blocs: res.slice(0, 60), contentId: (html.match(/Content ID[^<"]{0,40}/g) || []).slice(0, 20), ia: (html.match(/AI[- ]generated|Généré par (?:une )?IA/gi) || []).length };
+}
+
+if (cmd.action === "reperage") {
+  const bilan = {};
+  for (const u of [...(cmd.recherches || []).map((q) => `https://pixabay.com/music/search/${encodeURIComponent(q)}/`), ...(cmd.pages || [])]) {
+    try {
+      const { statut, html } = await page(u);
+      const m = morceaux(html);
+      bilan[u] = { statut, taille: html.length, ...m };
+      log(`${statut} ${u} : ${m.mp3.length} mp3, ${m.blocs.length} blocs, Content ID ${m.contentId.length}, IA ${m.ia}`);
+      if (!fs.existsSync(path.join(OUT, "exemple.html"))) fs.writeFileSync(path.join(OUT, "exemple.html"), html);
+    } catch (e) { log(`ERREUR ${u} : ${e.message}`); }
+  }
+  fs.writeFileSync(path.join(OUT, "reperage.json"), JSON.stringify(bilan, null, 1));
+}
+
+if (cmd.action === "musique") {
+  // télécharge chaque morceau retenu et mesure son volume seconde par seconde (pour placer les extraits)
+  for (const m of cmd.morceaux || []) {
+    const f = path.join(OUT, `${m.id}.mp3`);
+    execFileSync("curl", ["-sSfL", "-A", UA["User-Agent"], "-e", "https://pixabay.com/", "-o", f, m.mp3]);
+    const d = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString().trim());
+    const r = execFileSync("ffmpeg", ["-hide_banner", "-nostats", "-i", f, "-af", "ebur128=peak=none:framelog=verbose", "-f", "null", "-"], { stdio: ["ignore", "pipe", "pipe"] });
+    log(`${m.id} : ${d.toFixed(1)} s`);
+  }
+}
+fs.writeFileSync(path.join(OUT, "journal.txt"), journal.join("\n") + "\n");
