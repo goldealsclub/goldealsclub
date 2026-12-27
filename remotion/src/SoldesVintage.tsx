@@ -38,7 +38,8 @@ export type SoldesVintageProps = {
   mode: "avant" | "pendant";
   deals: SoldesDeal[];
   hero: number;
-  montage: Array<{ src: string; brand: string }>;
+  montage: Array<{ src: string; brand: string; categorie?: string; ratio?: number }>;
+  remiseMax?: number; // plus forte remise réelle du catalogue du jour
   nbBoutiques: number;
   nbOffres: number;
   scenes: SoldesScene[];
@@ -114,7 +115,7 @@ const Defs: React.FC = () => (
 
 /** Découpe aux ciseaux : bord papier régulier, ombre nette qui se resserre quand le papier se pose.
  *  Les pixels presque transparents laissés par le détourage (reste du fond d'origine) sont supprimés. */
-const FiltreDecoupe: React.FC<{ id: string; levee: number }> = ({ id, levee }) => (
+const FiltreDecoupe: React.FC<{ id: string; levee: number; portee?: number }> = ({ id, levee, portee = 1 }) => (
   <filter id={id} x="-12%" y="-12%" width="124%" height="124%" colorInterpolationFilters="sRGB">
     <feComponentTransfer in="SourceGraphic" result="net"><feFuncA type="linear" slope={1.7} intercept={-0.35} /></feComponentTransfer>
     <feMorphology in="net" operator="dilate" radius={9} result="d0" />
@@ -123,7 +124,7 @@ const FiltreDecoupe: React.FC<{ id: string; levee: number }> = ({ id, levee }) =
     <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves={1} seed={3} result="n" />
     <feDisplacementMap in="d2" in2="n" scale={3} xChannelSelector="R" yChannelSelector="G" result="d" />
     <feFlood floodColor="#F4EDDC" /><feComposite in2="d" operator="in" result="bord" />
-    <feOffset in="d" dx={7 + 14 * levee} dy={9 + 20 * levee} result="o" />
+    <feOffset in="d" dx={(7 + 14 * levee) * portee} dy={(9 + 20 * levee) * portee} result="o" />
     <feFlood floodColor="#2a221a" floodOpacity={0.3 - 0.1 * levee} /><feComposite in2="o" operator="in" result="ombre" />
     <feMerge><feMergeNode in="ombre" /><feMergeNode in="bord" /><feMergeNode in="net" /></feMerge>
   </filter>
@@ -250,10 +251,8 @@ const Mannequin: React.FC<{ x: number; y: number; s: number; entree: number }> =
             <path d="M44 732 C44 688 90 684 92 726" fill="none" stroke={ROUGE} strokeWidth={3.4} />
             <circle cx="44" cy="734" r="3" fill={ROUGE} stroke="none" /><circle cx="92" cy="728" r="3" fill={ROUGE} stroke="none" />
           </g>
-          <svg x={30} y={760} width={78} height={8} viewBox="155 266 649 65" preserveAspectRatio="xMidYMid meet" style={{ overflow: "hidden" }}>
-            <image href={staticFile("logo.png")} width={960} height={614} style={{ mixBlendMode: "multiply" }} />
-          </svg>
-          <path d="M40 778 L98 773" stroke={OCRE} strokeWidth={1.2} />
+          <image href={staticFile("campagne/logo-mot.png")} x={27} y={755} width={86} height={8.6} preserveAspectRatio="xMidYMid meet" transform="rotate(-3 70 760)" />
+          <path d="M38 776 L102 771" stroke={OCRE} strokeWidth={1.4} />
         </g>
       </g>
       {/* écusson « G » en chenille, cousu sur le pan avant : il suit l'inclinaison du tissu */}
@@ -279,7 +278,7 @@ const Mannequin: React.FC<{ x: number; y: number; s: number; entree: number }> =
 };
 
 /** Vraie photo produit, collée d'un geste : elle arrive un peu levée, se plaque sur le papier, l'ombre se resserre. */
-const Colle: React.FC<{ id: string; src: string; x: number; y: number; w: number; h: number; rot: number; debut: number }> = ({ id, src, x, y, w, h, rot, debut }) => {
+const Colle: React.FC<{ id: string; src: string; x: number; y: number; w: number; h: number; rot: number; debut: number; posee?: boolean }> = ({ id, src, x, y, w, h, rot, debut, posee }) => {
   const f = useCurrentFrame();
   const a = k(f, debut, 11);
   if (a <= 0) return null;
@@ -287,8 +286,9 @@ const Colle: React.FC<{ id: string; src: string; x: number; y: number; w: number
   const cx = x + w / 2, cy = y + h / 2;
   return (
     <g opacity={Math.min(1, a * 4)} transform={`translate(${(-36 * levee).toFixed(1)} ${(-48 * levee).toFixed(1)}) rotate(${(rot - 4 * levee).toFixed(2)} ${cx} ${cy}) translate(${cx} ${cy}) scale(${(1 + 0.07 * levee).toFixed(4)}) translate(${-cx} ${-cy})`}>
-      <FiltreDecoupe id={`decoupe-${id}`} levee={levee} />
-      <image href={fichier(src)} x={x} y={y} width={w} height={h} preserveAspectRatio="xMidYMid meet" filter={`url(#decoupe-${id})`} />
+      <FiltreDecoupe id={`decoupe-${id}`} levee={levee} portee={posee ? 0.3 : 1} />
+      {posee ? <ellipse cx={cx} cy={y + h + 2} rx={w * 0.42} ry={7} fill="#2a221a" opacity={0.3 * a} filter="url(#contact)" /> : null}
+      <image href={fichier(src)} x={x} y={y} width={w} height={h} preserveAspectRatio={posee ? "xMidYMax meet" : "xMidYMid meet"} filter={`url(#decoupe-${id})`} />
     </g>
   );
 };
@@ -416,10 +416,10 @@ const Invitation: React.FC<{ x: number; y: number; ligne: string; debut: number;
   return (
     <div style={{ position: "absolute", left: x, top: y, width: 760, height: 260 }}>
       <svg width="0" height="0" style={{ position: "absolute" }}><Defs /></svg>
-      <div style={{ position: "absolute", left: 70, top: 0, fontFamily: JOST, fontWeight: 600, fontSize: 24, letterSpacing: "0.2em", textTransform: "uppercase", color: NOIR,
+      <div style={{ position: "absolute", left: 100, top: 0, fontFamily: JOST, fontWeight: 600, fontSize: 24, letterSpacing: "0.2em", textTransform: "uppercase", color: NOIR,
         opacity: apparait, transform: `translateY(${((1 - apparait) * 10).toFixed(1)}px)`, mixBlendMode: "multiply", whiteSpace: "nowrap" }}>{ligne}</div>
-      <Ruban x={70} y={48} texte="GOLDEALSCLUB.COM" deroule={deroule} police={GOTHIC} poids={400} taille={taille} hauteur={84} espace="0.07em" marge={34} />
-      <svg width="120" height="220" viewBox="0 0 120 220" style={{ position: "absolute", left: -40, top: 40, overflow: "visible",
+      <Ruban x={100} y={48} texte="GOLDEALSCLUB.COM" deroule={deroule} police={GOTHIC} poids={400} taille={taille} hauteur={84} espace="0.07em" marge={34} />
+      <svg width="120" height="220" viewBox="0 0 120 220" style={{ position: "absolute", left: -2, top: 40, overflow: "visible",
         transform: `translate(${(touche * 0.9).toFixed(2)}px, ${(-touche * 0.45).toFixed(2)}px)` }}>
         <path d="M30 206 C10 160 14 110 44 84 C56 74 68 70 78 70" fill="none" stroke={ROUGE} strokeWidth={6.5} strokeLinecap="round"
           pathLength={1} strokeDasharray="1" strokeDashoffset={(1 - trace).toFixed(3)} filter="url(#trait)" style={{ mixBlendMode: "multiply" }} />
@@ -475,7 +475,7 @@ const Accroche: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; d
         </svg>
         <Ruban x={96} y={1000} texte={mode === "pendant" ? "LES MEILLEURES AFFAIRES DU JOUR" : "MERCREDI 6 JANVIER · DÈS 8 H"} deroule={ruban} />
         <div style={{ position: "absolute", left: 96, top: 1496, fontFamily: JOST, fontWeight: 600, fontSize: 25, lineHeight: 1.3, letterSpacing: "0.14em", textTransform: "uppercase", color: NOIR,
-          opacity: k(f, 74, 12), transform: `translateY(${((1 - k(f, 74, 12)) * 10).toFixed(1)}px)`, mixBlendMode: "multiply" }}>Les meilleures promos,<br />vérifiées chaque nuit,<br />
+          opacity: k(f, 74, 12), transform: `translateY(${((1 - k(f, 74, 12)) * 10).toFixed(1)}px)`, mixBlendMode: "multiply" }}>Les meilleures promos,<br />actualisées chaque nuit,<br />
           <span style={{ color: ROUGE, fontWeight: 700 }}>sur goldealsclub.com</span></div>
       </Plan>
       <Plan duree={duree} profondeur={0.02}>
@@ -568,7 +568,7 @@ const Offre: React.FC<{ deal: SoldesDeal; index: number; total: number; prix: nu
             </svg>
           ) : null}
         </div>
-        <Invitation x={40} y={1440} ligne="Découvre l'offre sur" debut={34} />
+        <Invitation x={40} y={1440} ligne="Découvrez l'offre sur" debut={34} />
       </Plan>
       <Plan duree={duree} profondeur={0.02}>
         <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
@@ -608,11 +608,15 @@ const Compteur: React.FC<{ valeur: number; debut: number; duree: number }> = ({ 
   return <div style={{ display: "flex", justifyContent: "center" }}>{cases}</div>;
 };
 
-const Vitrine: React.FC<{ items: SoldesVintageProps["montage"]; nbOffres: number; nbBoutiques: number; duree: number }> = ({ items, nbOffres, nbBoutiques, duree }) => {
+const Vitrine: React.FC<{ items: SoldesVintageProps["montage"]; nbOffres: number; nbBoutiques: number; remiseMax?: number; duree: number }> = ({ items, nbOffres, nbBoutiques, remiseMax, duree }) => {
   const f = useCurrentFrame();
-  const places = [[245, 1110], [545, 1110], [245, 1450], [545, 1450]];
+  // trois étagères dans la partie gauche de la vitrine (le mannequin se tient devant la partie droite)
+  const rangs = [1062, 1302, 1542];
+  const places: Array<[number, number, number]> = [[214, 0, 196], [430, 0, 196], [646, 0, 196], [214, 1, 196], [430, 1, 196], [646, 1, 196], [300, 2, 250], [560, 2, 250]];
   const vus = items.slice(0, places.length);
   const promos = k(f, 12, 18, Easing.bezier(0.45, 0.05, 0.35, 1));
+  const carte = k(f, 26, 10);
+  const balance = amorti((f - 36) / 30, 7, 1.1, 0.8) + 0.8 * Math.sin((TAU * f) / 90);
   return (
     <AbsoluteFill>
       <Plan duree={duree} profondeur={0.012}>
@@ -620,33 +624,59 @@ const Vitrine: React.FC<{ items: SoldesVintageProps["montage"]; nbOffres: number
         <div style={{ position: "absolute", left: 0, right: 0, top: 300 }}><Compteur valeur={nbOffres} debut={8} duree={40} /></div>
         <div style={{ position: "absolute", left: 0, right: 0, top: 452, textAlign: "center", fontFamily: SCRIPT, fontSize: 124, lineHeight: 1.1, color: ROUGE,
           textShadow: `6px 5px 0 ${NOIR}`, clipPath: `inset(-20% ${((1 - promos) * 100).toFixed(1)}% -20% 0)` }}>promos</div>
-        <Surtitre x={0} y={604} largeur={1080} align="center" taille={24} texte={`dans ${nbBoutiques} boutiques · vérifiées chaque nuit`} opacite={k(f, 24, 10)} />
+        <Surtitre x={0} y={604} largeur={1080} align="center" taille={24} texte={`dans ${nbBoutiques} boutiques · actualisées chaque nuit`} opacite={k(f, 24, 10)} />
         <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           <Defs />
-          {/* la vitrine Goldeals : vitre teintée, reflets peints, lettres dorées, deux étagères */}
+          {/* fond de vitrine : papier teinté, plus sombre en haut (profondeur), reflets peints sur la vitre */}
           <rect x="84" y="696" width="912" height="860" fill="url(#papierfond)" />
-          <rect x="84" y="696" width="912" height="860" fill="#DDBE86" filter="url(#encre)" style={{ mixBlendMode: "multiply" }} opacity={0.62} />
-          <path d="M120 740 L300 740 L160 1120 L120 1120 Z M790 1240 L880 1240 L760 1540 L700 1540 Z" fill="#F6EFDF" opacity={0.4} filter="url(#trait)" />
-          <text x="540" y="806" textAnchor="middle" fontFamily={SCRIPT} fontSize="92" fill={OCRE} stroke={ENCRE} strokeWidth={1.6} paintOrder="stroke" filter="url(#encre)" opacity={k(f, 4, 12)}>Goldeals Club</text>
-          <text x="540" y="850" textAnchor="middle" fontFamily={JOST} fontWeight={600} fontSize="19" letterSpacing="8" fill={OCRE} style={{ mixBlendMode: "multiply" }} opacity={k(f, 8, 12)}>MODE · SNEAKERS · ACCESSOIRES</text>
-          {[1110, 1450].map((y) => (
+          <rect x="84" y="696" width="912" height="860" fill="#D6B37A" filter="url(#encre)" style={{ mixBlendMode: "multiply" }} opacity={0.66} />
+          <rect x="84" y="696" width="912" height="120" fill="url(#trame)" opacity={0.22} />
+          <path d="M770 700 L770 1552" stroke={NOIR} strokeWidth={10} filter="url(#trait)" />
+          {/* lettres dorées sur la vitre : ombre noire décalée pour le contraste */}
+          <g opacity={k(f, 4, 12)}>
+            <text x="432" y="810" textAnchor="middle" fontFamily={SCRIPT} fontSize="96" fill={NOIR} transform="translate(4 4)" style={{ mixBlendMode: "multiply" }}>Goldeals Club</text>
+            <text x="432" y="810" textAnchor="middle" fontFamily={SCRIPT} fontSize="96" fill="#D9A53F" stroke={ENCRE} strokeWidth={2.2} paintOrder="stroke" filter="url(#encre)">Goldeals Club</text>
+          </g>
+          <text x="432" y="852" textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="18" letterSpacing="7" fill={BORDEAUX} style={{ mixBlendMode: "multiply" }} opacity={k(f, 8, 12)}>MODE · SNEAKERS · ACCESSOIRES</text>
+          {rangs.map((y) => (
             <g key={y}>
-              <path d={`M104 ${y} L720 ${y} L708 ${y + 24} L116 ${y + 24} Z`} fill={OCRE} stroke={ENCRE} strokeWidth={3} filter="url(#trait)" />
-              <path d={`M116 ${y + 24} L708 ${y + 24} L708 ${y + 36} L116 ${y + 36} Z`} fill="url(#trame)" opacity={0.6} />
+              <path d={`M100 ${y - 14} L752 ${y - 14} L760 ${y} L92 ${y} Z`} fill="#E7C98A" stroke={ENCRE} strokeWidth={2} filter="url(#trait)" />
+              <path d={`M92 ${y} L760 ${y} L760 ${y + 20} L92 ${y + 20} Z`} fill={OCRE} stroke={ENCRE} strokeWidth={2.6} filter="url(#trait)" />
+              <path d={`M96 ${y + 20} L756 ${y + 20} L756 ${y + 34} L96 ${y + 34} Z`} fill="url(#trame)" opacity={0.5} />
             </g>
           ))}
-          {vus.map((it, i) => (
-            <g key={i}>
-              <Colle id={`v${i}`} src={it.src} x={places[i][0] - 140} y={places[i][1] - 212} w={280} h={200} rot={i % 2 ? 3 : -3} debut={34 + i * 7} />
-              <g opacity={k(f, 40 + i * 7, 8)} transform={`translate(${places[i][0]} ${places[i][1] + 30})`}>
-                <rect x="-62" y="-2" width="124" height="34" fill={CARTON} stroke={ENCRE} strokeWidth={2} filter="url(#trait)" />
-                <text y="22" textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="16" letterSpacing="3" fill={ROUGE}>{it.brand.toUpperCase().slice(0, 12)}</text>
+          {vus.map((it, i) => {
+            const [cx, r, w] = places[i];
+            const h = 176;
+            const y = rangs[r] - 14 - h;
+            return (
+              <g key={i}>
+                <Colle id={`v${i}`} src={it.src} x={cx - w / 2} y={y} w={w} h={h} rot={0} debut={30 + i * 6} posee />
+                <g opacity={k(f, 36 + i * 6, 8)} transform={`translate(${cx} ${rangs[r] + 3})`}>
+                  <rect x="-56" y="0" width="112" height="15" fill={CARTON} stroke={ENCRE} strokeWidth={1.4} />
+                  <text y="12" textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="11" letterSpacing="2" fill={ROUGE}>{it.brand.toUpperCase().slice(0, 14)}</text>
+                </g>
+              </g>
+            );
+          })}
+          {/* carte suspendue dans la vitrine de droite : la plus forte remise réelle du jour */}
+          {remiseMax ? (
+            <g opacity={carte} transform={`translate(880 700) rotate(${balance.toFixed(2)})`}>
+              <path d="M0 0 L0 120" stroke={ENCRE} strokeWidth={2} />
+              <g transform="translate(0 120)">
+                <path d="M-88 10 L-70 -6 L70 -6 L88 10 L88 186 L-88 186 Z" fill="#2a221a" opacity={0.18} transform="translate(4 6)" filter="url(#contact)" />
+                <path d="M-88 10 L-70 -6 L70 -6 L88 10 L88 186 L-88 186 Z" fill={CARTON} stroke={ENCRE} strokeWidth={2.4} filter="url(#trait)" />
+                <circle cx="0" cy="6" r="6" fill="#3a2f25" stroke={OCRE} strokeWidth={2.4} />
+                <text y="72" textAnchor="middle" fontFamily={SCRIPT} fontSize="54" fill={ROUGE} filter="url(#encre)">Soldes</text>
+                <text y="104" textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="15" letterSpacing="3" fill={NOIR}>JUSQU'À</text>
+                <text y="162" textAnchor="middle" fontFamily={PRIX} fontSize="50" fill={NOIR}>−{remiseMax}<tspan fontSize="30"> %</tspan></text>
               </g>
             </g>
-          ))}
+          ) : null}
           <rect x="70" y="682" width="940" height="888" fill="none" stroke={NOIR} strokeWidth={30} filter="url(#encre)" />
           <rect x="52" y="664" width="976" height="924" fill="none" stroke={ENCRE} strokeWidth={3} filter="url(#trait)" />
           <rect x="86" y="698" width="908" height="856" fill="none" stroke={ENCRE} strokeWidth={3} filter="url(#trait)" />
+          <path d="M120 740 L300 740 L160 1120 L120 1120 Z M800 1180 L880 1180 L800 1400 L790 1400 Z" fill="#F6EFDF" opacity={0.38} filter="url(#trait)" />
         </svg>
       </Plan>
       <Plan duree={duree} profondeur={0.02}>
@@ -727,7 +757,7 @@ const Fin: React.FC<{ mode: SoldesVintageProps["mode"]; duree: number }> = ({ mo
             <text x="0" y="0" fontFamily={SCRIPT} fontSize="180" fill={NOIR} filter="url(#encre)">Vous cliquez.</text>
           </g>
         </svg>
-        <Invitation x={40} y={1104} ligne="Toutes les offres sur" debut={52} taille={66} />
+        <Invitation x={40} y={1104} ligne="Retrouvez toutes les offres sur" debut={52} taille={66} />
         <div style={{ position: "absolute", left: 110, top: 1292, width: 600, fontFamily: JOST, fontWeight: 600, fontSize: 24, letterSpacing: "0.2em", textTransform: "uppercase", color: BORDEAUX,
           opacity: k(f, 66, 10), mixBlendMode: "multiply", lineHeight: 1.45 }}>
           Lien en bio{mode === "avant" ? <><br />Soldes d'hiver :<br />mercredi 6 janvier, 8 h</> : null}
@@ -783,7 +813,7 @@ const basDuStore = (f: number, limites: number[]) => {
   return bas;
 };
 
-export const SoldesVintage: React.FC<SoldesVintageProps> = ({ mode, deals, hero, montage, nbOffres, nbBoutiques, scenes }) => {
+export const SoldesVintage: React.FC<SoldesVintageProps> = ({ mode, deals, hero, montage, nbOffres, nbBoutiques, remiseMax, scenes }) => {
   const f = useCurrentFrame();
   const limites: number[] = [];
   let debut = 0;
@@ -796,7 +826,7 @@ export const SoldesVintage: React.FC<SoldesVintageProps> = ({ mode, deals, hero,
     else if (/^o\d+$/.test(s.id)) {
       const i = Number(s.id.slice(1)) - 1;
       if (deals[i]) contenu = <Offre deal={deals[i]} index={i} total={deals.length} prix={s.prix ?? Math.round(s.frames * 0.45)} duree={s.frames} />;
-    } else if (s.id === "montage") contenu = <Vitrine items={montage} nbOffres={nbOffres} nbBoutiques={nbBoutiques} duree={s.frames} />;
+    } else if (s.id === "montage") contenu = <Vitrine items={montage} nbOffres={nbOffres} nbBoutiques={nbBoutiques} remiseMax={remiseMax} duree={s.frames} />;
     else if (s.id === "fin") contenu = <Fin mode={mode} duree={s.frames} />;
     return <Sequence key={s.id} from={from} durationInFrames={s.frames}>{contenu}</Sequence>;
   });

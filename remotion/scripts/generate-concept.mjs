@@ -37,6 +37,8 @@ const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || "").
 const FORMAT = ["sobre", "vintage"].includes(arg("format", "voix")) ? arg("format", "voix") : "voix";
 // --test : séquence courte (accroche + première offre) pour valider le rendu avant la vidéo complète.
 const TEST = process.argv.includes("--test");
+// --images : seulement les images fixes de chaque scène, avec les vraies offres du jour (aucune voix, aucune vidéo)
+const IMAGES = process.argv.includes("--images");
 const COMPO = FORMAT === "vintage" ? "soldes-vintage" : "soldes-voix";
 const PREFIXE = FORMAT === "vintage" ? `soldes-vintage${TEST ? "-test" : ""}` : "soldes-voix";
 // --mode=auto : d'après la date à Paris — « avant » du 1er au 5 janvier 2027 (« Les soldes arrivent »),
@@ -265,27 +267,47 @@ function phraseOffre(d, i) {
   return { texte, repere: texte.indexOf(P) / texte.length }; // repère : où la voix dit le prix
 }
 
-/** Huit autres promos pour le passage rapide « Et ce n'est pas tout » (photos détourées, sans prix). */
+/**
+ * La vitrine « Et ce n'est pas tout » : une vraie offre du catalogue par catégorie, pour montrer toute
+ * la diversité de Goldeals Club (sneakers, casquette, sac, veste, sweat, t-shirt, doudoune, accessoire).
+ * Photos détourées, sans prix ; les vues du dessus sont écartées.
+ */
+const RAYONS_VITRINE = [
+  ["sneakers", (d, t) => d.category === "sneakers"],
+  ["casquette", (d, t) => d.category === "accessoires" && /casquette|\bcap\b|\bbob\b|bonnet/.test(t)],
+  ["sac", (d, t) => d.category === "accessoires" && /\bsac\b|sacoche|backpack|banane|tote/.test(t)],
+  ["veste", (d, t) => d.category === "vestes" && !/doudoune|puffer|\bdown\b/.test(t)],
+  ["sweat", (d, t) => d.category === "hoodies"],
+  ["t-shirt", (d, t) => d.category === "t-shirts"],
+  ["doudoune", (d, t) => d.category === "vestes" && /doudoune|puffer|\bdown\b/.test(t)],
+  ["accessoire", (d, t) => d.category === "accessoires" && !/casquette|\bcap\b|\bbob\b|bonnet|\bsac\b|sacoche|backpack|banane|tote/.test(t)],
+];
 async function choisirMontage(dejaVus) {
   const vus = new Set(dejaVus);
   const items = [];
   const parMarque = new Map();
-  const liste = [...candidats].filter((d) => !vus.has(d.id)).sort((a, b) => score(b) - score(a));
-  for (const d of liste) {
-    if (items.length >= 8) break;
-    const m = String(d.brand).toLowerCase();
-    if ((parMarque.get(m) || 0) >= 2 || !ICONES.test(d.title || "")) continue;
-    try {
-      const { buf } = await fetchStudioImage(d.image_url);
-      let propre = buf;
-      try { propre = trimToContent(clearBorder(buf)); } catch {}
-      if (typeDeVue(propre) === "dessus") continue; // la vitrine ne montre que des vues de profil ou de trois-quarts
-      const src = `concept/montage-${items.length + 1}.png`;
-      fs.writeFileSync(path.join(root, "public", src), propre);
-      items.push({ src, brand: MARQUE_PARLEE[m] || d.brand });
-      parMarque.set(m, (parMarque.get(m) || 0) + 1);
-    } catch {}
+  const vivier = tous.filter((d) => !vus.has(d.id) && BOUTIQUES.some((b) => b[0] === d.merchant) && rangMarque(d.brand) < 99 && d.image_url &&
+    Number(d.sale_price) >= 10 && d.original_price > d.sale_price && d.discount_percent >= 20 && d.discount_percent <= 75 && !HORS.test(d.title || ""))
+    .sort((a, b) => score(b) - score(a));
+  for (const [categorie, test] of RAYONS_VITRINE) {
+    for (const d of vivier) {
+      const m = String(d.brand).toLowerCase();
+      if (vus.has(d.id) || (parMarque.get(m) || 0) >= 2 || !test(d, String(d.title || "").toLowerCase())) continue;
+      try {
+        const { buf } = await fetchStudioImage(d.image_url);
+        let propre = buf;
+        try { propre = trimToContent(clearBorder(buf)); } catch {}
+        if (categorie === "sneakers" && typeDeVue(propre) === "dessus") continue;
+        const src = `concept/montage-${items.length + 1}.png`;
+        fs.writeFileSync(path.join(root, "public", src), propre);
+        items.push({ src, brand: MARQUE_PARLEE[m] || d.brand, categorie, ratio: pointAttache(propre).ratio });
+        parMarque.set(m, (parMarque.get(m) || 0) + 1);
+        vus.add(d.id);
+        break;
+      } catch {}
+    }
   }
+  console.log(`🪟 vitrine : ${items.map((i) => `${i.categorie} (${i.brand})`).join(", ")}`);
   return items;
 }
 
@@ -303,7 +325,7 @@ function legende(offres, mode) {
     "",
     ...offres.map((d, i) => `${i + 1}. Chez ${d.merchant} — ${nomDe(d)} — ${prixDe(d)}${d.id ? `\n   👉 https://www.goldealsclub.com/deal/${encodeURIComponent(d.id)}` : ""}`),
     "",
-    "👉 Toutes les promos, vérifiées chaque nuit : https://www.goldealsclub.com",
+    "👉 Toutes les promos, actualisées chaque nuit : https://www.goldealsclub.com",
     "📲 Sur Instagram les liens ne sont pas cliquables : tous les articles de cette vidéo sont sur goldealsclub.com (lien en bio)",
     "📲 Les bons plans en direct sur Telegram : t.me/goldealsclub",
     "",
@@ -327,15 +349,17 @@ async function fabriquerAvecVoix() {
     { id: "accroche", texte: MODE === "pendant" ? "C'est les soldes ! Gold Deals Club a déniché les meilleures affaires pour vous !"
       : "Les soldes arrivent ! Gold Deals Club a déjà déniché les meilleures promos pour vous !", min: 75 },
     ...retenues.map((d, i) => { const ph = phraseOffre(d, i); return { id: `o${i + 1}`, texte: ph.texte, repere: ph.repere, min: 66 }; }),
-    { id: "montage", texte: `Et plus de ${milliers.toLocaleString("fr-FR").replace(/\u202f/g, " ")} promos dans ${nbBoutiques} boutiques, vérifiées chaque nuit !`, min: 90, tail: 0.1 },
-    // Fin enchaînée sans blanc après « vérifiées chaque nuit » (Goldy, 26/12 : « une sorte de coupure »).
+    { id: "montage", texte: `Et plus de ${milliers.toLocaleString("fr-FR").replace(/\u202f/g, " ")} promos dans ${nbBoutiques} boutiques, actualisées chaque nuit !`, min: 90, tail: 0.1 },
+    // Fin enchaînée sans blanc après « actualisées chaque nuit » (Goldy, 26/12 : « une sorte de coupure »).
     { id: "fin", texte: "On déniche, vous cliquez : le lien est en bio !", min: 96, lead: 0.05, tail: 1.3 },
   ].filter((l) => !TEST || l.id === "accroche" || l.id === "o1");
-  if (!process.env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY manquant : la voix de la vidéo de présentation est la voix Gemini");
+  if (!IMAGES && !process.env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY manquant : la voix de la vidéo de présentation est la voix Gemini");
   const dossierVoix = path.join(OUT, "voix");
   fs.mkdirSync(dossierVoix, { recursive: true });
   const scenes = [];
-  for (const l of lignes) {
+  if (IMAGES) for (const l of lignes) scenes.push(l.id === "accroche" ? { id: l.id, frames: 131 } : l.id === "montage" ? { id: l.id, frames: 105 }
+    : l.id === "fin" ? { id: l.id, frames: 110 } : { id: l.id, frames: 133, prix: 96 });
+  for (const l of IMAGES ? [] : lignes) {
     const wav = path.join(dossierVoix, `${l.id}.wav`);
     // Cache des prises (branche video-concept, dossier voix-cache) : une phrase déjà dite avec la
     // même voix n'est pas redemandée à Gemini, ce qui ménage le quota gratuit du jour.
@@ -359,7 +383,10 @@ async function fabriquerAvecVoix() {
   }
   fs.writeFileSync(path.join(OUT, "voix-off.txt"), `Voix : Gemini (${process.env.GEMINI_VOICE || "Puck"})\n` + lignes.map((l) => `${l.id} : ${l.texte}`).join("\n") + "\n");
 
-  const props = { mode: MODE, deals: retenues, hero, montage, nbBoutiques, nbOffres, scenes };
+  // « jusqu'à −X % » : la plus forte remise réelle du catalogue du jour, sous le seuil de 70 % au-delà duquel
+  // une remise est jugée douteuse tant que le prix de départ n'est pas confirmé
+  const remiseMax = Math.max(...tous.filter((d) => d.original_price > d.sale_price && d.discount_percent < 70).map((d) => Math.floor(d.discount_percent)), 0) || undefined;
+  const props = { mode: MODE, deals: retenues, hero, montage, nbBoutiques, nbOffres, remiseMax, scenes };
   console.log("🎬 Préparation du rendu…");
   const bundled = await bundle({ entryPoint: path.join(root, "src/index.ts"), webpackOverride: (c) => c });
   const browser = await openBrowser("chrome", {
@@ -371,7 +398,7 @@ async function fabriquerAvecVoix() {
   // Début de chaque scène (images).
   const debuts = [];
   scenes.reduce((t, s) => { debuts.push(t); return t + s.frames; }, 0);
-  const reperes = scenes.map((s, i) => debuts[i] + (s.prix !== undefined ? Math.min(s.frames - 2, s.prix + 14) : Math.round(s.frames * 0.7)));
+  const reperes = scenes.map((s, i) => debuts[i] + (IMAGES ? s.frames - 12 : s.prix !== undefined ? Math.min(s.frames - 2, s.prix + 14) : Math.round(s.frames * 0.7)));
   const planche = path.join(OUT, "planche");
   fs.mkdirSync(planche, { recursive: true });
   for (const [i, f] of reperes.entries()) {
@@ -381,6 +408,15 @@ async function fabriquerAvecVoix() {
   execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.join(planche, "%02d.png"),
     "-vf", `scale=432:768,tile=${reperes.length}x1:padding=8:color=white`, "-q:v", "3", path.join(OUT, "planche.jpg")]);
   console.log("🖼️  planche.jpg");
+  if (IMAGES) {
+    for (const [i, sc] of scenes.entries()) {
+      execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.join(planche, `${String(i).padStart(2, "0")}.png`), "-q:v", "2", path.join(OUT, `scene-${String(i + 1).padStart(2, "0")}-${sc.id}.jpg`)]);
+    }
+    fs.writeFileSync(path.join(OUT, "offres.json"), JSON.stringify({ mode: MODE, format: FORMAT, images: true, fabriquee: new Date().toISOString(), retenues, montage, nbOffres, nbBoutiques, remiseMax, scenes }, null, 2));
+    console.log(`✅ ${scenes.length} images fixes (aucune voix, aucune vidéo)`);
+    await browser.close({ silent: true }).catch(() => {});
+    process.exit(0);
+  }
   // Couverture des réseaux (Goldy : uniquement des vidéos avec une couverture personnalisée) :
   // l'accroche, titre et pastille de remise posés.
   await renderStill({ composition, serveUrl: bundled, output: path.join(OUT, `${PREFIXE}-${MODE}.cover.jpg`), frame: Math.min(scenes[0].frames - 1, 40),
