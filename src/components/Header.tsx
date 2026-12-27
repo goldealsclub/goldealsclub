@@ -365,7 +365,7 @@ const Header = () => {
         <div className={`flex items-center justify-between transition-all duration-300 ${
           scrolled ? "h-12 md:h-16" : "h-14 md:h-24"
         }`}>
-          <button className="md:hidden p-2 -ml-2" onClick={() => setMenuOpen(!menuOpen)}>
+          <button className="lg:hidden p-2 -ml-2" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">
             {menuOpen ? <X className="w-5 h-5" strokeWidth={1.5} /> : <Menu className="w-5 h-5" strokeWidth={1.5} />}
           </button>
 
@@ -380,12 +380,12 @@ const Header = () => {
             />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-6">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
             {navLinks.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
-                className="text-[11px] font-display uppercase tracking-[0.15em] text-foreground/60 hover:text-foreground transition-colors"
+                className="text-[11px] font-display uppercase tracking-[0.08em] xl:tracking-[0.15em] text-foreground/60 hover:text-foreground transition-colors"
               >
                 {link.label}
               </Link>
@@ -460,7 +460,7 @@ const Header = () => {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <div className="md:hidden border-t border-foreground/8 bg-background animate-fade-in">
+        <div className="lg:hidden border-t border-foreground/8 bg-background animate-fade-in">
           <nav className="container mx-auto px-4 py-3 flex flex-col gap-1">
             {navLinks.map((link) => (
               <Link

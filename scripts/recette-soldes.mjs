@@ -149,6 +149,14 @@ function mesurer() {
     const ar = inter(R(a), R(b));
     if (ar > 6) pb.push(`boutons superposés : « ${(a.textContent || a.getAttribute("aria-label") || "").trim().slice(0, 30)} » / « ${(b.textContent || b.getAttribute("aria-label") || "").trim().slice(0, 30)} »`);
   }
+  // En-tête : recherche, favoris et menu (ou liens) visibles en entier
+  ["header button[aria-label='Rechercher']", "header a[aria-label='Favoris']"].forEach((sel) => {
+    const e = document.querySelector(sel);
+    if (!e || !visible(e)) { pb.push(`en-tête : ${sel} absent`); return; }
+    const r = R(e); if (r.left < 0 || r.right > W + 1) pb.push(`en-tête : ${sel} hors écran (${Math.round(r.right)}px)`);
+  });
+  const lignes = [...document.querySelectorAll("header nav a, header button")].filter((e) => visible(e) && !e.closest("[class*='overflow-x-auto']") && !e.closest(".overflow-x-auto"));
+  lignes.forEach((e) => { const r = R(e); if (r.right > W + 1) pb.push(`en-tête : « ${(e.textContent || e.getAttribute("aria-label") || "").trim().slice(0, 20)} » hors écran`); });
   // Textes coupés
   document.querySelectorAll(".sd-plaque, .sd-filtre, .sd-ruban, .sd-chez, .sd-annonce span, .sd-rebours-titre, .sd-bloc > span, .sd-carton-suspendu small, .sd-presente, .sd-saison, .sd-stats, .sd-lettrage, .sd-mot-soldes").forEach((e) => {
     if (!visible(e)) return;
