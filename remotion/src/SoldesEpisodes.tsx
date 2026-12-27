@@ -738,7 +738,8 @@ export type Episode2Props = {
   intensite?: number[]; debutMusique?: number; battements?: number[];
 };
 export const E2 = { ouverture: 36, vedette: 135, offre: 96, vitrine: 120, fin: 140 };
-export const TIMING_E2: TimingE2 = { vedette: E2.vedette, produitVedette: 34, prixVedette: 48, offres: Array.from({ length: 5 }, () => ({ frames: E2.offre, prix: 30 })) };
+/** Offre vedette + 4 offres (choix de Goldy du 27/12 : l'épisode 2 reste sous 30 s avec la voix). */
+export const TIMING_E2: TimingE2 = { vedette: E2.vedette, produitVedette: 34, prixVedette: 48, offres: Array.from({ length: 4 }, () => ({ frames: E2.offre, prix: 30 })) };
 export const dureeE2 = (t: TimingE2 = TIMING_E2) => t.vedette + t.offres.reduce((s, o) => s + o.frames, 0) + (t.vitrine ?? E2.vitrine) + (t.fin ?? E2.fin);
 export const E2_FRAMES = dureeE2();
 const ANGLE_RACCORD = angleRayons(E1_FRAMES - 1, V1);
