@@ -135,9 +135,9 @@ const FiltreDecoupe: React.FC<{ id: string; levee: number; portee?: number }> = 
 );
 
 // ── Fond : papier fixe + rayons peints qui tournent seuls ─────────
-const Fond: React.FC = () => {
+const Fond: React.FC<{ angle?: number }> = ({ angle: impose }) => {
   const f = useCurrentFrame();
-  const angle = (f * (360 / 22)) / 240; // un rayon toutes les 8 s
+  const angle = impose ?? (f * (360 / 22)) / 240; // un rayon toutes les 8 s
   return (
     <AbsoluteFill>
       <Img src={staticFile("campagne/papier.jpg")} style={{ position: "absolute", inset: 0, width: 1080, height: 1920 }} />
@@ -170,8 +170,51 @@ const M = {
   trepied: "M226 752 C212 770 186 800 146 826 L160 832 C196 810 214 790 226 772 Z M226 752 C240 770 266 800 306 824 L292 830 C258 810 240 790 226 772 Z M222 760 L230 760 L232 844 L220 844 Z",
 };
 
+/** Les deux sacs Goldeals (noir derrière, crème devant), dans le repère du mannequin. */
+const dessinSacs = (f: number) => (
+  <>
+  {/* sacs Goldeals posés au pied du mannequin (décor) : de trois-quarts, soufflet, plis, cordelettes */}
+  <ellipse cx="62" cy="846" rx="118" ry="12" fill="#2a221a" opacity={0.22} filter="url(#contact)" />
+  <g transform="translate(-58 0)">
+    {/* sac noir, derrière */}
+    <g stroke={ENCRE} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round">
+      <path d="M112 712 L188 704 L200 840 L116 846 Z" fill={NOIR} filter="url(#encre)" />
+      <path d="M188 704 L208 712 L214 836 L200 840 Z" fill="#000" filter="url(#encre)" />
+      <path d="M112 712 L188 704 L208 712 L132 720 Z" fill="#2c2620" />
+      <g transform={`rotate(${(1.6 * Math.sin((TAU * f) / 110 + 0.6)).toFixed(2)} 150 712)`}>
+        <path d="M134 716 C134 676 170 672 172 712" fill="none" stroke={CARTON} strokeWidth={3.4} />
+      </g>
+      <circle cx="158" cy="780" r="24" fill="none" stroke={OCRE} strokeWidth={2.6} />
+      <circle cx="158" cy="780" r="19" fill="none" stroke={OCRE} strokeWidth={1} strokeDasharray="2 2.4" />
+      <text x="158" y="792" textAnchor="middle" fontFamily={PRIX} fontSize="30" fill={OCRE} stroke="none">G</text>
+    </g>
+    {/* sac crème, devant */}
+    <g stroke={ENCRE} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round">
+      <path d="M20 726 L112 718 L120 846 L26 852 Z" fill={CARTON} filter="url(#trait)" />
+      <path d="M112 718 L134 728 L138 838 L120 846 Z" fill="url(#trame-fine)" opacity={0.6} />
+      <path d="M112 718 L134 728 L138 838 L120 846 Z" fill="none" filter="url(#trait)" />
+      <path d="M20 726 L112 718 L134 728 L44 738 Z" fill="#E6D8BA" />
+      <path d="M123 724 L126 842 M44 738 L40 744" strokeWidth={1.4} opacity={0.6} />
+      <path d="M24 808 L117 802" stroke={ROUGE} strokeWidth={9} />
+      <path d="M40 742 C42 770 40 790 38 800 M96 736 C98 760 97 780 96 796" strokeWidth={1.2} opacity={0.35} />
+      <g transform={`rotate(${(1.8 * Math.sin((TAU * f) / 110)).toFixed(2)} 66 730)`}>
+        <path d="M44 732 C44 688 90 684 92 726" fill="none" stroke={ROUGE} strokeWidth={3.4} />
+        <circle cx="44" cy="734" r="3" fill={ROUGE} stroke="none" /><circle cx="92" cy="728" r="3" fill={ROUGE} stroke="none" />
+      </g>
+      <image href={staticFile("campagne/logo-mot.png")} x={26} y={753} width={88} height={10.4} preserveAspectRatio="xMidYMid meet" transform="rotate(-3 70 760)" />
+      <path d="M38 776 L102 771" stroke={OCRE} strokeWidth={1.4} />
+    </g>
+  </g>
+  </>
+);
+/** Les sacs seuls, posés où l'on veut (mêmes coordonnées que le mannequin qu'ils accompagnent d'habitude). */
+const Sacs: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => {
+  const f = useCurrentFrame();
+  return <g transform={`translate(${x} ${y}) scale(${s})`}>{dessinSacs(f)}</g>;
+};
+
 /** Le mannequin glisse sur son trépied, freine, se balance par inertie puis ne bouge plus. */
-const Mannequin: React.FC<{ x: number; y: number; s: number; entree: number; reactions?: number[] }> = ({ x, y, s, entree, reactions = [] }) => {
+const Mannequin: React.FC<{ x: number; y: number; s: number; entree: number; reactions?: number[]; tete?: number; sacs?: boolean }> = ({ x, y, s, entree, reactions = [], tete = 0, sacs = true }) => {
   const tenue: Tenue = "varsity"; // même personnage dans toute la campagne
   const f = useCurrentFrame();
   const T = TENUES[tenue];
@@ -184,14 +227,15 @@ const Mannequin: React.FC<{ x: number; y: number; s: number; entree: number; rea
   const bascule = (f < entree + D ? 2.2 * (1 - a) * a * 4 * 0.5 : amorti(t, -3.2, 0.62, 0.32)) + reaction;
   const mp = `rotate(${(0.9 * Math.sin((TAU * f) / 140)).toFixed(3)} 310 270)`;
   const ml = `rotate(${(0.7 * Math.sin((TAU * f) / 140 + 1.3)).toFixed(3)} 148 278)`;
+  const tt = tete ? `rotate(${tete.toFixed(3)} 226 182)` : undefined; // la tête pivote sur le cou
   return (
     <g transform={`translate(${(x + glisse).toFixed(1)} ${y}) scale(${s}) rotate(${bascule.toFixed(3)} 226 844)`}>
       <g fill="url(#papierfond)" stroke="url(#papierfond)" strokeWidth={6}>
-        {[M.tete, M.cou, M.casquette, M.visiere, M.buste, M.panLoin, M.panPres, M.pied, M.trepied].map((d, i) => <path key={i} d={d} />)}
+        {[M.tete, M.cou, M.casquette, M.visiere, M.buste, M.panLoin, M.panPres, M.pied, M.trepied].map((d, i) => <path key={i} d={d} transform={i === 0 || i === 2 || i === 3 ? tt : undefined} />)}
         <path d={M.manchePres} transform={mp} /><path d={M.mancheLoin} transform={ml} />
       </g>
       <g transform="translate(3.5 2.5)" style={{ mixBlendMode: "multiply" }} filter="url(#encre)">
-        <path d={M.casquette} fill={NOIR} /><path d={M.visiere} fill={NOIR} />
+        <path d={M.casquette} fill={NOIR} transform={tt} /><path d={M.visiere} fill={NOIR} transform={tt} />
         <path d={M.foulard} fill={ROUGE} /><path d={M.noeud} fill={ROUGE} />
         <path d={M.mancheLoin} fill={T.manche} transform={ml} /><path d={M.panLoin} fill={T.corps} />
         <path d={M.manchePres} fill={T.manche} transform={mp} /><path d={M.panPres} fill={T.corps} />
@@ -200,19 +244,22 @@ const Mannequin: React.FC<{ x: number; y: number; s: number; entree: number; rea
         <path d={M.pied} fill={OCRE} /><path d={M.trepied} fill={NOIR} />
       </g>
       <g style={{ mixBlendMode: "multiply" }}>
-        <path d="M238 106 C258 112 266 132 262 152 C258 170 244 182 224 186 C244 166 250 140 238 106 Z" fill="url(#trame-fine)" />
-        <path d="M178 112 C176 124 176 134 182 140 C192 132 200 122 202 112 Z" fill="url(#trame-fine)" opacity={0.8} />
+        <path d="M238 106 C258 112 266 132 262 152 C258 170 244 182 224 186 C244 166 250 140 238 106 Z" fill="url(#trame-fine)" transform={tt} />
+        <path d="M178 112 C176 124 176 134 182 140 C192 132 200 122 202 112 Z" fill="url(#trame-fine)" opacity={0.8} transform={tt} />
         <path d="M226 180 C228 204 228 226 222 248 L252 248 C244 224 241 200 241 176 Z" fill="url(#trame-fine)" />
         <path d="M206 300 C204 400 200 500 196 590 L240 596 C240 500 242 400 240 302 Z" fill="url(#trame-fine)" opacity={0.55} />
         <g transform={mp}><path d={M.manchePres} fill={T.ombre} opacity={0.7} transform="translate(10 0) scale(0.92 1) translate(-10 0)" /></g>
         <path d="M290 300 C300 360 304 440 304 560 L326 562 C330 424 326 334 314 282 Z" fill="url(#trame)" opacity={0.55} />
       </g>
       <g fill="none" stroke={ENCRE} strokeLinecap="round" strokeLinejoin="round" filter="url(#trait)">
-        <path d={M.tete} strokeWidth={4.6} /><path d={M.cou} strokeWidth={3.4} />
-        <path d={M.casquette} strokeWidth={3.6} /><path d={M.visiere} strokeWidth={3.2} />
-        <path d="M212 40 C222 56 226 76 226 98" strokeWidth={1.8} opacity={0.7} />
-        <path d="M240 122 C250 122 252 140 242 146" strokeWidth={2.2} />
-        <path d="M186 124 C190 122 196 122 200 124" strokeWidth={1.6} opacity={0.55} />
+        <g transform={tt}>
+          <path d={M.tete} strokeWidth={4.6} />
+          <path d={M.casquette} strokeWidth={3.6} /><path d={M.visiere} strokeWidth={3.2} />
+          <path d="M212 40 C222 56 226 76 226 98" strokeWidth={1.8} opacity={0.7} />
+          <path d="M240 122 C250 122 252 140 242 146" strokeWidth={2.2} />
+          <path d="M186 124 C190 122 196 122 200 124" strokeWidth={1.6} opacity={0.55} />
+        </g>
+        <path d={M.cou} strokeWidth={3.4} />
         <path d={M.foulard} strokeWidth={2.6} /><path d={M.noeud} strokeWidth={2.6} />
         <path d={M.buste} strokeWidth={3} />
         <path d="M222 252 C218 360 214 470 212 600" strokeWidth={1.8} opacity={0.8} />
@@ -229,38 +276,7 @@ const Mannequin: React.FC<{ x: number; y: number; s: number; entree: number; rea
         <circle cx="244" cy="34" r="5" fill={OCRE} strokeWidth={2} />
         <path d="M249 418 C250 440 248 462 245 486 M292 424 C295 450 294 476 291 500 M168 320 C164 370 164 420 168 470" strokeWidth={2.2} opacity={0.6} />
       </g>
-      {/* sacs Goldeals posés au pied du mannequin (décor) : de trois-quarts, soufflet, plis, cordelettes */}
-      <ellipse cx="62" cy="846" rx="118" ry="12" fill="#2a221a" opacity={0.22} filter="url(#contact)" />
-      <g transform="translate(-58 0)">
-        {/* sac noir, derrière */}
-        <g stroke={ENCRE} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round">
-          <path d="M112 712 L188 704 L200 840 L116 846 Z" fill={NOIR} filter="url(#encre)" />
-          <path d="M188 704 L208 712 L214 836 L200 840 Z" fill="#000" filter="url(#encre)" />
-          <path d="M112 712 L188 704 L208 712 L132 720 Z" fill="#2c2620" />
-          <g transform={`rotate(${(1.6 * Math.sin((TAU * f) / 110 + 0.6)).toFixed(2)} 150 712)`}>
-            <path d="M134 716 C134 676 170 672 172 712" fill="none" stroke={CARTON} strokeWidth={3.4} />
-          </g>
-          <circle cx="158" cy="780" r="24" fill="none" stroke={OCRE} strokeWidth={2.6} />
-          <circle cx="158" cy="780" r="19" fill="none" stroke={OCRE} strokeWidth={1} strokeDasharray="2 2.4" />
-          <text x="158" y="792" textAnchor="middle" fontFamily={PRIX} fontSize="30" fill={OCRE} stroke="none">G</text>
-        </g>
-        {/* sac crème, devant */}
-        <g stroke={ENCRE} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round">
-          <path d="M20 726 L112 718 L120 846 L26 852 Z" fill={CARTON} filter="url(#trait)" />
-          <path d="M112 718 L134 728 L138 838 L120 846 Z" fill="url(#trame-fine)" opacity={0.6} />
-          <path d="M112 718 L134 728 L138 838 L120 846 Z" fill="none" filter="url(#trait)" />
-          <path d="M20 726 L112 718 L134 728 L44 738 Z" fill="#E6D8BA" />
-          <path d="M123 724 L126 842 M44 738 L40 744" strokeWidth={1.4} opacity={0.6} />
-          <path d="M24 808 L117 802" stroke={ROUGE} strokeWidth={9} />
-          <path d="M40 742 C42 770 40 790 38 800 M96 736 C98 760 97 780 96 796" strokeWidth={1.2} opacity={0.35} />
-          <g transform={`rotate(${(1.8 * Math.sin((TAU * f) / 110)).toFixed(2)} 66 730)`}>
-            <path d="M44 732 C44 688 90 684 92 726" fill="none" stroke={ROUGE} strokeWidth={3.4} />
-            <circle cx="44" cy="734" r="3" fill={ROUGE} stroke="none" /><circle cx="92" cy="728" r="3" fill={ROUGE} stroke="none" />
-          </g>
-          <image href={staticFile("campagne/logo-mot.png")} x={26} y={753} width={88} height={10.4} preserveAspectRatio="xMidYMid meet" transform="rotate(-3 70 760)" />
-          <path d="M38 776 L102 771" stroke={OCRE} strokeWidth={1.4} />
-        </g>
-      </g>
+      {sacs ? dessinSacs(f) : null}
       {/* écusson « G » en chenille, cousu sur le pan avant : il suit l'inclinaison du tissu */}
       <g transform="translate(283 366) rotate(3) skewY(-5) scale(0.9 1) translate(-283 -366)">
         <text x="283" y="388" textAnchor="middle" fontFamily={PRIX} fontSize="52" fill="#2a0b10" stroke="#2a0b10" strokeWidth={14} strokeLinejoin="round" opacity={0.5} filter="url(#contact)" transform="translate(1.6 2.4)">G</text>
@@ -275,10 +291,10 @@ const Mannequin: React.FC<{ x: number; y: number; s: number; entree: number; rea
         <rect x="294" y="326" width="44" height="70" fill="url(#trame-fine)" opacity={0.32} clipPath="url(#ecusson)" />
       </g>
       {/* « G » brodé au fil d'or sur le devant de la casquette, qui suit la courbe du panneau */}
-      <g transform="translate(214 74) rotate(-11) skewX(-7) scale(0.92 1) translate(-214 -74)">
+      <g transform={tt}><g transform="translate(214 74) rotate(-11) skewX(-7) scale(0.92 1) translate(-214 -74)">
         <text x="215" y="84" textAnchor="middle" fontFamily={PRIX} fontSize="21" fill="#0d0b09" opacity={0.6} transform="translate(0.8 1)">G</text>
         <text x="215" y="84" textAnchor="middle" fontFamily={PRIX} fontSize="21" fill="url(#satin)" stroke="#5e4214" strokeWidth={0.8}>G</text>
-      </g>
+      </g></g>
     </g>
   );
 };
@@ -539,8 +555,77 @@ const Accroche: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; d
   );
 };
 
+// ── Entrées variées du produit (épisode 2 : chaque offre arrive autrement) ──
+export type EntreeProduit = "colle" | "portant" | "chute" | "bascule" | "zoom";
+type Cadre = { x: number; y: number; w: number; h: number; rot: number };
+const ProduitEntrant: React.FC<{ type: EntreeProduit; id: string; src: string; cadre: Cadre; debut: number }> = ({ type, id, src, cadre, debut }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  if (type === "colle") return <Colle id={id} src={src} {...cadre} debut={debut} />;
+  const cx = cadre.x + cadre.w / 2, cy = cadre.y + cadre.h / 2;
+  const pose = <Colle id={id} src={src} {...cadre} debut={-40} />;
+  if (type === "portant") {
+    // sur une tringle (sous la plaque de la boutique) : le produit glisse depuis la droite, freine, puis se balance sur son crochet
+    const tringle = cadre.y + 28;
+    const bas = { ...cadre, y: cadre.y + 50 };
+    const pend = <Colle id={id} src={src} {...bas} debut={-40} />;
+    const arrive = k(f, debut - 2, 14, Easing.out(Easing.cubic));
+    const angle = f < debut + 12 ? -6 * arrive : amorti((f - debut - 12) / 30, -7, 1.1, 0.7) + 0.8 * Math.sin((TAU * f) / 96);
+    return (
+      <g>
+        <g opacity={k(f, debut - 8, 6)} stroke={ENCRE} strokeLinecap="round" filter="url(#trait)">
+          <path d={`M${cadre.x - 40} ${tringle} L${cadre.x + cadre.w + 40} ${tringle}`} strokeWidth={13} />
+          <path d={`M${cadre.x - 40} ${tringle} L${cadre.x + cadre.w + 40} ${tringle}`} stroke={OCRE} strokeWidth={6} />
+          <path d={`M${cadre.x - 30} ${tringle} L${cadre.x - 30} ${tringle - 60} M${cadre.x + cadre.w + 30} ${tringle} L${cadre.x + cadre.w + 30} ${tringle - 60}`} strokeWidth={6} />
+        </g>
+        <g transform={`translate(${((1 - arrive) * 1100).toFixed(1)} 0) rotate(${angle.toFixed(2)} ${cx} ${tringle})`}>
+          <path d={`M${cx} ${tringle + 4} C${cx - 18} ${tringle + 4} ${cx - 18} ${tringle - 26} ${cx} ${tringle - 26} C${cx + 16} ${tringle - 26} ${cx + 14} ${tringle - 8} ${cx + 4} ${tringle - 4} L${cx} ${tringle + 30}`}
+            fill="none" stroke={ENCRE} strokeWidth={5} strokeLinecap="round" filter="url(#trait)" />
+          <path d={`M${cx} ${tringle + 30} L${cx} ${cy + 50 - cadre.h * 0.3}`} stroke={ENCRE} strokeWidth={2.4} strokeDasharray="1.6 2.2" />
+          {pend}
+        </g>
+      </g>
+    );
+  }
+  if (type === "chute") {
+    // il tombe du haut du cadre au bout de sa ficelle et rebondit
+    const r = spring({ frame: f - debut, fps, config: { damping: 9, mass: 0.7, stiffness: 150 } });
+    const dy = (1 - r) * -1300;
+    return (
+      <g transform={`translate(0 ${dy.toFixed(1)})`} opacity={r > 0.01 ? 1 : 0}>
+        <path d={`M${cx} ${-1400} L${cx} ${cadre.y + 30}`} stroke={ENCRE} strokeWidth={2.6} />
+        <path d={`M${cx} ${-1400} L${cx} ${cadre.y + 30}`} stroke="#9c8a72" strokeWidth={1} strokeDasharray="1.6 2.2" />
+        {pose}
+      </g>
+    );
+  }
+  if (type === "bascule") {
+    // il se retourne comme un panneau d'affichage
+    const r = spring({ frame: f - debut, fps, config: { damping: 12, mass: 0.6, stiffness: 140 } });
+    const sx = Math.max(0.02, Math.abs(Math.cos((1 - Math.min(1, r)) * Math.PI / 2)) * (r > 1 ? r : 1));
+    return <g opacity={r > 0.02 ? 1 : 0} transform={`translate(${cx} ${cy}) scale(${sx.toFixed(4)} 1) translate(${-cx} ${-cy})`}>{pose}</g>;
+  }
+  // zoom : il arrive de loin et s'écrase sur l'affiche, quelques traits marquent l'impact
+  const r = spring({ frame: f - debut, fps, config: { damping: 14, mass: 0.6, stiffness: 210 } });
+  const sc = 0.25 + 0.75 * r;
+  const traits = k(f, debut + 6, 10);
+  return (
+    <g>
+      <g opacity={Math.min(1, r * 3)} transform={`translate(${cx} ${cy}) scale(${sc.toFixed(4)}) rotate(${((1 - r) * -14).toFixed(2)}) translate(${-cx} ${-cy})`}>{pose}</g>
+      {traits > 0 && traits < 1 ? [0, 1, 2, 3, 4, 5].map((i) => {
+        const an = -2.6 + i * 0.42 + (i > 2 ? 2.2 : 0);
+        const r0 = cadre.w * 0.46 + 30 * traits, r1 = r0 + 60 * (1 - traits);
+        return <path key={i} d={`M${(cx + r0 * Math.cos(an)).toFixed(1)} ${(cy + r0 * 0.7 * Math.sin(an)).toFixed(1)} L${(cx + r1 * Math.cos(an)).toFixed(1)} ${(cy + r1 * 0.7 * Math.sin(an)).toFixed(1)}`}
+          stroke={ENCRE} strokeWidth={6} strokeLinecap="round" opacity={1 - traits} filter="url(#trait)" />;
+      }) : null}
+    </g>
+  );
+};
+
 // ── Scène 2 : une offre ────────────────────────────────────────────
-const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; index: number; total: number; prix: number; duree: number }> = ({ mode, deal, index, total, prix, duree }) => {
+type Pose = { x: number; y: number; s: number };
+const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; index: number; total: number; prix: number; duree: number;
+  entree?: EntreeProduit; pose?: Pose | null; sacs?: Pose; tete?: number }> = ({ mode, deal, index, total, prix, duree, entree = "colle", pose = MANNEQUIN, sacs, tete }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   // Rythme resserré (27/12) : l'ancien prix reste seul à peine un demi-seconde ; prix soldé, tampon et « ding » ensemble.
@@ -633,8 +718,9 @@ const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; inde
       <Plan duree={duree} profondeur={0.02}>
         <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           <Defs />
-          <Colle id={`o${index}`} src={deal.imageUrl} {...cadre} debut={6} />
-          <Mannequin {...MANNEQUIN} entree={-60} reactions={[prix + 6]} />
+          <ProduitEntrant type={entree} id={`o${index}`} src={deal.imageUrl} cadre={cadre} debut={6} />
+          {pose ? <Mannequin {...pose} entree={-60} reactions={[prix + 6]} tete={tete} sacs={!sacs} /> : null}
+          {sacs ? <Sacs {...sacs} /> : null}
         </svg>
       </Plan>
     </AbsoluteFill>
@@ -936,3 +1022,8 @@ export const CampagneElement: React.FC<{ element: "mannequin" }> = () => (
     </svg>
   </AbsoluteFill>
 );
+
+// Éléments partagés avec les deux épisodes de la campagne (SoldesEpisodes.tsx)
+export { ProduitEntrant, Defs, FiltreDecoupe, Fond, Mannequin, Sacs, Colle, EtiquetteAttachee, Surtitre, Prix, Logo, Plan, Ruban, Invitation, Compteur, Vitrine, Fin, Offre, Store, basDuStore,
+  k, amorti, euros, fichier, sortie, pese, TAU, MANNEQUIN, PAPIER, CARTON, ROUGE, BORDEAUX, OCRE, NOIR, ENCRE, GOTHIC, SCRIPT, PRIX, JOST, ITALIQUE };
+export type { Limite, Pose };
