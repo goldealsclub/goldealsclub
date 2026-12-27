@@ -24,7 +24,7 @@ import { openBrowser, renderMedia, renderStill, selectComposition } from "@remot
 import { loadDeals } from "./lib/load-deals.mjs";
 import { checkLiveOffer } from "./lib/live-offer.mjs";
 import { fetchStudioImage } from "./lib/studio-image.mjs";
-import { clearBorder, coupeEnHaut, pointAttache, trimToContent, typeDeVue } from "./lib/studio-cutout.mjs";
+import { clearBorder, coupeEnHaut, pointAttache, recadrerPorte, trimToContent, typeDeVue } from "./lib/studio-cutout.mjs";
 import { geminiSpeak, ffDuration } from "../../scripts/promo/gemini-voix.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -153,7 +153,12 @@ console.log(`🛍️  ${candidats.length} offres candidates dans ${new Set(candi
 
 // Modèles que tout le monde reconnaît : mis en avant avant les autres.
 const ICONES = /samba|gazelle|campus|spezial|superstar|stan smith|forum|handball|\b(530|9060|2002r|1906r?|550|327|990|574)\b|air force|\baf ?1\b|dunk|air max|jordan 1|\bretro\b|gel-?(nyc|kayano|1130|lyte)|speedcat|palermo|suede|chuck|old skool|xt-6|nuptse|denali|retro x|better sweater/i;
-const score = (d) => d.discount_percent - rangMarque(d.brand) * 2 + (ICONES.test(d.title || "") ? 45 : 0) + (d.popularity || 0) * 0.1;
+// « Les soldes arrivent » : modèles reconnus d'abord (le désir) ; « C'est les soldes » : les plus fortes remises
+// d'abord, et les boutiques parcourues dans l'autre sens : deux sélections différentes le même jour (27/12).
+const score = MODE === "pendant"
+  ? (d) => d.discount_percent * 1.5 - rangMarque(d.brand) * 2 + (ICONES.test(d.title || "") ? 20 : 0) + (d.popularity || 0) * 0.1
+  : (d) => d.discount_percent - rangMarque(d.brand) * 2 + (ICONES.test(d.title || "") ? 45 : 0) + (d.popularity || 0) * 0.1;
+const JOURS_AVANT = Math.max(1, Math.round((Date.parse("2027-01-06") - Date.parse(JOUR_PARIS)) / 86400000));
 
 // ── 2. Une offre par boutique : prix confirmé sur la page, photo détourée ──
 const retenues = [];
@@ -161,7 +166,7 @@ const audit = [];
 const restantes = [...VOULUES];
 const modeles = new Set();
 const marques = new Set(); // une marque différente par offre, pour varier
-for (const [merchant, , fichierLogo, echelle] of BOUTIQUES) {
+for (const [merchant, , fichierLogo, echelle] of MODE === "pendant" ? [...BOUTIQUES].reverse() : BOUTIQUES) {
   if (retenues.length >= NB) break;
   const parBoutique = candidats.filter((d) => d.merchant === merchant).sort((a, b) => score(b) - score(a));
   const libre = (d) => !marques.has(String(d.brand).toLowerCase());
@@ -205,6 +210,8 @@ for (const [merchant, , fichierLogo, echelle] of BOUTIQUES) {
       if (coupeEnHaut(buf)) throw new Error("sujet coupé en haut de la photo (visage coupé)");
       photo = `concept/offre-${retenues.length + 1}.png`;
       fs.writeFileSync(path.join(root, "public", photo), propre);
+      // vêtement porté sur une photo très haute : cadré de la tête aux cuisses (photo d'origine, simplement recadrée)
+      if (["hoodies", "vestes"].includes(d.category)) { try { propre = recadrerPorte(propre, 1.45); fs.writeFileSync(path.join(root, "public", photo), propre); } catch {} }
       try { forme = pointAttache(propre); } catch {}
       if (/chaussure|sneaker|basket|running/i.test(`${d.category} ${d.title}`)) {
         const vue = typeDeVue(propre);
@@ -421,11 +428,15 @@ async function fabriquerAvecVoix() {
   const milliers = Math.floor(nbOffres / 1000) * 1000;
   const lignes = [
     // Accroche : l'offre forte dite dès la première phrase (prix à l'image avant 2 s).
-    { id: "accroche", texte: `${MODE === "pendant" ? "C'est les soldes !" : "Les soldes arrivent !"} ${nomA.charAt(0).toUpperCase() + nomA.slice(1)} à ${prixParle(A.salePrice)} au lieu de ${ancien} !`, min: 108 },
-    ...retenues.map((d, i) => { const ph = phraseOffre(d, i); return { id: `o${i + 1}`, texte: ph.texte, repere: ph.repere, min: 108 }; }),
+    // Avant le 6 janvier : l'attente, et une promo d'aujourd'hui (pas un prix soldé promis) ; pendant : l'immédiateté.
+    { id: "accroche", texte: MODE === "pendant"
+      ? `Les soldes sont ouvertes ! ${nomA.charAt(0).toUpperCase() + nomA.slice(1)} à ${prixParle(A.salePrice)} au lieu de ${ancien} !`
+      : `Les soldes arrivent ! En attendant, ${nomA} est déjà à ${prixParle(A.salePrice)} !`, min: 108 },
+    ...retenues.map((d, i) => { const ph = phraseOffre(d, i); return { id: `o${i + 1}`, texte: ph.texte, repere: ph.repere, min: MODE === "pendant" ? 100 : 108 }; }),
     { id: "montage", texte: `Et plus de ${milliers.toLocaleString("fr-FR").replace(/\u202f/g, " ")} promos sur Gold Deals Club, dans ${nbBoutiques} boutiques, actualisées chaque nuit !`, min: 140, tail: 0.1 },
     // Fin enchaînée sans blanc après « actualisées chaque nuit » (Goldy, 26/12 : « une sorte de coupure »).
-    { id: "fin", texte: "On déniche, vous cliquez : le lien est en bio !", min: 138, lead: 0.05, tail: 1.3 },
+    { id: "fin", texte: MODE === "pendant" ? "On déniche, vous cliquez : découvrez les offres maintenant, lien en bio !"
+      : "On déniche, vous cliquez : activez votre alerte soldes, lien en bio !", min: 138, lead: 0.05, tail: 1.3 },
   ].filter((l) => !TEST || l.id === "accroche" || l.id === "o1");
   if (!IMAGES && !SANS_VOIX && !process.env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY manquant : la voix de la vidéo de présentation est la voix Gemini");
   const dossierVoix = path.join(OUT, "voix");
@@ -462,7 +473,7 @@ async function fabriquerAvecVoix() {
   // « jusqu'à −X % » : la plus forte remise réelle du catalogue du jour, sous le seuil de 70 % au-delà duquel
   // une remise est jugée douteuse tant que le prix de départ n'est pas confirmé
   const remiseMax = remiseSite || undefined;
-  const props = { mode: MODE, deals: retenues, hero, accroche: offreAccroche, montage, nbBoutiques, nbOffres, remiseMax, scenes };
+  const props = { mode: MODE, deals: retenues, hero, accroche: offreAccroche, joursAvant: MODE === "avant" ? JOURS_AVANT : undefined, montage, nbBoutiques, nbOffres, remiseMax, scenes };
   console.log("🎬 Préparation du rendu…");
   const bundled = await bundle({ entryPoint: path.join(root, "src/index.ts"), webpackOverride: (c) => c });
   const browser = await openBrowser("chrome", {

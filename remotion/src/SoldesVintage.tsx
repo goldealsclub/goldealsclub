@@ -40,6 +40,8 @@ export type SoldesVintageProps = {
   hero: number;
   /** Offre de l'accroche, montrée dès les 2 premières secondes (absente des 5 offres qui suivent). */
   accroche?: SoldesDeal;
+  /** Jours avant le lancement des soldes (vidéo « Les soldes arrivent ! »), calculé le jour de la fabrication. */
+  joursAvant?: number;
   montage: Array<{ src: string; brand: string; categorie?: string; ratio?: number; remise?: number; verifie?: boolean }>;
   remiseMax?: number; // plus forte remise réelle du catalogue du jour
   nbBoutiques: number;
@@ -169,7 +171,7 @@ const M = {
 };
 
 /** Le mannequin glisse sur son trépied, freine, se balance par inertie puis ne bouge plus. */
-const Mannequin: React.FC<{ x: number; y: number; s: number; entree: number }> = ({ x, y, s, entree }) => {
+const Mannequin: React.FC<{ x: number; y: number; s: number; entree: number; reactions?: number[] }> = ({ x, y, s, entree, reactions = [] }) => {
   const tenue: Tenue = "varsity"; // même personnage dans toute la campagne
   const f = useCurrentFrame();
   const T = TENUES[tenue];
@@ -177,7 +179,9 @@ const Mannequin: React.FC<{ x: number; y: number; s: number; entree: number }> =
   const a = k(f, entree, D);
   const glisse = (1 - a) * 620;
   const t = (f - entree - D) / 30;
-  const bascule = f < entree + D ? 2.2 * (1 - a) * a * 4 * 0.5 : amorti(t, -3.2, 0.62, 0.32);
+  // petite réaction (le mannequin « accuse le coup ») au moment où un prix tombe : amortie, à peine visible
+  const reaction = reactions.reduce((v, r) => v + (f >= r ? amorti((f - r) / 30, 1.3, 0.55, 0.28) : 0), 0);
+  const bascule = (f < entree + D ? 2.2 * (1 - a) * a * 4 * 0.5 : amorti(t, -3.2, 0.62, 0.32)) + reaction;
   const mp = `rotate(${(0.9 * Math.sin((TAU * f) / 140)).toFixed(3)} 310 270)`;
   const ml = `rotate(${(0.7 * Math.sin((TAU * f) / 140 + 1.3)).toFixed(3)} 148 278)`;
   return (
@@ -253,7 +257,7 @@ const Mannequin: React.FC<{ x: number; y: number; s: number; entree: number }> =
             <path d="M44 732 C44 688 90 684 92 726" fill="none" stroke={ROUGE} strokeWidth={3.4} />
             <circle cx="44" cy="734" r="3" fill={ROUGE} stroke="none" /><circle cx="92" cy="728" r="3" fill={ROUGE} stroke="none" />
           </g>
-          <image href={staticFile("campagne/logo-mot.png")} x={27} y={755} width={86} height={8.6} preserveAspectRatio="xMidYMid meet" transform="rotate(-3 70 760)" />
+          <image href={staticFile("campagne/logo-mot.png")} x={26} y={753} width={88} height={10.4} preserveAspectRatio="xMidYMid meet" transform="rotate(-3 70 760)" />
           <path d="M38 776 L102 771" stroke={OCRE} strokeWidth={1.4} />
         </g>
       </g>
@@ -354,7 +358,13 @@ const Prix: React.FC<{ valeur: number; taille: number; apparition: number }> = (
   return (
     <div style={{ display: "flex", alignItems: "flex-start", color: NOIR, fontFamily: PRIX, lineHeight: 0.86, opacity: c > 0.02 ? Math.min(1, c * 4) : 0, transformOrigin: "0% 60%",
       transform: `scale(${(1 + 0.16 * (1 - c)).toFixed(4)})` }}>
-      <span style={{ fontSize: taille, textShadow: `6px 5px 0 ${OCRE}` }}>{entier}</span>
+      <span style={{ fontSize: taille, textShadow: `6px 5px 0 ${OCRE}`, display: "inline-flex" }}>
+        {entier.split("").map((ch, i) => {
+          // chaque chiffre se met en place l'un après l'autre, comme sur un afficheur de prix mécanique
+          const l = Math.max(0, Math.min(1, c * 1.3 - i * 0.12));
+          return <span key={i} style={{ display: "inline-block", transform: `translateY(${((1 - l) * -0.28 * taille).toFixed(1)}px)`, opacity: Math.min(1, l * 1.6) }}>{ch}</span>;
+        })}
+      </span>
       <span style={{ display: "flex", alignItems: "baseline", marginLeft: taille * 0.04, marginTop: taille * 0.05, fontSize: exp, lineHeight: 1,
         borderBottom: cents ? `${Math.max(4, Math.round(taille * 0.03))}px solid ${NOIR}` : "none", paddingBottom: cents ? taille * 0.03 : 0, textShadow: `3px 3px 0 ${OCRE}` }}>
         <span>€</span>{cents ? <span style={{ marginLeft: taille * 0.01 }}>{cents}</span> : null}
@@ -435,7 +445,7 @@ const Invitation: React.FC<{ x: number; y: number; ligne: string; debut: number;
 const MANNEQUIN = { x: 690, y: 1080, s: 0.9 };
 
 // ── Scène 1 : l'accroche ───────────────────────────────────────────
-const Accroche: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; duree: number }> = ({ mode, deal, duree }) => {
+const Accroche: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; duree: number; joursAvant?: number; remiseMax?: number }> = ({ mode, deal, duree, joursAvant, remiseMax }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   // Accroche resserrée (27/12) : « Soldes » écrit en 0,7 s, le produit et son prix soldé visibles avant 2 s.
@@ -479,13 +489,31 @@ const Accroche: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; d
             <text x="943" y="930" textAnchor="end" fontFamily={GOTHIC} fontSize="236" letterSpacing="4" fill={NOIR} filter="url(#encre)" style={{ mixBlendMode: "multiply" }}>D'HIVER</text>
           </g>
         </svg>
-        <Ruban x={96} y={1000} texte={mode === "pendant" ? "LES MEILLEURES AFFAIRES DU JOUR" : "MERCREDI 6 JANVIER · DÈS 8 H"} deroule={ruban} />
+        <Ruban x={96} y={1000} texte={mode === "pendant" ? (remiseMax ? `JUSQU'À −${remiseMax} % · DÈS MAINTENANT` : "DÈS MAINTENANT") : "MERCREDI 6 JANVIER · DÈS 8 H"} deroule={ruban} />
+        {/* tampon au bout du ruban : l'attente (« J-5 ») avant les soldes, l'immédiateté (« C'est parti ») pendant */}
+        {(() => {
+          const t = k(f, 50, 5, Easing.out(Easing.cubic));
+          if (t <= 0) return null;
+          const centre = mode === "pendant" ? "GO" : joursAvant ? `J-${joursAvant}` : "BIENTÔT";
+          return (
+            <svg width="200" height="200" viewBox="-85 -85 170 170" style={{ position: "absolute", left: 168, top: 748, overflow: "visible", mixBlendMode: "multiply",
+              opacity: 0.95 * Math.min(1, t * 2), transform: `rotate(${(10 - 6 * (1 - t)).toFixed(2)}deg) scale(${(1 + 0.4 * (1 - t) - 0.05 * Math.sin(Math.PI * k(f, 55, 4))).toFixed(4)})` }}>
+              <defs><path id="ac-h" d="M-62 0 A62 62 0 0 1 62 0" /><path id="ac-b" d="M-70 0 A70 70 0 0 0 70 0" /></defs>
+              <g filter="url(#encre)">
+                <circle r="78" fill="rgba(243,235,216,.7)" stroke={ROUGE} strokeWidth={6} /><circle r="52" fill="none" stroke={ROUGE} strokeWidth={2.4} />
+                <text textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="15" letterSpacing="2.5" fill={ROUGE}><textPath href="#ac-h" startOffset="50%">{mode === "pendant" ? "C'EST PARTI" : "AVANT LES SOLDES"}</textPath></text>
+                <text textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="15" letterSpacing="2.5" fill={ROUGE}><textPath href="#ac-b" startOffset="50%">{mode === "pendant" ? "SOLDES OUVERTES" : "ACTIVEZ L'ALERTE"}</textPath></text>
+                <text y="17" textAnchor="middle" fontFamily={GOTHIC} fontSize={centre.length > 4 ? 34 : 52} fill={ROUGE}>{centre}</text>
+              </g>
+            </svg>
+          );
+        })()}
         {/* le prix soldé de l'offre d'accroche, sous le produit : la promesse tenue dès les premières secondes */}
         <div style={{ position: "absolute", left: 96, top: 1414, display: "flex", alignItems: "center", gap: 26, opacity: prixVisible,
           transform: `translateY(${((1 - prixVisible) * 14).toFixed(1)}px)` }}>
           <Prix valeur={deal.salePrice} taille={124} apparition={tombe} />
           <div style={{ display: "flex", flexDirection: "column", gap: 6, fontFamily: JOST, color: NOIR }}>
-            <span style={{ fontWeight: 600, fontSize: 24, letterSpacing: "0.16em", textTransform: "uppercase" }}>au lieu de</span>
+            <span style={{ fontWeight: 700, fontSize: 24, letterSpacing: "0.14em", textTransform: "uppercase", color: ROUGE }}>★ Offre vedette</span>
             <span style={{ position: "relative", display: "inline-block", fontWeight: 500, fontSize: 42, lineHeight: 1, opacity: 0.78, whiteSpace: "nowrap" }}>
               {euros(deal.originalPrice)} €
               <svg viewBox="0 0 100 20" preserveAspectRatio="none" style={{ position: "absolute", left: "-5%", top: "22%", width: "110%", height: "56%", overflow: "visible" }}>
@@ -494,13 +522,15 @@ const Accroche: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; d
               </svg>
             </span>
             <span style={{ fontWeight: 700, fontSize: 24, letterSpacing: "0.14em", textTransform: "uppercase", color: BORDEAUX }}>chez {deal.merchant}</span>
+            {/* avant le 6 janvier : un prix promo d'aujourd'hui, pas un prix soldé promis */}
+            {mode === "avant" ? <span style={{ fontWeight: 600, fontSize: 21, letterSpacing: "0.12em", textTransform: "uppercase", opacity: 0.85 }}>promo du moment</span> : null}
           </div>
         </div>
       </Plan>
       <Plan duree={duree} profondeur={0.02}>
         <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           <Defs />
-          <Mannequin {...MANNEQUIN} entree={26} />
+          <Mannequin {...MANNEQUIN} entree={26} reactions={[41]} />
           <Colle id="hero" src={deal.imageUrl} {...produit} debut={12} />
           <EtiquetteAttachee deal={deal} {...produit} texte={remise} debut={32} />
         </svg>
@@ -510,7 +540,7 @@ const Accroche: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; d
 };
 
 // ── Scène 2 : une offre ────────────────────────────────────────────
-const Offre: React.FC<{ deal: SoldesDeal; index: number; total: number; prix: number; duree: number }> = ({ deal, index, total, prix, duree }) => {
+const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; index: number; total: number; prix: number; duree: number }> = ({ mode, deal, index, total, prix, duree }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   // Rythme resserré (27/12) : l'ancien prix reste seul à peine un demi-seconde ; prix soldé, tampon et « ding » ensemble.
@@ -521,6 +551,8 @@ const Offre: React.FC<{ deal: SoldesDeal; index: number; total: number; prix: nu
   const crayon = k(f, prix - 5, 5, Easing.inOut(Easing.quad));
   const tombe = spring({ frame: f - prix, fps, config: { damping: 11, mass: 0.55, stiffness: 190 } });
   const tampon = k(f, prix + 2, 4, Easing.out(Easing.cubic));
+  const choc = k(f, prix + 6, 4); // écrasement du tampon à l'impact
+  const secousse = f >= prix + 6 ? amorti((f - prix - 6) / 30, 2.2, 0.22, 0.12) : 0; // la fiche encaisse le coup
   const pourcent = Math.round((1 - deal.salePrice / deal.originalPrice) * 100);
   const nomProduit = deal.nom || deal.title.replace(new RegExp(`^${deal.brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+`, "i"), "");
   // Vêtements (photo plus haute que large) : un peu plus grands et décalés vers la droite, face à la fiche.
@@ -530,7 +562,7 @@ const Offre: React.FC<{ deal: SoldesDeal; index: number; total: number; prix: nu
   const cadre = ratio >= 1.5 ? { x: 650, y: 418, w: 360, h: 650, rot: 3 }
     : ratio >= 0.9 ? { x: 330, y: 416, w: 600, h: 524, rot: 4 } : { x: 70, y: 436, w: 880, h: 470, rot: 5 };
   const FX = 64, FY = 950;
-  const ficheT = `translate(${(FX - 90 * (1 - fiche)).toFixed(1)}px, ${(FY + 160 * (1 - fiche)).toFixed(1)}px) rotate(${(-3 - 5 * (1 - fiche)).toFixed(2)}deg)`;
+  const ficheT = `translate(${(FX - 90 * (1 - fiche)).toFixed(1)}px, ${(FY + 160 * (1 - fiche) + secousse).toFixed(1)}px) rotate(${(-3 - 5 * (1 - fiche)).toFixed(2)}deg)`;
   return (
     <AbsoluteFill>
       <Plan duree={duree} profondeur={0.012}>
@@ -579,14 +611,14 @@ const Offre: React.FC<{ deal: SoldesDeal; index: number; total: number; prix: nu
           {/* coup de tampon « soldé », posé dans le carton (aucun bord ne le traverse) */}
           {tampon > 0 ? (
             <svg width="200" height="200" viewBox="-100 -100 200 200" style={{ position: "absolute", left: 386, top: 14, overflow: "visible", mixBlendMode: "multiply",
-              opacity: 0.95 * Math.min(1, tampon * 2), transform: `rotate(${(-12 + 6 * (1 - tampon)).toFixed(2)}deg) scale(${(1 + 0.35 * (1 - tampon)).toFixed(4)})` }}>
+              opacity: (0.95 - 0.07 * choc) * Math.min(1, tampon * 2), transform: `rotate(${(-12 + 6 * (1 - tampon)).toFixed(2)}deg) scale(${(1 + 0.35 * (1 - tampon) - 0.06 * Math.sin(Math.PI * choc)).toFixed(4)})` }}>
               <defs>
                 <path id="arc-haut" d="M-70 0 A70 70 0 0 1 70 0" />
                 <path id="arc-bas" d="M-74 0 A74 74 0 0 0 74 0" />
               </defs>
               <g filter="url(#encre)">
                 <circle r="86" fill="none" stroke={ROUGE} strokeWidth={6} /><circle r="58" fill="none" stroke={ROUGE} strokeWidth={2.4} />
-                <text textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="15" letterSpacing="3" fill={ROUGE}><textPath href="#arc-haut" startOffset="50%">SOLDES · GOLDEALS</textPath></text>
+                <text textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="15" letterSpacing="3" fill={ROUGE}><textPath href="#arc-haut" startOffset="50%">{mode === "pendant" ? "SOLDES · GOLDEALS" : "PROMO · GOLDEALS"}</textPath></text>
                 <text textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="15" letterSpacing="3" fill={ROUGE}><textPath href="#arc-bas" startOffset="50%">{deal.prixVerifie ? "PRIX VÉRIFIÉ" : "OFFRE DU JOUR"}</textPath></text>
                 <text y="12" textAnchor="middle" fontFamily={PRIX} fontSize="32" fill={ROUGE}>−{pourcent} %</text>
               </g>
@@ -599,7 +631,7 @@ const Offre: React.FC<{ deal: SoldesDeal; index: number; total: number; prix: nu
         <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           <Defs />
           <Colle id={`o${index}`} src={deal.imageUrl} {...cadre} debut={6} />
-          <Mannequin {...MANNEQUIN} entree={-60} />
+          <Mannequin {...MANNEQUIN} entree={-60} reactions={[prix + 6]} />
         </svg>
       </Plan>
     </AbsoluteFill>
@@ -637,7 +669,7 @@ const Vitrine: React.FC<{ mode: SoldesVintageProps["mode"]; items: SoldesVintage
   const f = useCurrentFrame();
   // trois étagères dans la partie gauche de la vitrine (le mannequin se tient devant la partie droite)
   // dernière étiquette au-dessus du bord intérieur du cadre (y 1554)
-  const rangs = [1048, 1284, 1514];
+  const rangs = [1044, 1280, 1508];
   const places: Array<[number, number, number]> = [[214, 0, 196], [430, 0, 196], [646, 0, 196], [214, 1, 196], [430, 1, 196], [646, 1, 196], [300, 2, 250], [560, 2, 250]];
   const vus = items.slice(0, places.length);
   const promos = k(f, 10, 16, Easing.bezier(0.45, 0.05, 0.35, 1));
@@ -673,17 +705,17 @@ const Vitrine: React.FC<{ mode: SoldesVintageProps["mode"]; items: SoldesVintage
           ))}
           {vus.map((it, i) => {
             const [cx, r, w] = places[i];
-            const h = 172;
+            const h = 168;
             const y = rangs[r] - 14 - h;
             return (
               <g key={i}>
                 <Colle id={`v${i}`} src={it.src} x={cx - w / 2} y={y} w={w} h={h} rot={0} debut={22 + i * 5} posee />
                 {/* étiquette d'étagère : la marque et la vraie remise du produit (rien n'est posé sur la photo) */}
                 <g opacity={k(f, 26 + i * 5, 8)} transform={`translate(${cx} ${rangs[r] + 2})`}>
-                  <rect x={-w / 2 + 4} y="0" width={w - 8} height="34" fill={CARTON} stroke={ENCRE} strokeWidth={1.6} />
-                  <text y="25" textAnchor="middle" fill={NOIR}>
-                    <tspan fontFamily={JOST} fontWeight={700} fontSize={it.brand.length > 12 ? 12 : it.brand.length > 8 ? 14 : 16} letterSpacing={it.brand.length > 12 ? 0.3 : 0.9}>{it.brand.toUpperCase()}</tspan>
-                    {it.remise ? <tspan fontFamily={GOTHIC} fontSize="27" fill={ROUGE} dx="7" opacity={k(f, 32 + i * 4, 6)}>−{it.remise} %</tspan> : null}
+                  <rect x={-w / 2 + 3} y="0" width={w - 6} height="40" fill={CARTON} stroke={ENCRE} strokeWidth={1.8} />
+                  <text y="29" textAnchor="middle" fill={NOIR}>
+                    <tspan fontFamily={JOST} fontWeight={700} fontSize={it.brand.length > 12 ? 12.5 : it.brand.length > 8 ? 15 : 18} letterSpacing={it.brand.length > 12 ? 0.2 : 0.8}>{it.brand.toUpperCase()}</tspan>
+                    {it.remise ? <tspan fontFamily={GOTHIC} fontSize="32" fill={ROUGE} dx="7" opacity={k(f, 32 + i * 4, 6)}>−{it.remise} %</tspan> : null}
                   </text>
                 </g>
               </g>
@@ -789,9 +821,14 @@ const Fin: React.FC<{ mode: SoldesVintageProps["mode"]; duree: number }> = ({ mo
           </g>
         </svg>
         {/* adresse un peu plus grande (lettres moins espacées : elle reste à gauche du mannequin) */}
-        <Invitation x={20} y={1100} ligne="Retrouvez toutes les offres sur" debut={40} taille={72} espace="0.03em" />
+        {/* appel à l'action : alerte (avant le 6 janvier) ou offres disponibles tout de suite (pendant) */}
+        <div style={{ position: "absolute", left: 100, top: 1030, fontFamily: GOTHIC, fontSize: 66, lineHeight: 1.0, letterSpacing: "0.03em", color: NOIR, textTransform: "uppercase",
+          opacity: k(f, 36, 8), transform: `translateY(${((1 - k(f, 36, 8)) * 12).toFixed(1)}px)`, mixBlendMode: "multiply" }}>
+          {mode === "pendant" ? <>Découvrez les offres<br /><span style={{ color: ROUGE }}>maintenant</span></> : <>Activez votre alerte<br /><span style={{ color: ROUGE }}>soldes</span></>}
+        </div>
+        <Invitation x={0} y={1134} ligne="" debut={40} taille={78} espace="0.01em" />
         {/* « lien en bio » bien visible, dans la zone sûre des Reels et de TikTok */}
-        <div style={{ position: "absolute", left: 120, top: 1300, width: 560, opacity: k(f, 52, 10), transform: `translateY(${((1 - k(f, 52, 10)) * 10).toFixed(1)}px)` }}>
+        <div style={{ position: "absolute", left: 120, top: 1324, width: 560, opacity: k(f, 52, 10), transform: `translateY(${((1 - k(f, 52, 10)) * 10).toFixed(1)}px)` }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 14, fontFamily: JOST, fontWeight: 700, fontSize: 40, letterSpacing: "0.14em", textTransform: "uppercase", color: NOIR,
             borderBottom: `5px solid ${ROUGE}`, paddingBottom: 6 }}>
             Lien en bio
@@ -858,7 +895,7 @@ const basDuStore = (f: number, limites: Limite[]) => {
 };
 const plaqueDuStore = (f: number, limites: Limite[]) => !limites.some(({ B, court }) => court && f >= B - 8 && f < B + 10);
 
-export const SoldesVintage: React.FC<SoldesVintageProps> = ({ mode, deals, hero, accroche, montage, nbOffres, nbBoutiques, remiseMax, scenes }) => {
+export const SoldesVintage: React.FC<SoldesVintageProps> = ({ mode, deals, hero, accroche, joursAvant, montage, nbOffres, nbBoutiques, remiseMax, scenes }) => {
   const f = useCurrentFrame();
   const limites: Limite[] = [];
   let debut = 0;
@@ -867,10 +904,10 @@ export const SoldesVintage: React.FC<SoldesVintageProps> = ({ mode, deals, hero,
     debut += s.frames;
     if (n > 0) limites.push({ B: from, court: /^o\d+$/.test(s.id) && /^o\d+$/.test(scenes[n - 1].id) });
     let contenu: React.ReactNode = null;
-    if (s.id === "accroche") contenu = <Accroche mode={mode} deal={accroche || deals[hero] || deals[0]} duree={s.frames} />;
+    if (s.id === "accroche") contenu = <Accroche mode={mode} deal={accroche || deals[hero] || deals[0]} duree={s.frames} joursAvant={joursAvant} remiseMax={remiseMax} />;
     else if (/^o\d+$/.test(s.id)) {
       const i = Number(s.id.slice(1)) - 1;
-      if (deals[i]) contenu = <Offre deal={deals[i]} index={i} total={deals.length} prix={s.prix ?? Math.round(s.frames * 0.45)} duree={s.frames} />;
+      if (deals[i]) contenu = <Offre mode={mode} deal={deals[i]} index={i} total={deals.length} prix={s.prix ?? Math.round(s.frames * 0.45)} duree={s.frames} />;
     } else if (s.id === "montage") contenu = <Vitrine mode={mode} items={montage} nbOffres={nbOffres} nbBoutiques={nbBoutiques} remiseMax={remiseMax} duree={s.frames} />;
     else if (s.id === "fin") contenu = <Fin mode={mode} duree={s.frames} />;
     return <Sequence key={s.id} from={from} durationInFrames={s.frames}>{contenu}</Sequence>;

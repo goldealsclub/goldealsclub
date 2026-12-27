@@ -278,3 +278,16 @@ export function coupeEnHaut(buf, seuil = 0.3, alpha = 160) {
   const bord = Math.max(opaques(Math.min(height - 1, y0 + 2)), opaques(Math.min(height - 1, y0 + 4)));
   return bord / large > seuil;
 }
+
+/**
+ * Vêtement porté photographié en pied (photo très haute) : on garde le haut de la photo, de la tête aux
+ * cuisses, jusqu'à une hauteur de `ratio` fois la largeur. Aucun pixel n'est modifié, l'image est seulement recadrée.
+ */
+export function recadrerPorte(buf, ratio = 1.45) {
+  const img = PNG.sync.read(buf);
+  const h = Math.round(img.width * ratio);
+  if (img.height <= h * 1.04) return buf;
+  const out = new PNG({ width: img.width, height: h });
+  img.data.copy(out.data, 0, 0, img.width * h * 4);
+  return PNG.sync.write(out);
+}
