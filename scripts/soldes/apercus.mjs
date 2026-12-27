@@ -6,6 +6,7 @@
 import fs from "fs";
 import path from "path";
 import { execFileSync } from "child_process";
+import { geminiSpeak } from "../promo/gemini-voix.mjs";
 
 const OUT = process.env.OUT || "sortie-apercus";
 fs.mkdirSync(OUT, { recursive: true });
@@ -53,6 +54,21 @@ if (cmd.action === "musique") {
     const d = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString().trim());
     const r = execFileSync("ffmpeg", ["-hide_banner", "-nostats", "-i", f, "-af", "ebur128=peak=none:framelog=verbose", "-f", "null", "-"], { stdio: ["ignore", "pipe", "pipe"] });
     log(`${m.id} : ${d.toFixed(1)} s`);
+  }
+}
+if (cmd.action === "voix") {
+  // échantillons de voix off : quelques répliques, plusieurs voix, une consigne de « réclame » rétro
+  for (const v of cmd.voix || []) {
+    process.env.GEMINI_VOICE = v.nom;
+    for (const l of cmd.repliques || []) {
+      const wav = path.join(OUT, `voix-${v.id}-${l.id}.wav`);
+      try {
+        const d = await geminiSpeak(l.texte, wav, cmd.consigne + (l.ton ? ` ${l.ton}` : "") + " Lis uniquement la phrase suivante :\n");
+        execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", wav, "-ar", "44100", "-b:a", "160k", wav.replace(/\.wav$/, ".mp3")]);
+        fs.unlinkSync(wav);
+        log(`voix ${v.id} (${v.nom}) ${l.id} : ${d.toFixed(2)} s`);
+      } catch (e) { log(`voix ${v.id} ${l.id} : ÉCHEC ${e.message}`); }
+    }
   }
 }
 fs.writeFileSync(path.join(OUT, "journal.txt"), journal.join("\n") + "\n");

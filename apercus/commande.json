@@ -1,3 +1,8 @@
-{ "action": "reperage",
-  "recherches": ["swing", "big band", "rock and roll", "rockabilly", "doo wop", "retro soul", "motown", "jazz noir", "1950s"],
-  "pages": ["https://pixabay.com/music/old-school-funk-funk-vintage-613023/"] }
+{ "action": "voix",
+  "consigne": "Voix off d'une réclame française pour une boutique de mode, à la manière d'un présentateur de radio des années 1960 : voix chaleureuse et souriante, timbre rond, diction élégante et précise, petit panache rétro, débit posé avec de vraies pauses aux points de suspension. Naturel comme un vrai comédien, jamais criard, jamais mécanique.",
+  "voix": [ { "id": "A", "nom": "Puck" }, { "id": "B", "nom": "Algieba" } ],
+  "repliques": [
+    { "id": "e1-debut", "texte": "Chut… Les soldes arrivent.", "ton": "Sur le ton de la confidence, à voix basse, mystérieux et complice, avec un sourire." },
+    { "id": "e1-fin", "texte": "Rendez-vous mercredi 6 janvier, dès 8 heures. Activez votre alerte soldes : lien en bio !", "ton": "Élégant et engageant, la dernière phrase avec un clin d'œil." },
+    { "id": "e2-debut", "texte": "C'est parti pour les soldes ! La New Balance 530… à 79,99 € au lieu de 130 !", "ton": "Joyeux, festif et entraînant, comme un présentateur qui ouvre le grand jour." }
+  ] }
