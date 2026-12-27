@@ -53,7 +53,7 @@ jobs:
             printf -- "- Déploiement Vercel en échec pour le commit %s : le site en ligne n'affiche pas la dernière version (catalogue ou corrections).\n" "${SHA:0:7}" > /tmp/deploiement.md
           fi
 
-      - uses: oven-sh/setup-bun@v1
+      - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       # Navigateur de la version de « playwright » utilisée par le script (pas celle de @playwright/test).
       - run: node node_modules/playwright/cli.js install --with-deps chromium
