@@ -241,6 +241,11 @@
 }
 .sd-case-produit::before { content: ""; position: absolute; inset: 0 -4%; background: radial-gradient(60% 55% at 50% 45%, rgba(255,250,232,.85), rgba(255,250,232,0) 70%);
   opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+/* Apparition : les produits se posent sur leurs étagères, puis les tampons s'impriment */
+.sd-case { animation: sd-pose .5s cubic-bezier(.2,.8,.3,1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.sd-case .sd-tampon-g { animation: sd-tamponne .42s cubic-bezier(.2,1.5,.4,1) both; animation-delay: calc(var(--i, 0) * 60ms + .32s); }
+@keyframes sd-pose { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes sd-tamponne { from { opacity: 0; scale: 1.35; } 60% { opacity: 1; } to { opacity: 1; scale: 1; } }
 .sd-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 16px; position: relative; z-index: 2; }
 .sd-nav[hidden] { display: none; }
 .sd-fleche { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--noir); background: var(--carton); display: grid; place-items: center; cursor: pointer; box-shadow: 2px 2px 0 var(--noir); }
@@ -300,7 +305,7 @@
 
 /* Mouvement réduit : tout reste lisible, rien ne bouge seul */
 @media (prefers-reduced-motion: reduce) {
-  .sd-rayons, .sd-etiquette, .sd-volet span, .sd-ampoule { animation: none !important; }
+  .sd-rayons, .sd-etiquette, .sd-volet span, .sd-ampoule, .sd-case, .sd-case .sd-tampon-g { animation: none !important; }
   .sd-ampoule { opacity: 1; }
   .sd-article, .sd-photo, .sd-fiche, .sd-case *, .sd-plaque { transition: none !important; }
 }

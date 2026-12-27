@@ -13,7 +13,7 @@ import { ONGLETS_VITRINE, selectionVitrine, type OngletVitrine } from "@/lib/sel
 import { AncienPrix, LienBoutique, Prix, Tampon, imageProxy, nomBoutique, type TexteSoldes } from "./elements";
 import { useMedia } from "./AfficheSoldes";
 
-function CaseVitrine({ deal, t, onCasse, prioritaire, court }: { deal: Deal; t: TexteSoldes; onCasse: (id: string) => void; prioritaire: boolean; court: boolean }) {
+function CaseVitrine({ deal, t, onCasse, prioritaire, court, rang }: { deal: Deal; t: TexteSoldes; onCasse: (id: string) => void; prioritaire: boolean; court: boolean; rang: number }) {
   const { toggle, isFav } = useFavorites();
   const fav = isFav(deal.id);
   const [direct, setDirect] = useState(false);
@@ -21,7 +21,7 @@ function CaseVitrine({ deal, t, onCasse, prioritaire, court }: { deal: Deal; t: 
   const boutique = nomBoutique(deal.merchant);
   const titre = deal.title.replace(new RegExp(`^${deal.brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+`, "i"), "");
   return (
-    <article className="sd-case" data-offre={deal.id} aria-label={`${deal.brand} ${titre}`}>
+    <article className="sd-case" data-offre={deal.id} aria-label={`${deal.brand} ${titre}`} style={{ ["--i" as string]: rang }}>
       <div className="sd-case-produit">
         <Link to={`/deal/${deal.id}`} className="sd-case-photo" aria-label={`${deal.brand} ${titre}`}>
           <img
@@ -166,7 +166,7 @@ export default function VitrineSoldes({ etat, deals, exclus, remiseMax, t, onSel
             <div id="sd-vitrine-pages" className="sd-pages" ref={piste} onScroll={surDefilement} role="tabpanel" aria-roledescription="carrousel">
               {pages.map((l, i) => (
                 <div key={`${onglet}-${i}`} className="sd-page" style={{ ["--cols" as string]: cols, ["--gx" as string]: tel ? "12px" : "22px" }} aria-label={`${t.page} ${i + 1} / ${pages.length}`} role="group">
-                  {l.map((d, k) => <CaseVitrine key={d.id} deal={d} t={t} onCasse={casser} prioritaire={i === 0 && k < cols} court={tel} />)}
+                  {l.map((d, k) => <CaseVitrine key={d.id} deal={d} t={t} onCasse={casser} prioritaire={i === 0 && k < cols} court={tel} rang={k} />)}
                 </div>
               ))}
             </div>

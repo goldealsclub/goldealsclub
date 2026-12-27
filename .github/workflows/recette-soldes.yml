@@ -38,8 +38,8 @@ jobs:
           bun-version: latest
       - run: bun install --frozen-lockfile
       - name: Navigateur de test
-        # Même version de Playwright que le projet (celle de node_modules).
-        run: ./node_modules/.bin/playwright install --with-deps chromium
+        # Navigateur de la version de « playwright » utilisée par le script (pas celle de @playwright/test).
+        run: node node_modules/playwright/cli.js install --with-deps chromium
       - name: Site en local (version de cette branche)
         run: |
           (bun run dev > /tmp/vite.log 2>&1 &)
