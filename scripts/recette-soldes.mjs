@@ -126,6 +126,7 @@ function mesurer() {
       const f = c.querySelector(".sd-favori"); if (f && !dedans(R(f), rc, 2)) pb.push(`vitrine : favori de la case ${i + 1} hors de sa case`);
       if (f && t && inter(R(f), R(t)) > 2) pb.push(`vitrine : favori et tampon se chevauchent (case ${i + 1})`);
       const img = c.querySelector(".sd-case-photo img"); if (img && !dedans(R(img), R(c.querySelector(".sd-case-produit")), 2)) pb.push(`vitrine : photo ${i + 1} tronquée`);
+      if (img && i === 0) { let e = img.parentElement; while (e && e !== vitre) { const s = getComputedStyle(e); if (s.containerType !== "normal" || s.isolation === "isolate" || (s.zIndex !== "auto" && s.position !== "static") || s.transform !== "none" || +s.opacity < 1 || s.animationName !== "none") { pb.push(`vitrine : la photo ne peut pas se fondre dans la vitre (${e.className})`); break; } e = e.parentElement; } }
       cases.slice(i + 1).forEach((d, j) => { if (inter(rc, R(d)) > 2) pb.push(`vitrine : cases ${i + 1} et ${i + j + 2} se chevauchent`); });
     });
     const tete = [...document.querySelectorAll(".sd-lettrage, .sd-carton-suspendu")];
@@ -277,9 +278,9 @@ for (const w of LARGEURS) {
     const avant = await page.evaluate(() => [...document.querySelectorAll(".sd-case")].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(); }));
     await c.hover();
     await page.waitForTimeout(450);
-    const res = await page.evaluate(() => ({ rects: [...document.querySelectorAll(".sd-case")].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(); }), op: getComputedStyle(document.querySelectorAll(".sd-case")[1].querySelector(".sd-voir")).opacity }));
+    const res = await page.evaluate(() => { const b = document.querySelectorAll(".sd-case")[1].querySelector(".sd-voir"); const s = getComputedStyle(b); return { rects: [...document.querySelectorAll(".sd-case")].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(); }), op: s.opacity, fond: s.backgroundColor }; });
     note(w, "survol : aucun déplacement des produits voisins", res.rects.join("|") === avant.join("|"));
-    note(w, "survol : bouton « Voir l'offre » visible", +res.op > 0.95, `opacité ${res.op}`);
+    note(w, "survol : bouton « Voir l'offre » mis en avant", +res.op > 0.95 && res.fond === "rgb(106, 32, 39)", `opacité ${res.op}, fond ${res.fond}`);
     if (w === 1440) await capture(page.locator(".sd-vitre"), `survol-${w}`);
   } else {
     const op = await page.evaluate(() => getComputedStyle(document.querySelector(".sd-case .sd-voir")).opacity);

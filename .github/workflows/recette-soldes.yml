@@ -53,6 +53,7 @@ jobs:
         if: always()
         run: |
           cd qa/recette-soldes 2>/dev/null || exit 0
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
           for f in interactions-*.webm; do [ -f "$f" ] && ffmpeg -loglevel error -y -i "$f" -c:v libx264 -preset veryfast -crf 24 -pix_fmt yuv420p -movflags +faststart "${f%.webm}.mp4" && rm "$f"; done; ls -la
       - name: Résumé
         if: always()
