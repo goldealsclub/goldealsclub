@@ -4,7 +4,7 @@
  * qui prend vie : chaque élément est un calque animé à part.
  *
  * Calques, du fond vers l'avant : papier vieilli → rayons du soleil (rotation continue + pulsation) → étoiles →
- * décor → Goldie (pin-up streetwear : respiration, clignements, clin d'œil, cheveux et jupe au vent) → produit
+ * décor → mannequin de la vitrine 1955 (socle tournant : arrivée, balancement, tour complet aux temps forts) → produit
  * (vraie photo, entrée en perspective) + étiquette (pendule amorti) → textes et prix.
  * Transition signature : volet en rayons (balayage d'horloge) entre deux scènes.
  *
@@ -99,82 +99,178 @@ const Etoile: React.FC<{ x: number; y: number; r: number; periode: number; decal
   );
 };
 
-// ── Goldie, la pin-up streetwear ───────────────────────────────────
-type GoldieProps = { x: number; y: number; s: number; entree?: number; clinOeil?: number; montre?: boolean; veste?: string; jupe?: string; sacs?: boolean };
-const Goldie: React.FC<GoldieProps> = ({ x, y, s, entree = 0, clinOeil = -1, montre = false, veste = NOIR, jupe = ROUGE, sacs = true }) => {
+// ── Le mannequin de la vitrine 1955 (sans visage) ──────────────────
+// Monté sur un socle tournant : arrive en glissant, se balance à l'arrêt, oscille doucement
+// et fait un tour complet sur lui-même aux temps forts. La rotation est simulée en 2,5D :
+// silhouette compressée, détails avant/arrière qui glissent, manches et visière projetées.
+type Tenue = "varsity" | "doudoune" | "hoodie";
+type MannequinProps = { id: string; x: number; y: number; s: number; entree?: number; tours?: number[]; tenue?: Tenue; sacs?: boolean; etiquette?: string };
+const FORME = "#E8DAC4";
+const borne = (v: number) => Math.max(0, Math.min(1, v));
+const TOUR = Easing.inOut(Easing.cubic);
+
+const TENUES: Record<Tenue, { corps: string; fonce: string; manche: string; poignet: string; casquette: string }> = {
+  varsity: { corps: BORDEAUX, fonce: "#4f1119", manche: CREME, poignet: BORDEAUX, casquette: NOIR },
+  doudoune: { corps: NOIR, fonce: "#000", manche: NOIR, poignet: TAUPE, casquette: BORDEAUX },
+  hoodie: { corps: ROUGE, fonce: ROUGE_SOMBRE, manche: ROUGE, poignet: ROUGE_SOMBRE, casquette: NOIR },
+};
+
+const Mannequin: React.FC<MannequinProps> = ({ id, x, y, s, entree = 0, tours = [], tenue = "varsity", sacs = false, etiquette }) => {
   const f = useCurrentFrame();
-  const glisse = (1 - p(f, entree, 22)) * 720;
-  const souffle = 1 + 0.009 * Math.sin((TAU * f) / 84);
-  const vent = Math.sin((TAU * f) / 72);
-  const tete = 2 * Math.sin((TAU * f) / 120) + (f > clinOeil && f < clinOeil + 22 && clinOeil >= 0 ? 5 * Math.sin(((f - clinOeil) / 22) * Math.PI) : 0);
-  const cligne = [38, 112, 196].some((b) => f >= b && f < b + 4);
-  const clin = clinOeil >= 0 && f >= clinOeil + 4 && f < clinOeil + 16;
-  const oeilD = cligne || clin ? 0.12 : 1;
-  const oeilG = cligne ? 0.12 : 1;
-  return (
-    <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }} aria-hidden="true">
-      <g transform={`translate(${x + glisse} ${y}) scale(${s})`} stroke={INK} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
-        {sacs ? (
-          <g transform={`rotate(${2 * vent} 146 208)`}>
-            <path d="M170 224 Q180 206 190 224" fill="none" /><rect x="158" y="224" width="44" height="58" fill={NOIR} />
-            <text x="180" y="257" textAnchor="middle" fontFamily={SERIF} fontWeight={700} fontSize="9" fill={OR} stroke="none">CLUB</text>
-            <path d="M151 210 Q162 190 173 210" fill="none" /><rect x="138" y="210" width="48" height="64" fill={PAPIER} />
-            <text x="162" y="246" textAnchor="middle" fontFamily={SERIF} fontWeight={700} fontSize="8" fill={NOIR} stroke="none">GOLDEALS</text>
+  const T = TENUES[tenue];
+  const arrivee = p(f, entree, 22);
+  const glisse = (1 - arrivee) * 760;
+  const t = Math.max(0, f - entree - 22) / 30;
+  const bascule = (f < entree + 22 ? 5 * (1 - arrivee) : -6 * Math.exp(-t / 0.4) * Math.sin((TAU * t) / 0.6)) + 0.6 * Math.sin((TAU * f) / 150);
+  const th = 0.22 * Math.sin((TAU * f) / 170) + tours.reduce((acc, a) => acc + interpolate(f, [a, a + 30], [0, TAU], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: TOUR }), 0);
+  const c = Math.cos(th), sn = Math.sin(th);
+  const W = Math.sqrt(c * c + 0.3 * sn * sn);
+  const fx = Math.max(Math.abs(c), 0.02);
+  const avant = borne(c * 2.5), arriere = borne(-c * 2.5);
+  const R = 26;
+  const detail = (sens: 1 | -1) => `translate(${(100 + sens * R * sn).toFixed(2)} 0) scale(${fx.toFixed(3)} 1) translate(-100 0)`;
+  // manches : x' = d·cos θ, profondeur z' = −d·sin θ
+  const manche = (d: number) => `translate(${(d * c - d).toFixed(2)} 0)`;
+  const gaucheDevant = sn > 0;
+  // visière de casquette projetée (vue légèrement plongeante)
+  const pts: [number, number][] = [[19, 12]];
+  for (let i = 0; i <= 8; i++) { const a = (i / 8) * Math.PI; pts.push([19 * Math.cos(a), 12 + 22 * Math.sin(a)]); }
+  pts.push([-19, 12]);
+  const visiere = "M" + pts.map(([vx, vz]) => `${(100 + vx * c + vz * sn).toFixed(1)} ${(36 + 0.28 * (-vx * sn + vz * c)).toFixed(1)}`).join(" L") + " Z";
+  const visiereDevant = c > 0;
+  const balancier = 10 * Math.sin((TAU * f) / 56) + (f < entree + 40 ? 14 * (1 - p(f, entree + 18, 22)) : 0);
+  const eclat = (f % 100) / 100;
+  const scintille = eclat < 0.16 ? Math.sin((eclat / 0.16) * Math.PI) : 0;
+
+  const silhouette = (
+    <g>
+      {tenue === "hoodie" ? <path d="M78 96 Q100 118 122 96 L120 84 Q100 100 80 84 Z" fill={T.fonce} /> : null}
+      {tenue === "doudoune" ? (
+        <path d="M60 100 C70 86 88 84 94 86 L106 86 C112 84 130 86 140 100 Q148 180 146 262 Q100 272 54 262 Q52 180 60 100 Z" fill={T.corps} />
+      ) : (
+        <path d="M62 100 C72 88 88 86 94 88 L106 88 C112 86 128 88 138 100 L144 262 L56 262 Z" fill={T.corps} />
+      )}
+      {tenue === "doudoune"
+        ? [128, 162, 196, 230].map((yy) => <path key={yy} d={`M58 ${yy} Q100 ${yy + 9} 142 ${yy}`} stroke={TAUPE} strokeWidth={1.8} fill="none" />)
+        : null}
+      {tenue === "doudoune" ? <path d="M84 90 L84 70 Q100 64 116 70 L116 90 Z" fill={T.corps} /> : null}
+      {tenue !== "doudoune" ? (
+        <g>
+          <path d="M56 248 L144 248 L144 262 L56 262 Z" fill={T.fonce} />
+          {tenue === "varsity" ? <path d="M56 253 L144 253" stroke={OR} strokeWidth={2.4} fill="none" /> : null}
+        </g>
+      ) : null}
+    </g>
+  );
+
+  const brasManche = (d: number) => {
+    const g = d < 0;
+    const contour = g ? "M62 100 L48 200 L54 252 L70 250 L72 196 L78 118 Z" : "M138 100 L152 200 L146 252 L130 250 L128 196 L122 118 Z";
+    const poignet = g ? "M53 236 L70 235 L70 250 L54 252 Z" : "M147 236 L130 235 L130 250 L146 252 Z";
+    return (
+      <g transform={manche(d)}>
+        <path d={contour} fill={T.manche} />
+        {tenue === "doudoune" ? [140, 180, 218].map((yy) => <path key={yy} d={g ? `M52 ${yy} L74 ${yy + 3}` : `M148 ${yy} L126 ${yy + 3}`} stroke={TAUPE} strokeWidth={1.6} fill="none" />) : null}
+        <path d={poignet} fill={T.poignet} />
+        {tenue === "varsity" ? <path d={g ? "M53 241 L70 240" : "M147 241 L130 240"} stroke={OR} strokeWidth={2} fill="none" /> : null}
+        {!g && etiquette ? (
+          <g transform={`rotate(${balancier.toFixed(2)} 138 252)`}>
+            <path d="M138 252 L138 276" strokeWidth={1.4} fill="none" />
+            <path d="M138 272 L162 280 L162 304 L114 304 L114 280 Z" fill={PAPIER} strokeWidth={1.8} />
+            <circle cx="138" cy="279" r="2.4" fill={CREME} strokeWidth={1.2} />
+            <text x="138" y="299" textAnchor="middle" fontFamily={SLAB} fontSize="11" fill={ROUGE} stroke="none">{etiquette}</text>
           </g>
         ) : null}
-        {/* jambes, chaussettes, sneakers */}
-        <path d="M80 318 L92 318 L90 404 L81 404 Z M108 318 L120 318 L122 404 L112 404 Z" fill={PEAU} />
-        <rect x="80" y="392" width="12" height="16" fill="#fff" /><rect x="111" y="392" width="12" height="16" fill="#fff" />
-        <path d="M98 408 L84 406 C74 406 64 412 60 420 L60 428 L100 428 Z" fill="#fff" />
-        <path d="M104 408 L118 406 C128 406 138 412 142 420 L142 428 L102 428 Z" fill="#fff" />
-        <path d="M68 420 Q80 414 94 418 M110 418 Q124 414 136 420" stroke={ROUGE} strokeWidth={3} fill="none" />
-        <path d="M57 426 L103 426 L103 437 L57 437 Z M99 426 L145 426 L145 437 L99 437 Z" fill={CREME} />
-        {/* jupe plissée : se balance au vent depuis la taille */}
-        <g transform={`translate(100 182) skewX(${2.2 * vent}) translate(-100 -182)`}>
-          <path d="M70 182 L130 182 L156 318 L44 318 Z" fill={jupe} />
-          <path d="M82 184 L66 316 L77 316 Z M106 184 L112 316 L123 316 Z" fill={ROUGE_SOMBRE} stroke="none" />
-          <path d="M82 184 L66 316 M94 184 L88 316 M106 184 L112 316 M118 184 L134 316" strokeWidth={1.6} fill="none" />
-        </g>
-        {/* buste : respiration */}
-        <g transform={`translate(100 182) scale(1 ${souffle}) translate(-100 -182)`}>
-          <path d="M86 84 L114 84 L112 150 L88 150 Z" fill={CREME} />
-          <path d="M64 90 C72 80 86 80 92 84 L90 182 L66 182 C62 150 60 118 64 90 Z" fill={veste} />
-          <path d="M136 90 C128 80 114 80 108 84 L110 182 L134 182 C138 150 140 118 136 90 Z" fill={veste} />
-          <path d="M70 100 C68 130 68 150 70 170" stroke="#fff" strokeOpacity={0.25} strokeWidth={3} fill="none" />
-          <path d="M86 82 Q100 90 114 82" stroke={OR} strokeWidth={4} fill="none" />
-          <path d="M66 180 L90 180 M110 180 L134 180" stroke={OR} strokeWidth={5} fill="none" />
-          {montre ? (
-            <g>
-              <path d="M64 88 L70 104 L-6 60 L-14 48 Z" fill={veste} />
-              <circle cx="-16" cy="46" r="6" fill={PEAU} />
-              <path d="M-20 42 L-30 34" strokeWidth={3} fill="none" />
-            </g>
-          ) : (
-            <g>
-              <path d="M64 92 L40 146 L54 154 L76 114 Z" fill={veste} />
-              <path d="M40 146 L54 154 L76 180 L66 188 Z" fill={veste} />
-              <circle cx="72" cy="184" r="6" fill={PEAU} />
-            </g>
-          )}
-          <path d="M136 92 L152 150 L152 200 L138 200 L136 150 L126 112 Z" fill={veste} />
-          <path d="M138 198 L152 198" stroke={OR} strokeWidth={4} fill="none" />
-          <circle cx="146" cy="208" r="6" fill={PEAU} />
-        </g>
-        {/* tête : léger mouvement, cheveux et nœud du bandana au vent */}
-        <g transform={`rotate(${tete.toFixed(2)} 100 78)`}>
-          <path d="M95 67 L95 82 M105 67 L105 82" fill="none" />
-          <g transform={`rotate(${1.5 * vent} 100 40)`}><ellipse cx="100" cy="40" rx="27" ry="25" fill={BORDEAUX} /></g>
-          <ellipse cx="100" cy="47" rx="16" ry="21" fill={PEAU} />
-          <ellipse cx="100" cy="21" rx="21" ry="9" fill={BORDEAUX} />
-          <path d="M86 17 Q98 12 110 16" stroke={CREME} strokeOpacity={0.45} strokeWidth={2} fill="none" />
-          <path d="M78 29 Q100 19 122 29" stroke={ROUGE} strokeWidth={7} fill="none" />
-          <g transform={`rotate(${8 * Math.sin((TAU * f) / 40)} 121 26)`}><path d="M120 25 L133 14 L129 31 Z M120 25 L135 29 L124 35 Z" fill={ROUGE} /></g>
-          <path d="M90 39 Q94 37 98 39 M102 39 Q106 37 110 39" strokeWidth={1.6} fill="none" />
-          <g transform={`translate(94 46) scale(1 ${oeilG}) translate(-94 -46)`}><ellipse cx="94" cy="46" rx="2.6" ry="3.2" fill={INK} stroke="none" /></g>
-          <g transform={`translate(106 46) scale(1 ${oeilD}) translate(-106 -46)`}><ellipse cx="106" cy="46" rx="2.6" ry="3.2" fill={INK} stroke="none" /></g>
-          {clin ? <path d="M102 46 Q106 49 110 46" strokeWidth={2} fill="none" /> : null}
-          <circle cx="89" cy="54" r="4" fill={ROUGE} fillOpacity={0.22} stroke="none" /><circle cx="111" cy="54" r="4" fill={ROUGE} fillOpacity={0.22} stroke="none" />
-          <path d={clin ? "M94 57 Q100 62 106 57" : "M95 57 Q100 60 105 57"} stroke={ROUGE} strokeWidth={2.8} fill="none" />
+      </g>
+    );
+  };
+
+  return (
+    <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }} aria-hidden="true">
+      <defs>
+        <clipPath id={`tete-${id}`}><ellipse cx="100" cy="42" rx="18" ry="23" /></clipPath>
+        <radialGradient id={`ombre-${id}`}><stop offset="0" stopColor="#2a241f" stopOpacity="0.32" /><stop offset="1" stopColor="#2a241f" stopOpacity="0" /></radialGradient>
+      </defs>
+      <g transform={`translate(${x + glisse} ${y}) scale(${s})`} stroke={INK} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+        <ellipse cx="100" cy="438" rx="78" ry="13" fill={`url(#ombre-${id})`} stroke="none" />
+        {/* socle tournant : les rivets avancent avec la rotation */}
+        <ellipse cx="100" cy="433" rx="46" ry="10" fill={NOIR} />
+        <ellipse cx="100" cy="429" rx="46" ry="9" fill="none" stroke={OR} strokeWidth={2} />
+        {[0, 1, 2, 3, 4, 5].map((k) => {
+          const phi = th + (k * Math.PI) / 3;
+          return Math.cos(phi) > 0 ? <circle key={k} cx={100 + 40 * Math.sin(phi)} cy={430 + 7 * Math.cos(phi)} r={2.4} fill={OR_CLAIR} stroke="none" /> : null;
+        })}
+        {sacs ? (
+          <g>
+            <path d="M12 371 Q24 352 36 371" fill="none" /><rect x="-4" y="371" width="54" height="66" fill={PAPIER} />
+            <text x="23" y="402" textAnchor="middle" fontFamily={SERIF} fontWeight={700} fontSize="7.5" fill={NOIR} stroke="none">GOLDEALS</text>
+            <path d="M58 383 Q68 366 78 383" fill="none" /><rect x="48" y="383" width="42" height="54" fill={NOIR} />
+            <text x="69" y="414" textAnchor="middle" fontFamily={SERIF} fontWeight={700} fontSize="9" fill={OR} stroke="none">CLUB</text>
+          </g>
+        ) : null}
+        <g transform={`rotate(${bascule.toFixed(2)} 100 432)`}>
+          {/* pied en laiton */}
+          <rect x="97" y="300" width="6" height="128" fill={OR} strokeWidth={1.6} />
+          <path d="M64 262 L136 262 C134 285 118 300 100 302 C82 300 66 285 64 262 Z" fill={FORME} transform={`translate(100 0) scale(${W.toFixed(3)} 1) translate(-100 0)`} />
+          <ellipse cx="100" cy="302" rx="9" ry="4" fill={OR} strokeWidth={1.6} />
+          {/* cou et tête polie */}
+          <rect x="93" y="62" width="14" height="34" fill={FORME} />
+          {!visiereDevant ? <path d={visiere} fill={T.casquette} /> : null}
+          <ellipse cx="100" cy="42" rx="18" ry="23" fill={FORME} />
+          <g clipPath={`url(#tete-${id})`} stroke="none">
+            <ellipse cx="92" cy="44" rx="5" ry="12" fill="#fff" opacity={0.55} />
+            <ellipse cx="112" cy="48" rx="6" ry="16" fill="#b9a585" opacity={0.35} />
+          </g>
+          <path d="M81 36 Q82 14 100 13 Q118 14 119 36 Z" fill={T.casquette} />
+          <circle cx="100" cy="13" r="2.6" fill={OR} strokeWidth={1.2} />
+          <g transform={detail(1)} opacity={avant}>
+            <text x="100" y="32" textAnchor="middle" fontFamily={SLAB} fontSize="11" fill={OR} stroke="none">G</text>
+          </g>
+          {visiereDevant ? <path d={visiere} fill={T.casquette} /> : null}
+          {scintille > 0 ? (
+            <path d="M90 26 L92 31 L97 33 L92 35 L90 40 L88 35 L83 33 L88 31 Z" fill="#fff" stroke="none" transform={`translate(90 33) scale(${scintille.toFixed(2)}) translate(-90 -33)`} />
+          ) : null}
+          {/* vêtement : manche arrière, buste, détails, manche avant */}
+          {brasManche(gaucheDevant ? 38 : -38)}
+          <g transform={`translate(100 0) scale(${W.toFixed(3)} 1) translate(-100 0)`}>{silhouette}</g>
+          <g transform={detail(1)} opacity={avant}>
+            {tenue === "varsity" ? (
+              <g>
+                <path d="M86 92 Q100 104 114 92" stroke={CREME} strokeWidth={6} fill="none" />
+                <path d="M86 92 Q100 104 114 92" stroke={OR} strokeWidth={2} fill="none" />
+                <path d="M100 100 L100 248" strokeWidth={1.6} fill="none" />
+                {[124, 152, 180, 208, 236].map((yy) => <circle key={yy} cx="100" cy={yy} r="2.6" fill={CREME} strokeWidth={1} />)}
+                <text x="80" y="168" textAnchor="middle" fontFamily={SLAB} fontSize="30" fill={OR} stroke={CREME} strokeWidth={1.4} paintOrder="stroke">G</text>
+              </g>
+            ) : null}
+            {tenue === "doudoune" ? (
+              <g>
+                <path d="M100 76 L100 262" stroke={OR} strokeWidth={3} fill="none" />
+                <rect x="96" y="96" width="8" height="14" rx="2" fill={OR} strokeWidth={1} />
+                <rect x="70" y="112" width="22" height="9" fill={OR} stroke="none" />
+                <text x="81" y="119" textAnchor="middle" fontFamily={SANS} fontWeight={700} fontSize="5.5" fill={NOIR} stroke="none">GOLDEALS</text>
+              </g>
+            ) : null}
+            {tenue === "hoodie" ? (
+              <g>
+                <path d="M92 100 L90 150 M108 100 L110 150" stroke={CREME} strokeWidth={2.4} fill="none" />
+                <rect x="87" y="148" width="6" height="8" fill={OR} strokeWidth={1} /><rect x="107" y="148" width="6" height="8" fill={OR} strokeWidth={1} />
+                <path d="M70 196 L130 196 L136 240 L64 240 Z" fill={T.fonce} />
+                <text x="100" y="140" textAnchor="middle" fontFamily={SCRIPT} fontSize="22" fill={CREME} stroke="none">Goldeals</text>
+              </g>
+            ) : null}
+          </g>
+          <g transform={detail(-1)} opacity={arriere}>
+            {tenue === "varsity" ? (
+              <g>
+                <text x="100" y="150" textAnchor="middle" fontFamily={SLAB} fontSize="15" fill={OR} stroke={CREME} strokeWidth={1} paintOrder="stroke">GOLDEALS</text>
+                <text x="100" y="186" textAnchor="middle" fontFamily={SCRIPT} fontSize="26" fill={CREME} stroke="none">Club</text>
+              </g>
+            ) : null}
+            {tenue === "hoodie" ? <path d="M78 96 Q100 104 122 96 L118 150 Q100 162 82 150 Z" fill={T.fonce} /> : null}
+            {tenue === "doudoune" ? <text x="100" y="132" textAnchor="middle" fontFamily={SANS} fontWeight={700} fontSize="9" letterSpacing="2" fill={OR} stroke="none">GOLDEALS</text> : null}
+          </g>
+          {brasManche(gaucheDevant ? -38 : 38)}
         </g>
       </g>
     </svg>
@@ -243,7 +339,7 @@ const Accroche: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal }>
         transform: `rotate(${-10 - (1 - tampon) * 12}deg) scale(${2.2 - 1.2 * tampon})` }}>
         −{Math.round(deal.discountPercent)}%
       </div>
-      <Goldie x={600} y={720} s={2.0} entree={10} clinOeil={70} />
+      <Mannequin id="accroche" x={620} y={720} s={2.0} entree={10} tours={[70]} tenue="varsity" sacs etiquette="SOLDES" />
       <Etoile x={120} y={720} r={34} periode={90} decalage={20} />
       <Etoile x={980} y={180} r={28} periode={110} decalage={60} />
       <Etoile x={150} y={1700} r={26} periode={100} decalage={0} />
@@ -312,7 +408,7 @@ const Offre: React.FC<{ deal: SoldesDeal; index: number; total: number; prix: nu
           </svg>
         </div>
       </div>
-      <Goldie x={760} y={1296} s={1.3} entree={-30} clinOeil={prix + 10} montre sacs={false} veste={NOIR} jupe={ROUGE} />
+      <Mannequin id={`offre-${index}`} x={760} y={1296} s={1.3} entree={4} tours={[prix + 4]} tenue={(["doudoune", "hoodie", "varsity"] as Tenue[])[index % 3]} />
       <Etoile x={980} y={1150} r={24} periode={96} decalage={30} />
       <Etoile x={110} y={1330} r={22} periode={120} decalage={80} />
     </AbsoluteFill>
