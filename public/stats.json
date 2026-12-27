@@ -1,217 +1,217 @@
 {
- "maj": "2026-12-26T02:41+00:00",
- "offres": 16916,
+ "maj": "2026-12-27T02:24+00:00",
+ "offres": 16838,
  "partenaires": 27,
- "marques": 324,
- "remise_moyenne": 37,
- "prix_median": 48.99,
+ "marques": 320,
+ "remise_moyenne": 38,
+ "prix_median": 46.99,
  "videos_par_jour": 4,
  "tranches_remise": {
-  "20-29 %": 3013,
-  "30-49 %": 8351,
-  "50 % et +": 3911,
-  "moins de 20 %": 1641
+  "20-29 %": 2765,
+  "30-49 %": 8763,
+  "50 % et +": 3967,
+  "moins de 20 %": 1343
  },
  "par_partenaire": [
   {
    "nom": "DressInn",
    "offres": 2000,
-   "remise_moyenne": 40
+   "remise_moyenne": 41
   },
   {
    "nom": "Geographical Norway",
-   "offres": 1743,
+   "offres": 1736,
    "remise_moyenne": 47
   },
   {
    "nom": "Atmosfera Sport",
-   "offres": 1385,
-   "remise_moyenne": 37
+   "offres": 1383,
+   "remise_moyenne": 36
   },
   {
    "nom": "Snipes",
-   "offres": 1370,
+   "offres": 1338,
    "remise_moyenne": 43
   },
   {
    "nom": "RunnerInn",
-   "offres": 1151,
-   "remise_moyenne": 37
-  },
-  {
-   "nom": "Sport Is Good",
-   "offres": 790,
-   "remise_moyenne": 26
+   "offres": 1179,
+   "remise_moyenne": 38
   },
   {
    "nom": "Superdry",
-   "offres": 768,
-   "remise_moyenne": 37
-  },
-  {
-   "nom": "Direct Running",
-   "offres": 710,
+   "offres": 758,
    "remise_moyenne": 36
   },
   {
+   "nom": "TrekkInn",
+   "offres": 731,
+   "remise_moyenne": 39
+  },
+  {
+   "nom": "Direct Running",
+   "offres": 730,
+   "remise_moyenne": 35
+  },
+  {
    "nom": "PlanetFoot",
-   "offres": 698,
+   "offres": 695,
    "remise_moyenne": 17
   },
   {
    "nom": "JD Sports",
-   "offres": 676,
+   "offres": 667,
    "remise_moyenne": 30
   },
   {
-   "nom": "TrekkInn",
-   "offres": 675,
-   "remise_moyenne": 37
+   "nom": "GoalInn",
+   "offres": 656,
+   "remise_moyenne": 38
   },
   {
    "nom": "Foot Store",
-   "offres": 673,
-   "remise_moyenne": 39
-  },
-  {
-   "nom": "GoalInn",
-   "offres": 565,
-   "remise_moyenne": 36
-  },
-  {
-   "nom": "Blue Tomato",
-   "offres": 545,
-   "remise_moyenne": 45
-  },
-  {
-   "nom": "Basket Center",
-   "offres": 508,
-   "remise_moyenne": 46
-  },
-  {
-   "nom": "TrainInn",
-   "offres": 441,
-   "remise_moyenne": 36
-  },
-  {
-   "nom": "Sneakids",
-   "offres": 433,
+   "offres": 610,
    "remise_moyenne": 37
   },
   {
+   "nom": "Sport Is Good",
+   "offres": 539,
+   "remise_moyenne": 32
+  },
+  {
+   "nom": "Blue Tomato",
+   "offres": 539,
+   "remise_moyenne": 45
+  },
+  {
+   "nom": "TrainInn",
+   "offres": 473,
+   "remise_moyenne": 37
+  },
+  {
+   "nom": "Basket Center",
+   "offres": 470,
+   "remise_moyenne": 44
+  },
+  {
    "nom": "Sneakin",
-   "offres": 337,
-   "remise_moyenne": 27
+   "offres": 430,
+   "remise_moyenne": 39
+  },
+  {
+   "nom": "Sneakids",
+   "offres": 404,
+   "remise_moyenne": 38
   },
   {
    "nom": "Wilson",
-   "offres": 307,
+   "offres": 311,
    "remise_moyenne": 38
   },
   {
    "nom": "Deeluxe",
-   "offres": 283,
+   "offres": 299,
    "remise_moyenne": 36
   },
   {
    "nom": "Kaporal",
-   "offres": 278,
+   "offres": 276,
    "remise_moyenne": 39
   },
   {
    "nom": "Training Fit",
-   "offres": 205,
-   "remise_moyenne": 21
+   "offres": 170,
+   "remise_moyenne": 20
   },
   {
    "nom": "Sport Outlet",
-   "offres": 120,
-   "remise_moyenne": 51
+   "offres": 166,
+   "remise_moyenne": 57
   },
   {
    "nom": "SnowInn",
-   "offres": 89,
-   "remise_moyenne": 41
-  },
-  {
-   "nom": "Puma",
-   "offres": 74,
-   "remise_moyenne": 29
+   "offres": 91,
+   "remise_moyenne": 42
   },
   {
    "nom": "KidInn",
-   "offres": 68,
+   "offres": 82,
    "remise_moyenne": 31
   },
   {
+   "nom": "Puma",
+   "offres": 73,
+   "remise_moyenne": 29
+  },
+  {
    "nom": "XtremeInn",
-   "offres": 24,
-   "remise_moyenne": 36
+   "offres": 32,
+   "remise_moyenne": 37
   }
  ],
  "categories": {
-  "sneakers": 4773,
-  "vestes": 3754,
-  "pantalons": 2629,
-  "hoodies": 2268,
-  "t-shirts": 2008,
-  "accessoires": 913,
-  "autres": 571
+  "sneakers": 4590,
+  "vestes": 3832,
+  "pantalons": 2670,
+  "hoodies": 2366,
+  "t-shirts": 2021,
+  "accessoires": 851,
+  "autres": 508
  },
  "genres": {
-  "homme": 7442,
-  "femme": 5659,
-  "enfant": 2177,
-  "unisexe": 1638
+  "homme": 7454,
+  "femme": 5634,
+  "enfant": 2217,
+  "unisexe": 1533
  },
  "top_marques": [
   {
    "nom": "adidas",
-   "offres": 4137
+   "offres": 4082
   },
   {
    "nom": "Geographical Norway",
-   "offres": 1743
+   "offres": 1736
   },
   {
    "nom": "Superdry",
-   "offres": 1280
+   "offres": 1249
   },
   {
    "nom": "Nike",
-   "offres": 1169
+   "offres": 1148
   },
   {
    "nom": "PUMA",
-   "offres": 1114
+   "offres": 1128
   },
   {
    "nom": "New Balance",
-   "offres": 644
+   "offres": 651
   },
   {
    "nom": "Columbia",
-   "offres": 352
-  },
-  {
-   "nom": "WILSON",
-   "offres": 338
+   "offres": 389
   },
   {
    "nom": "Reebok",
-   "offres": 320
+   "offres": 318
   },
   {
-   "nom": "Mizuno",
-   "offres": 309
-  },
-  {
-   "nom": "Under Armour",
-   "offres": 307
+   "nom": "WILSON",
+   "offres": 311
   },
   {
    "nom": "Deeluxe",
-   "offres": 283
+   "offres": 299
+  },
+  {
+   "nom": "Under Armour",
+   "offres": 297
+  },
+  {
+   "nom": "Napapijri",
+   "offres": 294
   }
  ],
  "reseaux": {
