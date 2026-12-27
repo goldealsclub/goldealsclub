@@ -8,6 +8,7 @@ on:
     branches: [finition-soldes-vintage]
     paths:
       - "apercus/commande.json"
+      - "apercus/montage.json"
       - "scripts/soldes/**"
       - ".github/workflows/apercus-soldes.yml"
 
