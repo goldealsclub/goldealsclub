@@ -234,7 +234,8 @@ const Mannequin: React.FC<{ x: number; y: number; s: number; entree: number; rea
   const tt = tete ? `rotate(${tete.toFixed(3)} 226 182)` : undefined; // la tête pivote sur le cou
   // grosse remise : la casquette saute de surprise puis retombe (un petit rebond)
   const saut = sauts.reduce((v, d) => { const t = (f - d) / 13; return v + (t > 0 && t < 1 ? 30 * 4 * t * (1 - t) : t >= 1 && t < 1.45 ? 5 * Math.sin(Math.PI * (t - 1) / 0.45) : 0); }, 0);
-  const ct = saut ? `${tt ?? ""} translate(0 ${(-saut).toFixed(1)}) rotate(${(-saut * 0.3).toFixed(2)} 236 86)` : tt;
+  const retard = reactions.reduce((v, r) => v + (f >= r + 2 ? amorti((f - r - 2) / 30, 1.6, 0.5, 0.3) : 0), 0);
+  const ct = saut || Math.abs(retard) > 0.02 ? `${tt ?? ""} translate(0 ${(-saut).toFixed(1)}) rotate(${(-saut * 0.3 - retard).toFixed(2)} 236 86)` : tt;
   return (
     <g transform={`translate(${(x + glisse).toFixed(1)} ${y}) scale(${s}) rotate(${bascule.toFixed(3)} 226 844)`}>
       <g fill="url(#papierfond)" stroke="url(#papierfond)" strokeWidth={6}>
@@ -642,7 +643,7 @@ const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; inde
   const plaqueRot = -2 + (f > 16 ? amorti((f - 16) / 30, 2.6, 0.7, 0.35) : 0);
   const numero = k(f, 4, 6);
   const fiche = spring({ frame: f - 4, fps, config: { damping: 17, mass: 0.8, stiffness: 160 } });
-  const crayon = k(f, Math.max(12, prix - 12), 7, Easing.inOut(Easing.quad));
+  const crayon = k(f, Math.min(16, prix - 8), 7, Easing.inOut(Easing.quad));
   const tombe = spring({ frame: f - prix, fps, config: { damping: 11, mass: 0.55, stiffness: 190 } });
   const tampon = k(f, prix + 2, 4, Easing.out(Easing.cubic));
   const choc = k(f, prix + 6, 4); // écrasement du tampon à l'impact
@@ -728,7 +729,7 @@ const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; inde
         <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           <Defs />
           <ProduitEntrant type={entree} id={`o${index}`} src={deal.imageUrl} cadre={cadre} debut={2} />
-          {pose ? <Mannequin {...pose} entree={-60} reactions={[prix + 2]} penchees={[prix + 6]} hochements={battements} tete={tete + (f < 10 ? 4 * (1 - f / 10) : 0)} sacs={!sacs} sauts={pourcent >= 40 ? [prix + 5] : []} /> : null}
+          {pose ? <Mannequin {...pose} entree={-60} reactions={[prix + 2]} penchees={[prix + 6]} hochements={battements} tete={tete + (entree === "chute" ? -7 : entree === "portant" ? 5 : 2) * (1 - k(f, 2, 18)) + 3.5 * k(f, prix - 2, 6) - 3.5 * k(f, prix + 34, 12) - 4 * k(f, duree - 12, 8)} sacs={!sacs} sauts={pourcent >= 40 ? [prix + 5] : []} /> : null}
           {sacs ? <Sacs {...sacs} /> : null}
         </svg>
       </Plan>
