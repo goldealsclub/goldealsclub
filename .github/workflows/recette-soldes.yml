@@ -5,6 +5,14 @@ name: Recette campagne soldes
 # Lancement manuel, sur la branche à vérifier. Rien n'est publié ni mis en production :
 # captures et rapport déposés sur la branche « recette-soldes ».
 on:
+  # Chaque modification de la campagne sur la branche de prévisualisation relance la recette.
+  push:
+    branches: [finition-soldes-vintage]
+    paths:
+      - "src/**"
+      - "public/campagne/**"
+      - "scripts/recette-soldes.mjs"
+      - ".github/workflows/recette-soldes.yml"
   workflow_dispatch:
     inputs:
       largeurs:
@@ -39,7 +47,7 @@ jobs:
       - name: Recette
         id: recette
         continue-on-error: true
-        run: node scripts/recette-soldes.mjs --base=http://localhost:8080 --out=qa/recette-soldes --largeurs=${{ github.event.inputs.largeurs }}
+        run: node scripts/recette-soldes.mjs --base=http://localhost:8080 --out=qa/recette-soldes --largeurs=${{ github.event.inputs.largeurs || '320,360,375,390,412,430,768,820,1024,1280,1366,1440,1920' }}
       - name: Résumé
         if: always()
         run: test -f qa/recette-soldes/report.md && head -3 qa/recette-soldes/report.md >> "$GITHUB_STEP_SUMMARY" || true
