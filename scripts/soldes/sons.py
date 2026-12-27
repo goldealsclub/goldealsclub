@@ -68,8 +68,7 @@ def place(piste, son, t, db):
     i = int(round(t * SR)); j = min(len(piste), i + len(son))
     if 0 <= i < len(piste): piste[i:j] += son[: j - i] * (10 ** (db / 20))
 
-if cmd.get("action") == "mixage":
-    m = json.load(open("apercus/montage.json"))
+def mixe(m):
     D = m["duree"]; N = int(D * SR)
     musique = np.zeros((N, 2), "float32"); effets = np.zeros((N, 2), "float32"); voix = np.zeros((N, 2), "float32")
     for s in m["musiques"]:
@@ -99,5 +98,9 @@ if cmd.get("action") == "mixage":
     sortie = os.path.join(OUT, m.get("nom", "montage") + ".wav")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", w, "-af", f"volume={gain:.2f}dB,alimiter=limit=0.89:level=false", sortie], check=True)
     log(f"→ {os.path.basename(sortie)} ({D:.1f} s, gain {gain:+.1f} dB)")
+
+if cmd.get("action") == "mixage":
+    tout = json.load(open("apercus/montage.json"))
+    for m in tout.get("montages", [tout]): mixe(m)
 
 open(os.path.join(OUT, "journal-sons.txt"), "w").write("\n".join(journal) + "\n")
