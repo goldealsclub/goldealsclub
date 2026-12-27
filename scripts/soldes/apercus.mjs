@@ -83,7 +83,21 @@ async function ecoute(fichier) {
 }
 const sansAccent = (t) => t.replace(/€/g, " euros").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
+if (cmd.action === "modeles") {
+  // modèles de voix disponibles avec la clé du projet, et leur quota gratuit ce soir (une phrase d'essai chacun)
+  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=300", { headers: { "x-goog-api-key": process.env.GEMINI_API_KEY } });
+  const noms = ((await r.json()).models || []).map((m) => m.name.replace("models/", "")).filter((n) => /tts|audio|speech/i.test(n));
+  log(`modèles de voix : ${noms.join(", ")}`);
+  for (const n of noms) {
+    const body = { contents: [{ parts: [{ text: "Dis simplement : Bonjour." }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Algieba" } } } } };
+    const q = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${n}:generateContent`, { method: "POST", headers: { "x-goog-api-key": process.env.GEMINI_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await q.json().catch(() => ({}));
+    log(`${n} → ${q.status} ${(j.error?.message || "").slice(0, 120)}`);
+  }
+}
+
 if (cmd.action === "voix_b") {
+  if (cmd.modele) process.env.GEMINI_TTS_MODEL = cmd.modele;
   // prises de la voix de la campagne, contrôlées : si un mot clé manque à l'écoute (« soldats » pour « soldes »…), la prise est refaite
   fs.mkdirSync(path.join(OUT, "voix"), { recursive: true });
   process.env.GEMINI_VOICE = cmd.voix;
@@ -92,7 +106,7 @@ if (cmd.action === "voix_b") {
     let ok = false;
     for (let essai = 1; essai <= (cmd.essais || 3) && !ok; essai++) {
       try {
-        const d = await geminiSpeak(l.texte, wav, `${cmd.consigne} ${cmd.tons[l.ton]} Lis uniquement la phrase suivante :\n`);
+        const d = await geminiSpeak(l.texte, wav, `${cmd.consigne} ${cmd.tons[l.ton]}${l.note ? " " + l.note : ""} Lis uniquement la phrase suivante :\n`);
         const avis = await ecoute(wav);
         const texte = sansAccent((avis.split("|")[0] || ""));
         const manque = (l.mots || []).filter((m) => !texte.includes(sansAccent(m)));

@@ -5,7 +5,8 @@
 import fs from "fs";
 import { execFileSync } from "child_process";
 
-const GEMINI_MODELS = (process.env.GEMINI_TTS_MODEL || "gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts").split(",");
+// lu à chaque appel : un script peut choisir le modèle de voix au moment de parler
+const modeles = () => (process.env.GEMINI_TTS_MODEL || "gemini-3.1-flash-tts-preview,gemini-2.5-flash-preview-tts").split(",");
 export const CONSIGNE_PRESENTATION = "Voix off d'une publicité TikTok en français. Ton naturel, souriant et dynamique, "
   + "comme un jeune créateur de contenu qui recommande un bon plan à ses amis. Lis uniquement la phrase suivante :\n";
 export const ffDuration = (f) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString().trim());
@@ -20,7 +21,7 @@ export async function geminiSpeak(text, wav, consigne = CONSIGNE_PRESENTATION) {
     generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } } },
   };
   let last = "";
-  for (const model of GEMINI_MODELS) {
+  for (const model of modeles()) {
     for (let attempt = 1; attempt <= 6; attempt++) {
       // Délai maximal : une requête sans réponse ne bloque plus le rendu.
       let r;
