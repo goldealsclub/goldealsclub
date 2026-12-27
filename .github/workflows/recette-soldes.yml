@@ -38,7 +38,8 @@ jobs:
           bun-version: latest
       - run: bun install --frozen-lockfile
       - name: Navigateur de test
-        run: bunx playwright install --with-deps chromium
+        # Même version de Playwright que le projet (celle de node_modules).
+        run: ./node_modules/.bin/playwright install --with-deps chromium
       - name: Site en local (version de cette branche)
         run: |
           (bun run dev > /tmp/vite.log 2>&1 &)
@@ -48,6 +49,11 @@ jobs:
         id: recette
         continue-on-error: true
         run: node scripts/recette-soldes.mjs --base=http://localhost:8080 --out=qa/recette-soldes --largeurs=${{ github.event.inputs.largeurs || '320,360,375,390,412,430,768,820,1024,1280,1366,1440,1920' }}
+      - name: Films des interactions en MP4
+        if: always()
+        run: |
+          cd qa/recette-soldes 2>/dev/null || exit 0
+          for f in interactions-*.webm; do [ -f "$f" ] && ffmpeg -loglevel error -y -i "$f" -c:v libx264 -preset veryfast -crf 24 -pix_fmt yuv420p -movflags +faststart "${f%.webm}.mp4" && rm "$f"; done; ls -la
       - name: Résumé
         if: always()
         run: test -f qa/recette-soldes/report.md && head -3 qa/recette-soldes/report.md >> "$GITHUB_STEP_SUMMARY" || true

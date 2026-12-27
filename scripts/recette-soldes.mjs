@@ -393,6 +393,40 @@ for (const w of [390, 1440]) {
   await ctx2.close();
 }
 
+// ─────────── 4. Aperçu filmé des interactions (ordinateur et téléphone) ───────────
+if (!flag("sans-film")) {
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const dir = path.join(OUT, `film-${w}`);
+    const ctx = await contexte(w, { recordVideo: { dir, size: { width: w < 768 ? 390 : 1280, height: w < 768 ? 844 : 800 } } }, false);
+    const page = await ouvrir(ctx);
+    await page.waitForTimeout(2500);
+    if (w >= 1024) {
+      await page.waitForTimeout(6000); // rotation automatique des produits
+      await page.mouse.wheel(0, 760); await page.waitForTimeout(1200);
+      for (const k of [0, 1, 2, 5]) { await page.locator(".sd-case").nth(k).hover(); await page.waitForTimeout(1100); }
+      await page.locator(".sd-case").nth(1).locator(".sd-favori").click(); await page.waitForTimeout(900);
+      for (const k of [1, 2, 3, 0]) { await page.locator(".sd-filtre").nth(k).click(); await page.waitForTimeout(1400); }
+    } else {
+      const sc = page.locator(".sd-scene");
+      await sc.scrollIntoViewIfNeeded(); await page.waitForTimeout(800);
+      for (let k = 0; k < 2; k++) {
+        const b = await sc.boundingBox();
+        await page.mouse.move(b.x + b.width * 0.8, b.y + 120); // glissement simulé (le tactile pur n'a pas de geste « swipe »)
+        await page.locator(".sd-scene .sd-pastilles button").nth(k + 1).click(); await page.waitForTimeout(1500);
+      }
+      await page.locator(".sd-vitrine").scrollIntoViewIfNeeded(); await page.waitForTimeout(800);
+      await page.locator(".sd-filtre").nth(3).click(); await page.waitForTimeout(1300);
+      await page.locator(".sd-filtre").nth(0).click(); await page.waitForTimeout(1300);
+      await page.evaluate(() => document.querySelector(".sd-pages").scrollBy({ left: innerWidth, behavior: "smooth" })); await page.waitForTimeout(1500);
+      await page.locator(".sd-case .sd-favori").first().click(); await page.waitForTimeout(1000);
+    }
+    await ctx.close();
+    const webm = fs.readdirSync(dir).find((f) => f.endsWith(".webm"));
+    if (webm) fs.renameSync(path.join(dir, webm), path.join(OUT, `interactions-${w}.webm`));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 await browser.close();
 
 // ─────────── Rapport ───────────
