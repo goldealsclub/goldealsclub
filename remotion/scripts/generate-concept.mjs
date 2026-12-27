@@ -33,7 +33,12 @@ const repo = path.resolve(root, "..");
 const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || "").split("=")[1] || d;
 // --format=voix (par défaut) : vidéo rythmée avec la voix off Gemini de la vidéo de présentation ;
 // --format=sobre : première version sans voix (composition concept-soldes).
-const FORMAT = arg("format", "voix") === "sobre" ? "sobre" : "voix";
+// --format=vintage : même scénario et même voix, habillage « affiche américaine des années 50 » (composition soldes-vintage).
+const FORMAT = ["sobre", "vintage"].includes(arg("format", "voix")) ? arg("format", "voix") : "voix";
+// --test : séquence courte (accroche + première offre) pour valider le rendu avant la vidéo complète.
+const TEST = process.argv.includes("--test");
+const COMPO = FORMAT === "vintage" ? "soldes-vintage" : "soldes-voix";
+const PREFIXE = FORMAT === "vintage" ? `soldes-vintage${TEST ? "-test" : ""}` : "soldes-voix";
 // --mode=auto : d'après la date à Paris — « avant » du 1er au 5 janvier 2027 (« Les soldes arrivent »),
 // « pendant » du 6 janvier au 2 février 2027 (« C'est les soldes ») ; hors de ces dates, rien n'est fabriqué.
 const JOUR_PARIS = new Date().toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
@@ -287,7 +292,7 @@ async function fabriquerAvecVoix() {
   const hero = retenues.reduce((b, d, i) => (d.discountPercent > retenues[b].discountPercent ? i : b), 0);
 
   console.log("🎞️  Passage « Et ce n'est pas tout »…");
-  const montage = await choisirMontage(retenues.map((d) => d.id));
+  const montage = TEST ? [] : await choisirMontage(retenues.map((d) => d.id));
 
   // Texte de la voix, une phrase par scène.
   const milliers = Math.floor(nbOffres / 1000) * 1000;
@@ -298,7 +303,7 @@ async function fabriquerAvecVoix() {
     { id: "montage", texte: `Et plus de ${milliers.toLocaleString("fr-FR").replace(/\u202f/g, " ")} promos dans ${nbBoutiques} boutiques, vérifiées chaque nuit !`, min: 90, tail: 0.1 },
     // Fin enchaînée sans blanc après « vérifiées chaque nuit » (Goldy, 26/12 : « une sorte de coupure »).
     { id: "fin", texte: "On déniche, vous cliquez : le lien est en bio !", min: 96, lead: 0.05, tail: 1.3 },
-  ];
+  ].filter((l) => !TEST || l.id === "accroche" || l.id === "o1");
   if (!process.env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY manquant : la voix de la vidéo de présentation est la voix Gemini");
   const dossierVoix = path.join(OUT, "voix");
   fs.mkdirSync(dossierVoix, { recursive: true });
@@ -334,7 +339,7 @@ async function fabriquerAvecVoix() {
     browserExecutable: process.env.PUPPETEER_EXECUTABLE_PATH || "/usr/bin/google-chrome",
     chromiumOptions: { args: ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"] },
   });
-  const composition = await selectComposition({ serveUrl: bundled, id: "soldes-voix", puppeteerInstance: browser, inputProps: props });
+  const composition = await selectComposition({ serveUrl: bundled, id: COMPO, puppeteerInstance: browser, inputProps: props });
 
   // Début de chaque scène (images).
   const debuts = [];
@@ -351,7 +356,7 @@ async function fabriquerAvecVoix() {
   console.log("🖼️  planche.jpg");
   // Couverture des réseaux (Goldy : uniquement des vidéos avec une couverture personnalisée) :
   // l'accroche, titre et pastille de remise posés.
-  await renderStill({ composition, serveUrl: bundled, output: path.join(OUT, `soldes-voix-${MODE}.cover.jpg`), frame: Math.min(scenes[0].frames - 1, 40),
+  await renderStill({ composition, serveUrl: bundled, output: path.join(OUT, `${PREFIXE}-${MODE}.cover.jpg`), frame: Math.min(scenes[0].frames - 1, 40),
     puppeteerInstance: browser, inputProps: props, imageFormat: "jpeg", jpegQuality: 90 });
 
   const muette = path.join(OUT, "soldes-muette.mp4");
@@ -401,7 +406,7 @@ async function fabriquerAvecVoix() {
     labels.push(`[x${n}]`); n++;
   }
   parts.push(`${labels.join("")}amix=inputs=${labels.length}:normalize=0:duration=first,alimiter=limit=0.95,loudnorm=I=-14:TP=-1.5:LRA=9[a]`);
-  const finale = path.join(OUT, `soldes-voix-${MODE}.mp4`);
+  const finale = path.join(OUT, `${PREFIXE}-${MODE}.mp4`);
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...ins, "-filter_complex", parts.join(";"), "-map", "0:v", "-map", "[a]",
     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", total.toFixed(2), "-movflags", "+faststart", finale]);
   fs.rmSync(muette);
@@ -418,7 +423,7 @@ const props = {
   nbOffres: tous.length,
 };
 fs.writeFileSync(path.join(OUT, "offres.json"), JSON.stringify({ mode: MODE, fabriquee: new Date().toISOString(), retenues, audit }, null, 2));
-if (FORMAT === "voix") {
+if (FORMAT === "voix" || FORMAT === "vintage") {
   await fabriquerAvecVoix();
   process.exit(0);
 }

@@ -9,6 +9,7 @@ import { Carrousel, type CarrouselProps } from "./Carrousel";
 import { Pepite, PEPITE_FRAMES } from "./Pepite";
 import { ConceptSoldes, conceptFrames, type ConceptSoldesProps } from "./ConceptSoldes";
 import { SoldesVoix, soldesVoixFrames, type SoldesVoixProps } from "./SoldesVoix";
+import { SoldesVintage, soldesVintageFrames, type SoldesVintageProps } from "./SoldesVintage";
 import { deals } from "./data";
 import { StyleProvider } from "./lib/style-context";
 import { STYLES, type StyleId } from "./lib/styles";
@@ -142,6 +143,18 @@ export const RemotionRoot = () => (
       height={1920}
       defaultProps={{ mode: "pendant", deals: [], hero: 0, montage: [], nbBoutiques: 27, nbOffres: 17000, scenes: [] } as SoldesVoixProps}
       calculateMetadata={({ props }) => ({ durationInFrames: soldesVoixFrames((props as SoldesVoixProps).scenes) })}
+    />
+
+    {/* ── Soldes « American vintage » (direction validée le 27/12/2026) ─ */}
+    <Composition
+      id="soldes-vintage"
+      component={SoldesVintage}
+      durationInFrames={300}
+      fps={30}
+      width={1080}
+      height={1920}
+      defaultProps={{ mode: "avant", deals: [], hero: 0, montage: [], nbBoutiques: 27, nbOffres: 17000, scenes: [] } as SoldesVintageProps}
+      calculateMetadata={({ props }) => ({ durationInFrames: soldesVintageFrames((props as SoldesVintageProps).scenes) })}
     />
 
     {/* ── Couverture des vidéos (image fixe) ─────────────────────── */}

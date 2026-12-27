@@ -22,7 +22,7 @@ on:
         required: true
         default: voix
         type: choice
-        options: [voix, sobre]
+        options: [voix, vintage, sobre]
       mode:
         description: "auto = d'après la date ; pendant = « C'est les soldes ! » ; avant = « Les soldes arrivent ! »"
         required: true
@@ -32,6 +32,12 @@ on:
       publier:
         description: "Publier sur les réseaux (seulement si le format est validé dans soldes-validation.json)"
         required: true
+        default: non
+        type: choice
+        options: [non, oui]
+      test:
+        description: "Séquence test courte (accroche + première offre) au lieu de la vidéo complète"
+        required: false
         default: non
         type: choice
         options: [non, oui]
@@ -166,7 +172,7 @@ jobs:
           echo "Prises en cache : $(ls /mnt/documents/concept/voix-cache | wc -l)"
           MUSIQUE=""
           [ -s "$HOME/musique/urban-hip-hop-beat.mp3" ] && MUSIQUE="--music=$HOME/musique/urban-hip-hop-beat.mp3 --music-start=2.2"
-          node scripts/generate-concept.mjs --format=${{ github.event.inputs.format || 'voix' }} --mode=$MODE $MUSIQUE --cache-voix=/mnt/documents/concept/voix-cache --out=/mnt/documents/concept
+          node scripts/generate-concept.mjs --format=${{ github.event.inputs.format || 'voix' }} --mode=$MODE $([ "${{ github.event.inputs.test }}" = oui ] && echo --test) $MUSIQUE --cache-voix=/mnt/documents/concept/voix-cache --out=/mnt/documents/concept
 
       - uses: actions/setup-python@v5
         if: ${{ env.skip != 'true' }}
