@@ -1,18 +1,1 @@
-{ "action": "maquettes",
-  "duree_e1": 18.333, "duree_e2": 29.167,
-  "musiques": [
-    { "id": "A", "titre": "Swing Train – Big Band Miller Style (JuliusH)", "page": "https://pixabay.com/music/big-band-swing-train-big-band-miller-style-2667/",
-      "mp3": "https://cdn.pixabay.com/download/audio/2021/02/07/audio_75fb7fc1d6.mp3?filename=juliush-swing-train-big-band-miller-style-2667.mp3" },
-    { "id": "B", "titre": "Rock And Roll (TOP_SUE)", "page": "https://pixabay.com/music/american-roots-rock-rock-and-roll-478141/",
-      "mp3": "https://cdn.pixabay.com/download/audio/2026/02/02/audio_867b785d4e.mp3?filename=top_sue-rock-and-roll-478141.mp3" }
-  ],
-  "bruitages": {
-    "clochette": "https://cdn.pixabay.com/download/audio/2021/08/04/audio_cbdaac3beb.mp3?filename=freesound_community-shop-door-bell-6405.mp3",
-    "store_haut": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_0dbee58c00.mp3?filename=freesound_community-roller-shade-up-39139.mp3",
-    "store": "https://cdn.pixabay.com/download/audio/2022/03/21/audio_52e3f5e84b.mp3?filename=freesound_community-blinds-98529.mp3",
-    "tampon": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
-    "interrupteur": "https://cdn.pixabay.com/download/audio/2025/07/30/audio_4858a65b3c.mp3?filename=dragon-studio-light-switch-on-382714.mp3",
-    "page": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_71e4fc8a6e.mp3?filename=freesound_community-page-flip-47177.mp3",
-    "mecanique": "https://cdn.pixabay.com/download/audio/2022/03/09/audio_9de4de43f0.mp3?filename=freesound_community-mechanical-25592.mp3"
-  },
-  "raccord": { "e1_de": 13.0, "voix_e1": 14.7, "voix_e2": 1.0, "e2_jusqua": 8.0 } }
+{"action": "controle_voix"}

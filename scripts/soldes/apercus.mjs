@@ -71,4 +71,17 @@ if (cmd.action === "voix") {
     }
   }
 }
+if (cmd.action === "controle_voix") {
+  // contrôle des prises (je ne peux pas les écouter) : transcription exacte et remarques d'un relecteur
+  for (const f of fs.readdirSync("voix-precedentes").filter((x) => /^voix-[AB]-e\d-(debut|fin)\.mp3$/.test(x)).sort()) {
+    const b64 = fs.readFileSync(path.join("voix-precedentes", f)).toString("base64");
+    const body = { contents: [{ parts: [{ inlineData: { mimeType: "audio/mpeg", data: b64 } }, { text: "Transcris exactement ce qui est dit (en français), puis en une ligne : le ton est-il naturel ou artificiel, y a-t-il un défaut audible (mot ajouté, coupure, prononciation, bruit) ? Réponds au format : TEXTE: … | AVIS: …" }] }] };
+    try {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", { method: "POST",
+        headers: { "x-goog-api-key": process.env.GEMINI_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const j = await r.json();
+      log(`${f} → ${(j.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join(" ").replace(/\s+/g, " ").trim() || r.status + " " + JSON.stringify(j.error || {}).slice(0, 200)}`);
+    } catch (e) { log(`${f} → erreur ${e.message}`); }
+  }
+}
 fs.writeFileSync(path.join(OUT, "journal.txt"), journal.join("\n") + "\n");
