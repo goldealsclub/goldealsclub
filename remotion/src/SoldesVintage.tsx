@@ -640,9 +640,9 @@ const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; inde
   // Rythme resserré (27/12) : l'ancien prix reste seul à peine un demi-seconde ; prix soldé, tampon et « ding » ensemble.
   const plaque = spring({ frame: f - 4, fps, config: { damping: 15, mass: 0.8, stiffness: 150 } });
   const plaqueRot = -2 + (f > 16 ? amorti((f - 16) / 30, 2.6, 0.7, 0.35) : 0);
-  const numero = k(f, 10, 6);
-  const fiche = spring({ frame: f - 10, fps, config: { damping: 17, mass: 0.8, stiffness: 140 } });
-  const crayon = k(f, prix - 5, 5, Easing.inOut(Easing.quad));
+  const numero = k(f, 4, 6);
+  const fiche = spring({ frame: f - 4, fps, config: { damping: 17, mass: 0.8, stiffness: 160 } });
+  const crayon = k(f, Math.max(12, prix - 12), 7, Easing.inOut(Easing.quad));
   const tombe = spring({ frame: f - prix, fps, config: { damping: 11, mass: 0.55, stiffness: 190 } });
   const tampon = k(f, prix + 2, 4, Easing.out(Easing.cubic));
   const choc = k(f, prix + 6, 4); // écrasement du tampon à l'impact
@@ -722,12 +722,12 @@ const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; inde
             </svg>
           ) : null}
         </div>
-        <Invitation x={40} y={1428} ligne="Découvrez l'offre sur" debut={26} />
+        <Invitation x={40} y={1428} ligne="Découvrez l'offre sur" debut={18} />
       </Plan>
       <Plan duree={duree} profondeur={0.02}>
         <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           <Defs />
-          <ProduitEntrant type={entree} id={`o${index}`} src={deal.imageUrl} cadre={cadre} debut={6} />
+          <ProduitEntrant type={entree} id={`o${index}`} src={deal.imageUrl} cadre={cadre} debut={2} />
           {pose ? <Mannequin {...pose} entree={-60} reactions={[prix + 2]} penchees={[prix + 6]} hochements={battements} tete={tete + (f < 10 ? 4 * (1 - f / 10) : 0)} sacs={!sacs} sauts={pourcent >= 40 ? [prix + 5] : []} /> : null}
           {sacs ? <Sacs {...sacs} /> : null}
         </svg>
