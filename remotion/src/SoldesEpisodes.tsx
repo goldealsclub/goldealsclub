@@ -22,6 +22,17 @@ import {
 } from "./SoldesVintage";
 
 const NOIR_NUIT = "#17110f";
+/** Caméra tenue à l'épaule, très calme : continue de l'épisode 1 à l'épisode 2 (t en images depuis le début de la campagne). */
+const Camera: React.FC<{ t: number; children: React.ReactNode }> = ({ t, children }) => {
+  const dx = 5 * Math.sin((TAU * t) / 219) + 2 * Math.sin((TAU * t) / 97 + 0.7);
+  const dy = 4 * Math.sin((TAU * t) / 177 + 1.1);
+  const r = 0.12 * Math.sin((TAU * t) / 273 + 0.4);
+  return <AbsoluteFill style={{ transform: `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) rotate(${r.toFixed(3)}deg) scale(1.018)`, transformOrigin: "540px 960px" }}>{children}</AbsoluteFill>;
+};
+/** Profondeur : l'intérieur de la boutique (plus loin) bouge moins que la façade. */
+const Profondeur: React.FC<{ echelle: number; children: React.ReactNode }> = ({ echelle, children }) => (
+  <AbsoluteFill style={{ transform: `scale(${echelle.toFixed(4)})`, transformOrigin: "540px 1080px" }}>{children}</AbsoluteFill>
+);
 const angleRayons = (f: number, vitesse = 1) => (f * vitesse * (360 / 22)) / 240;
 
 // ── Lumière : la nuit est une trame sombre imprimée, les lumières y sont découpées ──
@@ -48,6 +59,25 @@ const Nuit: React.FC<{ id: string; force: number; lumieres?: Lumiere[] }> = ({ i
       </g>
     </svg>
   );
+};
+
+/** Halos : de petites auréoles chaudes, floues et transparentes, par-dessus la nuit (jamais éblouissantes). */
+const Halos: React.FC<{ id: string; points: Array<[number, number, number, number?]> }> = ({ id, points }) => (
+  points.length ? (
+    <svg width="1080" height="1920" style={{ position: "absolute", left: 0, top: 0, mixBlendMode: "screen", pointerEvents: "none" }}>
+      <defs><filter id={`hf-${id}`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" /></filter></defs>
+      <g filter={`url(#hf-${id})`}>{points.map(([x, y, r, o], i) => <circle key={i} cx={x} cy={y} r={r} fill="#F6DFA0" opacity={o ?? 0.32} />)}</g>
+    </svg>
+  ) : null
+);
+/** Ampoules de l'enseigne allumées à cet instant (mêmes règles que l'enseigne). */
+const ampoulesAllumees = (f: number, courant: number, cascade: number, chenillard?: boolean, Y = 236) => {
+  const W = 840, H = 230, X = 120, NB = 24, res: Array<[number, number, number]> = [];
+  for (let i = 0; i < NB; i++) {
+    const haut = i < NB / 2, j = haut ? i : i - NB / 2, ordre = haut ? j : NB - 1 - i + NB / 2;
+    if (courant > 0.5 && ordre < cascade * NB - 0.01 && (!chenillard || (Math.floor(f / 5) + j) % 4 !== 0)) res.push([X + 36 + j * ((W - 72) / (NB / 2 - 1)), Y + (haut ? 0 : H), 24]);
+  }
+  return res;
 };
 
 /** Fondu au noir (épisode 1 : la lumière s'éteint entre deux plans). */
@@ -192,6 +222,7 @@ const Clochette: React.FC<{ depuis: number }> = ({ depuis }) => {
 };
 
 const Devanture: React.FC<{ e: EtatDevanture; sacs?: boolean }> = ({ e, sacs = true }) => {
+  const f = useCurrentFrame();
   const trou = `M0 0H1080V1920H0Z M${FEN.x} ${FEN.y}V${FEN.y + FEN.h}H${FEN.x + FEN.w}V${FEN.y}Z`;
   const bas = FEN.y + FEN.h * e.rideau;
   const n = 9, lg = FEN.w / n;
@@ -235,6 +266,13 @@ const Devanture: React.FC<{ e: EtatDevanture; sacs?: boolean }> = ({ e, sacs = t
               <path key={`f${i}`} d={`M${FEN.x + i * lg} ${bas - 2} Q${FEN.x + (i + 0.5) * lg} ${bas + 44} ${FEN.x + (i + 1) * lg} ${bas - 2} Z`} fill={i % 2 === 0 ? ROUGE : "url(#papierfond)"} stroke={ENCRE} strokeWidth={2.6} filter="url(#trait)" />
             ))}
             <rect x={FEN.x} y={FEN.y} width={FEN.w} height="60" fill="url(#trame)" opacity={0.3} />
+          </g>
+        ) : null}
+        {/* reflets peints sur la vitre (visibles quand le store est levé) */}
+        {e.rideau < 0.999 ? (
+          <g clipPath="url(#vitre)" opacity={(1 - e.rideau) * (0.5 + 0.5 * Math.min(1, e.nuit / 0.6))}>
+            <path d="M112 590 L300 590 L120 1180 L86 1180 Z M330 590 L392 590 L210 1180 L170 1180 Z M760 1250 L860 1250 L740 1590 L690 1590 Z" fill="#F6EFDF" opacity={0.2} filter="url(#trait)" />
+            <path d="M900 600 L1000 600 L1000 760 Z" fill="#F6EFDF" opacity={0.12} />
           </g>
         ) : null}
         {/* le cadre de la vitrine */}
@@ -298,6 +336,7 @@ const Devanture: React.FC<{ e: EtatDevanture; sacs?: boolean }> = ({ e, sacs = t
         { d: cone(150, 930, 470, 30, 1050, 1740), force: 0.86 * e.lumiere },
         { d: ovale(540, 1820, 560, 120), force: 0.5 * e.lumiere },
       ]} />
+      {e.nuit > 0.05 ? <Halos id="devanture" points={[...ampoulesAllumees(f, e.courant, e.cascade, e.chenillard), ...(e.courant > 0.5 ? [[540, 350, 380, 0.07 * Math.min(1, e.cascade * 2)] as [number, number, number, number]] : [])]} /> : null}
     </AbsoluteFill>
   );
 };
@@ -338,7 +377,6 @@ const Calendrier: React.FC<{ joursAvant: number; duree: number }> = ({ joursAvan
   const crayon = k(f, 60, 12, Easing.inOut(Easing.quad));
   const tampon = k(f, 74, 5, Easing.out(Easing.cubic));
   const choc = k(f, 79, 4);
-  const ruban = k(f, 80, 14);
   const balance = amorti(f / 30, 1.2, 1.6, 1.2) + 0.5 * Math.sin((TAU * f) / 120);
   const tete = -7 + 1.4 * Math.sin((TAU * f) / 70) + (f > 74 ? amorti((f - 74) / 30, -3, 0.6, 0.3) : 0);
   return (
@@ -363,7 +401,7 @@ const Calendrier: React.FC<{ joursAvant: number; duree: number }> = ({ joursAvan
             <path d={`M${X + 198} ${Y + 108} C${X + 330} ${Y + 104} ${X + 356} ${Y + 236} ${X + 330} ${Y + 330} C${X + 300} ${Y + 436} ${X + 90} ${Y + 444} ${X + 62} ${Y + 320} C${X + 36} ${Y + 210} ${X + 96} ${Y + 112} ${X + 214} ${Y + 118}`}
               fill="none" stroke={ROUGE} strokeWidth={9} strokeLinecap="round" pathLength={1} strokeDasharray="1" strokeDashoffset={(1 - crayon).toFixed(3)} filter="url(#trait)" style={{ mixBlendMode: "multiply" }} />
             {tampon > 0 ? (
-              <g transform={`translate(${X + 330} ${Y + 470}) rotate(${(-14 + 6 * (1 - tampon)).toFixed(2)}) scale(${(1 + 0.4 * (1 - tampon) - 0.06 * Math.sin(Math.PI * choc)).toFixed(4)})`}
+              <g transform={`translate(${X + 352} ${Y + 566}) rotate(${(-14 + 6 * (1 - tampon)).toFixed(2)}) scale(${(0.85 * (1 + 0.4 * (1 - tampon) - 0.06 * Math.sin(Math.PI * choc))).toFixed(4)})`}
                 opacity={0.95 * Math.min(1, tampon * 2)} style={{ mixBlendMode: "multiply" }}>
                 <defs><path id="cal-h" d="M-62 0 A62 62 0 0 1 62 0" /><path id="cal-b" d="M-70 0 A70 70 0 0 0 70 0" /></defs>
                 <g filter="url(#encre)">
@@ -376,7 +414,6 @@ const Calendrier: React.FC<{ joursAvant: number; duree: number }> = ({ joursAvan
             ) : null}
           </g>
         </svg>
-        <Ruban x={96} y={236} texte="MERCREDI 6 JANVIER · DÈS 8 H" deroule={ruban} />
       </Plan>
       <Plan duree={duree} profondeur={0.045}>
         <svg width="1080" height="1920" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
@@ -384,11 +421,11 @@ const Calendrier: React.FC<{ joursAvant: number; duree: number }> = ({ joursAvan
           <Mannequin x={600} y={960} s={1} entree={-60} tete={tete} reactions={[79]} />
         </svg>
       </Plan>
-      <Nuit id="calendrier" force={0.86} lumieres={[
+      <Nuit id="calendrier" force={0.76} lumieres={[
         { d: cone(250, 410, 230, 70, 640, 1150), force: 0.92 },
         { d: ovale(830, 1360, 300, 520), force: 0.55 },
-        { d: pave(60, 220, 760, 110), force: k(f, 78, 10) * 0.9 },
       ]} />
+      <Halos id="calendrier" points={[[330, 212, 34, 0.45]]} />
     </AbsoluteFill>
   );
 };
@@ -431,8 +468,7 @@ const CompteARebours: React.FC<{ joursAvant: number; duree: number }> = ({ jours
             </div>, "c")}
         </div>
         <div style={{ position: "absolute", left: 0, right: 0, top: 812, textAlign: "center", fontFamily: GOTHIC, fontSize: 84, lineHeight: 1, letterSpacing: "0.04em", color: NOIR,
-          opacity: k(f, 36, 8), transform: `translateY(${((1 - k(f, 36, 8)) * 14).toFixed(1)}px)` }}>{J > 1 ? "JOURS" : "JOUR"} AVANT LES SOLDES</div>
-        <Surtitre x={0} y={912} largeur={1080} align="center" taille={26} texte="mercredi 6 janvier · 8 h" opacite={k(f, 42, 8)} />
+          opacity: k(f, 36, 8), transform: `translateY(${((1 - k(f, 36, 8)) * 14).toFixed(1)}px)` }}>AVANT LES SOLDES</div>
       </Plan>
       <Plan duree={duree} profondeur={0.045}>
         <svg width="1080" height="1920" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
@@ -441,10 +477,11 @@ const CompteARebours: React.FC<{ joursAvant: number; duree: number }> = ({ jours
           <Sacs x={800} y={1050} s={0.84} />
         </svg>
       </Plan>
-      <Nuit id="compte" force={0.84} lumieres={[
+      <Nuit id="compte" force={0.74} lumieres={[
         { d: cone(470, 610, 180, 40, 1040, 1000), force: 0.95 },
         { d: ovale(540, 1420, 330, 460), force: 0.55 },
       ]} />
+      <Halos id="compte" points={[[540, 172, 34, 0.45]]} />
     </AbsoluteFill>
   );
 };
@@ -513,11 +550,12 @@ const AvantPremiere: React.FC<{ produits: ProduitVitrine[]; nbBoutiques: number;
           <Mannequin x={337} y={930} s={0.9} entree={-60} tete={tete + 0.8 * Math.sin((TAU * f) / 80)} reactions={reveles.map((t) => t + 2)} />
         </svg>
       </Plan>
-      <Nuit id="vitrine" force={0.9} lumieres={[
+      <Nuit id="vitrine" force={0.8} lumieres={[
         { d: pave(40, 200, 1000, 370), force: 0.92 },
         ...PLACES_AP.map((p, i) => ({ d: cone(p.x + p.w / 2 - 30, p.x + p.w / 2 + 30, 600, p.x - 40, p.x + p.w + 40, p.y + p.h + (p.socle ? 170 : 70)), force: 0.95 * k(f, reveles[i], 5) })),
         { d: ovale(540, 1330, 170, 420), force: 0.62 * k(f, 98, 12) },
       ]} />
+      <Halos id="vitrine" points={PLACES_AP.map((p, i) => [p.x + p.w / 2, 600, 22, 0.5 * k(f, reveles[i], 5)] as [number, number, number, number])} />
     </AbsoluteFill>
   );
 };
@@ -539,7 +577,7 @@ const etatFinE1 = (l: number, angle: number): EtatDevanture => ({
   balance: l > 46 ? amorti((l - 46) / 30, 4, 1.3, 0.5) : 0,
   bandeau: k(l, 50, 7, Easing.out(Easing.cubic)),
   cloche: -1,
-  nuit: 0.72 * k(l, 0, 24), lumiere: 1,
+  nuit: 0.64 * k(l, 0, 24), lumiere: 1,
 });
 
 export const Episode1: React.FC<Episode1Props> = ({ joursAvant, produits, nbBoutiques }) => {
@@ -551,19 +589,25 @@ export const Episode1: React.FC<Episode1Props> = ({ joursAvant, produits, nbBout
   const ouverture: EtatDevanture = {
     z: 1 + 0.03 * k(l1, 0, E1.nuit, Easing.inOut(Easing.sin)), rideau: 1, angle, courant: panne ? 1 : 0, cascade: k(l1, 28, 22, Easing.linear), or: k(l1, 32, 16),
     ecrit: k(l1, 46, 30, Easing.bezier(0.45, 0.05, 0.35, 1)), points: l1 >= 88 ? 3 : l1 >= 83 ? 2 : l1 >= 78 ? 1 : 0,
-    pancarte: 0, face: 0, balance: 0, bandeau: 0, cloche: -1, nuit: 0.92, lumiere: panne ? k(l1, 28, 18) : 0,
+    pancarte: 0, face: 0, balance: 0, bandeau: 0, cloche: -1, nuit: 0.86, lumiere: panne ? k(l1, 28, 18) : 0,
   };
   return (
     <AbsoluteFill style={{ background: PAPIER }}>
+     <Camera t={f}>
       <Fond angle={angle} />
       <Sequence from={0} durationInFrames={E1.nuit}><Devanture e={ouverture} /></Sequence>
       <Sequence from={B1.calendrier} durationInFrames={E1.calendrier}><Calendrier joursAvant={joursAvant} duree={E1.calendrier} /></Sequence>
       <Sequence from={B1.compte} durationInFrames={E1.compte}><CompteARebours joursAvant={joursAvant} duree={E1.compte} /></Sequence>
-      <Sequence from={B1.vitrine} durationInFrames={E1.vitrine + 40}><AvantPremiere produits={produits} nbBoutiques={nbBoutiques} duree={E1.vitrine + 40} /></Sequence>
+      <Sequence from={B1.vitrine} durationInFrames={E1.vitrine + 40}>
+        <Profondeur echelle={interpolate(f, [B1.fin, B1.fin + 24], [1, 0.9], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) })}>
+          <AvantPremiere produits={produits} nbBoutiques={nbBoutiques} duree={E1.vitrine + 40} />
+        </Profondeur>
+      </Sequence>
       <Sequence from={B1.fin} durationInFrames={E1.fin}><FinE1 debut={B1.fin} /></Sequence>
       <Fondu B={B1.calendrier} />
       <Iris B={B1.compte} de={[340, 790]} vers={[540, 585]} />
       <Fondu B={B1.vitrine} />
+     </Camera>
     </AbsoluteFill>
   );
 };
@@ -621,7 +665,7 @@ const CestParti: React.FC<{ deal: SoldesDeal; remiseMax?: number; duree: number 
       <Plan duree={duree} profondeur={0.025}>
         <svg width="1080" height="1920" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
           <Defs />
-          <Mannequin x={770} y={1140} s={0.74} entree={-60} reactions={[40, 54]} tete={-3 + amorti((f - 40) / 30, -4, 0.6, 0.4)} />
+          <Mannequin x={770} y={1140} s={0.74} entree={-60} reactions={[40, 54]} sauts={[53]} tete={-3 + amorti((f - 40) / 30, -4, 0.6, 0.4)} />
           <ProduitEntrant type="zoom" id="vedette" src={deal.imageUrl} cadre={cadre} debut={32} />
           <EtiquetteAttachee deal={deal} {...cadre} texte={remise} debut={50} />
         </svg>
@@ -720,8 +764,13 @@ export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nb
   ];
   return (
     <AbsoluteFill style={{ background: PAPIER }}>
+     <Camera t={E1_FRAMES + f}>
       <Fond angle={angle} />
-      <Sequence from={0} durationInFrames={E2.vedette}><CestParti deal={accroche} remiseMax={remiseMax} duree={E2.vedette} /></Sequence>
+      <Sequence from={0} durationInFrames={E2.vedette}>
+        <Profondeur echelle={interpolate(f, [16, 40], [0.86, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) })}>
+          <CestParti deal={accroche} remiseMax={remiseMax} duree={E2.vedette} />
+        </Profondeur>
+      </Sequence>
       {deals.slice(0, 5).map((d, i) => (
         <Sequence key={i} from={debutOffre(i)} durationInFrames={E2.offre}>
           <Offre mode="pendant" deal={d} index={i} total={Math.min(5, deals.length)} prix={30} duree={E2.offre} {...VARIANTES[i]} />
@@ -729,13 +778,14 @@ export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nb
       ))}
       <Sequence from={bVitrine} durationInFrames={E2.vitrine}><Vitrine mode="pendant" items={montage} nbOffres={nbOffres} nbBoutiques={nbBoutiques} remiseMax={remiseMax} duree={E2.vitrine} /></Sequence>
       <Sequence from={bFin} durationInFrames={E2.fin}><Fin mode="pendant" duree={E2.fin} /></Sequence>
-      {f < E2.ouverture ? <Devanture e={ouverture} /> : null}
+      {f < E2.ouverture ? <AbsoluteFill style={{ transform: `translateY(${(f >= 18 && f < 36 ? 5 * Math.sin((Math.PI * (f - 18)) / 9) : 0).toFixed(2)}px)` }}><Devanture e={ouverture} /></AbsoluteFill> : null}
       {transitions}
+     </Camera>
     </AbsoluteFill>
   );
 };
 
 /** Planche « raccord » : le dernier plan de l'épisode 1 seul (contrôle du raccord avec l'épisode 2). */
 export const DernierPlanE1: React.FC = () => (
-  <AbsoluteFill style={{ background: PAPIER }}><Fond angle={ANGLE_RACCORD} /><Devanture e={etatFinE1(E1.fin - 1, ANGLE_RACCORD)} /></AbsoluteFill>
+  <AbsoluteFill style={{ background: PAPIER }}><Camera t={E1_FRAMES - 1}><Fond angle={ANGLE_RACCORD} /><Devanture e={etatFinE1(E1.fin - 1, ANGLE_RACCORD)} /></Camera></AbsoluteFill>
 );

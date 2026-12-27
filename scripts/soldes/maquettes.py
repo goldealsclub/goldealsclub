@@ -35,7 +35,8 @@ def debut_net(x, seuil=0.02):
 
 def battements(f):
     try:
-        r = subprocess.run(["aubio", "beat", "-i", f], capture_output=True, text=True, timeout=120)
+        r = subprocess.run(["aubio", "beat", f + ".wav"], capture_output=True, text=True, timeout=120)
+        if not r.stdout.strip(): log(f"aubio : {r.stderr.strip()[:200]}")
         return [float(v) for v in r.stdout.split() if v.replace(".", "").isdigit()]
     except Exception as e:
         log(f"aubio indisponible : {e}"); return []
@@ -73,7 +74,11 @@ def ecrit(x, nom, lufs=-16):
     w = os.path.join(TMP, nom + ".wav"); sf.write(w, np.clip(x, -1, 1), SR)
     ext = nom.split(".")[-1] if "." in nom else "mp3"
     sortie = os.path.join(OUT, nom if "." in nom else nom + ".mp3")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", w, "-af", f"loudnorm=I={lufs}:TP=-1.5:LRA=11", "-ar", str(SR)] +
+    # gain fixe (pas de compression) : la montée de l'épisode 1 et ses silences sont gardés
+    m = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", w, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+    mesure = float(m.split("Integrated loudness:")[1].split("I:")[1].split("LUFS")[0]) if "Integrated loudness:" in m else lufs
+    gain = max(-20.0, min(20.0, lufs - mesure))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", w, "-af", f"volume={gain:.2f}dB,alimiter=limit=0.89:level=false", "-ar", str(SR)] +
                    (["-b:a", "192k"] if sortie.endswith(".mp3") else []) + [sortie], check=True)
     log(f"→ {os.path.basename(sortie)} ({len(x) / SR:.1f} s)")
 
