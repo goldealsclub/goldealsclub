@@ -40,7 +40,8 @@ on:
         required: false
         default: non
         type: choice
-        options: [non, oui, images]
+        # images = images fixes seulement ; animation = vidéo complète sans voix (musique seule), jamais publiée
+        options: [non, oui, images, animation]
       modeles_voix:
         description: "Modèles Gemini de la voix, dans l'ordre d'essai (vide = ceux de la vidéo de présentation)"
         required: false
@@ -172,7 +173,7 @@ jobs:
           echo "Prises en cache : $(ls /mnt/documents/concept/voix-cache | wc -l)"
           MUSIQUE=""
           [ -s "$HOME/musique/urban-hip-hop-beat.mp3" ] && MUSIQUE="--music=$HOME/musique/urban-hip-hop-beat.mp3 --music-start=2.2"
-          node scripts/generate-concept.mjs --format=${{ github.event.inputs.format || 'voix' }} --mode=$MODE $([ "${{ github.event.inputs.test }}" = oui ] && echo --test) $([ "${{ github.event.inputs.test }}" = images ] && echo --images) $MUSIQUE --cache-voix=/mnt/documents/concept/voix-cache --out=/mnt/documents/concept
+          node scripts/generate-concept.mjs --format=${{ github.event.inputs.format || 'voix' }} --mode=$MODE $([ "${{ github.event.inputs.test }}" = oui ] && echo --test) $([ "${{ github.event.inputs.test }}" = images ] && echo --images) $([ "${{ github.event.inputs.test }}" = animation ] && echo --sans-voix) $MUSIQUE --cache-voix=/mnt/documents/concept/voix-cache --out=/mnt/documents/concept
 
       - uses: actions/setup-python@v5
         if: ${{ env.skip != 'true' }}

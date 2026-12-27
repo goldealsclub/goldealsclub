@@ -39,8 +39,11 @@ const FORMAT = ["sobre", "vintage"].includes(arg("format", "voix")) ? arg("forma
 const TEST = process.argv.includes("--test");
 // --images : seulement les images fixes de chaque scène, avec les vraies offres du jour (aucune voix, aucune vidéo)
 const IMAGES = process.argv.includes("--images");
+// --sans-voix : vidéo complète animée, musique seule (durées de scène types), pour juger le mouvement
+// avant d'utiliser le quota de voix Gemini. Jamais publiée.
+const SANS_VOIX = process.argv.includes("--sans-voix");
 const COMPO = FORMAT === "vintage" ? "soldes-vintage" : "soldes-voix";
-const PREFIXE = FORMAT === "vintage" ? `soldes-vintage${TEST ? "-test" : ""}` : "soldes-voix";
+const PREFIXE = FORMAT === "vintage" ? `soldes-vintage${TEST ? "-test" : SANS_VOIX ? "-sans-voix" : ""}` : "soldes-voix";
 // --mode=auto : d'après la date à Paris — « avant » du 1er au 5 janvier 2027 (« Les soldes arrivent »),
 // « pendant » du 6 janvier au 2 février 2027 (« C'est les soldes ») ; hors de ces dates, rien n'est fabriqué.
 const JOUR_PARIS = new Date().toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
@@ -300,7 +303,8 @@ async function choisirMontage(dejaVus) {
         if (categorie === "sneakers" && typeDeVue(propre) === "dessus") continue;
         const src = `concept/montage-${items.length + 1}.png`;
         fs.writeFileSync(path.join(root, "public", src), propre);
-        items.push({ src, brand: MARQUE_PARLEE[m] || d.brand, categorie, ratio: pointAttache(propre).ratio });
+        items.push({ src, brand: MARQUE_PARLEE[m] || d.brand, categorie, ratio: pointAttache(propre).ratio,
+          remise: Math.round((1 - d.sale_price / d.original_price) * 100), verifie: d.verif === "partenaire" });
         parMarque.set(m, (parMarque.get(m) || 0) + 1);
         vus.add(d.id);
         break;
@@ -353,13 +357,13 @@ async function fabriquerAvecVoix() {
     // Fin enchaînée sans blanc après « actualisées chaque nuit » (Goldy, 26/12 : « une sorte de coupure »).
     { id: "fin", texte: "On déniche, vous cliquez : le lien est en bio !", min: 96, lead: 0.05, tail: 1.3 },
   ].filter((l) => !TEST || l.id === "accroche" || l.id === "o1");
-  if (!IMAGES && !process.env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY manquant : la voix de la vidéo de présentation est la voix Gemini");
+  if (!IMAGES && !SANS_VOIX && !process.env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY manquant : la voix de la vidéo de présentation est la voix Gemini");
   const dossierVoix = path.join(OUT, "voix");
   fs.mkdirSync(dossierVoix, { recursive: true });
   const scenes = [];
-  if (IMAGES) for (const l of lignes) scenes.push(l.id === "accroche" ? { id: l.id, frames: 131 } : l.id === "montage" ? { id: l.id, frames: 105 }
+  if (IMAGES || SANS_VOIX) for (const l of lignes) scenes.push(l.id === "accroche" ? { id: l.id, frames: 131 } : l.id === "montage" ? { id: l.id, frames: 105 }
     : l.id === "fin" ? { id: l.id, frames: 110 } : { id: l.id, frames: 133, prix: 96 });
-  for (const l of IMAGES ? [] : lignes) {
+  for (const l of IMAGES || SANS_VOIX ? [] : lignes) {
     const wav = path.join(dossierVoix, `${l.id}.wav`);
     // Cache des prises (branche video-concept, dossier voix-cache) : une phrase déjà dite avec la
     // même voix n'est pas redemandée à Gemini, ce qui ménage le quota gratuit du jour.
@@ -438,7 +442,10 @@ async function fabriquerAvecVoix() {
   const total = composition.durationInFrames / FPSV;
   const audio = path.join(root, "public/audio");
   const voixWav = path.join(OUT, "voix-off.wav");
-  {
+  if (SANS_VOIX) {
+    // Pas de voix : piste silencieuse (la musique n'est donc pas baissée).
+    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "lavfi", "-i", `anullsrc=r=44100:cl=stereo`, "-t", total.toFixed(2), voixWav]);
+  } else {
     const ins = [], parts = [];
     lignes.forEach((l, i) => {
       ins.push("-i", l.wav);

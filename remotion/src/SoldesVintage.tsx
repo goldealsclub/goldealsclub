@@ -38,7 +38,7 @@ export type SoldesVintageProps = {
   mode: "avant" | "pendant";
   deals: SoldesDeal[];
   hero: number;
-  montage: Array<{ src: string; brand: string; categorie?: string; ratio?: number }>;
+  montage: Array<{ src: string; brand: string; categorie?: string; ratio?: number; remise?: number; verifie?: boolean }>;
   remiseMax?: number; // plus forte remise réelle du catalogue du jour
   nbBoutiques: number;
   nbOffres: number;
@@ -539,7 +539,7 @@ const Offre: React.FC<{ deal: SoldesDeal; index: number; total: number; prix: nu
               fill={CARTON} stroke={ENCRE} strokeWidth={2.2} filter="url(#trait)" />
             <path d="M44 204 L556 204" stroke={ENCRE} strokeWidth={1.6} strokeDasharray="3 7" filter="url(#trait)" />
           </svg>
-          <div style={{ position: "absolute", left: 44, top: 46, fontFamily: JOST, fontWeight: 700, fontSize: 24, lineHeight: 1, letterSpacing: "0.27em", color: ROUGE, textTransform: "uppercase", mixBlendMode: "multiply" }}>{deal.brand}</div>
+          <div style={{ position: "absolute", left: 44, top: 44, fontFamily: JOST, fontWeight: 700, fontSize: 28, lineHeight: 1, letterSpacing: "0.22em", color: ROUGE, textTransform: "uppercase", mixBlendMode: "multiply" }}>{deal.brand}</div>
           <div style={{ position: "absolute", left: 44, top: 88, width: 330, fontFamily: ITALIQUE, fontStyle: "italic", fontWeight: 500, fontSize: 38, lineHeight: 1.12, color: NOIR,
             display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{nomProduit}</div>
           {/* ancien prix : la rature est dessinée sur toute sa largeur, au crayon rouge */}
@@ -608,10 +608,11 @@ const Compteur: React.FC<{ valeur: number; debut: number; duree: number }> = ({ 
   return <div style={{ display: "flex", justifyContent: "center" }}>{cases}</div>;
 };
 
-const Vitrine: React.FC<{ items: SoldesVintageProps["montage"]; nbOffres: number; nbBoutiques: number; remiseMax?: number; duree: number }> = ({ items, nbOffres, nbBoutiques, remiseMax, duree }) => {
+const Vitrine: React.FC<{ mode: SoldesVintageProps["mode"]; items: SoldesVintageProps["montage"]; nbOffres: number; nbBoutiques: number; remiseMax?: number; duree: number }> = ({ mode, items, nbOffres, nbBoutiques, remiseMax, duree }) => {
   const f = useCurrentFrame();
   // trois étagères dans la partie gauche de la vitrine (le mannequin se tient devant la partie droite)
-  const rangs = [1062, 1302, 1542];
+  // dernière étiquette au-dessus du bord intérieur du cadre (y 1554)
+  const rangs = [1052, 1288, 1518];
   const places: Array<[number, number, number]> = [[214, 0, 196], [430, 0, 196], [646, 0, 196], [214, 1, 196], [430, 1, 196], [646, 1, 196], [300, 2, 250], [560, 2, 250]];
   const vus = items.slice(0, places.length);
   const promos = k(f, 12, 18, Easing.bezier(0.45, 0.05, 0.35, 1));
@@ -637,7 +638,7 @@ const Vitrine: React.FC<{ items: SoldesVintageProps["montage"]; nbOffres: number
             <text x="432" y="810" textAnchor="middle" fontFamily={SCRIPT} fontSize="96" fill={NOIR} transform="translate(4 4)" style={{ mixBlendMode: "multiply" }}>Goldeals Club</text>
             <text x="432" y="810" textAnchor="middle" fontFamily={SCRIPT} fontSize="96" fill="#D9A53F" stroke={ENCRE} strokeWidth={2.2} paintOrder="stroke" filter="url(#encre)">Goldeals Club</text>
           </g>
-          <text x="432" y="852" textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="18" letterSpacing="7" fill={BORDEAUX} style={{ mixBlendMode: "multiply" }} opacity={k(f, 8, 12)}>MODE · SNEAKERS · ACCESSOIRES</text>
+          <text x="432" y="852" textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="22" letterSpacing="6" fill={BORDEAUX} style={{ mixBlendMode: "multiply" }} opacity={k(f, 8, 12)}>MODE · SNEAKERS · ACCESSOIRES</text>
           {rangs.map((y) => (
             <g key={y}>
               <path d={`M100 ${y - 14} L752 ${y - 14} L760 ${y} L92 ${y} Z`} fill="#E7C98A" stroke={ENCRE} strokeWidth={2} filter="url(#trait)" />
@@ -647,14 +648,18 @@ const Vitrine: React.FC<{ items: SoldesVintageProps["montage"]; nbOffres: number
           ))}
           {vus.map((it, i) => {
             const [cx, r, w] = places[i];
-            const h = 176;
+            const h = 172;
             const y = rangs[r] - 14 - h;
             return (
               <g key={i}>
                 <Colle id={`v${i}`} src={it.src} x={cx - w / 2} y={y} w={w} h={h} rot={0} debut={30 + i * 6} posee />
-                <g opacity={k(f, 36 + i * 6, 8)} transform={`translate(${cx} ${rangs[r] + 3})`}>
-                  <rect x="-56" y="0" width="112" height="15" fill={CARTON} stroke={ENCRE} strokeWidth={1.4} />
-                  <text y="12" textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="11" letterSpacing="2" fill={ROUGE}>{it.brand.toUpperCase().slice(0, 14)}</text>
+                {/* étiquette d'étagère : la marque et la vraie remise du produit (rien n'est posé sur la photo) */}
+                <g opacity={k(f, 36 + i * 6, 8)} transform={`translate(${cx} ${rangs[r] + 2})`}>
+                  <rect x={-w / 2 + 6} y="0" width={w - 12} height="26" fill={CARTON} stroke={ENCRE} strokeWidth={1.6} />
+                  <text y="19" textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize={it.brand.length > 8 ? 13 : 15} letterSpacing={it.brand.length > 8 ? 0.6 : 1.2} fill={NOIR}>
+                    {it.brand.toUpperCase().slice(0, 12)}
+                    {it.remise ? <tspan fill={ROUGE} dx="8" opacity={k(f, 48 + i * 5, 6)}>−{it.remise} %</tspan> : null}
+                  </text>
                 </g>
               </g>
             );
@@ -667,8 +672,9 @@ const Vitrine: React.FC<{ items: SoldesVintageProps["montage"]; nbOffres: number
                 <path d="M-88 10 L-70 -6 L70 -6 L88 10 L88 186 L-88 186 Z" fill="#2a221a" opacity={0.18} transform="translate(4 6)" filter="url(#contact)" />
                 <path d="M-88 10 L-70 -6 L70 -6 L88 10 L88 186 L-88 186 Z" fill={CARTON} stroke={ENCRE} strokeWidth={2.4} filter="url(#trait)" />
                 <circle cx="0" cy="6" r="6" fill="#3a2f25" stroke={OCRE} strokeWidth={2.4} />
-                <text y="72" textAnchor="middle" fontFamily={SCRIPT} fontSize="54" fill={ROUGE} filter="url(#encre)">Soldes</text>
-                <text y="104" textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="15" letterSpacing="3" fill={NOIR}>JUSQU'À</text>
+                {/* avant le lancement : « Promos du moment » (pas encore des soldes), comme sur le site */}
+                <text y="72" textAnchor="middle" fontFamily={SCRIPT} fontSize="54" fill={ROUGE} filter="url(#encre)">{mode === "pendant" ? "Soldes" : "Promos"}</text>
+                <text y="104" textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize={mode === "pendant" ? 18 : 13} letterSpacing={mode === "pendant" ? 3 : 1.5} fill={NOIR}>{mode === "pendant" ? "JUSQU'À" : "DU MOMENT JUSQU'À"}</text>
                 <text y="162" textAnchor="middle" fontFamily={PRIX} fontSize="50" fill={NOIR}>−{remiseMax}<tspan fontSize="30"> %</tspan></text>
               </g>
             </g>
@@ -826,7 +832,7 @@ export const SoldesVintage: React.FC<SoldesVintageProps> = ({ mode, deals, hero,
     else if (/^o\d+$/.test(s.id)) {
       const i = Number(s.id.slice(1)) - 1;
       if (deals[i]) contenu = <Offre deal={deals[i]} index={i} total={deals.length} prix={s.prix ?? Math.round(s.frames * 0.45)} duree={s.frames} />;
-    } else if (s.id === "montage") contenu = <Vitrine items={montage} nbOffres={nbOffres} nbBoutiques={nbBoutiques} remiseMax={remiseMax} duree={s.frames} />;
+    } else if (s.id === "montage") contenu = <Vitrine mode={mode} items={montage} nbOffres={nbOffres} nbBoutiques={nbBoutiques} remiseMax={remiseMax} duree={s.frames} />;
     else if (s.id === "fin") contenu = <Fin mode={mode} duree={s.frames} />;
     return <Sequence key={s.id} from={from} durationInFrames={s.frames}>{contenu}</Sequence>;
   });
