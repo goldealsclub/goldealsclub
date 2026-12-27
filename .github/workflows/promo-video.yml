@@ -130,7 +130,16 @@ jobs:
                 [ -s "$HOME/musique/urban-hip-hop-beat.mp3" ] && OPTS="$OPTS --music=$HOME/musique/urban-hip-hop-beat.mp3 --music-start=2.2"
               fi ;;
           esac
-          node scripts/promo/build.mjs $OPTS
+          # Quota gratuit de la voix Gemini épuisé (partagé avec la vidéo des soldes) : la story
+          # du jour reprend la dernière vidéo de présentation réussie au lieu d'échouer (27/12/2026).
+          if ! node scripts/promo/build.mjs $OPTS; then
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ inputs.theme }}" = "noel" ]; then exit 1; fi
+            echo "::warning::Vidéo du jour impossible (voix Gemini indisponible) : reprise de la dernière vidéo de présentation."
+            mkdir -p promo-out
+            git fetch -q --depth=1 origin video-presentation
+            git show origin/video-presentation:goldeals-club-presentation.mp4 > promo-out/goldeals-club-presentation.mp4
+            echo "reprise=true" >> "$GITHUB_ENV"
+          fi
       - name: Contrôle de la voix (transcription automatique)
         if: ${{ env.skip != 'true' && github.event_name == 'workflow_dispatch' }}
         continue-on-error: true
@@ -143,7 +152,7 @@ jobs:
           for s in segs: print(f'::notice::{s.start:5.1f}s  {s.text.strip()}')
           "
       - name: Résultat sur la branche « video-presentation »
-        if: ${{ env.skip != 'true' }}
+        if: ${{ env.skip != 'true' && env.reprise != 'true' }}
         run: |
           D=$(mktemp -d)
           F=goldeals-club-presentation.mp4; B=video-presentation
