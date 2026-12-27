@@ -172,7 +172,11 @@ const audit = [];
 const restantes = [...VOULUES];
 const modeles = new Set();
 const marques = new Set(); // une marque différente par offre, pour varier
-for (const [merchant, , fichierLogo, echelle] of MODE === "pendant" ? [...BOUTIQUES].reverse() : BOUTIQUES) {
+// Boutiques d'une seule marque (Superdry, Puma…) servies d'abord : leur marque est réservée, et les
+// boutiques multimarques en choisissent une autre (pas deux Superdry dans la même vidéo).
+const monoMarque = (m) => MARQUES.includes(String(m).toLowerCase().replace(/\s*&\s*co$/, ""));
+const ordreBoutiques = (MODE === "pendant" ? [...BOUTIQUES].reverse() : BOUTIQUES).slice().sort((a, b) => monoMarque(b[0]) - monoMarque(a[0]));
+for (const [merchant, , fichierLogo, echelle] of ordreBoutiques) {
   if (retenues.length >= NB) break;
   const parBoutique = candidats.filter((d) => d.merchant === merchant).sort((a, b) => score(b) - score(a));
   const libre = (d) => !marques.has(String(d.brand).toLowerCase());
