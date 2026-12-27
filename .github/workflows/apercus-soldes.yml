@@ -35,6 +35,7 @@ jobs:
         run: |
           mkdir -p voix-precedentes
           git fetch -q origin apercus-soldes && git archive origin/apercus-soldes | tar -x -C voix-precedentes --wildcards 'voix-*.mp3' || true
+          cp apercus/voix/*.mp3 voix-precedentes/ 2>/dev/null || true
       - name: Aperçus
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
