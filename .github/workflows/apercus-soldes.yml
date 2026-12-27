@@ -8,7 +8,7 @@ on:
     branches: [finition-soldes-vintage]
     paths:
       - "apercus/commande.json"
-      - "scripts/soldes/apercus.mjs"
+      - "scripts/soldes/**"
       - ".github/workflows/apercus-soldes.yml"
 
 permissions:
