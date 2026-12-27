@@ -259,3 +259,22 @@ export function typeDeVue(buf, seuil = 60) {
   if (plate >= 0.6 && allonge >= 1.4) return "trois-quarts";
   return "dessus";
 }
+
+/**
+ * Sujet coupé par le haut de la photo d'origine (ex. visage d'un mannequin coupé au cadrage) :
+ * le haut du détourage est un bord droit et large, alors qu'un sujet entier commence en pointe
+ * ou en arrondi (tête, col, empeigne). Mesure : largeur opaque juste sous le premier rang opaque,
+ * rapportée à la largeur du sujet.
+ */
+export function coupeEnHaut(buf, seuil = 0.3, alpha = 160) {
+  const { width, height, data } = PNG.sync.read(buf);
+  const opaques = (y) => { let n = 0; for (let x = 0; x < width; x++) if (data[(y * width + x) * 4 + 3] > alpha) n++; return n; };
+  let y0 = -1;
+  for (let y = 0; y < height && y0 < 0; y++) if (opaques(y) > 0) y0 = y;
+  if (y0 < 0) return false;
+  let x0 = width, x1 = -1;
+  for (let y = y0; y < height; y++) for (let x = 0; x < width; x++) if (data[(y * width + x) * 4 + 3] > alpha) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
+  const large = Math.max(1, x1 - x0 + 1);
+  const bord = Math.max(opaques(Math.min(height - 1, y0 + 2)), opaques(Math.min(height - 1, y0 + 4)));
+  return bord / large > seuil;
+}

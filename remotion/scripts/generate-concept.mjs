@@ -15,7 +15,7 @@
  */
 import fs from "fs";
 import path from "path";
-import { fileURLToPath } from "url";
+import { fileURLToPath, pathToFileURL } from "url";
 import { execFileSync } from "child_process";
 import { createHash } from "crypto";
 import { imageSize } from "image-size";
@@ -24,7 +24,7 @@ import { openBrowser, renderMedia, renderStill, selectComposition } from "@remot
 import { loadDeals } from "./lib/load-deals.mjs";
 import { checkLiveOffer } from "./lib/live-offer.mjs";
 import { fetchStudioImage } from "./lib/studio-image.mjs";
-import { clearBorder, pointAttache, trimToContent, typeDeVue } from "./lib/studio-cutout.mjs";
+import { clearBorder, coupeEnHaut, pointAttache, trimToContent, typeDeVue } from "./lib/studio-cutout.mjs";
 import { geminiSpeak, ffDuration } from "../../scripts/promo/gemini-voix.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -57,7 +57,9 @@ if (!MODE) {
 }
 const OUT = arg("out", "/mnt/documents/concept");
 const CACHE_VOIX = arg("cache-voix", ""); // dossier des prises de voix déjà faites
-const NB = 5;
+// 5 offres présentées une par une + 1 offre forte pour l'accroche (prix visible avant 2 s, sans la répéter ensuite).
+const NB = 6;
+const NB_MIN = 5;
 fs.mkdirSync(OUT, { recursive: true });
 
 // Garder en phase avec CONCEPT dans src/ConceptSoldes.tsx (images à 30 i/s).
@@ -106,6 +108,30 @@ function logo(fichier, echelle) {
   return { src: `concept/${fichier}`, carre, ...(echelle ? { echelle } : {}) };
 }
 
+/**
+ * Nom commercial court pour la fiche de prix (la marque est écrite au-dessus) : sans la marque, sans
+ * « chaussures / baskets / homme / femme », sans couleur ; 30 caractères au plus, coupé entre deux mots,
+ * jamais de points de suspension. « Chaussures de Running Asics Gel-Lyte Femme » → « Gel-Lyte ».
+ */
+const COULEURS = /\b(noire?s?|blanc(he)?s?|grise?s?|beiges?|bleue?s?|marine|rouges?|roses?|verte?s?|kaki|marron|brun|jaunes?|orange|violet(te)?|cr[eè]me|[eé]cru|bordeaux|multicolore|argent|dor[eé]e?|black|white|gr[ae]y|navy|blue|red|green|pink|brown|cream|sand|olive|taupe)\b/gi;
+const GENERIQUES = /\b(chaussures?( de (running|sport|ville|basket|skate))?|baskets?|sneakers?|running|pour|hommes?|femmes?|enfants?|junior|kids?|unisexe|mixte|gar[cç]on|filles?|adultes?|originals)\b/gi;
+const MINUSCULES = new Set(["à", "a", "de", "du", "des", "la", "le", "les", "en", "et", "avec", "sans", "au", "aux", "capuche", "zip", "demi-zip", "col", "manches", "longues", "courtes", "rond", "matelassée", "matelassé", "doublée", "imperméable", "coupe-vent"]);
+function nomCourt(d) {
+  const marque = String(d.brand || "").trim();
+  const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  let t = String(d.titreBrut || d.title || "").replace(/\(.*?\)/g, " ").replace(/\s[-–|]\s.*$/, " ");
+  // la marque une seule fois (première occurrence) : « Jordan Air Jordan 1 » → « Air Jordan 1 »
+  if (marque) t = t.replace(new RegExp(`(^|\\s)${esc(marque)}(?=\\s|$)`, "i"), " ");
+  t = t.replace(GENERIQUES, " ").replace(COULEURS, " ").replace(/\b\d\b\s*$/, " ").replace(/\s+/g, " ").trim();
+  let mots = t.split(" ").filter(Boolean).map((m, i) => (i > 0 && MINUSCULES.has(m.toLowerCase()) ? m.toLowerCase()
+    : /^(i{1,3}|iv|vi{0,3}|ix)$/i.test(m) ? m.toUpperCase() // chiffres romains : « Iii » → « III »
+    : m === m.toLowerCase() && /^[a-zà-ÿ]/.test(m) ? (m.includes("-") ? m.split("-").map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join("-") : m.charAt(0).toUpperCase() + m.slice(1)) : m));
+  while (mots.length > 1 && mots.join(" ").length > 30) mots.pop();
+  while (mots.length > 1 && MINUSCULES.has(mots[mots.length - 1].toLowerCase())) mots.pop(); // pas de « Sweat à » en fin de nom
+  const n = mots.join(" ");
+  if (n) return n.charAt(0).toUpperCase() + n.slice(1);
+  return { sneakers: "Sneakers", vestes: "Veste", hoodies: "Sweat" }[d.categorie] || "Article";
+}
 /** Titre lisible : la marque devant si le titre ne la cite pas (« 1906 » → « New Balance 1906 »), sans « Chaussures ». */
 function titreVideo(d) {
   let t = String(d.title || "").replace(/\s+/g, " ").trim();
@@ -176,6 +202,7 @@ for (const [merchant, , fichierLogo, echelle] of BOUTIQUES) {
       const { buf } = await fetchStudioImage(d.image_url);
       let propre = buf;
       try { propre = trimToContent(clearBorder(buf)); } catch {}
+      if (coupeEnHaut(buf)) throw new Error("sujet coupé en haut de la photo (visage coupé)");
       photo = `concept/offre-${retenues.length + 1}.png`;
       fs.writeFileSync(path.join(root, "public", photo), propre);
       try { forme = pointAttache(propre); } catch {}
@@ -191,7 +218,7 @@ for (const [merchant, , fichierLogo, echelle] of BOUTIQUES) {
     const l = logo(fichierLogo, echelle);
     retenues.push({ title: titreVideo(d), brand: d.brand, merchant: nom(merchant), merchantLogo: l.src, logoCarre: l.carre, logoEchelle: l.echelle, imageUrl: photo, ...forme,
       salePrice: Number(d.sale_price), originalPrice: Number(d.original_price), discountPercent: Number(d.discount_percent),
-      lien: d.product_url, id: d.id, categorie: d.category, titreBrut: d.title,
+      lien: d.product_url, id: d.id, categorie: d.category, titreBrut: d.title, nom: nomCourt({ ...d, titreBrut: d.title, categorie: d.category }),
       prixVerifie: live.status === "ok", ancienConfirme });
     modeles.add(cle);
     marques.add(String(d.brand).toLowerCase());
@@ -201,10 +228,17 @@ for (const [merchant, , fichierLogo, echelle] of BOUTIQUES) {
     break;
   }
 }
-if (retenues.length < NB) {
+if (retenues.length < NB_MIN) {
   fs.writeFileSync(path.join(OUT, "offres.json"), JSON.stringify({ retenues, audit }, null, 2));
-  throw new Error(`seulement ${retenues.length} offre(s) confirmée(s) sur ${NB} : vidéo non fabriquée (voir offres.json)`);
+  throw new Error(`seulement ${retenues.length} offre(s) confirmée(s) sur ${NB_MIN} : vidéo non fabriquée (voir offres.json)`);
 }
+// Offre de l'accroche : la plus forte (sneakers reconnues d'abord, puis la remise). Avec 6 offres, elle n'est
+// pas répétée dans les 5 qui suivent ; avec 5 seulement, elle reste aussi l'offre 1.
+const forceAccroche = (d) => (d.categorie === "sneakers" ? 40 : 0) + (ICONES.test(d.titreBrut || "") ? 30 : 0) + d.discountPercent;
+const iAccroche = retenues.reduce((b, d, i) => (forceAccroche(d) > forceAccroche(retenues[b]) ? i : b), 0);
+const offreAccroche = retenues[iAccroche];
+if (retenues.length > NB_MIN) retenues.splice(iAccroche, 1);
+else { retenues.splice(iAccroche, 1); retenues.unshift(offreAccroche); }
 
 // ═════════════════════════════════════════════════════════════════
 // Format « voix » : la voix Gemini de la vidéo de présentation présente chaque offre.
@@ -259,12 +293,14 @@ function phraseOffre(d, i) {
   const { n, pluriel } = nomParle(d);
   const P = prixParle(d.salePrice), pct = Math.round(d.discountPercent);
   // Phrases courtes (une offre ≈ 3 s) ; tournures variées d'une offre à l'autre.
+  // Le prix est dit tôt dans la phrase : il tombe à l'image en même temps (27/12).
+  const N = n.charAt(0).toUpperCase() + n.slice(1);
   const modeles = [
-    `Chez ${S}, ${n} à ${P}, moins ${pct} % !`,
-    `Chez ${S}, ${n} ${pluriel ? "passent" : "passe"} à ${P} !`,
-    `Chez ${S}, ${n} à seulement ${P} !`,
-    `Et chez ${S}, ${n} à ${P}, moins ${pct} % !`,
-    `Chez ${S}, ${n} à ${P} !`,
+    `${N} à ${P}, chez ${S} !`,
+    `${N} ${pluriel ? "passent" : "passe"} à ${P} chez ${S} !`,
+    `${N} à seulement ${P}, chez ${S} !`,
+    `Et ${n} à ${P}, moins ${pct} % !`,
+    `${N} à ${P}, moins ${pct} % chez ${S} !`,
   ];
   const texte = modeles[i % modeles.length];
   return { texte, repere: texte.indexOf(P) / texte.length }; // repère : où la voix dit le prix
@@ -303,6 +339,7 @@ async function choisirMontage(dejaVus) {
         let propre = buf;
         try { propre = trimToContent(clearBorder(buf)); } catch {}
         if (categorie === "sneakers" && typeDeVue(propre) === "dessus") continue;
+        if (coupeEnHaut(buf)) continue; // personnage coupé par le haut de la photo (visage coupé) : écarté
         const src = `concept/montage-${items.length + 1}.png`;
         fs.writeFileSync(path.join(root, "public", src), propre);
         items.push({ src, brand: MARQUE_PARLEE[m] || d.brand, categorie, ratio: pointAttache(propre).ratio,
@@ -339,32 +376,64 @@ function legende(offres, mode) {
   ].join("\n") + "\n";
 }
 
+/**
+ * Chiffres de la vidéo = chiffres du site : le catalogue passe par le même code que le site
+ * (src/lib/data.ts, normalizeDeals), puis on compte les offres affichées, les boutiques (sans
+ * « EU », « FR »…) et la plus forte remise cohérente sous 70 %. Repli : comptage direct du catalogue.
+ */
+async function chiffresSite() {
+  try {
+    const { build } = await import("esbuild");
+    const sortie = path.join(OUT, "data-site.mjs");
+    await build({ entryPoints: [path.join(repo, "src/lib/data.ts")], bundle: true, platform: "node", format: "esm", outfile: sortie, logLevel: "error",
+      alias: { "@": path.join(repo, "src") }, loader: { ".jpg": "empty", ".png": "empty", ".svg": "empty" }, define: { "import.meta.env": "{}" } });
+    const { normalizeDeals } = await import(pathToFileURL(sortie).href);
+    const site = normalizeDeals(JSON.parse(fs.readFileSync(path.join(repo, "public/deals.json"), "utf8")));
+    fs.rmSync(sortie, { force: true });
+    const boutique = (m) => String(m).replace(/\s+(EU|FR|France|DE|UK)$/i, "").replace(/\s*\(.*\)$/, "").trim().toLowerCase();
+    const coherente = (d) => { const s = +d.sale_price, o = +d.original_price, r = +d.discount_percent; return s >= 10 && o > s && r > 0 && r < 70 && Math.abs((1 - s / o) * 100 - r) <= 2; };
+    const res = { nbOffres: site.length, nbBoutiques: new Set(site.map((d) => boutique(d.merchant))).size,
+      remiseMax: site.reduce((m, d) => (coherente(d) ? Math.max(m, Math.floor(d.discount_percent)) : m), 0) };
+    console.log(`📊 Chiffres du site : ${res.nbOffres} offres, ${res.nbBoutiques} boutiques, jusqu'à −${res.remiseMax} %`);
+    return res;
+  } catch (e) {
+    console.log(`⚠️  chiffres du site indisponibles (${e.message}) : comptage direct du catalogue`);
+    return { nbOffres: tous.length, nbBoutiques: new Set(tous.map((d) => d.merchant)).size,
+      remiseMax: Math.max(...tous.filter((d) => d.original_price > d.sale_price && d.discount_percent < 70).map((d) => Math.floor(d.discount_percent)), 0) };
+  }
+}
+
 async function fabriquerAvecVoix() {
   const FPSV = 30, LEAD = 0.2, TAIL = 0.3;
   const CONSIGNE = "Voix off d'une publicité TikTok pour les soldes, en français. Ton enthousiaste, énergique et rythmé, débit plutôt rapide, "
     + "comme un créateur de contenu qui annonce des bons plans à ses abonnés, sans crier. Lis uniquement la phrase suivante :\n";
-  const nbOffres = tous.length, nbBoutiques = new Set(tous.map((d) => d.merchant)).size;
-  const hero = retenues.reduce((b, d, i) => (d.discountPercent > retenues[b].discountPercent ? i : b), 0);
+  // Chiffres affichés : ceux du site au moment de la fabrication (même code que le site, voir chiffresSite).
+  const { nbOffres, nbBoutiques, remiseMax: remiseSite } = await chiffresSite();
+  const hero = 0;
+  const A = offreAccroche;
+  const nomA = nomParle(A).n;
+  const ancien = A.originalPrice >= 20 ? `${Math.round(A.originalPrice)} euros` : prixParle(A.originalPrice);
 
   console.log("🎞️  Passage « Et ce n'est pas tout »…");
-  const montage = TEST ? [] : await choisirMontage(retenues.map((d) => d.id));
+  const montage = TEST ? [] : await choisirMontage([...retenues, offreAccroche].map((d) => d.id));
 
   // Texte de la voix, une phrase par scène.
   const milliers = Math.floor(nbOffres / 1000) * 1000;
   const lignes = [
-    { id: "accroche", texte: MODE === "pendant" ? "C'est les soldes ! Gold Deals Club a déniché les meilleures affaires pour vous !"
-      : "Les soldes arrivent ! Gold Deals Club a déjà déniché les meilleures promos pour vous !", min: 75 },
-    ...retenues.map((d, i) => { const ph = phraseOffre(d, i); return { id: `o${i + 1}`, texte: ph.texte, repere: ph.repere, min: 66 }; }),
-    { id: "montage", texte: `Et plus de ${milliers.toLocaleString("fr-FR").replace(/\u202f/g, " ")} promos dans ${nbBoutiques} boutiques, actualisées chaque nuit !`, min: 90, tail: 0.1 },
+    // Accroche : l'offre forte dite dès la première phrase (prix à l'image avant 2 s).
+    { id: "accroche", texte: `${MODE === "pendant" ? "C'est les soldes !" : "Les soldes arrivent !"} ${nomA.charAt(0).toUpperCase() + nomA.slice(1)} à ${prixParle(A.salePrice)} au lieu de ${ancien} !`, min: 108 },
+    ...retenues.map((d, i) => { const ph = phraseOffre(d, i); return { id: `o${i + 1}`, texte: ph.texte, repere: ph.repere, min: 108 }; }),
+    { id: "montage", texte: `Et plus de ${milliers.toLocaleString("fr-FR").replace(/\u202f/g, " ")} promos sur Gold Deals Club, dans ${nbBoutiques} boutiques, actualisées chaque nuit !`, min: 140, tail: 0.1 },
     // Fin enchaînée sans blanc après « actualisées chaque nuit » (Goldy, 26/12 : « une sorte de coupure »).
-    { id: "fin", texte: "On déniche, vous cliquez : le lien est en bio !", min: 96, lead: 0.05, tail: 1.3 },
+    { id: "fin", texte: "On déniche, vous cliquez : le lien est en bio !", min: 138, lead: 0.05, tail: 1.3 },
   ].filter((l) => !TEST || l.id === "accroche" || l.id === "o1");
   if (!IMAGES && !SANS_VOIX && !process.env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY manquant : la voix de la vidéo de présentation est la voix Gemini");
   const dossierVoix = path.join(OUT, "voix");
   fs.mkdirSync(dossierVoix, { recursive: true });
   const scenes = [];
-  if (IMAGES || SANS_VOIX) for (const l of lignes) scenes.push(l.id === "accroche" ? { id: l.id, frames: 131 } : l.id === "montage" ? { id: l.id, frames: 105 }
-    : l.id === "fin" ? { id: l.id, frames: 110 } : { id: l.id, frames: 133, prix: 96 });
+  // Durées types (sans voix) : accroche 3,6 s ; offre 3,7 s (prix à 0,9 s) ; vitrine 4,7 s ; fin 4,6 s.
+  if (IMAGES || SANS_VOIX) for (const l of lignes) scenes.push(l.id === "accroche" ? { id: l.id, frames: 108, prix: 36 } : l.id === "montage" ? { id: l.id, frames: 140 }
+    : l.id === "fin" ? { id: l.id, frames: 138 } : { id: l.id, frames: 112, prix: 26 });
   for (const l of IMAGES || SANS_VOIX ? [] : lignes) {
     const wav = path.join(dossierVoix, `${l.id}.wav`);
     // Cache des prises (branche video-concept, dossier voix-cache) : une phrase déjà dite avec la
@@ -381,9 +450,10 @@ async function fabriquerAvecVoix() {
     execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", wav, "-af", "atempo=1.1", vif]);
     l.duree = ffDuration(vif);
     l.wav = vif;
-    const frames = Math.max(l.min, Math.ceil(((l.lead ?? LEAD) + l.duree + (l.tail ?? TAIL)) * FPSV));
-    const sc = { id: l.id, frames };
-    if (l.repere !== undefined) sc.prix = Math.max(8, Math.round((LEAD + l.duree * l.repere) * FPSV) - 2);
+    const sc = { id: l.id, frames: Math.max(l.min, Math.ceil(((l.lead ?? LEAD) + l.duree + (l.tail ?? TAIL)) * FPSV)) };
+    // Prix soldé : tôt (entre 0,7 et 1 s), calé sur le moment où la voix le dit ; offre complète ≥ 2,2 s ensuite.
+    if (l.repere !== undefined) { sc.prix = Math.min(30, Math.max(22, Math.round((LEAD + l.duree * l.repere) * FPSV) - 2)); sc.frames = Math.max(sc.frames, sc.prix + 76); }
+    if (l.id === "accroche") sc.prix = 36;
     scenes.push(sc);
     console.log(`🎙️  ${l.id} ${l.duree.toFixed(2)} s — « ${l.texte} »`);
   }
@@ -391,8 +461,8 @@ async function fabriquerAvecVoix() {
 
   // « jusqu'à −X % » : la plus forte remise réelle du catalogue du jour, sous le seuil de 70 % au-delà duquel
   // une remise est jugée douteuse tant que le prix de départ n'est pas confirmé
-  const remiseMax = Math.max(...tous.filter((d) => d.original_price > d.sale_price && d.discount_percent < 70).map((d) => Math.floor(d.discount_percent)), 0) || undefined;
-  const props = { mode: MODE, deals: retenues, hero, montage, nbBoutiques, nbOffres, remiseMax, scenes };
+  const remiseMax = remiseSite || undefined;
+  const props = { mode: MODE, deals: retenues, hero, accroche: offreAccroche, montage, nbBoutiques, nbOffres, remiseMax, scenes };
   console.log("🎬 Préparation du rendu…");
   const bundled = await bundle({ entryPoint: path.join(root, "src/index.ts"), webpackOverride: (c) => c });
   const browser = await openBrowser("chrome", {
@@ -404,7 +474,11 @@ async function fabriquerAvecVoix() {
   // Début de chaque scène (images).
   const debuts = [];
   scenes.reduce((t, s) => { debuts.push(t); return t + s.frames; }, 0);
-  const reperes = scenes.map((s, i) => debuts[i] + (IMAGES ? s.frames - 12 : s.prix !== undefined ? Math.min(s.frames - 2, s.prix + 14) : Math.round(s.frames * 0.7)));
+  const reperes = IMAGES
+    ? scenes.flatMap((s, i) => (s.id === "accroche" ? [debuts[i] + 60, debuts[i] + s.frames - 14] : s.id === "montage" ? [debuts[i] + 72, debuts[i] + s.frames - 14]
+      : s.id === "fin" ? [debuts[i] + s.frames - 4] : [debuts[i] + s.prix + 12]))
+    : scenes.map((s, i) => debuts[i] + (s.prix !== undefined ? Math.min(s.frames - 2, s.prix + 14) : Math.round(s.frames * 0.7)));
+  const decoupage = scenes.map((s, i) => ({ id: s.id, debut: +(debuts[i] / FPSV).toFixed(2), fin: +((debuts[i] + s.frames) / FPSV).toFixed(2), prix: s.prix !== undefined ? +((debuts[i] + s.prix + 5) / FPSV).toFixed(2) : null }));
   const planche = path.join(OUT, "planche");
   fs.mkdirSync(planche, { recursive: true });
   for (const [i, f] of reperes.entries()) {
@@ -415,13 +489,16 @@ async function fabriquerAvecVoix() {
     "-vf", `scale=432:768,tile=${reperes.length}x1:padding=8:color=white`, "-q:v", "3", path.join(OUT, "planche.jpg")]);
   console.log("🖼️  planche.jpg");
   if (IMAGES) {
-    for (const [i, sc] of scenes.entries()) {
-      execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.join(planche, `${String(i).padStart(2, "0")}.png`), "-q:v", "2", path.join(OUT, `scene-${String(i + 1).padStart(2, "0")}-${sc.id}.jpg`)]);
+    for (const [i, f] of reperes.entries()) {
+      const s = scenes[debuts.filter((d) => d <= f).length - 1];
+      execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.join(planche, `${String(i).padStart(2, "0")}.png`), "-q:v", "2",
+        path.join(OUT, `image-${String(i + 1).padStart(2, "0")}-${s.id}-${(f / FPSV).toFixed(1).replace(".", "s")}.jpg`)]);
     }
+    fs.writeFileSync(path.join(OUT, "decoupage.json"), JSON.stringify({ mode: MODE, total: +(debuts.at(-1) / FPSV + scenes.at(-1).frames / FPSV).toFixed(2), scenes: decoupage, voix: lignes.map((l) => ({ id: l.id, texte: l.texte })) }, null, 2));
     // photos détourées des offres et de la vitrine : la bibliothèque de la campagne s'en sert pour les maquettes
     fs.mkdirSync(path.join(OUT, "produits"), { recursive: true });
     for (const f of fs.readdirSync(path.join(root, "public/concept")).filter((n) => /^(offre|montage)-\d+\.png$/.test(n))) fs.copyFileSync(path.join(root, "public/concept", f), path.join(OUT, "produits", f));
-    fs.writeFileSync(path.join(OUT, "offres.json"), JSON.stringify({ mode: MODE, format: FORMAT, images: true, fabriquee: new Date().toISOString(), retenues, montage, nbOffres, nbBoutiques, remiseMax, scenes }, null, 2));
+    fs.writeFileSync(path.join(OUT, "offres.json"), JSON.stringify({ mode: MODE, format: FORMAT, images: true, fabriquee: new Date().toISOString(), accroche: offreAccroche, retenues, montage, nbOffres, nbBoutiques, remiseMax, scenes }, null, 2));
     console.log(`✅ ${scenes.length} images fixes (aucune voix, aucune vidéo)`);
     await browser.close({ silent: true }).catch(() => {});
     process.exit(0);
@@ -461,7 +538,7 @@ async function fabriquerAvecVoix() {
     : { file: path.join(audio, "lofi-bg.mp3"), start: 9.3, nom: "lofi du projet (musique de la présentation absente)" };
   console.log(`🎵 Musique : ${musique.nom}`);
   const coupes = debuts.slice(1).map((f) => f / FPSV);
-  const prix = scenes.map((s, i) => (s.prix !== undefined ? (debuts[i] + s.prix) / FPSV : null)).filter((x) => x !== null);
+  const prix = scenes.map((s, i) => (s.prix !== undefined ? (debuts[i] + s.prix + 5) / FPSV : null)).filter((x) => x !== null);
   const ins = ["-i", muette, "-i", musique.file, "-i", voixWav];
   const parts = [
     `[1:a]aformat=channel_layouts=stereo,atrim=${musique.start}:${(musique.start + total).toFixed(2)},asetpts=PTS-STARTPTS,loudnorm=I=-20:TP=-2:LRA=11,aresample=44100,afade=t=in:st=0:d=0.3,afade=t=out:st=${(total - 1.8).toFixed(2)}:d=1.8[m0]`,

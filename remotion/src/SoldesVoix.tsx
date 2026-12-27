@@ -44,6 +44,7 @@ export type SoldesDeal = {
   attache?: { x: number; y: number }; // point d'attache de l'étiquette (relatif à la photo)
   talon?: "gauche" | "droite";
   prixVerifie?: boolean; // prix remisé confirmé sur la page du marchand juste avant le rendu
+  nom?: string; // nom commercial court, sans la marque (« Gazelle Bold », « Sweat à capuche Circular Logo »)
 };
 
 export type SoldesScene = { id: string; frames: number; prix?: number }; // prix : image où la voix dit le prix
