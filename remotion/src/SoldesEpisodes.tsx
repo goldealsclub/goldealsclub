@@ -12,12 +12,12 @@
  * Épisode 1 = nuit (trame sombre, lumières découpées), fondus et iris lents.
  * Épisode 2 = plein jour, coupes franches : balayage, store, déchirure.
  */
-import React from "react";
+import React, { useMemo } from "react";
 import { AbsoluteFill, Easing, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import type { SoldesDeal } from "./SoldesVoix";
 import {
   Defs, Fond, Mannequin, Sacs, Colle, EtiquetteAttachee, Surtitre, Prix, Plan, Ruban, Vitrine, Fin, Offre, Store, ProduitEntrant,
-  k, amorti, euros, TAU, PAPIER, CARTON, ROUGE, BORDEAUX, OCRE, NOIR, ENCRE, GOTHIC, SCRIPT, PRIX, JOST,
+  k, amorti, euros, TAU, PAPIER, CARTON, ROUGE, BORDEAUX, OCRE, NOIR, ENCRE, GOTHIC, SCRIPT, PRIX, JOST, ITALIQUE,
   type EntreeProduit, type Pose,
 } from "./SoldesVintage";
 
@@ -418,7 +418,7 @@ const Calendrier: React.FC<{ joursAvant: number; duree: number }> = ({ joursAvan
       <Plan duree={duree} profondeur={0.045}>
         <svg width="1080" height="1920" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
           <Defs />
-          <Mannequin x={600} y={960} s={1} entree={-60} tete={tete} reactions={[79]} />
+          <Mannequin x={600} y={960} s={1} entree={-60} tete={tete} reactions={[79]} inclinaison={-1.6 * k(f, 4, 40, Easing.inOut(Easing.sin)) - 0.5 * Math.sin((TAU * f) / 90)} />
         </svg>
       </Plan>
       <Nuit id="calendrier" force={0.76} lumieres={[
@@ -562,7 +562,7 @@ const AvantPremiere: React.FC<{ produits: ProduitVitrine[]; nbBoutiques: number;
 
 // ── Épisode 1 ─────────────────────────────────────────────────────
 export type Episode1Props = { joursAvant: number; produits: ProduitVitrine[]; nbOffres: number; nbBoutiques: number };
-export const E1 = { nuit: 100, calendrier: 100, compte: 75, vitrine: 145, fin: 130 };
+export const E1 = { nuit: 100, calendrier: 100, compte: 75, vitrine: 145, fin: 170 };
 export const E1_FRAMES = E1.nuit + E1.calendrier + E1.compte + E1.vitrine + E1.fin;
 const V1 = 0.6; // la nuit, les rayons tournent plus lentement
 const B1 = { calendrier: E1.nuit, compte: E1.nuit + E1.calendrier, vitrine: E1.nuit + E1.calendrier + E1.compte, fin: E1.nuit + E1.calendrier + E1.compte + E1.vitrine };
@@ -617,7 +617,7 @@ const FinE1: React.FC<{ debut: number }> = ({ debut }) => {
 };
 
 // ── Épisode 2, plan 2 : « C'EST PARTI ! » et l'offre vedette avant 2 s ──
-const CestParti: React.FC<{ deal: SoldesDeal; remiseMax?: number; duree: number }> = ({ deal, remiseMax, duree }) => {
+const CestParti: React.FC<{ deal: SoldesDeal; duree: number; produit?: number; prix?: number; battements?: number[] }> = ({ deal, duree, produit = 34, prix = 48, battements = [] }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const lignes = ["C'EST", "PARTI !"];
@@ -631,11 +631,12 @@ const CestParti: React.FC<{ deal: SoldesDeal; remiseMax?: number; duree: number 
     </div>
   ));
   const ratio = deal.ratio ?? 0.5;
-  const cadre = ratio >= 0.9 ? { x: 150, y: 600, w: 480, h: 460, rot: -4 } : { x: 60, y: 650, w: 680, h: 360, rot: -5 };
+  const cadre = ratio >= 0.9 ? { x: 150, y: 590, w: 480, h: 450, rot: -4 } : { x: 60, y: 640, w: 680, h: 360, rot: -5 };
   const remise = `−${Math.round((1 - deal.salePrice / deal.originalPrice) * 100)} %`;
-  const prixVisible = k(f, 44, 6);
-  const tombe = spring({ frame: f - 48, fps, config: { damping: 11, mass: 0.55, stiffness: 190 } });
-  const crayon = k(f, 46, 6, Easing.inOut(Easing.quad));
+  const bloc = k(f, prix - 8, 8);
+  const tombe = spring({ frame: f - prix, fps, config: { damping: 11, mass: 0.55, stiffness: 190 } });
+  const crayon = k(f, prix + 4, 6, Easing.inOut(Easing.quad));
+  const nom = [deal.brand, deal.nom].filter(Boolean).join(" ");
   const etoile = (x: number, y: number, r: number, t: number) => {
     const s = spring({ frame: f - t, fps, config: { damping: 9, mass: 0.4, stiffness: 200 } });
     const pts = Array.from({ length: 16 }, (_, i) => { const a = (i * Math.PI) / 8; const rr = i % 2 ? r * 0.45 : r; return `${(x + rr * Math.cos(a)).toFixed(1)},${(y + rr * Math.sin(a)).toFixed(1)}`; }).join(" ");
@@ -646,28 +647,31 @@ const CestParti: React.FC<{ deal: SoldesDeal; remiseMax?: number; duree: number 
       <Plan duree={duree} profondeur={0.015}>
         <svg width="1080" height="1920" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}><Defs />{etoile(930, 300, 56, 36)}{etoile(150, 560, 34, 40)}</svg>
         <div style={{ position: "absolute", left: 86, top: 236, transform: "rotate(-5deg)", transformOrigin: "0 0" }}>{titre}</div>
-        <div style={{ position: "absolute", left: 96, top: 1090, display: "flex", alignItems: "center", gap: 26, opacity: prixVisible, transform: `translateY(${((1 - prixVisible) * 14).toFixed(1)}px)` }}>
-          <Prix valeur={deal.salePrice} taille={124} apparition={tombe} />
-          <div style={{ display: "flex", flexDirection: "column", gap: 6, fontFamily: JOST, color: NOIR }}>
-            <span style={{ fontWeight: 700, fontSize: 24, letterSpacing: "0.14em", textTransform: "uppercase", color: ROUGE }}>★ Offre vedette</span>
-            <span style={{ position: "relative", display: "inline-block", fontWeight: 500, fontSize: 42, lineHeight: 1, opacity: 0.78, whiteSpace: "nowrap" }}>
+        {/* bloc prix aéré : le prix d'abord, puis l'offre, le produit, l'ancien prix et la boutique */}
+        <div style={{ position: "absolute", left: 90, top: 1078, display: "flex", alignItems: "center", gap: 34, opacity: bloc, transform: `translateY(${((1 - bloc) * 14).toFixed(1)}px)` }}>
+          <Prix valeur={deal.salePrice} taille={128} apparition={tombe} />
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, fontFamily: JOST, color: NOIR }}>
+            <span style={{ fontWeight: 700, fontSize: 22, letterSpacing: "0.16em", textTransform: "uppercase", color: ROUGE }}>★ Offre vedette</span>
+            {nom ? <span style={{ fontFamily: ITALIQUE, fontStyle: "italic", fontWeight: 500, fontSize: 36, lineHeight: 1.05, whiteSpace: "nowrap" }}>{nom}</span> : null}
+            <span style={{ position: "relative", display: "inline-block", alignSelf: "flex-start", fontWeight: 500, fontSize: 48, lineHeight: 1, opacity: 0.8, whiteSpace: "nowrap" }}>
               {euros(deal.originalPrice)} €
               <svg viewBox="0 0 100 20" preserveAspectRatio="none" style={{ position: "absolute", left: "-5%", top: "22%", width: "110%", height: "56%", overflow: "visible" }}>
                 <path d="M0 13 C30 10 65 8 100 5 M2 17 C35 14 68 12 98 9" pathLength={1} stroke={ROUGE} strokeWidth={5} vectorEffect="non-scaling-stroke" fill="none" strokeLinecap="round"
                   strokeDasharray="1" strokeDashoffset={(1 - crayon).toFixed(3)} style={{ mixBlendMode: "multiply" }} />
               </svg>
             </span>
-            <span style={{ fontWeight: 700, fontSize: 24, letterSpacing: "0.14em", textTransform: "uppercase", color: BORDEAUX }}>chez {deal.merchant}</span>
+            <span style={{ fontWeight: 700, fontSize: 27, letterSpacing: "0.08em", textTransform: "uppercase", color: BORDEAUX }}>chez {deal.merchant}</span>
           </div>
         </div>
-        {remiseMax ? <Ruban x={96} y={1300} texte={`SOLDES · JUSQU'À −${remiseMax} %`} deroule={k(f, 58, 12)} /> : null}
       </Plan>
       <Plan duree={duree} profondeur={0.025}>
         <svg width="1080" height="1920" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
           <Defs />
-          <Mannequin x={770} y={1140} s={0.74} entree={-60} reactions={[40, 54]} sauts={[53]} tete={-3 + amorti((f - 40) / 30, -4, 0.6, 0.4)} />
-          <ProduitEntrant type="zoom" id="vedette" src={deal.imageUrl} cadre={cadre} debut={32} />
-          <EtiquetteAttachee deal={deal} {...cadre} texte={remise} debut={50} />
+          {/* il sursaute quand la boutique ouvre, regarde l'offre, se penche quand le prix tombe, puis suit la musique */}
+          <Mannequin x={770} y={1140} s={0.74} entree={-60} reactions={[18, prix + 2]} sauts={[19]} penchees={[prix + 6]} hochements={battements}
+            tete={-3 + (f > produit ? -3 * k(f, produit, 10) : 0) + amorti((f - 18) / 30, -4, 0.6, 0.4)} />
+          <ProduitEntrant type="zoom" id="vedette" src={deal.imageUrl} cadre={cadre} debut={produit} />
+          <EtiquetteAttachee deal={deal} {...cadre} texte={remise} debut={produit + 14} />
         </svg>
       </Plan>
     </AbsoluteFill>
@@ -724,14 +728,31 @@ const StoreCourt: React.FC<{ B: number }> = ({ B }) => {
 };
 
 // ── Épisode 2 ─────────────────────────────────────────────────────
+export type TimingE2 = { vedette: number; produitVedette: number; prixVedette: number; offres: Array<{ frames: number; prix: number }>; vitrine?: number; fin?: number };
 export type Episode2Props = {
   accroche: SoldesDeal; deals: SoldesDeal[]; montage: Array<{ src: string; brand: string; categorie?: string; ratio?: number; remise?: number; verifie?: boolean }>;
   nbOffres: number; nbBoutiques: number; remiseMax?: number;
+  /** durées calées sur la voix (sinon les durées du storyboard) */
+  timing?: TimingE2;
+  /** intensité de la musique image par image (0 → 1), depuis son départ ; temps forts (images, depuis le début de l'épisode) */
+  intensite?: number[]; debutMusique?: number; battements?: number[];
 };
 export const E2 = { ouverture: 36, vedette: 135, offre: 96, vitrine: 120, fin: 140 };
-export const E2_FRAMES = E2.vedette + 5 * E2.offre + E2.vitrine + E2.fin;
+export const TIMING_E2: TimingE2 = { vedette: E2.vedette, produitVedette: 34, prixVedette: 48, offres: Array.from({ length: 5 }, () => ({ frames: E2.offre, prix: 30 })) };
+export const dureeE2 = (t: TimingE2 = TIMING_E2) => t.vedette + t.offres.reduce((s, o) => s + o.frames, 0) + (t.vitrine ?? E2.vitrine) + (t.fin ?? E2.fin);
+export const E2_FRAMES = dureeE2();
 const ANGLE_RACCORD = angleRayons(E1_FRAMES - 1, V1);
-const angleE2 = (f: number) => ANGLE_RACCORD + angleRayons(f, 1.4) + 46 * k(f, 10, 48, Easing.out(Easing.cubic));
+/** Rayons de l'épisode 2 : poussée à l'ouverture, puis vitesse qui suit (avec douceur) l'intensité de la musique. */
+const anglesE2 = (n: number, intensite?: number[], debut = 13) => {
+  const a: number[] = []; let acc = ANGLE_RACCORD, lisse = 0;
+  for (let f = 0; f < n; f++) {
+    const i = intensite && f >= debut ? intensite[Math.min(intensite.length - 1, f - debut)] ?? 0 : 0;
+    lisse += (i - lisse) * 0.08;
+    a.push(acc + 30 * k(f, 10, 45, Easing.out(Easing.cubic)));
+    acc += (0.85 + (intensite ? 0.9 * lisse : 0.55)) * (360 / 22) / 240;
+  }
+  return a;
+};
 const VARIANTES: Array<{ entree: EntreeProduit; pose: Pose | null; sacs?: Pose; tete?: number }> = [
   { entree: "portant", pose: { x: 690, y: 1080, s: 0.9 } },
   { entree: "chute", pose: null, sacs: { x: 760, y: 1000, s: 1.05 } },
@@ -740,12 +761,16 @@ const VARIANTES: Array<{ entree: EntreeProduit; pose: Pose | null; sacs?: Pose; 
   { entree: "colle", pose: null, sacs: { x: 760, y: 1000, s: 1.05 } },
 ];
 
-export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nbOffres, nbBoutiques, remiseMax }) => {
+export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nbOffres, nbBoutiques, remiseMax, timing = TIMING_E2, intensite, debutMusique = 13, battements = [] }) => {
   const f = useCurrentFrame();
-  const angle = angleE2(f);
-  const o0 = E2.vedette;
-  const debutOffre = (i: number) => o0 + i * E2.offre;
-  const bVitrine = debutOffre(5), bFin = bVitrine + E2.vitrine;
+  const total = dureeE2(timing);
+  const angles = useMemo(() => anglesE2(total + 2, intensite, debutMusique), [total, intensite, debutMusique]);
+  const angle = angles[Math.min(angles.length - 1, f)];
+  const o0 = timing.vedette;
+  const debuts = timing.offres.reduce((acc, o, i) => [...acc, acc[i] + o.frames], [o0]);
+  const debutOffre = (i: number) => debuts[i];
+  const bVitrine = debutOffre(timing.offres.length), bFin = bVitrine + (timing.vitrine ?? E2.vitrine);
+  const temps = (de: number, a: number) => battements.filter((b) => b >= de && b < a).map((b) => b - de);
   // plan 1 : le dernier plan de l'épisode 1, la clochette sonne, la pancarte se retourne, le store remonte d'un coup
   const fin1 = etatFinE1(E1.fin - 1, ANGLE_RACCORD);
   const ouverture: EtatDevanture = {
@@ -758,26 +783,31 @@ export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nb
     z: interpolate(f, [18, 36], [1, 2.5], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.in(Easing.cubic) }),
     nuit: interpolate(f, [10, 16], [fin1.nuit, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
   };
+  const types = ["balayage", "store", "dechirure", "balayage-inverse", "store"];
   const transitions = [
-    <Balayage key="t1" B={debutOffre(0)} sens={1} />, <StoreCourt key="t2" B={debutOffre(1)} />, <Dechirure key="t3" B={debutOffre(2)} />,
-    <Balayage key="t4" B={debutOffre(3)} sens={-1} />, <StoreCourt key="t5" B={debutOffre(4)} />, <StoreCourt key="t6" B={bVitrine} />, <Balayage key="t7" B={bFin} sens={1} />,
+    ...timing.offres.map((_, i) => {
+      const B = debutOffre(i), t = types[i % types.length];
+      return t === "store" ? <StoreCourt key={`t${i}`} B={B} /> : t === "dechirure" ? <Dechirure key={`t${i}`} B={B} /> : <Balayage key={`t${i}`} B={B} sens={t === "balayage" ? 1 : -1} />;
+    }),
+    <StoreCourt key="tv" B={bVitrine} />, <Balayage key="tf" B={bFin} sens={1} />,
   ];
   return (
     <AbsoluteFill style={{ background: PAPIER }}>
      <Camera t={E1_FRAMES + f}>
       <Fond angle={angle} />
-      <Sequence from={0} durationInFrames={E2.vedette}>
+      <Sequence from={0} durationInFrames={timing.vedette}>
         <Profondeur echelle={interpolate(f, [16, 40], [0.86, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) })}>
-          <CestParti deal={accroche} remiseMax={remiseMax} duree={E2.vedette} />
+          <CestParti deal={accroche} duree={timing.vedette} produit={timing.produitVedette} prix={timing.prixVedette} battements={temps(0, timing.vedette)} />
         </Profondeur>
       </Sequence>
-      {deals.slice(0, 5).map((d, i) => (
-        <Sequence key={i} from={debutOffre(i)} durationInFrames={E2.offre}>
-          <Offre mode="pendant" deal={d} index={i} total={Math.min(5, deals.length)} prix={30} duree={E2.offre} {...VARIANTES[i]} />
+      {deals.slice(0, timing.offres.length).map((d, i) => (
+        <Sequence key={i} from={debutOffre(i)} durationInFrames={timing.offres[i].frames}>
+          <Offre mode="pendant" deal={d} index={i} total={Math.min(timing.offres.length, deals.length)} prix={timing.offres[i].prix} duree={timing.offres[i].frames}
+            battements={temps(debutOffre(i), debutOffre(i) + timing.offres[i].frames)} {...VARIANTES[i]} />
         </Sequence>
       ))}
-      <Sequence from={bVitrine} durationInFrames={E2.vitrine}><Vitrine mode="pendant" items={montage} nbOffres={nbOffres} nbBoutiques={nbBoutiques} remiseMax={remiseMax} duree={E2.vitrine} /></Sequence>
-      <Sequence from={bFin} durationInFrames={E2.fin}><Fin mode="pendant" duree={E2.fin} /></Sequence>
+      <Sequence from={bVitrine} durationInFrames={timing.vitrine ?? E2.vitrine}><Vitrine mode="pendant" items={montage} nbOffres={nbOffres} nbBoutiques={nbBoutiques} remiseMax={remiseMax} duree={timing.vitrine ?? E2.vitrine} /></Sequence>
+      <Sequence from={bFin} durationInFrames={timing.fin ?? E2.fin}><Fin mode="pendant" duree={timing.fin ?? E2.fin} /></Sequence>
       {f < E2.ouverture ? <AbsoluteFill style={{ transform: `translateY(${(f >= 18 && f < 36 ? 5 * Math.sin((Math.PI * (f - 18)) / 9) : 0).toFixed(2)}px)` }}><Devanture e={ouverture} /></AbsoluteFill> : null}
       {transitions}
      </Camera>

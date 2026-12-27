@@ -214,7 +214,7 @@ const Sacs: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => {
 };
 
 /** Le mannequin glisse sur son trépied, freine, se balance par inertie puis ne bouge plus. */
-const Mannequin: React.FC<{ x: number; y: number; s: number; entree: number; reactions?: number[]; tete?: number; sacs?: boolean; sauts?: number[] }> = ({ x, y, s, entree, reactions = [], tete = 0, sacs = true, sauts = [] }) => {
+const Mannequin: React.FC<{ x: number; y: number; s: number; entree: number; reactions?: number[]; tete?: number; sacs?: boolean; sauts?: number[]; penchees?: number[]; inclinaison?: number; hochements?: number[] }> = ({ x, y, s, entree, reactions = [], tete: teteBase = 0, sacs = true, sauts = [], penchees = [], inclinaison = 0, hochements = [] }) => {
   const tenue: Tenue = "varsity"; // même personnage dans toute la campagne
   const f = useCurrentFrame();
   const T = TENUES[tenue];
@@ -224,7 +224,11 @@ const Mannequin: React.FC<{ x: number; y: number; s: number; entree: number; rea
   const t = (f - entree - D) / 30;
   // petite réaction (le mannequin « accuse le coup ») au moment où un prix tombe : amortie, à peine visible
   const reaction = reactions.reduce((v, r) => v + (f >= r ? amorti((f - r) / 30, 1.3, 0.55, 0.28) : 0), 0);
-  const bascule = (f < entree + D ? 2.2 * (1 - a) * a * 4 * 0.5 : amorti(t, -3.2, 0.62, 0.32)) + reaction;
+  // il se penche vers la fiche quand le tampon tombe, puis revient avec un peu d'inertie
+  const penche = penchees.reduce((v, d) => { const u = (f - d) / 30; return v + (u > 0 && u < 1.1 ? -2.6 * Math.sin(Math.PI * Math.min(1, u / 1.1)) * (u < 0.35 ? u / 0.35 : 1) : 0); }, 0);
+  const bascule = (f < entree + D ? 2.2 * (1 - a) * a * 4 * 0.5 : amorti(t, -3.2, 0.62, 0.32)) + reaction + penche + inclinaison;
+  // petits hochements de tête sur les temps forts de la musique (épisode 2)
+  const tete = teteBase + hochements.reduce((v, d) => v + (f >= d && f < d + 12 ? -1.8 * Math.exp(-(f - d) / 3.5) : 0), 0);
   const mp = `rotate(${(0.9 * Math.sin((TAU * f) / 140)).toFixed(3)} 310 270)`;
   const ml = `rotate(${(0.7 * Math.sin((TAU * f) / 140 + 1.3)).toFixed(3)} 148 278)`;
   const tt = tete ? `rotate(${tete.toFixed(3)} 226 182)` : undefined; // la tête pivote sur le cou
@@ -630,7 +634,7 @@ const ProduitEntrant: React.FC<{ type: EntreeProduit; id: string; src: string; c
 // ── Scène 2 : une offre ────────────────────────────────────────────
 type Pose = { x: number; y: number; s: number };
 const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; index: number; total: number; prix: number; duree: number;
-  entree?: EntreeProduit; pose?: Pose | null; sacs?: Pose; tete?: number }> = ({ mode, deal, index, total, prix, duree, entree = "colle", pose = MANNEQUIN, sacs, tete }) => {
+  entree?: EntreeProduit; pose?: Pose | null; sacs?: Pose; tete?: number; battements?: number[] }> = ({ mode, deal, index, total, prix, duree, entree = "colle", pose = MANNEQUIN, sacs, tete = -5, battements = [] }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   // Rythme resserré (27/12) : l'ancien prix reste seul à peine un demi-seconde ; prix soldé, tampon et « ding » ensemble.
@@ -724,7 +728,7 @@ const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; inde
         <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           <Defs />
           <ProduitEntrant type={entree} id={`o${index}`} src={deal.imageUrl} cadre={cadre} debut={6} />
-          {pose ? <Mannequin {...pose} entree={-60} reactions={[prix + 6]} tete={tete} sacs={!sacs} sauts={pourcent >= 40 ? [prix + 5] : []} /> : null}
+          {pose ? <Mannequin {...pose} entree={-60} reactions={[prix + 2]} penchees={[prix + 6]} hochements={battements} tete={tete + (f < 10 ? 4 * (1 - f / 10) : 0)} sacs={!sacs} sauts={pourcent >= 40 ? [prix + 5] : []} /> : null}
           {sacs ? <Sacs {...sacs} /> : null}
         </svg>
       </Plan>
@@ -826,7 +830,8 @@ const Vitrine: React.FC<{ mode: SoldesVintageProps["mode"]; items: SoldesVintage
                 {/* avant le lancement : « Promos du moment » (pas encore des soldes), comme sur le site */}
                 <text y="72" textAnchor="middle" fontFamily={SCRIPT} fontSize="54" fill={ROUGE} filter="url(#encre)">{mode === "pendant" ? "Soldes" : "Promos"}</text>
                 <text y="104" textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize={mode === "pendant" ? 18 : 13} letterSpacing={mode === "pendant" ? 3 : 1.5} fill={NOIR}>{mode === "pendant" ? "JUSQU'À" : "DU MOMENT JUSQU'À"}</text>
-                <text y="162" textAnchor="middle" fontFamily={PRIX} fontSize="50" fill={NOIR}>−{remiseMax}<tspan fontSize="30"> %</tspan></text>
+                <text y="160" textAnchor="middle" fontFamily={PRIX} fontSize="50" fill={NOIR}>−{remiseMax}<tspan fontSize="30"> %</tspan></text>
+                <text y="180" textAnchor="middle" fontFamily={JOST} fontWeight={600} fontSize="12" letterSpacing="1.6" fill={BORDEAUX}>SUR LA SÉLECTION</text>
               </g>
             </g>
           ) : null}

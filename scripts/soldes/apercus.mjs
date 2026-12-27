@@ -81,7 +81,7 @@ async function ecoute(fichier) {
   const j = await r.json();
   return (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join(" ").replace(/\s+/g, " ").trim();
 }
-const sansAccent = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const sansAccent = (t) => t.replace(/€/g, " euros").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 if (cmd.action === "voix_b") {
   // prises de la voix de la campagne, contrôlées : si un mot clé manque à l'écoute (« soldats » pour « soldes »…), la prise est refaite

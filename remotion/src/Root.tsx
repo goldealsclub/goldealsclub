@@ -10,7 +10,7 @@ import { Pepite, PEPITE_FRAMES } from "./Pepite";
 import { ConceptSoldes, conceptFrames, type ConceptSoldesProps } from "./ConceptSoldes";
 import { SoldesVoix, soldesVoixFrames, type SoldesVoixProps } from "./SoldesVoix";
 import { CampagneElement, SoldesVintage, soldesVintageFrames, type SoldesVintageProps } from "./SoldesVintage";
-import { Episode1, Episode2, DernierPlanE1, E1_FRAMES, E2_FRAMES, type Episode1Props, type Episode2Props } from "./SoldesEpisodes";
+import { Episode1, Episode2, DernierPlanE1, E1_FRAMES, E2_FRAMES, dureeE2, type Episode1Props, type Episode2Props } from "./SoldesEpisodes";
 import { deals } from "./data";
 import { StyleProvider } from "./lib/style-context";
 import { STYLES, type StyleId } from "./lib/styles";
@@ -163,7 +163,8 @@ export const RemotionRoot = () => (
     <Composition id="soldes-episode-1" component={Episode1} durationInFrames={E1_FRAMES} fps={30} width={1080} height={1920}
       defaultProps={{ joursAvant: 5, produits: [], nbOffres: 16650, nbBoutiques: 27 } as Episode1Props} />
     <Composition id="soldes-episode-2" component={Episode2} durationInFrames={E2_FRAMES} fps={30} width={1080} height={1920}
-      defaultProps={{ accroche: undefined as unknown as Episode2Props["accroche"], deals: [], montage: [], nbOffres: 16650, nbBoutiques: 27, remiseMax: 69 } as Episode2Props} />
+      defaultProps={{ accroche: undefined as unknown as Episode2Props["accroche"], deals: [], montage: [], nbOffres: 16650, nbBoutiques: 27, remiseMax: 69 } as Episode2Props}
+      calculateMetadata={({ props }) => ({ durationInFrames: dureeE2((props as Episode2Props).timing) })} />
     <Composition id="soldes-raccord" component={DernierPlanE1} durationInFrames={1} fps={30} width={1080} height={1920} />
 
     {/* ── Couverture des vidéos (image fixe) ─────────────────────── */}

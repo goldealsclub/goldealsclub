@@ -80,7 +80,7 @@ if cmd.get("action") == "mixage":
         place(musique, seg, s["t"], 0)
     for b in m["bruitages"]:
         filtre = "aecho=0.8:0.55:45|85:0.28|0.16" if b.get("profondeur") else None
-        x, _ = charge(telecharge(b["url"], f"s-{b['k']}.mp3"), filtre)
+        x, _ = charge(b["fichier"] if b.get("fichier") else telecharge(b["url"], f"s-{b['k']}.mp3"), filtre)
         x = x[int(attaque(x, 0.02) * SR) - 30 if attaque(x, 0.02) > 0.001 else 0:]
         if b.get("dur"): x = x[: int(b["dur"] * SR)].copy(); n = min(len(x), int(0.08 * SR)); x[-n:] *= np.linspace(1, 0, n)[:, None]
         place(effets, x, b["t"], b["db"])
