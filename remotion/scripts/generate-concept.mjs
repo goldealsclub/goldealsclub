@@ -412,6 +412,9 @@ async function fabriquerAvecVoix() {
     for (const [i, sc] of scenes.entries()) {
       execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.join(planche, `${String(i).padStart(2, "0")}.png`), "-q:v", "2", path.join(OUT, `scene-${String(i + 1).padStart(2, "0")}-${sc.id}.jpg`)]);
     }
+    // photos détourées des offres et de la vitrine : la bibliothèque de la campagne s'en sert pour les maquettes
+    fs.mkdirSync(path.join(OUT, "produits"), { recursive: true });
+    for (const f of fs.readdirSync(path.join(root, "public/concept")).filter((n) => /^(offre|montage)-\d+\.png$/.test(n))) fs.copyFileSync(path.join(root, "public/concept", f), path.join(OUT, "produits", f));
     fs.writeFileSync(path.join(OUT, "offres.json"), JSON.stringify({ mode: MODE, format: FORMAT, images: true, fabriquee: new Date().toISOString(), retenues, montage, nbOffres, nbBoutiques, remiseMax, scenes }, null, 2));
     console.log(`✅ ${scenes.length} images fixes (aucune voix, aucune vidéo)`);
     await browser.close({ silent: true }).catch(() => {});
