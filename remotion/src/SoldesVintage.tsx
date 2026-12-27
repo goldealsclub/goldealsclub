@@ -415,6 +415,217 @@ const Offre: React.FC<{ deal: SoldesDeal; index: number; total: number; prix: nu
   );
 };
 
+// ── Scène 3 : la décapotable et son coffre (le montage) ────────────
+const nombreFr = (v: number) => Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+/** Compteur mécanique : chaque chiffre est un rouleau qui tourne jusqu'à sa valeur. */
+const Compteur: React.FC<{ valeur: number; debut: number; duree: number }> = ({ valeur, debut, duree }) => {
+  const f = useCurrentFrame();
+  const v = valeur * interpolate(f, [debut, debut + duree], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) });
+  const chiffres = Math.round(valeur).toString().length;
+  const H = 150;
+  const cases: React.ReactNode[] = [];
+  for (let i = 0; i < chiffres; i++) {
+    const rang = chiffres - 1 - i;
+    // odomètre : les unités tournent en continu, chaque rang ne bascule que pendant la retenue
+    const base = Math.pow(10, rang);
+    const pos = rang === 0 ? v % 10 : (Math.floor(v / base) % 10) + Math.max(0, Math.min(1, (v % base) - (base - 1)));
+    if (i > 0 && rang % 3 === 2) cases.push(<div key={`e${i}`} style={{ width: 26 }} />);
+    cases.push(
+      <div key={i} style={{ width: 104, height: H, background: NOIR, borderRadius: 12, overflow: "hidden", position: "relative",
+        boxShadow: `inset 0 0 0 4px ${NOIR}, inset 0 0 0 7px ${OR}, 0 10px 24px rgba(0,0,0,0.22)` }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 0, transform: `translateY(${(-pos * H).toFixed(1)}px)` }}>
+          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d, k) => (
+            <div key={k} style={{ height: H, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: SLAB, fontSize: 108, color: k % 10 === 0 && i === 0 ? OR_CLAIR : CREME }}>{d}</div>
+          ))}
+        </div>
+        <div style={{ position: "absolute", left: 7, right: 7, top: H / 2 - 1, height: 2, background: "rgba(0,0,0,0.55)" }} />
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 72%, rgba(0,0,0,0.45) 100%)" }} />
+      </div>
+    );
+  }
+  return <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>{cases}</div>;
+};
+
+/** Décapotable de profil, tournée vers la droite (sans marque ni logo). */
+const Decapotable: React.FC<{ arrivee: number; f: number; couvercle: number; phares: number; reflet: number; tangage: number; rebond: number; roue: number }> = ({ couvercle, phares, reflet, tangage, rebond, roue }) => {
+  const rayons = (cx: number) => (
+    <g transform={`rotate(${roue.toFixed(1)} ${cx} 124)`}>
+      <circle cx={cx} cy="124" r="27" fill={INK} />
+      <circle cx={cx} cy="124" r="16" fill={CREME} />
+      {[0, 45, 90, 135].map((a) => <path key={a} d={`M${cx} 108 L${cx} 140`} transform={`rotate(${a} ${cx} 124)`} stroke={OR} strokeWidth={2.4} />)}
+      <circle cx={cx} cy="124" r="5" fill={OR} />
+    </g>
+  );
+  return (
+    <g stroke={INK} strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round">
+      {/* faisceau des phares (vers l'avant = x négatif) */}
+      <path d="M14 96 L-190 60 L-190 150 Z" fill={OR_CLAIR} stroke="none" opacity={0.32 * phares} />
+      <g transform={`translate(0 ${rebond.toFixed(2)}) rotate(${tangage.toFixed(2)} 210 120)`}>
+        {/* coffre : boîtes et sac qui attendent dedans */}
+        <rect x="350" y="52" width="40" height="22" fill={PAPIER} />
+        <rect x="372" y="44" width="26" height="30" fill={ROUGE} />
+        <path d="M10 100 C10 84 26 76 52 74 L100 70 C110 54 124 46 140 46 L150 46 L168 70 L330 72 L410 76 C420 80 424 92 424 104 L424 120 L10 120 Z" fill={ROUGE} />
+        <path d="M60 78 C90 74 120 72 160 72" stroke="#fff" strokeOpacity={0.35} strokeWidth={4} fill="none" />
+        <path d="M140 46 L170 70" stroke={OR} strokeWidth={4} />
+        <path d="M188 72 C192 56 206 50 222 52 L226 72 Z M232 72 L236 50 C250 48 262 56 266 72 Z" fill={BORDEAUX} />
+        <path d="M396 78 L420 58 L416 82 Z" fill={ROUGE} />
+        <path d="M20 100 L414 100" stroke={OR} strokeWidth={5} />
+        <path d="M4 120 L430 120" stroke={OR} strokeWidth={8} />
+        {/* reflet qui court sur le chrome */}
+        {reflet > 0 && reflet < 1 ? <path d={`M${(430 - 440 * reflet).toFixed(1)} 100 L${(410 - 440 * reflet).toFixed(1)} 100 M${(434 - 440 * reflet).toFixed(1)} 120 L${(404 - 440 * reflet).toFixed(1)} 120`} stroke="#fff" strokeWidth={5} /> : null}
+        <circle cx="16" cy="96" r="8" fill={phares > 0.5 ? OR_CLAIR : CREME} />
+        <circle cx="418" cy="94" r="5" fill={ROUGE_SOMBRE} />
+        {/* couvercle du coffre, charnière côté habitacle */}
+        <g transform={`rotate(${(-74 * couvercle).toFixed(1)} 340 73)`}>
+          <path d="M340 70 L408 73 L408 79 L340 77 Z" fill={ROUGE} />
+        </g>
+      </g>
+      {rayons(86)}
+      {rayons(340)}
+    </g>
+  );
+};
+
+const Montage: React.FC<{ items: SoldesVintageProps["montage"]; nbOffres: number; nbBoutiques: number }> = ({ items, nbOffres, nbBoutiques }) => {
+  const f = useCurrentFrame();
+  const S = 2.1;
+  const arrivee = p(f, 0, 30);
+  const X = -1100 + (991 + 1100) * arrivee;
+  const t = Math.max(0, f - 28) / 30;
+  // freinage : le nez plonge, puis la suspension rebondit deux fois
+  const tangage = f < 28 ? -1.2 * arrivee : 2.6 * Math.exp(-t / 0.35) * Math.cos((TAU * t) / 0.45);
+  const rebond = f < 28 ? 0 : 5 * Math.exp(-t / 0.35) * Math.sin((TAU * t) / 0.45);
+  const roue = -((X + 1100) / (27 * S)) * (180 / Math.PI);
+  const phares = f < 34 ? 0 : [34, 35, 38, 39].includes(f) ? 0.3 : 1;
+  const couvercle = spring({ frame: f - 38, fps: 30, config: { damping: 12, mass: 0.7 } });
+  const coffre = { x: 991 - 372 * S, y: 1483 + 58 * S };
+  const places = [[175, 1190, -9], [330, 990, -5], [470, 870, -2], [620, 870, 2], [760, 990, 5], [910, 1190, 9]];
+  const n = Math.min(items.length, places.length);
+  return (
+    <AbsoluteFill>
+      <div style={{ position: "absolute", top: 236, left: 0, right: 0, textAlign: "center", fontFamily: SANS, fontWeight: 600, fontSize: 32, letterSpacing: 10, color: BORDEAUX, opacity: p(f, 0, 10) }}>
+        ET CE N'EST PAS TOUT
+      </div>
+      <div style={{ position: "absolute", top: 300, left: 0, right: 0, transform: `scale(${(0.9 + 0.1 * p(f, 0, 12)).toFixed(3)})` }}>
+        <Compteur valeur={nbOffres} debut={2} duree={40} />
+      </div>
+      <div style={{ position: "absolute", top: 452, left: 0, right: 0, textAlign: "center", fontFamily: SCRIPT, fontSize: 132, lineHeight: 1.2, color: ROUGE,
+        textShadow: `4px 4px 0 ${CREME}`, clipPath: `inset(0 ${((1 - p(f, 10, 16)) * 100).toFixed(1)}% 0 0)` }}>
+        promos
+      </div>
+      <div style={{ position: "absolute", top: 650, left: 0, right: 0, textAlign: "center", fontFamily: SANS, fontWeight: 600, fontSize: 38, letterSpacing: 3, color: NOIR, opacity: p(f, 20, 10) }}>
+        dans {nbBoutiques} boutiques · vérifiées chaque nuit
+      </div>
+      {/* les articles jaillissent du coffre en arc */}
+      {places.slice(0, n).map(([px, py, rot], i) => {
+        const d = 46 + i * 6;
+        const k = interpolate(f, [d, d + 16], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+        if (k <= 0) return null;
+        const pose = spring({ frame: f - d - 14, fps: 30, config: { damping: 10, mass: 0.5 } });
+        const x = coffre.x + (px - coffre.x) * k;
+        const y = coffre.y + (py - coffre.y) * k - 420 * k * (1 - k);
+        const flotte = k >= 1 ? 5 * Math.sin((TAU * (f + i * 9)) / 80) : 0;
+        const echelle = 0.25 + 0.75 * k + (k >= 1 ? 0.08 * (1 - pose) : 0);
+        return (
+          <div key={i} style={{ position: "absolute", left: x - 150, top: y - 120 + flotte, width: 300, height: 240, display: "flex", alignItems: "center", justifyContent: "center",
+            transform: `rotate(${(rot + (1 - k) * 160).toFixed(1)}deg) scale(${echelle.toFixed(3)})`, zIndex: i % 2 ? 2 : 1 }}>
+            <Img src={fichier(items[i].src)} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", filter: "drop-shadow(0 14px 14px rgba(42,36,31,0.25))" }} />
+          </div>
+        );
+      })}
+      <Eclats x={coffre.x} y={coffre.y - 40} r={130} debut={44} />
+      <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }} aria-hidden="true">
+        <ellipse cx={X - 215 * S} cy={1483 + 152 * S} rx={470} ry={20} fill="rgba(42,36,31,0.22)" opacity={arrivee} />
+        {/* traînées de vitesse, puis petit nuage au freinage */}
+        {[0, 1, 2].map((k) => (
+          <path key={k} d={`M${X - 440 * S - 40 - k * 60} ${1560 + k * 70} L${X - 440 * S - 260 - k * 60} ${1560 + k * 70}`} stroke={INK} strokeWidth={6} strokeLinecap="round" opacity={0.5 * (1 - arrivee) * (arrivee > 0 ? 1 : 0)} />
+        ))}
+        {f >= 26 && f < 50 ? [0, 1, 2].map((k) => {
+          const q = (f - 26) / 24;
+          return <circle key={`n${k}`} cx={X - 440 * S + 30 - k * 46 - q * 60} cy={1790 - k * 14 - q * 30} r={18 + k * 8 + q * 30} fill={CREME} stroke={INK} strokeWidth={2} opacity={0.8 * (1 - q)} />;
+        }) : null}
+        <g transform={`translate(${X.toFixed(1)} 1483) scale(${-S} ${S})`}>
+          <Decapotable arrivee={arrivee} f={f} couvercle={Math.max(0, couvercle)} phares={phares} reflet={interpolate(f, [40, 58], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}
+            tangage={tangage} rebond={rebond} roue={roue} />
+        </g>
+      </svg>
+      <Etoile x={960} y={720} r={26} periode={90} decalage={10} />
+      <Etoile x={110} y={860} r={22} periode={110} decalage={50} />
+    </AbsoluteFill>
+  );
+};
+
+// ── Scène 4 : la fin, l'enseigne Goldeals Club ─────────────────────
+const Fin: React.FC<{ mode: SoldesVintageProps["mode"] }> = ({ mode }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const enseigne = spring({ frame: f - 2, fps, config: { damping: 14, mass: 0.8 } });
+  const W = 920, H = 250, NB = 34;
+  // ampoules : s'allument une à une, puis chenillard
+  const ampoules: React.ReactNode[] = [];
+  const per = 2 * (W + H);
+  for (let i = 0; i < NB; i++) {
+    let d = (i / NB) * per, bx: number, by: number;
+    if (d < W) { bx = d; by = 0; } else if ((d -= W) < H) { bx = W; by = d; } else if ((d -= H) < W) { bx = W - d; by = H; } else { d -= W; bx = 0; by = H - d; }
+    const allumee = f >= 6 + i * 0.6 && (f < 32 || (Math.floor(f / 5) + i) % 3 !== 0);
+    ampoules.push(<div key={i} style={{ position: "absolute", left: bx - 9, top: by - 9, width: 18, height: 18, borderRadius: 9,
+      background: allumee ? "#FFF1C4" : "#5b4a33", boxShadow: allumee ? `0 0 10px 4px ${OR_CLAIR}` : "none" }} />);
+  }
+  // néon : grésille puis se fixe
+  const neon = f < 10 ? 0 : [12, 13, 17, 21, 22].includes(f) ? 0.25 : 1;
+  const reflet = interpolate(f, [30, 48], [-0.3, 1.3], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const ecrit = (debut: number) => `inset(-20% ${((1 - p(f, debut, 18)) * 100).toFixed(1)}% -20% 0)`;
+  const pouls = 1 + 0.035 * Math.sin(Math.max(0, f - 46) / 5);
+  return (
+    <AbsoluteFill>
+      <div style={{ position: "absolute", left: (1080 - W) / 2, top: 270, width: W, height: H, transformOrigin: "50% 0%",
+        transform: `translateY(${((1 - enseigne) * -500).toFixed(1)}px) rotate(${((1 - enseigne) * -4).toFixed(2)}deg)` }}>
+        <div style={{ position: "absolute", left: 220, top: -270, width: 4, height: 270, background: INK }} />
+        <div style={{ position: "absolute", right: 220, top: -270, width: 4, height: 270, background: INK }} />
+        <div style={{ position: "absolute", inset: 0, borderRadius: 24, background: NOIR, overflow: "hidden",
+          boxShadow: `inset 0 0 0 10px ${NOIR}, inset 0 0 0 14px ${OR}, 0 26px 50px rgba(0,0,0,0.3)` }}>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 70, display: "flex", justifyContent: "center",
+            filter: `drop-shadow(0 0 ${(14 * neon).toFixed(1)}px rgba(242,196,90,${(0.85 * neon).toFixed(2)}))`, opacity: 0.35 + 0.65 * neon }}>
+            <Logo largeur={780} clair />
+          </div>
+          <div style={{ position: "absolute", top: 166, left: 0, right: 0, textAlign: "center", fontFamily: SANS, fontWeight: 600, fontSize: 26, letterSpacing: 12, color: OR_CLAIR, opacity: neon }}>
+            LES MEILLEURES PROMOS
+          </div>
+          <div style={{ position: "absolute", top: -40, bottom: -40, width: 120, left: `${(reflet * 100).toFixed(1)}%`, transform: "skewX(-20deg)",
+            background: "linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0) 100%)" }} />
+        </div>
+        {ampoules}
+      </div>
+      <div style={{ position: "absolute", top: 630, left: 0, right: 0, textAlign: "center", fontFamily: SCRIPT, fontSize: 168, lineHeight: 1.1, color: ROUGE,
+        textShadow: `5px 5px 0 ${CREME}, 8px 8px 0 ${BORDEAUX}`, clipPath: ecrit(14) }}>On déniche.</div>
+      <div style={{ position: "absolute", top: 830, left: 0, right: 0, textAlign: "center", fontFamily: SCRIPT, fontSize: 168, lineHeight: 1.1, color: NOIR,
+        textShadow: `5px 5px 0 ${CREME}, 8px 8px 0 ${OR}`, clipPath: ecrit(28) }}>Vous cliquez.</div>
+      <div style={{ position: "absolute", top: 1100, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", opacity: p(f, 38, 10) }}>
+        <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 62, color: NOIR }}>goldealsclub.com</div>
+        <div style={{ marginTop: 8, height: 4, width: 480, background: OR, transform: `scaleX(${p(f, 42, 12).toFixed(3)})` }} />
+        {mode === "avant" ? (
+          <div style={{ marginTop: 26, fontFamily: SANS, fontWeight: 600, fontSize: 32, letterSpacing: 2, color: BORDEAUX }}>Soldes d'hiver : mercredi 6 janvier, dès 8 h</div>
+        ) : null}
+      </div>
+      <div style={{ position: "absolute", top: 1460, left: 90, display: "flex", opacity: Math.min(1, p(f, 44, 8) * 1.5) }}>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 20, background: ROUGE, color: CREME, borderRadius: 999, padding: "26px 52px",
+          fontFamily: SLAB, fontSize: 52, letterSpacing: 1, boxShadow: `0 0 0 5px ${CREME}, 0 0 0 9px ${OR}, 0 16px 30px rgba(0,0,0,0.25)`,
+          transform: `scale(${(pouls * (0.8 + 0.2 * p(f, 44, 10))).toFixed(4)})`, transformOrigin: "left center" }}>
+          LIEN EN BIO
+          <svg width="52" height="52" viewBox="0 0 24 24" style={{ transform: `translateX(${(4 * Math.sin(f / 4)).toFixed(1)}px)` }}>
+            <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke={CREME} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </div>
+      </div>
+      <Mannequin id="fin" x={720} y={1236} s={1.45} entree={6} tours={[54]} tenue="varsity" sacs etiquette="SOLDES" />
+      <Etoile x={120} y={1560} r={30} periode={80} decalage={0} />
+      <Etoile x={960} y={640} r={26} periode={100} decalage={40} />
+      <Etoile x={150} y={560} r={22} periode={90} decalage={20} />
+    </AbsoluteFill>
+  );
+};
+
 /** Volet en rayons : la scène suivante apparaît derrière un rayon d'or qui balaie l'écran comme une aiguille d'horloge. */
 const Volet: React.FC<{ children: React.ReactNode; actif: boolean; depart: number }> = ({ children, actif, depart }) => {
   const f = useCurrentFrame();
@@ -441,7 +652,7 @@ const Volet: React.FC<{ children: React.ReactNode; actif: boolean; depart: numbe
   );
 };
 
-export const SoldesVintage: React.FC<SoldesVintageProps> = ({ mode, deals, hero, scenes }) => {
+export const SoldesVintage: React.FC<SoldesVintageProps> = ({ mode, deals, hero, montage, nbOffres, nbBoutiques, scenes }) => {
   let debut = 0;
   const total = soldesVintageFrames(scenes);
   return (
@@ -457,7 +668,8 @@ export const SoldesVintage: React.FC<SoldesVintageProps> = ({ mode, deals, hero,
         else if (/^o\d+$/.test(s.id)) {
           const i = Number(s.id.slice(1)) - 1;
           if (deals[i]) contenu = <Offre deal={deals[i]} index={i} total={deals.length} prix={s.prix ?? Math.round(s.frames * 0.45)} />;
-        }
+        } else if (s.id === "montage") contenu = <Montage items={montage} nbOffres={nbOffres} nbBoutiques={nbBoutiques} />;
+        else if (s.id === "fin") contenu = <Fin mode={mode} />;
         return (
           <Sequence key={s.id} from={from} durationInFrames={duree}>
             <Volet actif={n > 0} depart={from}>{contenu}</Volet>
