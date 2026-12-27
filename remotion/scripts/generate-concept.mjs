@@ -285,12 +285,14 @@ const RAYONS_VITRINE = [
   ["doudoune", (d, t) => d.category === "vestes" && /doudoune|puffer|\bdown\b/.test(t)],
   ["accessoire", (d, t) => d.category === "accessoires" && !/casquette|\bcap\b|\bbob\b|bonnet|\bsac\b|sacoche|backpack|banane|tote/.test(t)],
 ];
+// Vitrine : remises sous 70 %, comme « jusqu'à −X % » de la carte (au-delà, une remise n'est retenue
+// qu'avec un prix de départ confirmé) — sinon une étiquette afficherait plus que le maximum annoncé.
 async function choisirMontage(dejaVus) {
   const vus = new Set(dejaVus);
   const items = [];
   const parMarque = new Map();
   const vivier = tous.filter((d) => !vus.has(d.id) && BOUTIQUES.some((b) => b[0] === d.merchant) && rangMarque(d.brand) < 99 && d.image_url &&
-    Number(d.sale_price) >= 10 && d.original_price > d.sale_price && d.discount_percent >= 20 && d.discount_percent <= 75 && !HORS.test(d.title || ""))
+    Number(d.sale_price) >= 10 && d.original_price > d.sale_price && d.discount_percent >= 20 && d.discount_percent < 70 && !HORS.test(d.title || ""))
     .sort((a, b) => score(b) - score(a));
   for (const [categorie, test] of RAYONS_VITRINE) {
     for (const d of vivier) {

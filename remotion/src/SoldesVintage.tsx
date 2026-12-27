@@ -655,10 +655,10 @@ const Vitrine: React.FC<{ mode: SoldesVintageProps["mode"]; items: SoldesVintage
                 <Colle id={`v${i}`} src={it.src} x={cx - w / 2} y={y} w={w} h={h} rot={0} debut={30 + i * 6} posee />
                 {/* étiquette d'étagère : la marque et la vraie remise du produit (rien n'est posé sur la photo) */}
                 <g opacity={k(f, 36 + i * 6, 8)} transform={`translate(${cx} ${rangs[r] + 2})`}>
-                  <rect x={-w / 2 + 6} y="0" width={w - 12} height="26" fill={CARTON} stroke={ENCRE} strokeWidth={1.6} />
-                  <text y="19" textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize={it.brand.length > 8 ? 13 : 15} letterSpacing={it.brand.length > 8 ? 0.6 : 1.2} fill={NOIR}>
-                    {it.brand.toUpperCase().slice(0, 12)}
-                    {it.remise ? <tspan fill={ROUGE} dx="8" opacity={k(f, 48 + i * 5, 6)}>−{it.remise} %</tspan> : null}
+                  <rect x={-w / 2 + 6} y="0" width={w - 12} height="30" fill={CARTON} stroke={ENCRE} strokeWidth={1.6} />
+                  <text y="22" textAnchor="middle" fill={NOIR}>
+                    <tspan fontFamily={JOST} fontWeight={700} fontSize={it.brand.length > 12 ? 11 : 13} letterSpacing={it.brand.length > 12 ? 0.4 : 1}>{it.brand.toUpperCase()}</tspan>
+                    {it.remise ? <tspan fontFamily={GOTHIC} fontSize="22" fill={ROUGE} dx="7" opacity={k(f, 48 + i * 5, 6)}>−{it.remise} %</tspan> : null}
                   </text>
                 </g>
               </g>
