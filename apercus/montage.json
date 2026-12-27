@@ -62,6 +62,14 @@
  ],
  "bruitages": [
   {
+   "k": "store",
+   "t": 0.0,
+   "db": -8,
+   "url": "https://cdn.pixabay.com/download/audio/2022/03/21/audio_52e3f5e84b.mp3?filename=freesound_community-blinds-98529.mp3",
+   "dur": 1.0,
+   "profondeur": true
+  },
+  {
    "k": "tampon",
    "t": 0.967,
    "db": -13,
