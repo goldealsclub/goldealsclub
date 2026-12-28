@@ -147,8 +147,9 @@ jobs:
         # (src/lib/premium.json) tant que les marques n'ont pas validé l'aperçu ; filtre enfant / parfum / maison.
         # Wilson (INT) (23314, flux servi seulement en standard 1), acceptée le 23/12/2026 : chaussures, vêtements, casquettes et bonnets seulement
         # (raquettes, balles, ballons, sacs, golf et autre matériel écartés à l'import, demande de Goldy du 24/12).
+        # 8000Kicks (INT) (21606) et AllSaints (EU) (20868), acceptées le 28/12/2026.
         env:
-          DAISYCON_PROGRAMMES: "17002:7:Puma FR,14965:7:Superdry FR,20602:7:DressInn FR,20607:1:RunnerInn FR,20601:1:GoalInn FR,20617:1:TrainInn FR,21630:7:Place des Tendances FR,15679:7:Zadig&Voltaire FR,17192:7:Citadium FR,20605:1:KidInn FR,20618:1:TrekkInn FR,20620:1:XtremeInn FR,20614:1:SnowInn FR,15224:7:Stella McCartney FR,19810:7:Giglio FR,23314:1:Wilson FR"
+          DAISYCON_PROGRAMMES: "17002:7:Puma FR,14965:7:Superdry FR,20602:7:DressInn FR,20607:1:RunnerInn FR,20601:1:GoalInn FR,20617:1:TrainInn FR,21630:7:Place des Tendances FR,15679:7:Zadig&Voltaire FR,17192:7:Citadium FR,20605:1:KidInn FR,20618:1:TrekkInn FR,20620:1:XtremeInn FR,20614:1:SnowInn FR,15224:7:Stella McCartney FR,19810:7:Giglio FR,23314:1:Wilson FR,21606:7:8000Kicks,20868:7:AllSaints FR"
         run: |
           mkdir -p /tmp/gfeeds
           python3 scripts/daisycon-vers-awin.py --test
