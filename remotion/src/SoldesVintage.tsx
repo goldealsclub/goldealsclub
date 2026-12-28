@@ -837,7 +837,7 @@ const Vitrine: React.FC<{ mode: SoldesVintageProps["mode"]; items: SoldesVintage
           })}
           {/* carte suspendue dans la vitrine de droite : la plus forte remise réelle du jour */}
           {remiseCarte ? (
-            <g opacity={carte} transform={`translate(880 700) rotate(${balance.toFixed(2)})`}>
+            <g opacity={carte} transform={`translate(851 700) rotate(${balance.toFixed(2)}) scale(0.88)`}>{/* hors de la colonne d'icônes de TikTok */}
               <path d="M0 0 L0 120" stroke={ENCRE} strokeWidth={2} />
               <g transform="translate(0 120)">
                 <path d="M-88 10 L-70 -6 L70 -6 L88 10 L88 186 L-88 186 Z" fill="#2a221a" opacity={0.18} transform="translate(4 6)" filter="url(#contact)" />

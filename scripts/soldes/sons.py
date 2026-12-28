@@ -101,7 +101,7 @@ def mixe(m):
     mesure = float(me.split("Integrated loudness:")[1].split("I:")[1].split("LUFS")[0])
     gain = max(-20, min(20, -15 - mesure))
     sortie = os.path.join(OUT, m.get("nom", "montage") + ".wav")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", w, "-af", f"volume={gain:.2f}dB,alimiter=limit=0.89:level=false", sortie], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", w, "-af", f"volume={gain:.2f}dB,alimiter=limit=0.84:level=false", sortie], check=True)
     log(f"→ {os.path.basename(sortie)} ({D:.1f} s, gain {gain:+.1f} dB)")
 
 if cmd.get("action") == "mixage":

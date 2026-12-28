@@ -325,7 +325,7 @@ const Devanture: React.FC<{ e: EtatDevanture; sacs?: boolean }> = ({ e, sacs = t
                 Activez votre alerte <span style={{ color: ROUGE }}>soldes</span>
               </div>
               <Ruban x={56} y={90} texte="GOLDEALSCLUB.COM" deroule={Math.min(1, e.bandeau * 1.4)} police={GOTHIC} poids={400} taille={54} hauteur={70} espace="0.02em" marge={28} />
-              <div style={{ position: "absolute", left: 532, top: 110, display: "inline-flex", alignItems: "center", gap: 10, fontFamily: JOST, fontWeight: 700, fontSize: 34,
+              <div style={{ position: "absolute", left: 504, top: 110, display: "inline-flex", alignItems: "center", gap: 10, fontFamily: JOST, fontWeight: 700, fontSize: 34,
                 letterSpacing: "0.12em", textTransform: "uppercase", color: NOIR, borderBottom: `5px solid ${ROUGE}`, paddingBottom: 4, whiteSpace: "nowrap" }}>
                 Lien en bio
                 <svg width="28" height="28" viewBox="0 0 34 34" style={{ overflow: "visible" }}><path d="M17 30 L17 6 M6 16 L17 5 L28 16" fill="none" stroke={ROUGE} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -484,7 +484,7 @@ const CompteARebours: React.FC<{ joursAvant: number; duree: number }> = ({ jours
             <div style={{ position: "absolute", left: 8, right: 8, top: H / 2 - 1, height: 3, background: PAPIER, opacity: 0.28 }} />
           </div>
           <div style={{ fontFamily: GOTHIC, fontSize: mot.length > 5 ? 150 : 196, lineHeight: 1, letterSpacing: "0.02em", color: PAPIER, whiteSpace: "nowrap",
-            opacity: 0.25 + 0.75 * imprime, transform: `translateY(${((1 - imprime) * 10).toFixed(1)}px)`, textShadow: `5px 5px 0 ${ROUGE}` }}>{mot}</div>
+            opacity: imprime, transform: `translateY(${((1 - imprime) * 10).toFixed(1)}px)`, textShadow: `5px 5px 0 ${ROUGE}` }}>{mot}</div>
         </div>
         <div style={{ position: "absolute", left: 0, right: 0, top: 812, textAlign: "center", fontFamily: GOTHIC, fontSize: 84, lineHeight: 1, letterSpacing: "0.04em", color: NOIR,
           opacity: k(f, 36, 8), transform: `translateY(${((1 - k(f, 36, 8)) * 14).toFixed(1)}px)` }}>{dessous}</div>
