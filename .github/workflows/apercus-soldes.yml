@@ -57,7 +57,12 @@ jobs:
             # catalogue du jour (branche main, mis à jour chaque nuit), puis contrôle des offres de la campagne
             git fetch -q origin main && git show origin/main:public/deals.json > public/deals.json
             mkdir -p sortie-apercus && cd remotion && node scripts/generate-concept.mjs --format=vintage --mode=pendant --controle=../apercus/selection.json --out=../sortie-apercus
-          else node scripts/soldes/apercus.mjs; [ -f scripts/soldes/sons.py ] && python3 scripts/soldes/sons.py || true; fi
+          else node scripts/soldes/apercus.mjs; [ -f scripts/soldes/sons.py ] && python3 scripts/soldes/sons.py || true
+            if grep -q '"decoupe"' apercus/commande.json; then
+              pip install -q faster-whisper || pip install -q --break-system-packages faster-whisper
+              python3 scripts/soldes/decoupe.py
+            fi
+          fi
           cp voix-precedentes/voix-*.mp3 sortie-apercus/ 2>/dev/null || true
       - name: Dépôt sur la branche apercus-soldes
         run: |

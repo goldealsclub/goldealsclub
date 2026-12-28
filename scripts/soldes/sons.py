@@ -79,7 +79,8 @@ def mixe(m):
         x, _ = charge(telecharge(MUSIQUES[s["id"]], f"m{s['id']}.mp3"))
         a = int(s["src_debut"] * SR); seg = x[a: a + int((s["fin"] - s["t"]) * SR)]
         seg = automatise(seg, s["points"])
-        n = min(len(seg), int(0.012 * SR)); seg[:n] *= np.linspace(0, 1, n)[:, None]
+        n = min(len(seg), int(s.get("fondu_debut", 0.012) * SR)); seg[:n] *= np.linspace(0, 1, n)[:, None]
+        if s.get("fondu_fin"): n = min(len(seg), int(s["fondu_fin"] * SR)); seg[-n:] *= np.linspace(1, 0, n)[:, None]
         place(musique, seg, s["t"], 0)
     for b in m["bruitages"]:
         filtre = "aecho=0.8:0.55:45|85:0.28|0.16" if b.get("profondeur") else None

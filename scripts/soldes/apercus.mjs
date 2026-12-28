@@ -106,7 +106,7 @@ if (cmd.action === "voix_b") {
     let ok = false;
     for (let essai = 1; essai <= (cmd.essais || 3) && !ok; essai++) {
       try {
-        const d = await geminiSpeak(l.texte, wav, `${cmd.consigne} ${cmd.tons[l.ton]}${l.note ? " " + l.note : ""} Lis uniquement la phrase suivante :\n`);
+        const d = await geminiSpeak(l.texte, wav, `${cmd.consigne} ${cmd.tons[l.ton]}${l.note ? " " + l.note : ""} ${l.texte.includes("\n") ? "Lis uniquement les phrases suivantes, dans l'ordre :" : "Lis uniquement la phrase suivante :"}\n`);
         const avis = await ecoute(wav);
         const texte = sansAccent((avis.split("|")[0] || ""));
         const manque = (l.mots || []).filter((m) => !texte.includes(sansAccent(m)));
