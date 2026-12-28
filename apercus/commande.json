@@ -1,1 +1,128 @@
-{"action":"ecoute","fichiers":["apercus/mix-episode-1.mp3"],"lance":"2026-12-28 11:20"}
+{
+ "action": "voix_b",
+ "voix": "Algieba",
+ "essais": 2,
+ "consigne": "Tu es un comédien français, voix masculine chaleureuse, charismatique, légèrement grave mais bien timbrée, naturelle : le narrateur d'une réclame vintage américaine des années 50-60, adaptée au français d'aujourd'hui, pour une boutique de streetwear. Une seule prise, même micro, même voix. Prononciation française irréprochable, respirations naturelles. Jamais robotique, jamais monotone, jamais théâtral. IMPORTANT : l'énergie de la voix doit nettement CHANGER au fil du texte, le contraste doit s'entendre.",
+ "tons": {
+  "contraste": "1) « Pssst… » chuchoté, puis « Les soldes arrivent ! » à mi-voix, complice et mystérieux. 2) « Rendez-vous le 6 janvier, dès 8 heures. » voix normale, claire et posée. 3) « Les meilleures offres streetwear, réunies au même endroit ! » NETTEMENT plus enthousiaste : voix plus haute, plus forte, plus rapide, grand sourire audible, comme un animateur radio qui annonce une excellente nouvelle, avec un élan joyeux sur « streetwear » et sur « même endroit ». 4) « Soyez les premiers ! » énergique et entraînant ; « Activez votre alerte soldes sur Goldeals Club. » persuasif, chaleureux et sûr de lui, qui donne envie d'agir tout de suite.",
+  "contraste-fort": "Le texte commence en confidence et finit en fanfare. « Pssst… Les soldes arrivent ! » : un secret chuchoté puis murmuré avec un sourire en coin. « Rendez-vous le 6 janvier, dès 8 heures. » : voix pleine, confiante, l'excitation commence à monter. « Les meilleures offres streetwear, réunies au même endroit ! » : explosion d'enthousiasme sincère, voix éclatante, souriante et rapide, on sent que tu jubiles. « Soyez les premiers ! Activez votre alerte soldes sur Goldeals Club. » : élan joyeux et persuasif, une invitation irrésistible, conclusion chaleureuse et affirmée."
+ },
+ "repliques": [
+  {
+   "id": "e1-contraste",
+   "ton": "contraste",
+   "texte": "Pssst… Les soldes arrivent !\n\nRendez-vous le 6 janvier, dès 8 heures.\n\nLes meilleures offres streetwear, réunies au même endroit !\n\nSoyez les premiers ! Activez votre alerte soldes sur Goldeals Club.",
+   "mots": [
+    "soldes",
+    "janvier",
+    "streetwear",
+    "premiers",
+    "alerte"
+   ],
+   "note": "Prononciations : « soldes » comme « solde » (o ouvert, s final muet), jamais « saldes » ni « soldats » ; « 6 janvier » = « six janvier » ; « 8 heures » = « huit heures » ; « streetwear » à l'anglaise (strit-wère) ; « Goldeals Club » à l'anglaise, bien articulé (gold-dîls cleub). Courte pause nette (trois quarts de seconde) entre chaque paragraphe."
+  },
+  {
+   "id": "e1-contraste-fort",
+   "ton": "contraste-fort",
+   "texte": "Pssst… Les soldes arrivent !\n\nRendez-vous le 6 janvier, dès 8 heures.\n\nLes meilleures offres streetwear, réunies au même endroit !\n\nSoyez les premiers ! Activez votre alerte soldes sur Goldeals Club.",
+   "mots": [
+    "soldes",
+    "janvier",
+    "streetwear",
+    "premiers",
+    "alerte"
+   ],
+   "note": "Prononciations : « soldes » comme « solde » (o ouvert, s final muet), jamais « saldes » ni « soldats » ; « 6 janvier » = « six janvier » ; « 8 heures » = « huit heures » ; « streetwear » à l'anglaise (strit-wère) ; « Goldeals Club » à l'anglaise, bien articulé (gold-dîls cleub). Courte pause nette (trois quarts de seconde) entre chaque paragraphe."
+  }
+ ],
+ "modele": "gemini-2.5-flash-preview-tts,gemini-2.5-pro-preview-tts,gemini-3.8-flash-lite-tts",
+ "decoupe": [
+  {
+   "prise": "e1-contraste",
+   "indice": "Pssst, les soldes arrivent. Rendez-vous le 6 janvier. Les meilleures offres streetwear. Soyez les premiers. Goldeals Club.",
+   "repliques": [
+    {
+     "id": "e1-contraste-arrivent",
+     "texte": "Les soldes arrivent !",
+     "repere": [
+      "soldes"
+     ]
+    },
+    {
+     "id": "e1-contraste-rdv",
+     "texte": "Rendez-vous le 6 janvier, dès 8 heures.",
+     "repere": [
+      "6",
+      "six",
+      "janvier"
+     ]
+    },
+    {
+     "id": "e1-contraste-offres",
+     "texte": "Les meilleures offres streetwear, réunies au même endroit !",
+     "repere": [
+      "streetwear"
+     ]
+    },
+    {
+     "id": "e1-contraste-premiers",
+     "texte": "Soyez les premiers !",
+     "repere": [
+      "premiers"
+     ]
+    },
+    {
+     "id": "e1-contraste-alerte",
+     "texte": "Activez votre alerte soldes sur Goldeals Club.",
+     "repere": [
+      "goldeals"
+     ]
+    }
+   ]
+  },
+  {
+   "prise": "e1-contraste-fort",
+   "indice": "Pssst, les soldes arrivent. Rendez-vous le 6 janvier. Les meilleures offres streetwear. Soyez les premiers. Goldeals Club.",
+   "repliques": [
+    {
+     "id": "e1-contraste-fort-arrivent",
+     "texte": "Les soldes arrivent !",
+     "repere": [
+      "soldes"
+     ]
+    },
+    {
+     "id": "e1-contraste-fort-rdv",
+     "texte": "Rendez-vous le 6 janvier, dès 8 heures.",
+     "repere": [
+      "6",
+      "six",
+      "janvier"
+     ]
+    },
+    {
+     "id": "e1-contraste-fort-offres",
+     "texte": "Les meilleures offres streetwear, réunies au même endroit !",
+     "repere": [
+      "streetwear"
+     ]
+    },
+    {
+     "id": "e1-contraste-fort-premiers",
+     "texte": "Soyez les premiers !",
+     "repere": [
+      "premiers"
+     ]
+    },
+    {
+     "id": "e1-contraste-fort-alerte",
+     "texte": "Activez votre alerte soldes sur Goldeals Club.",
+     "repere": [
+      "goldeals"
+     ]
+    }
+   ]
+  }
+ ],
+ "lance": "2026-12-28 11:45"
+}
