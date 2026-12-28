@@ -1,1 +1,71 @@
-{"action":"mixage","lance":"2026-12-28 10:00"}
+{
+ "action": "voix_b",
+ "voix": "Algieba",
+ "essais": 2,
+ "consigne": "Tu es un comédien français, voix masculine chaude, élégante, naturelle et légèrement mystérieuse, qui enregistre en une seule prise, au même micro et au même niveau, une réclame pour une boutique de mode vintage, dans l'esprit des annonceurs américains des années 50-60, adapté avec élégance au français d'aujourd'hui. Prononciation française irréprochable, timbre et volume constants du début à la fin, respirations discrètes et naturelles, vrais silences. Jamais robotique, jamais commercial ni exagéré, aucune variation artificielle de hauteur : tu invites l'auditeur dans les coulisses de la boutique, la nuit, avant l'ouverture.",
+ "tons": {
+  "une-prise": "Une seule interprétation continue, complice : « Psst… les soldes arrivent… » confidentiel et complice, comme un secret soufflé à l'oreille, « Psst » bref, puis la phrase glisse avec un sourire. « Rendez-vous le 6 janvier, dès 8 heures. » clair et posé, avec une légère montée d'enthousiasme. « Chez Goldeals Club, on vous prépare déjà quelques pépites… » plus souriant, chaleureux et complice : on sent que tu es impatient de dévoiler les bonnes affaires. « Activez votre alerte soldes. Le lien est en bio. » naturel et élégant, une invitation qui donne envie d'agir, sans hausser le ton, avec une courte pause entre les deux phrases. Débit naturel, ni lent ni pressé."
+ },
+ "repliques": [
+  {
+   "id": "e1-prise-unique",
+   "ton": "une-prise",
+   "texte": "Psst… les soldes arrivent…\n\nRendez-vous le 6 janvier, dès 8 heures.\n\nChez Goldeals Club, on vous prépare déjà quelques pépites…\n\nActivez votre alerte soldes.\n\nLe lien est en bio.",
+   "mots": [
+    "soldes",
+    "janvier",
+    "pepites",
+    "alerte",
+    "bio"
+   ],
+   "note": "Prononciations : « soldes » exactement comme « solde » (o ouvert, s final muet), jamais « saldes » ni « soldats » ; « 6 janvier » se dit « six janvier » ; « 8 heures » se dit « huit heures » ; « Goldeals Club » à l'anglaise (gold-dîls cleub) ; « en bio » (an-bi-o). Marque une courte pause nette (environ trois quarts de seconde) entre chaque phrase."
+  }
+ ],
+ "modele": "gemini-2.5-flash-preview-tts,gemini-2.5-pro-preview-tts,gemini-3.8-flash-lite-tts",
+ "decoupe": [
+  {
+   "prise": "e1-prise-unique",
+   "indice": "Psst, les soldes arrivent. Rendez-vous le 6 janvier. Goldeals Club, pépites. Activez votre alerte soldes, lien en bio.",
+   "repliques": [
+    {
+     "id": "e1-psst",
+     "texte": "Psst… les soldes arrivent…",
+     "repere": [
+      "soldes"
+     ]
+    },
+    {
+     "id": "e1-rdv",
+     "texte": "Rendez-vous le 6 janvier, dès 8 heures.",
+     "repere": [
+      "6",
+      "six",
+      "janvier"
+     ]
+    },
+    {
+     "id": "e1-pepites",
+     "texte": "Chez Goldeals Club, on vous prépare déjà quelques pépites…",
+     "repere": [
+      "pepites"
+     ]
+    },
+    {
+     "id": "e1-alerte-a",
+     "texte": "Activez votre alerte soldes.",
+     "repere": [
+      "alerte"
+     ]
+    },
+    {
+     "id": "e1-alerte-b",
+     "texte": "Le lien est en bio.",
+     "repere": [
+      "bio"
+     ]
+    }
+   ]
+  }
+ ],
+ "lance": "2026-12-28 10:05"
+}
