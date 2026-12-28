@@ -170,6 +170,8 @@ type EtatDevanture = {
   pancarteSuit?: boolean;
   /** épisode 1 : la clochette tinte doucement à la fin (signature sonore commune), puis s'immobilise avant le raccord */
   tinte?: number; forceTinte?: number;
+  /** épisode 1 : impulsion du bandeau d'appel à l'action (0 → 1 → 0) et rebond de la flèche « lien en bio » */
+  appel?: number; fleche?: number;
 };
 
 const Pancarte: React.FC<{ apparait: number; face: number; balance: number }> = ({ apparait, face, balance }) => {
@@ -315,7 +317,7 @@ const Devanture: React.FC<{ e: EtatDevanture; sacs?: boolean }> = ({ e, sacs = t
           </svg>
           {e.bandeau > 0 ? (
             <div style={{ position: "absolute", left: 30, top: 322, width: 820, height: 186, opacity: Math.min(1, e.bandeau * 3),
-              transform: `rotate(${(1.4 + 3 * (1 - e.bandeau)).toFixed(2)}deg) scale(${(1 + 0.08 * (1 - e.bandeau)).toFixed(4)})`, transformOrigin: "50% 50%" }}>
+              transform: `rotate(${(1.4 + 3 * (1 - e.bandeau)).toFixed(2)}deg) scale(${(1 + 0.08 * (1 - e.bandeau) + 0.045 * (e.appel ?? 0)).toFixed(4)})`, transformOrigin: "50% 50%" }}>
               <svg width="820" height="186" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
                 <path d="M6 8 L826 12 L822 192 L10 190 Z" fill={ENCRE} opacity={0.22} />
                 <path d="M0 0 L820 4 L816 186 L4 182 Z" fill={PAPIER} stroke={ENCRE} strokeWidth={2.2} filter="url(#trait)" />
@@ -328,7 +330,7 @@ const Devanture: React.FC<{ e: EtatDevanture; sacs?: boolean }> = ({ e, sacs = t
               <div style={{ position: "absolute", left: 504, top: 110, display: "inline-flex", alignItems: "center", gap: 10, fontFamily: JOST, fontWeight: 700, fontSize: 34,
                 letterSpacing: "0.12em", textTransform: "uppercase", color: NOIR, borderBottom: `5px solid ${ROUGE}`, paddingBottom: 4, whiteSpace: "nowrap" }}>
                 Lien en bio
-                <svg width="28" height="28" viewBox="0 0 34 34" style={{ overflow: "visible" }}><path d="M17 30 L17 6 M6 16 L17 5 L28 16" fill="none" stroke={ROUGE} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" /></svg>
+                <svg width="28" height="28" viewBox="0 0 34 34" style={{ overflow: "visible", transform: `translateY(${(-9 * (e.fleche ?? 0)).toFixed(1)}px)` }}><path d="M17 30 L17 6 M6 16 L17 5 L28 16" fill="none" stroke={ROUGE} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" /></svg>
               </div>
             </div>
           ) : null}
@@ -435,7 +437,7 @@ const Calendrier: React.FC<{ joursAvant: number; duree: number }> = ({ joursAvan
           <Mannequin x={600} y={960} s={1} entree={-60} tete={tete} reactions={[79]} inclinaison={-1.6 * k(f, 4, 40, Easing.inOut(Easing.sin)) - 0.5 * Math.sin((TAU * f) / 90)} />
         </svg>
       </Plan>
-      <Nuit id="calendrier" force={0.66} lumieres={[
+      <Nuit id="calendrier" force={0.6} lumieres={[
         { d: cone(250, 410, 230, 70, 640, 1150), force: 0.92 },
         { d: ovale(830, 1360, 300, 520), force: 0.55 },
       ]} />
@@ -505,7 +507,7 @@ const CompteARebours: React.FC<{ joursAvant: number; duree: number; veille?: "co
           <Sacs x={800} y={1050} s={0.84} />
         </svg>
       </Plan>
-      <Nuit id="compte" force={0.64} lumieres={[
+      <Nuit id="compte" force={0.58} lumieres={[
         { d: cone(470, 610, 180, 40, 1040, 1000), force: 0.95 },
         { d: ovale(540, 1420, 330, 460), force: 0.55 },
       ]} />
@@ -558,14 +560,17 @@ const AvantPremiere: React.FC<{ produits: ProduitVitrine[]; nbBoutiques: number;
           {vus.map((it, i) => {
             const p = PLACES_AP[i];
             const lum = k(f, reveles[i], 7);
+            const eclat = f >= reveles[i] ? Math.sin(Math.PI * Math.min(1, (f - reveles[i]) / 14)) : 0; // le projecteur frappe, puis se stabilise
+            const cx = p.x + p.w / 2, cy = p.y + p.h;
             return (
               <g key={i}>
-                <g style={{ filter: `brightness(${(0.05 + 0.95 * lum).toFixed(3)})` }}>
+                <ellipse cx={cx} cy={cy - p.h * 0.45} rx={p.w * 0.62} ry={p.h * 0.6} fill="#F6DFA0" opacity={(0.16 * lum + 0.14 * eclat).toFixed(3)} style={{ mixBlendMode: "screen" }} />
+                <g style={{ filter: `brightness(${(0.05 + 0.95 * lum + 0.14 * eclat).toFixed(3)}) contrast(1.04)` }} transform={`translate(${cx} ${cy}) scale(${(1 + 0.035 * eclat).toFixed(4)}) translate(${-cx} ${-cy})`}>
                   <Colle id={`ap${i}`} src={it.src} x={p.x} y={p.y} w={p.w} h={p.h} rot={0} debut={-40} posee />
                 </g>
                 <g opacity={0.25 + 0.75 * lum} transform={`translate(${p.x + p.w / 2} ${p.socle ? 1392 : 896})`}>
-                  <rect x="-80" y="-4" width="160" height="40" fill={CARTON} stroke={ENCRE} strokeWidth={1.8} />
-                  <text y="25" textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize={it.brand.length > 10 ? 15 : 19} letterSpacing="1.5" fill={NOIR}>{it.brand.toUpperCase()}</text>
+                  <rect x="-96" y="-4" width="192" height="44" fill={PAPIER} stroke={ENCRE} strokeWidth={2} />
+                  <text y="29" textAnchor="middle" fontFamily={GOTHIC} fontSize={it.brand.length > 10 ? 26 : 32} letterSpacing="1" fill={NOIR}>{it.brand.toUpperCase()}</text>
                 </g>
               </g>
             );
@@ -578,7 +583,7 @@ const AvantPremiere: React.FC<{ produits: ProduitVitrine[]; nbBoutiques: number;
           <Mannequin x={337} y={930} s={0.9} entree={-60} sacs={false} tete={tete + 0.8 * Math.sin((TAU * f) / 80)} reactions={reveles.map((t) => t + 2)} inclinaison={inclinaison} />
         </svg>
       </Plan>
-      <Nuit id="vitrine" force={0.7} lumieres={[
+      <Nuit id="vitrine" force={0.62} lumieres={[
         { d: pave(40, 200, 1000, 370), force: 0.92 },
         ...PLACES_AP.map((p, i) => ({ d: cone(p.x + p.w / 2 - 30, p.x + p.w / 2 + 30, 600, p.x - 40, p.x + p.w + 40, p.y + p.h + (p.socle ? 170 : 70)), force: 0.95 * k(f, reveles[i], 5) })),
         { d: ovale(540, 1330, 170, 420), force: 0.62 * k(f, 98, 12) },
@@ -601,42 +606,53 @@ export const joursAvantSoldes = (date: string) => {
   const j = Math.round((Date.UTC(2027, 0, 6) - Date.parse(`${date}T00:00:00Z`)) / 86400000);
   return j >= 1 && j <= 5 ? j : 0;
 };
-export const E1 = { nuit: 100, calendrier: 100, compte: 75, vitrine: 145, fin: 170 };
+export const E1 = { nuit: 100, calendrier: 100, compte: 75, vitrine: 145, fin: 210 };
+/** Raccord avec l'épisode 2 (rendu et validé le 28/12 avec une fin de 170 images) : temps de campagne et état de la devanture à la jonction. */
+const T_RACCORD = 590;
+const L_RACCORD = 169;
 export const E1_FRAMES = E1.nuit + E1.calendrier + E1.compte + E1.vitrine + E1.fin;
 const V1 = 0.6; // la nuit, les rayons tournent plus lentement
 const B1 = { calendrier: E1.nuit, compte: E1.nuit + E1.calendrier, vitrine: E1.nuit + E1.calendrier + E1.compte, fin: E1.nuit + E1.calendrier + E1.compte + E1.vitrine };
+/** Temps de campagne (caméra, rayons) : pendant la fin, il passe un peu plus lentement pour arriver exactement au temps du raccord à la dernière image. */
+const tempsE1 = (f: number) => f <= B1.fin ? f : B1.fin + (f - B1.fin) * (T_RACCORD - 1 - B1.fin) / (E1.fin - 1);
+/** Plan de fin : les mouvements lents (balancement de la pancarte) sont étirés de la même façon, pour finir dans l'état exact du raccord. */
+const lent = (l: number) => l <= 130 ? l : 130 + (l - 130) * (L_RACCORD - 130) / (E1.fin - 1 - 130);
 
 /** Dernier plan de l'épisode 1 = premier plan de l'épisode 2 (raccord exact). */
-export const FIN_TINTE = 102; // image du plan de fin (épisode 1) où la clochette tinte
+export const FIN_TINTE = 158; // image du plan de fin (épisode 1) où la clochette tinte : la signature, après la dernière phrase
+export const APPEL = 69; // image du plan de fin où la voix dit « Activez votre alerte soldes »
 const etatFinE1 = (l: number, angle: number): EtatDevanture => ({
   z: interpolate(l, [0, 24], [2.4, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) }),
   rideau: interpolate(l, [10, 34], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.55, 0, 0.85, 0.4) }),
   angle, courant: 1, cascade: 1, or: 1, ecrit: 1, points: 3,
   pancarte: spring({ frame: l - 36, fps: 30, config: { damping: 14, mass: 0.9, stiffness: 120 } }),
   face: 0,
-  balance: l > 46 ? amorti((l - 46) / 30, 4, 1.3, 0.5) : 0,
+  balance: l > 46 ? amorti((lent(l) - 46) / 30, 4, 1.3, 0.5) : 0,
   bandeau: k(l, 50, 7, Easing.out(Easing.cubic)),
   cloche: -1,
-  // la clochette tinte une fois, doucement, quand l'affiche est complète ; immobile bien avant la dernière image (raccord exact)
-  tinte: l >= FIN_TINTE ? l - FIN_TINTE : -1, forceTinte: 0.3 * (1 - k(l, FIN_TINTE + 36, 26, Easing.inOut(Easing.sin))),
+  // la clochette tinte une fois sur la signature finale ; immobile avant la dernière image (raccord exact)
+  tinte: l >= FIN_TINTE ? l - FIN_TINTE : -1, forceTinte: 0.45 * (1 - k(l, FIN_TINTE + 12, 22, Easing.inOut(Easing.sin))),
+  // l'appel à l'action se signale quand la voix le prononce (petite impulsion du bandeau, la flèche « lien en bio » sautille), puis se repose
+  appel: l >= APPEL ? Math.sin(Math.PI * Math.min(1, (l - APPEL) / 16)) : 0,
+  fleche: l >= APPEL + 6 && l < APPEL + 46 ? Math.abs(Math.sin((Math.PI * (l - APPEL - 6)) / 10)) * (1 - (l - APPEL - 6) / 40) : 0,
   nuit: 0.64 * k(l, 0, 24), lumiere: 1,
 });
 
 export const Episode1: React.FC<Episode1Props> = ({ joursAvant: joursDonnes, produits, nbBoutiques, datePublication, veille = "compteur" }) => {
   const joursAvant = datePublication ? joursAvantSoldes(datePublication) : joursDonnes;
   const f = useCurrentFrame();
-  const angle = angleRayons(f, V1);
+  const angle = angleRayons(tempsE1(f), V1);
   // plan 1 : nuit, l'enseigne hésite (panne), s'allume, puis la lumière tombe sur l'affiche
   const l1 = f;
   const panne = [[4, 6], [9, 10], [13, 15]].some(([a, b]) => l1 >= a && l1 <= b) || l1 >= 18;
   const ouverture: EtatDevanture = {
     z: 1 + 0.03 * k(l1, 0, E1.nuit, Easing.inOut(Easing.sin)), rideau: 1, angle, courant: panne ? 1 : 0, cascade: k(l1, 18, 20, Easing.linear), or: k(l1, 21, 15),
     ecrit: k(l1, 36, 30, Easing.bezier(0.45, 0.05, 0.35, 1)), points: l1 >= 78 ? 3 : l1 >= 73 ? 2 : l1 >= 68 ? 1 : 0,
-    pancarte: 0, face: 0, balance: 0, bandeau: 0, cloche: -1, nuit: 0.76, lumiere: panne ? k(l1, 18, 18) : 0,
+    pancarte: 0, face: 0, balance: 0, bandeau: 0, cloche: -1, nuit: 0.70, lumiere: panne ? k(l1, 18, 18) : 0,
   };
   return (
     <AbsoluteFill style={{ background: PAPIER }}>
-     <Camera t={f}>
+     <Camera t={tempsE1(f)}>
       <Fond angle={angle} />
       <Sequence from={0} durationInFrames={E1.nuit}><Devanture e={ouverture} /></Sequence>
       <Sequence from={B1.calendrier} durationInFrames={E1.calendrier}><Calendrier joursAvant={joursAvant} duree={E1.calendrier} /></Sequence>
@@ -656,7 +672,7 @@ export const Episode1: React.FC<Episode1Props> = ({ joursAvant: joursDonnes, pro
 };
 const FinE1: React.FC<{ debut: number }> = ({ debut }) => {
   const l = useCurrentFrame();
-  return <Devanture e={etatFinE1(l, angleRayons(debut + l, V1))} />;
+  return <Devanture e={etatFinE1(l, angleRayons(tempsE1(debut + l), V1))} />;
 };
 
 // ── Épisode 2, plan 2 : « C'EST PARTI ! » et l'offre vedette avant 2 s ──
@@ -785,7 +801,7 @@ export const E2 = { ouverture: 40, vedette: 135, offre: 96, vitrine: 120, fin: 1
 export const TIMING_E2: TimingE2 = { vedette: E2.vedette, produitVedette: 46, prixVedette: 86, offres: Array.from({ length: 4 }, () => ({ frames: E2.offre, prix: 30 })) };
 export const dureeE2 = (t: TimingE2 = TIMING_E2) => t.vedette + t.offres.reduce((s, o) => s + o.frames, 0) + (t.vitrine ?? E2.vitrine) + (t.fin ?? E2.fin);
 export const E2_FRAMES = dureeE2();
-const ANGLE_RACCORD = angleRayons(E1_FRAMES - 1, V1);
+const ANGLE_RACCORD = angleRayons(T_RACCORD - 1, V1);
 /** Rayons de l'épisode 2 : poussée à l'ouverture, puis vitesse qui suit (avec douceur) l'intensité de la musique. */
 const anglesE2 = (n: number, intensite?: number[], debut = 16) => {
   const a: number[] = []; let acc = ANGLE_RACCORD, lisse = 0;
@@ -838,7 +854,7 @@ export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nb
   ];
   return (
     <AbsoluteFill style={{ background: PAPIER }}>
-     <Camera t={E1_FRAMES + f}>
+     <Camera t={T_RACCORD + f}>
       <Fond angle={angle} />
       <Sequence from={0} durationInFrames={timing.vedette}>
         <Profondeur echelle={interpolate(f, [20, 42], [0.86, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) })}>
@@ -862,5 +878,5 @@ export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nb
 
 /** Planche « raccord » : le dernier plan de l'épisode 1 seul (contrôle du raccord avec l'épisode 2). */
 export const DernierPlanE1: React.FC = () => (
-  <AbsoluteFill style={{ background: PAPIER }}><Camera t={E1_FRAMES - 1}><Fond angle={ANGLE_RACCORD} /><Devanture e={etatFinE1(E1.fin - 1, ANGLE_RACCORD)} /></Camera></AbsoluteFill>
+  <AbsoluteFill style={{ background: PAPIER }}><Camera t={T_RACCORD - 1}><Fond angle={ANGLE_RACCORD} /><Devanture e={etatFinE1(E1.fin - 1, ANGLE_RACCORD)} /></Camera></AbsoluteFill>
 );
