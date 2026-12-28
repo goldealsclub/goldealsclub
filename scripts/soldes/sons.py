@@ -51,6 +51,10 @@ if cmd.get("action") in ("voix_b", "analyse"):
         ref = np.percentile(env, 95) or 1
         res[k] = dict(duree=round(len(x) / SR, 2), attaque=round(t0, 3), tempo=round(60 / np.median(np.diff(bt)), 1) if len(bt) > 4 else None,
                       battements=[round(b, 3) for b in bt if b < 60], intensite=[round(min(1, v / ref), 3) for v in env])
+        # la fin du morceau (pour terminer l'épisode sur sa vraie conclusion) : tous les temps, énergie des 20 dernières secondes à 30 i/s
+        res[k]["battements_tout"] = [round(b, 3) for b in bt]
+        dern = len(x) / SR
+        res[k]["fin_rms"] = [round(float(rms[min(len(rms) - 1, int((dern - 20 + i / 30) * SR))]), 5) for i in range(600)]
         log(f"musique {k} : attaque {t0:.2f} s, tempo {res[k]['tempo']}, {len(bt)} temps")
     json.dump(res, open(os.path.join(OUT, "analyse-sons.json"), "w"))
 

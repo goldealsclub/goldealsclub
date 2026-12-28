@@ -168,6 +168,8 @@ type EtatDevanture = {
   nuit: number; lumiere: number;
   /** épisode 2 : la pancarte est accrochée au store et remonte avec lui */
   pancarteSuit?: boolean;
+  /** épisode 1 : la clochette tinte doucement à la fin (signature sonore commune), puis s'immobilise avant le raccord */
+  tinte?: number; forceTinte?: number;
 };
 
 const Pancarte: React.FC<{ apparait: number; face: number; balance: number }> = ({ apparait, face, balance }) => {
@@ -207,9 +209,9 @@ const Pancarte: React.FC<{ apparait: number; face: number; balance: number }> = 
 };
 
 /** Clochette de porte sur sa potence (épisode 2 : elle sonne l'ouverture, c'est la signature sonore commune). */
-const Clochette: React.FC<{ depuis: number }> = ({ depuis }) => {
-  const angle = depuis >= 0 ? amorti(depuis / 30, 24, 0.24, 0.45) : 0;
-  const vibre = depuis >= 0 && depuis < 16;
+const Clochette: React.FC<{ depuis: number; force?: number }> = ({ depuis, force = 1 }) => {
+  const angle = depuis >= 0 ? force * amorti(depuis / 30, 24, 0.24, 0.45) : 0;
+  const vibre = depuis >= 0 && depuis < 16 * force;
   return (
     <g>
       <path d="M1012 590 L960 590 C946 590 944 606 958 608" fill="none" stroke={ENCRE} strokeWidth={6} strokeLinecap="round" filter="url(#trait)" />
@@ -284,7 +286,7 @@ const Devanture: React.FC<{ e: EtatDevanture; sacs?: boolean }> = ({ e, sacs = t
         <rect x="60" y="560" width="960" height="1040" fill="none" stroke={NOIR} strokeWidth={26} filter="url(#encre)" />
         <rect x="46" y="546" width="988" height="1068" fill="none" stroke={ENCRE} strokeWidth={3} filter="url(#trait)" />
         <Enseigne courant={e.courant} cascade={e.cascade} or={e.or} chenillard={e.chenillard} />
-        <Clochette depuis={e.cloche} />
+        <Clochette depuis={e.cloche >= 0 ? e.cloche : e.tinte ?? -1} force={e.cloche >= 0 ? 1 : e.forceTinte ?? 1} />
         {sacs ? <Sacs x={790} y={1052} s={0.95} /> : null}
       </svg>
       {/* l'affiche collée sur le store fermé : « Les soldes arrivent… », puis le bandeau d'appel à l'action */}
@@ -585,6 +587,7 @@ const V1 = 0.6; // la nuit, les rayons tournent plus lentement
 const B1 = { calendrier: E1.nuit, compte: E1.nuit + E1.calendrier, vitrine: E1.nuit + E1.calendrier + E1.compte, fin: E1.nuit + E1.calendrier + E1.compte + E1.vitrine };
 
 /** Dernier plan de l'épisode 1 = premier plan de l'épisode 2 (raccord exact). */
+export const FIN_TINTE = 102; // image du plan de fin (épisode 1) où la clochette tinte
 const etatFinE1 = (l: number, angle: number): EtatDevanture => ({
   z: interpolate(l, [0, 24], [2.4, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) }),
   rideau: interpolate(l, [10, 34], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.55, 0, 0.85, 0.4) }),
@@ -594,6 +597,8 @@ const etatFinE1 = (l: number, angle: number): EtatDevanture => ({
   balance: l > 46 ? amorti((l - 46) / 30, 4, 1.3, 0.5) : 0,
   bandeau: k(l, 50, 7, Easing.out(Easing.cubic)),
   cloche: -1,
+  // la clochette tinte une fois, doucement, quand l'affiche est complète ; immobile bien avant la dernière image (raccord exact)
+  tinte: l >= FIN_TINTE ? l - FIN_TINTE : -1, forceTinte: 0.3 * (1 - k(l, FIN_TINTE + 36, 26, Easing.inOut(Easing.sin))),
   nuit: 0.64 * k(l, 0, 24), lumiere: 1,
 });
 
@@ -792,7 +797,7 @@ export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nb
   // plan 1 : le dernier plan de l'épisode 1, la clochette sonne, la pancarte se retourne, le store remonte d'un coup
   const fin1 = etatFinE1(E1.fin - 1, ANGLE_RACCORD);
   const ouverture: EtatDevanture = {
-    ...fin1, angle,
+    ...fin1, angle, tinte: -1,
     cloche: f >= 2 ? f - 2 : -1,
     face: k(f, 3, 8, Easing.inOut(Easing.quad)),
     balance: fin1.balance + (f > 13 ? amorti((f - 13) / 30, 4, 0.9, 0.5) : 0),
