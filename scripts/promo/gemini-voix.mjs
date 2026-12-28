@@ -64,7 +64,7 @@ export async function geminiSpeak(text, wav, consigne = CONSIGNE_PRESENTATION) {
       // Durée attendue d'après le texte (≈ 14 caractères par seconde) : une prise bien trop
       // longue contient autre chose que la phrase (hésitations, mots ajoutés) et est refaite.
       const attendue = Math.max(1.5, text.length / 14) + (lignes - 1) * 0.9;
-      if (d < 0.8 || d > (lignes > 1 ? 55 : 14) || d > attendue * 1.7) {
+      if (d < 0.8 || d > (lignes > 1 ? 55 : 14) || d > attendue * (lignes > 1 ? 2.8 : 1.7)) { // plusieurs phrases : les pauses entre elles sont retirées au découpage
         last = `${model} : durée anormale (${d.toFixed(1)} s pour ${text.length} caractères)`;
         console.warn(`   ⚠️  voix Gemini, essai ${attempt} : ${last}`);
         continue;
