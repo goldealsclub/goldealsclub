@@ -60,7 +60,7 @@ jobs:
           else node scripts/soldes/apercus.mjs; [ -f scripts/soldes/sons.py ] && python3 scripts/soldes/sons.py || true
             if grep -q '"decoupe"' apercus/commande.json; then
               pip install -q faster-whisper || pip install -q --break-system-packages faster-whisper
-              python3 scripts/soldes/decoupe.py
+              python3 scripts/soldes/decoupe.py || echo "découpe impossible : la prise est gardée telle quelle"
             fi
           fi
           cp voix-precedentes/voix-*.mp3 sortie-apercus/ 2>/dev/null || true

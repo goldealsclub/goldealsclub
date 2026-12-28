@@ -4,6 +4,7 @@ grâce aux horodatages mot à mot de faster-whisper. Sorties : voix/<id>.mp3 par
 La commande (apercus/commande.json) liste les répliques de la prise : id, texte, repere (mots qui marquent le prix).
 """
 import difflib, json, os, re, subprocess, unicodedata
+import numpy as np
 from faster_whisper import WhisperModel
 
 OUT = os.environ.get("OUT", "sortie-apercus")
@@ -17,7 +18,10 @@ for prise in cmd.get("decoupe", []):
     if os.path.exists(mp3):  # on repart du mp3 de la prise retenue (le wav peut être celui d'un essai écarté)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp3, "-ac", "1", "-ar", "24000", wav], check=True)
     if not os.path.exists(wav): print(f"{prise['prise']} : pas de prise"); continue
-    segs, _ = modele.transcribe(wav, language="fr", word_timestamps=True, initial_prompt=prise.get("indice", ""))
+    # lecture directe en 16 kHz (sans PyAV, dont la version installée ne convient pas à faster-whisper)
+    brut = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", wav, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    audio = np.frombuffer(brut, np.float32)
+    segs, _ = modele.transcribe(audio, language="fr", word_timestamps=True, initial_prompt=prise.get("indice", ""))
     mots = [(w.start, w.end, w.word) for s in segs for w in s.words]
     flux = [(a, b, n) for a, b, w in mots for n in norme(w)]
     rapport[prise["prise"]] = {"mots": [[round(a, 2), round(b, 2), w.strip()] for a, b, w in mots], "repliques": []}
