@@ -32,6 +32,15 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg aubio-tools > /dev/null
           pip install -q "numpy<2" scipy soundfile
+      - name: Contrôle des offres demandé ?
+        run: grep -q '"controle"' apercus/commande.json && echo "CONTROLE=oui" >> "$GITHUB_ENV" || true
+      - uses: oven-sh/setup-bun@v2
+        if: env.CONTROLE == 'oui'
+      - name: Dépendances du contrôle des offres
+        if: env.CONTROLE == 'oui'
+        run: |
+          cd remotion && bun install --frozen-lockfile
+          pip install --quiet "rembg[cpu]==2.0.85" scipy || pip install --quiet --break-system-packages "rembg[cpu]==2.0.85" scipy
       - name: Voix déjà faites (branche apercus-soldes)
         run: |
           mkdir -p voix-precedentes
@@ -44,6 +53,10 @@ jobs:
         run: |
           if grep -q '"maquettes"' apercus/commande.json; then python3 scripts/soldes/maquettes.py
           elif grep -q '"mixage"' apercus/commande.json; then python3 scripts/soldes/sons.py
+          elif [ "$CONTROLE" = oui ]; then
+            # catalogue du jour (branche main, mis à jour chaque nuit), puis contrôle des offres de la campagne
+            git fetch -q origin main && git show origin/main:public/deals.json > public/deals.json
+            mkdir -p sortie-apercus && cd remotion && node scripts/generate-concept.mjs --format=vintage --mode=pendant --controle=../apercus/selection.json --out=../sortie-apercus
           else node scripts/soldes/apercus.mjs; [ -f scripts/soldes/sons.py ] && python3 scripts/soldes/sons.py || true; fi
           cp voix-precedentes/voix-*.mp3 sortie-apercus/ 2>/dev/null || true
       - name: Dépôt sur la branche apercus-soldes

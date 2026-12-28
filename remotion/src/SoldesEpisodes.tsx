@@ -18,10 +18,13 @@ import type { SoldesDeal } from "./SoldesVoix";
 import {
   Defs, Fond, Mannequin, Sacs, Colle, EtiquetteAttachee, Surtitre, Prix, Plan, Ruban, Vitrine, Fin, Offre, Store, ProduitEntrant,
   k, amorti, euros, TAU, PAPIER, CARTON, ROUGE, BORDEAUX, OCRE, NOIR, ENCRE, GOTHIC, SCRIPT, PRIX, JOST, ITALIQUE,
-  type EntreeProduit, type Pose,
+  type EntreeProduit, type Pose, type Reaction,
 } from "./SoldesVintage";
 
 const NOIR_NUIT = "#17110f";
+/** Suit une suite de cibles [instant, valeur] : chaque changement est amorti (léger dépassement, puis il se pose). */
+const suit = (f: number, cibles: Array<[number, number]>, depart: number, d = 9) =>
+  cibles.reduce((v, [t, a], i) => v + (a - (i ? cibles[i - 1][1] : depart)) * k(f, t, d, Easing.out(Easing.back(1.5))), depart);
 /** Caméra tenue à l'épaule, très calme : continue de l'épisode 1 à l'épisode 2 (t en images depuis le début de la campagne). */
 const Camera: React.FC<{ t: number; children: React.ReactNode }> = ({ t, children }) => {
   const dx = 5 * Math.sin((TAU * t) / 219) + 2 * Math.sin((TAU * t) / 97 + 0.7);
@@ -364,7 +367,7 @@ const PageCalendrier: React.FC<{ jour: number }> = ({ jour }) => (
 
 const Calendrier: React.FC<{ joursAvant: number; duree: number }> = ({ joursAvant, duree }) => {
   const f = useCurrentFrame();
-  const J = Math.max(1, Math.min(5, joursAvant));
+  const J = joursAvant >= 1 ? Math.max(1, Math.min(5, Math.round(joursAvant))) : 5; // 0 = version intemporelle : toutes les pages jusqu'au 6
   const instants = [14, 26, 36, 44, 51].slice(5 - J);
   const premier = 6 - J;
   const X = 142, Y = 500;
@@ -385,7 +388,9 @@ const Calendrier: React.FC<{ joursAvant: number; duree: number }> = ({ joursAvan
   const tampon = k(f, 74, 5, Easing.out(Easing.cubic));
   const choc = k(f, 79, 4);
   const balance = amorti(f / 30, 1.2, 1.6, 1.2) + 0.5 * Math.sin((TAU * f) / 120);
-  const tete = -7 + 1.4 * Math.sin((TAU * f) / 70) + (f > 74 ? amorti((f - 74) / 30, -3, 0.6, 0.3) : 0);
+  const tete = -7 + 0.9 * Math.sin((TAU * f) / 70) + (f > 74 ? amorti((f - 74) / 30, -3, 0.6, 0.3) : 0)
+    + instants.slice(0, J).reduce((v, t, i) => v + (f >= t + 2 ? amorti((f - t - 2) / 30, i % 2 ? 1.6 : 2.2, 0.45, 0.4) : 0), 0) // chaque page qui tombe
+    - 2.2 * k(f, 56, 12, Easing.inOut(Easing.sin)) + 2.2 * k(f, 90, 10, Easing.inOut(Easing.sin)); // il lève les yeux vers le 6 entouré
   return (
     <AbsoluteFill>
       <Plan duree={duree} profondeur={0.03}>
@@ -428,7 +433,7 @@ const Calendrier: React.FC<{ joursAvant: number; duree: number }> = ({ joursAvan
           <Mannequin x={600} y={960} s={1} entree={-60} tete={tete} reactions={[79]} inclinaison={-1.6 * k(f, 4, 40, Easing.inOut(Easing.sin)) - 0.5 * Math.sin((TAU * f) / 90)} />
         </svg>
       </Plan>
-      <Nuit id="calendrier" force={0.76} lumieres={[
+      <Nuit id="calendrier" force={0.66} lumieres={[
         { d: cone(250, 410, 230, 70, 640, 1150), force: 0.92 },
         { d: ovale(830, 1360, 300, 520), force: 0.55 },
       ]} />
@@ -437,45 +442,50 @@ const Calendrier: React.FC<{ joursAvant: number; duree: number }> = ({ joursAvan
   );
 };
 
-// ── Épisode 1, plan 3 : le compte à rebours mécanique (J-5 … J-1, selon le jour de diffusion) ──
+// ── Épisode 1, plan 3 : le compte à rebours mécanique ──
+// joursAvant 5 … 1 : « Plus que / 5 jours / avant les soldes » (une vidéo par jour de diffusion, du 1er au 5 janvier).
+// joursAvant 0 : version intemporelle, pour une vidéo diffusée plusieurs jours : « Rendez-vous / 6 janvier / mercredi dès 8 h ».
 const CompteARebours: React.FC<{ joursAvant: number; duree: number }> = ({ joursAvant, duree }) => {
   const f = useCurrentFrame();
-  const J = Math.max(1, Math.min(9, joursAvant));
-  const depart = Math.min(9, J + 4);
-  const crans = Array.from({ length: depart - J }, (_, i) => 10 + i * 8);
+  const intemporel = !(joursAvant >= 1);
+  const J = intemporel ? 6 : Math.max(1, Math.min(9, Math.round(joursAvant)));
+  // le chiffre défile mécaniquement jusqu'au bon jour (en descendant ; jusqu'au 6 en montant pour la date)
+  const chiffres = intemporel ? [2, 3, 4, 5, 6] : Array.from({ length: Math.min(9, J + 4) - J + 1 }, (_, i) => Math.min(9, J + 4) - i);
+  const crans = Array.from({ length: chiffres.length - 1 }, (_, i) => 10 + i * 8);
   const pos = crans.reduce((s, t) => s + k(f, t, 6, Easing.out(Easing.back(2.2))), 0);
   const H = 290, LW = 210;
-  const chiffres = Array.from({ length: depart - J + 1 }, (_, i) => depart - i);
-  const carte = (contenu: React.ReactNode, cle: string) => (
-    <div key={cle} style={{ width: LW, height: H, background: NOIR, borderRadius: 12, overflow: "hidden", position: "relative", boxShadow: `7px 8px 0 ${OCRE}` }}>
-      {contenu}
-      <div style={{ position: "absolute", left: 8, right: 8, top: H / 2 - 1, height: 3, background: PAPIER, opacity: 0.28 }} />
-    </div>
-  );
-  const fixe = (c: string) => <div style={{ height: H, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: GOTHIC, fontSize: 270, lineHeight: 1, color: PAPIER }}>{c}</div>;
-  const dernier = f >= (crans[crans.length - 1] ?? 0) + 4;
-  const tete = -10 + (dernier ? amorti((f - (crans[crans.length - 1] ?? 0) - 4) / 30, -3, 0.5, 0.3) : 0) + 1.2 * Math.sin((TAU * f) / 60);
+  const dernierCran = crans[crans.length - 1] ?? 0;
+  const pose = f >= dernierCran + 4;
+  const mot = intemporel ? "JANVIER" : J > 1 ? "JOURS" : "JOUR";
+  const titre = intemporel ? "Rendez-vous" : "Plus que";
+  const dessous = intemporel ? "MERCREDI DÈS 8 H" : "AVANT LES SOLDES";
+  // le mot (« jours ») s'imprime quand le chiffre se pose ; sa largeur suit sa longueur
+  const imprime = k(f, dernierCran + 2, 7, Easing.out(Easing.cubic));
+  const tete = -10 + (pose ? amorti((f - dernierCran - 4) / 30, -3, 0.5, 0.3) : 0) + 1.2 * Math.sin((TAU * f) / 60)
+    + 2.5 * k(f, dernierCran + 8, 10, Easing.inOut(Easing.sin)) - 2.5 * k(f, dernierCran + 30, 12, Easing.inOut(Easing.sin)); // il baisse les yeux vers « avant les soldes », puis revient
   return (
     <AbsoluteFill>
       <Plan duree={duree} profondeur={0.03}>
         <svg width="1080" height="1920" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}><Defs /><Lampe x={540} y={150} allumee={1} /></svg>
         <div style={{ position: "absolute", left: 0, right: 0, top: 214, textAlign: "center", fontFamily: SCRIPT, fontSize: 120, lineHeight: 1.1, color: ROUGE, textShadow: `6px 5px 0 ${NOIR}`,
-          clipPath: `inset(-20% ${((1 - k(f, 2, 12)) * 100).toFixed(1)}% -20% 0)` }}>Plus que</div>
-        {/* le boîtier du compteur, vissé */}
+          clipPath: `inset(-20% ${((1 - k(f, 2, 12)) * 100).toFixed(1)}% -20% 0)` }}>{titre}</div>
+        {/* le boîtier du compteur, vissé : le chiffre mécanique et le mot imprimé */}
         <div style={{ position: "absolute", left: 120, top: 390, width: 840, height: 390, borderRadius: 26, background: "#2a221a", boxShadow: `10px 12px 0 rgba(38,32,27,.3)`,
-          border: `5px solid ${OCRE}`, display: "flex", alignItems: "center", justifyContent: "center", gap: 34 }}>
+          border: `5px solid ${OCRE}`, display: "flex", alignItems: "center", justifyContent: "center", gap: 40 }}>
           {[[24, 24], [796, 24], [24, 344], [796, 344]].map(([x, y], i) => (
             <div key={i} style={{ position: "absolute", left: x, top: y, width: 14, height: 14, borderRadius: 7, background: OCRE }} />
           ))}
-          {carte(fixe("J"), "j")}
-          {carte(fixe("−"), "m")}
-          {carte(
+          <div style={{ width: LW, height: H, background: NOIR, borderRadius: 12, overflow: "hidden", position: "relative", boxShadow: `7px 8px 0 ${OCRE}`, flex: "none" }}>
             <div style={{ position: "absolute", left: 0, right: 0, top: 0, transform: `translateY(${(-pos * H).toFixed(1)}px)` }}>
               {chiffres.map((c) => <div key={c} style={{ height: H, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: GOTHIC, fontSize: 270, lineHeight: 1, color: c === J ? "#F1C66B" : PAPIER }}>{c}</div>)}
-            </div>, "c")}
+            </div>
+            <div style={{ position: "absolute", left: 8, right: 8, top: H / 2 - 1, height: 3, background: PAPIER, opacity: 0.28 }} />
+          </div>
+          <div style={{ fontFamily: GOTHIC, fontSize: mot.length > 5 ? 150 : 196, lineHeight: 1, letterSpacing: "0.02em", color: PAPIER, whiteSpace: "nowrap",
+            opacity: 0.25 + 0.75 * imprime, transform: `translateY(${((1 - imprime) * 10).toFixed(1)}px)`, textShadow: `5px 5px 0 ${ROUGE}` }}>{mot}</div>
         </div>
         <div style={{ position: "absolute", left: 0, right: 0, top: 812, textAlign: "center", fontFamily: GOTHIC, fontSize: 84, lineHeight: 1, letterSpacing: "0.04em", color: NOIR,
-          opacity: k(f, 36, 8), transform: `translateY(${((1 - k(f, 36, 8)) * 14).toFixed(1)}px)` }}>AVANT LES SOLDES</div>
+          opacity: k(f, 36, 8), transform: `translateY(${((1 - k(f, 36, 8)) * 14).toFixed(1)}px)` }}>{dessous}</div>
       </Plan>
       <Plan duree={duree} profondeur={0.045}>
         <svg width="1080" height="1920" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
@@ -484,7 +494,7 @@ const CompteARebours: React.FC<{ joursAvant: number; duree: number }> = ({ jours
           <Sacs x={800} y={1050} s={0.84} />
         </svg>
       </Plan>
-      <Nuit id="compte" force={0.74} lumieres={[
+      <Nuit id="compte" force={0.64} lumieres={[
         { d: cone(470, 610, 180, 40, 1040, 1000), force: 0.95 },
         { d: ovale(540, 1420, 330, 460), force: 0.55 },
       ]} />
@@ -502,9 +512,9 @@ const PLACES_AP = [
 const AvantPremiere: React.FC<{ produits: ProduitVitrine[]; nbBoutiques: number; duree: number }> = ({ produits, nbBoutiques, duree }) => {
   const f = useCurrentFrame();
   const reveles = [18, 40, 62, 84];
-  const regards = [-9, -5, 4, 2];
-  let tete = 0;
-  reveles.forEach((t, i) => { if (f >= t - 4) tete = regards[i]; });
+  // il tourne la tête vers chaque produit qui s'allume (haut gauche, haut droite, bas gauche, bas droite), un peu en avance, avec inertie
+  const tete = suit(f, reveles.map((t, i) => [t - 5, [-9, -5, 4, 2][i]] as [number, number]), 0, 10);
+  const inclinaison = suit(f, reveles.map((t, i) => [t - 3, [-1.2, 0.9, -0.8, 0.7][i]] as [number, number]), 0, 14);
   const vus = produits.slice(0, 4);
   return (
     <AbsoluteFill>
@@ -554,10 +564,10 @@ const AvantPremiere: React.FC<{ produits: ProduitVitrine[]; nbBoutiques: number;
       <Plan duree={duree} profondeur={0.045}>
         <svg width="1080" height="1920" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
           <Defs />
-          <Mannequin x={337} y={930} s={0.9} entree={-60} tete={tete + 0.8 * Math.sin((TAU * f) / 80)} reactions={reveles.map((t) => t + 2)} />
+          <Mannequin x={337} y={930} s={0.9} entree={-60} sacs={false} tete={tete + 0.8 * Math.sin((TAU * f) / 80)} reactions={reveles.map((t) => t + 2)} inclinaison={inclinaison} />
         </svg>
       </Plan>
-      <Nuit id="vitrine" force={0.8} lumieres={[
+      <Nuit id="vitrine" force={0.7} lumieres={[
         { d: pave(40, 200, 1000, 370), force: 0.92 },
         ...PLACES_AP.map((p, i) => ({ d: cone(p.x + p.w / 2 - 30, p.x + p.w / 2 + 30, 600, p.x - 40, p.x + p.w + 40, p.y + p.h + (p.socle ? 170 : 70)), force: 0.95 * k(f, reveles[i], 5) })),
         { d: ovale(540, 1330, 170, 420), force: 0.62 * k(f, 98, 12) },
@@ -592,11 +602,11 @@ export const Episode1: React.FC<Episode1Props> = ({ joursAvant, produits, nbBout
   const angle = angleRayons(f, V1);
   // plan 1 : nuit, l'enseigne hésite (panne), s'allume, puis la lumière tombe sur l'affiche
   const l1 = f;
-  const panne = [[12, 14], [18, 19], [22, 25]].some(([a, b]) => l1 >= a && l1 <= b) || l1 >= 28;
+  const panne = [[4, 6], [9, 10], [13, 15]].some(([a, b]) => l1 >= a && l1 <= b) || l1 >= 18;
   const ouverture: EtatDevanture = {
-    z: 1 + 0.03 * k(l1, 0, E1.nuit, Easing.inOut(Easing.sin)), rideau: 1, angle, courant: panne ? 1 : 0, cascade: k(l1, 28, 22, Easing.linear), or: k(l1, 32, 16),
-    ecrit: k(l1, 46, 30, Easing.bezier(0.45, 0.05, 0.35, 1)), points: l1 >= 88 ? 3 : l1 >= 83 ? 2 : l1 >= 78 ? 1 : 0,
-    pancarte: 0, face: 0, balance: 0, bandeau: 0, cloche: -1, nuit: 0.86, lumiere: panne ? k(l1, 28, 18) : 0,
+    z: 1 + 0.03 * k(l1, 0, E1.nuit, Easing.inOut(Easing.sin)), rideau: 1, angle, courant: panne ? 1 : 0, cascade: k(l1, 18, 20, Easing.linear), or: k(l1, 21, 15),
+    ecrit: k(l1, 36, 30, Easing.bezier(0.45, 0.05, 0.35, 1)), points: l1 >= 78 ? 3 : l1 >= 73 ? 2 : l1 >= 68 ? 1 : 0,
+    pancarte: 0, face: 0, balance: 0, bandeau: 0, cloche: -1, nuit: 0.76, lumiere: panne ? k(l1, 18, 18) : 0,
   };
   return (
     <AbsoluteFill style={{ background: PAPIER }}>
@@ -761,12 +771,12 @@ const anglesE2 = (n: number, intensite?: number[], debut = 16) => {
   }
   return a;
 };
-const VARIANTES: Array<{ entree: EntreeProduit; pose: Pose | null; sacs?: Pose; tete?: number }> = [
-  { entree: "portant", pose: { x: 690, y: 1080, s: 0.9 } },
+const VARIANTES: Array<{ entree: EntreeProduit; pose: Pose | null; sacs?: Pose; tete?: number; reaction?: Reaction; suitMusique?: boolean }> = [
+  { entree: "portant", pose: { x: 690, y: 1080, s: 0.9 }, reaction: "saut", suitMusique: true },
   { entree: "chute", pose: null, sacs: { x: 760, y: 1000, s: 1.05 } },
-  { entree: "bascule", pose: { x: 790, y: 1150, s: 0.8 }, tete: -4 },
-  { entree: "zoom", pose: { x: 690, y: 1080, s: 0.9 }, tete: 3 },
-  { entree: "colle", pose: null, sacs: { x: 760, y: 1000, s: 1.05 } },
+  { entree: "bascule", pose: { x: 790, y: 1150, s: 0.8 }, tete: -4, reaction: "hoche" },
+  { entree: "zoom", pose: { x: 690, y: 1080, s: 0.9 }, tete: 3, reaction: "surprise", suitMusique: true },
+  { entree: "colle", pose: null, sacs: { x: 760, y: 1000, s: 1.05 }, reaction: "penche" },
 ];
 
 export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nbOffres, nbBoutiques, remiseMax, timing = TIMING_E2, intensite, debutMusique = 16, battements = [] }) => {
@@ -812,7 +822,7 @@ export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nb
       {deals.slice(0, timing.offres.length).map((d, i) => (
         <Sequence key={i} from={debutOffre(i)} durationInFrames={timing.offres[i].frames}>
           <Offre mode="pendant" deal={d} index={i} total={Math.min(timing.offres.length, deals.length)} prix={timing.offres[i].prix} duree={timing.offres[i].frames}
-            battements={temps(debutOffre(i), debutOffre(i) + timing.offres[i].frames)} {...VARIANTES[i]} />
+            battements={VARIANTES[i].suitMusique ? temps(debutOffre(i), debutOffre(i) + timing.offres[i].frames) : []} {...VARIANTES[i]} />
         </Sequence>
       ))}
       <Sequence from={bVitrine} durationInFrames={timing.vitrine ?? E2.vitrine}><Vitrine mode="pendant" items={montage} nbOffres={nbOffres} nbBoutiques={nbBoutiques} remiseMax={remiseMax} duree={timing.vitrine ?? E2.vitrine} /></Sequence>

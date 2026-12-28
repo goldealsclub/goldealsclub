@@ -612,8 +612,10 @@ const ProduitEntrant: React.FC<{ type: EntreeProduit; id: string; src: string; c
   if (type === "bascule") {
     // il se retourne comme un panneau d'affichage
     const r = spring({ frame: f - debut, fps, config: { damping: 12, mass: 0.6, stiffness: 140 } });
-    const sx = Math.max(0.02, Math.abs(Math.cos((1 - Math.min(1, r)) * Math.PI / 2)) * (r > 1 ? r : 1));
-    return <g opacity={r > 0.02 ? 1 : 0} transform={`translate(${cx} ${cy}) scale(${sx.toFixed(4)} 1) translate(${-cx} ${-cy})`}>{pose}</g>;
+    // la photo n'est jamais étirée : le panneau tourne (largeur ≤ 1), puis le rebond est un léger balancement
+    const sx = Math.max(0.02, Math.abs(Math.cos((1 - Math.min(1, r)) * Math.PI / 2)));
+    const balance = r > 1 ? (r - 1) * 9 : 0;
+    return <g opacity={r > 0.02 ? 1 : 0} transform={`rotate(${balance.toFixed(3)} ${cx} ${cadre.y + cadre.h}) translate(${cx} ${cy}) scale(${sx.toFixed(4)} 1) translate(${-cx} ${-cy})`}>{pose}</g>;
   }
   // zoom : il arrive de loin et s'écrase sur l'affiche, quelques traits marquent l'impact
   const r = spring({ frame: f - debut, fps, config: { damping: 14, mass: 0.6, stiffness: 210 } });
@@ -634,8 +636,12 @@ const ProduitEntrant: React.FC<{ type: EntreeProduit; id: string; src: string; c
 
 // ── Scène 2 : une offre ────────────────────────────────────────────
 type Pose = { x: number; y: number; s: number };
+/** Geste du mannequin quand le prix tombe : varié d'une offre à l'autre (29/12 : rien de systématique).
+ *  saut = la casquette saute ; penche = il se penche vers la fiche ; hoche = simple hochement, calme ;
+ *  surprise = double regard vers le prix puis la casquette saute (la meilleure remise). */
+export type Reaction = "saut" | "penche" | "hoche" | "surprise";
 const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; index: number; total: number; prix: number; duree: number;
-  entree?: EntreeProduit; pose?: Pose | null; sacs?: Pose; tete?: number; battements?: number[] }> = ({ mode, deal, index, total, prix, duree, entree = "colle", pose = MANNEQUIN, sacs, tete = -5, battements = [] }) => {
+  entree?: EntreeProduit; pose?: Pose | null; sacs?: Pose; tete?: number; battements?: number[]; reaction?: Reaction }> = ({ mode, deal, index, total, prix, duree, entree = "colle", pose = MANNEQUIN, sacs, tete = -5, battements = [], reaction }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   // Rythme resserré (27/12) : l'ancien prix reste seul à peine un demi-seconde ; prix soldé, tampon et « ding » ensemble.
@@ -649,6 +655,7 @@ const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; inde
   const choc = k(f, prix + 6, 4); // écrasement du tampon à l'impact
   const secousse = f >= prix + 6 ? amorti((f - prix - 6) / 30, 2.2, 0.22, 0.12) : 0; // la fiche encaisse le coup
   const pourcent = Math.round((1 - deal.salePrice / deal.originalPrice) * 100);
+  const jeu: Reaction = reaction ?? (pourcent >= 40 ? "saut" : "hoche");
   const nomProduit = deal.nom || deal.title.replace(new RegExp(`^${deal.brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+`, "i"), "");
   // Vêtements (photo plus haute que large) : un peu plus grands et décalés vers la droite, face à la fiche.
   const ratio = deal.ratio ?? 0.5;
@@ -729,7 +736,11 @@ const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; inde
         <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           <Defs />
           <ProduitEntrant type={entree} id={`o${index}`} src={deal.imageUrl} cadre={cadre} debut={2} />
-          {pose ? <Mannequin {...pose} entree={-60} reactions={[prix + 2]} penchees={[prix + 6]} hochements={battements} tete={tete + (entree === "chute" ? -7 : entree === "portant" ? 5 : 2) * (1 - k(f, 2, 18)) + 3.5 * k(f, prix - 2, 6) - 3.5 * k(f, prix + 34, 12) - 4 * k(f, duree - 12, 8)} sacs={!sacs} sauts={pourcent >= 40 ? [prix + 5] : []} /> : null}
+          {pose ? <Mannequin {...pose} entree={-60} reactions={jeu === "hoche" ? [] : jeu === "surprise" ? [prix + 2, prix + 13] : [prix + 2]} penchees={jeu === "penche" ? [prix + 6] : []} hochements={battements}
+            tete={tete + (entree === "chute" ? -7 : entree === "portant" ? 5 : 2) * (1 - k(f, 2, 18)) + 3.5 * k(f, prix - 2, 6) - 3.5 * k(f, prix + 34, 12) - 4 * k(f, duree - 12, 8)
+              + (jeu === "hoche" ? 2.6 * Math.sin(Math.PI * Math.min(1, Math.max(0, (f - prix - 3) / 14))) : 0)
+              + (jeu === "surprise" ? -5 * k(f, prix + 6, 3) + 5 * k(f, prix + 11, 9, Easing.out(Easing.back(1.6))) : 0)}
+            sacs={!sacs} sauts={jeu === "saut" ? [prix + 5] : jeu === "surprise" ? [prix + 12] : []} /> : null}
           {sacs ? <Sacs {...sacs} /> : null}
         </svg>
       </Plan>
@@ -771,6 +782,9 @@ const Vitrine: React.FC<{ mode: SoldesVintageProps["mode"]; items: SoldesVintage
   const rangs = [1044, 1280, 1508];
   const places: Array<[number, number, number]> = [[214, 0, 196], [430, 0, 196], [646, 0, 196], [214, 1, 196], [430, 1, 196], [646, 1, 196], [300, 2, 250], [560, 2, 250]];
   const vus = items.slice(0, places.length);
+  // « jusqu'à −X % sur la sélection » = la plus forte remise des étiquettes visibles (jamais un chiffre qu'on ne voit pas)
+  const remiseVue = Math.max(0, ...vus.map((it) => Math.round(it.remise ?? 0)));
+  const remiseCarte = remiseVue || remiseMax;
   const promos = k(f, 10, 16, Easing.bezier(0.45, 0.05, 0.35, 1));
   const carte = k(f, 22, 10);
   const balance = amorti((f - 36) / 30, 7, 1.1, 0.8) + 0.8 * Math.sin((TAU * f) / 90);
@@ -810,18 +824,19 @@ const Vitrine: React.FC<{ mode: SoldesVintageProps["mode"]; items: SoldesVintage
               <g key={i}>
                 <Colle id={`v${i}`} src={it.src} x={cx - w / 2} y={y} w={w} h={h} rot={0} debut={22 + i * 5} posee />
                 {/* étiquette d'étagère : la marque et la vraie remise du produit (rien n'est posé sur la photo) */}
-                <g opacity={k(f, 26 + i * 5, 8)} transform={`translate(${cx} ${rangs[r] + 2})`}>
-                  <rect x={-w / 2 + 3} y="0" width={w - 6} height="40" fill={CARTON} stroke={ENCRE} strokeWidth={1.8} />
-                  <text y="29" textAnchor="middle" fill={NOIR}>
-                    <tspan fontFamily={JOST} fontWeight={700} fontSize={it.brand.length > 12 ? 12.5 : it.brand.length > 8 ? 15 : 18} letterSpacing={it.brand.length > 12 ? 0.2 : 0.8}>{it.brand.toUpperCase()}</tspan>
-                    {it.remise ? <tspan fontFamily={GOTHIC} fontSize="32" fill={ROUGE} dx="7" opacity={k(f, 32 + i * 4, 6)}>−{it.remise} %</tspan> : null}
+                <g opacity={k(f, 26 + i * 5, 8)} transform={`translate(${cx} ${rangs[r] + 1})`}>
+                  <rect x={-w / 2 + 2} y="0" width={w - 4} height="44" fill={PAPIER} stroke={ENCRE} strokeWidth={2} />
+                  <rect x={-w / 2 + 6} y="4" width={w - 12} height="36" fill="none" stroke={OCRE} strokeWidth={1.2} />
+                  <text y="34" textAnchor="middle" fill={NOIR}>
+                    <tspan fontFamily={GOTHIC} fontSize={Math.min(28, Math.max(17, (w - 104) / (0.47 * it.brand.length)))} letterSpacing="0.5">{it.brand.toUpperCase()}</tspan>
+                    {it.remise ? <tspan fontFamily={GOTHIC} fontSize="38" fill={ROUGE} dx="8" opacity={k(f, 32 + i * 4, 6)}>−{it.remise} %</tspan> : null}
                   </text>
                 </g>
               </g>
             );
           })}
           {/* carte suspendue dans la vitrine de droite : la plus forte remise réelle du jour */}
-          {remiseMax ? (
+          {remiseCarte ? (
             <g opacity={carte} transform={`translate(880 700) rotate(${balance.toFixed(2)})`}>
               <path d="M0 0 L0 120" stroke={ENCRE} strokeWidth={2} />
               <g transform="translate(0 120)">
@@ -831,7 +846,7 @@ const Vitrine: React.FC<{ mode: SoldesVintageProps["mode"]; items: SoldesVintage
                 {/* avant le lancement : « Promos du moment » (pas encore des soldes), comme sur le site */}
                 <text y="72" textAnchor="middle" fontFamily={SCRIPT} fontSize="54" fill={ROUGE} filter="url(#encre)">{mode === "pendant" ? "Soldes" : "Promos"}</text>
                 <text y="104" textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize={mode === "pendant" ? 18 : 13} letterSpacing={mode === "pendant" ? 3 : 1.5} fill={NOIR}>{mode === "pendant" ? "JUSQU'À" : "DU MOMENT JUSQU'À"}</text>
-                <text y="160" textAnchor="middle" fontFamily={PRIX} fontSize="50" fill={NOIR}>−{remiseMax}<tspan fontSize="30"> %</tspan></text>
+                <text y="160" textAnchor="middle" fontFamily={PRIX} fontSize="50" fill={NOIR}>−{remiseCarte}<tspan fontSize="30"> %</tspan></text>
                 <text y="180" textAnchor="middle" fontFamily={JOST} fontWeight={600} fontSize="12" letterSpacing="1.6" fill={BORDEAUX}>SUR LA SÉLECTION</text>
               </g>
             </g>

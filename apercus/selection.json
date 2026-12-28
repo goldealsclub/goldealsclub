@@ -1,0 +1,49 @@
+{
+ "accroche": {
+  "id": "awin-D20602-150478586",
+  "brand": "New Balance",
+  "nom": "530",
+  "merchant": "DressInn",
+  "salePrice": 79.99,
+  "originalPrice": 130,
+  "titreBrut": "Baskets New Balance 530 Blanc"
+ },
+ "deals": [
+  {
+   "id": "awin-D17002-392290_04_38",
+   "brand": "PUMA",
+   "nom": "Caven 2.0",
+   "merchant": "PUMA",
+   "salePrice": 34,
+   "originalPrice": 65,
+   "titreBrut": "PUMA Sneakers Caven 2.0 Unisexe"
+  },
+  {
+   "id": "awin-65154-45396722731",
+   "brand": "adidas",
+   "nom": "Veste Harden NXT",
+   "merchant": "Basket Center",
+   "salePrice": 58.5,
+   "originalPrice": 130,
+   "titreBrut": "Veste adidas Harden NXT"
+  },
+  {
+   "id": "awin-D14965-10406075008388TU005",
+   "brand": "Superdry",
+   "nom": "Veste Polaire Borg Vintage",
+   "merchant": "Superdry",
+   "salePrice": 69.99,
+   "originalPrice": 99.99,
+   "titreBrut": "Superdry Homme Veste Polaire Borg Vintage Retro Brown"
+  },
+  {
+   "id": "awin-65156-40209819919",
+   "brand": "Napapijri",
+   "nom": "Sweatshirt B-Ambra",
+   "merchant": "Direct Running",
+   "salePrice": 61.3,
+   "originalPrice": 160,
+   "titreBrut": "Sweatshirt Napapijri B-Ambra"
+  }
+ ]
+}

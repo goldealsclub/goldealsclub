@@ -57,6 +57,10 @@ if (!MODE) {
 }
 const OUT = arg("out", "/mnt/documents/concept");
 const CACHE_VOIX = arg("cache-voix", ""); // dossier des prises de voix déjà faites
+// --controle=selection.json : contrôle avant export d'une campagne déjà montée (offres choisies avec Goldy) :
+// présence dans le catalogue du jour, prix, remises, boutiques, disponibilité sur la page du marchand,
+// chiffres du site, et vitrine du jour (avec identifiants). Aucune nouvelle sélection, aucune vidéo, rien de publié.
+const CONTROLE = arg("controle", "");
 // 5 offres présentées une par une + 1 offre forte pour l'accroche (prix visible avant 2 s, sans la répéter ensuite).
 const NB = 6;
 const NB_MIN = 5;
@@ -176,7 +180,7 @@ const marques = new Set(); // une marque différente par offre, pour varier
 // boutiques multimarques en choisissent une autre (pas deux Superdry dans la même vidéo).
 const monoMarque = (m) => MARQUES.includes(String(m).toLowerCase().replace(/\s*&\s*co$/, ""));
 const ordreBoutiques = (MODE === "pendant" ? [...BOUTIQUES].reverse() : BOUTIQUES).slice().sort((a, b) => monoMarque(b[0]) - monoMarque(a[0]));
-for (const [merchant, , fichierLogo, echelle] of ordreBoutiques) {
+for (const [merchant, , fichierLogo, echelle] of (CONTROLE ? [] : ordreBoutiques)) {
   if (retenues.length >= NB) break;
   const parBoutique = candidats.filter((d) => d.merchant === merchant).sort((a, b) => score(b) - score(a));
   const libre = (d) => !marques.has(String(d.brand).toLowerCase());
@@ -245,7 +249,7 @@ for (const [merchant, , fichierLogo, echelle] of ordreBoutiques) {
     break;
   }
 }
-if (retenues.length < NB_MIN) {
+if (!CONTROLE && retenues.length < NB_MIN) {
   fs.writeFileSync(path.join(OUT, "offres.json"), JSON.stringify({ retenues, audit }, null, 2));
   throw new Error(`seulement ${retenues.length} offre(s) confirmée(s) sur ${NB_MIN} : vidéo non fabriquée (voir offres.json)`);
 }
@@ -345,7 +349,7 @@ const RAYONS_VITRINE = [
 ];
 // Vitrine : remises sous 70 %, comme « jusqu'à −X % » de la carte (au-delà, une remise n'est retenue
 // qu'avec un prix de départ confirmé) — sinon une étiquette afficherait plus que le maximum annoncé.
-async function choisirMontage(dejaVus) {
+async function choisirMontage(dejaVus, enDirect = false) {
   const vus = new Set(dejaVus);
   const items = [];
   const parMarque = new Map();
@@ -362,10 +366,17 @@ async function choisirMontage(dejaVus) {
         try { propre = trimToContent(clearBorder(buf)); } catch {}
         if (categorie === "sneakers" && typeDeVue(propre) === "dessus") continue;
         if (coupeEnHaut(buf)) continue; // personnage coupé par le haut de la photo (visage coupé) : écarté
+        let page = null;
+        if (enDirect) {
+          page = await checkLiveOffer({ productUrl: d.product_url, salePrice: Number(d.sale_price) });
+          if (page.status !== "ok") { console.log(`   ⏭️  vitrine ${categorie} — ${d.title.slice(0, 40)} — ${page.status}`); continue; }
+          if (page.livePrice && Math.abs(page.livePrice - Number(d.sale_price)) >= 0.01) continue; // prix différent sur la page : on prend le suivant
+        }
         const src = `concept/montage-${items.length + 1}.png`;
         fs.writeFileSync(path.join(root, "public", src), propre);
         items.push({ src, brand: MARQUE_PARLEE[m] || d.brand, categorie, ratio: pointAttache(propre).ratio,
-          remise: Math.round((1 - d.sale_price / d.original_price) * 100), verifie: d.verif === "partenaire" });
+          remise: Math.round((1 - d.sale_price / d.original_price) * 100), verifie: d.verif === "partenaire" || page?.status === "ok",
+          id: d.id, titre: d.title, boutique: d.merchant, prix: Number(d.sale_price), ancien: Number(d.original_price), ...(page ? { page: page.detail } : {}) });
         parMarque.set(m, (parMarque.get(m) || 0) + 1);
         vus.add(d.id);
         break;
@@ -423,6 +434,70 @@ async function chiffresSite() {
     return { nbOffres: tous.length, nbBoutiques: new Set(tous.map((d) => d.merchant)).size,
       remiseMax: Math.max(...tous.filter((d) => d.original_price > d.sale_price && d.discount_percent < 70).map((d) => Math.floor(d.discount_percent)), 0) };
   }
+}
+
+async function controleCampagne() {
+  const sel = JSON.parse(fs.readFileSync(CONTROLE, "utf8"));
+  const parId = new Map(tous.map((d) => [d.id, d]));
+  const norme = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const rapport = { fabrique: new Date().toISOString(), catalogue: tous.length, offres: [], remplacements: [], vitrine: [], alertes: [] };
+  const fiche = (d) => ({ id: d.id, titre: d.title, marque: d.brand, boutique: d.merchant, prix: Number(d.sale_price), ancien: Number(d.original_price),
+    remise: Math.round((1 - d.sale_price / d.original_price) * 100), remiseCatalogue: Number(d.discount_percent), lien: d.product_url });
+  const verifier = async (o, role) => {
+    const r = { role, id: o.id, montre: { marque: o.brand, nom: o.nom, boutique: o.merchant, prix: o.salePrice, ancien: o.originalPrice, remise: Math.round((1 - o.salePrice / o.originalPrice) * 100) } };
+    const d = parId.get(o.id);
+    if (!d) { r.statut = "absente du catalogue du jour"; rapport.alertes.push(`${role} : ${o.brand} ${o.nom} n'est plus dans le catalogue`); return r; }
+    r.catalogue = fiche(d);
+    const live = await checkLiveOffer({ productUrl: d.product_url, salePrice: Number(d.sale_price) });
+    r.page = { statut: live.status, detail: live.detail, prix: live.livePrice ?? null, ancien: live.livePriceReference ?? null, titre: live.pageTitle ?? null };
+    const ecarts = [];
+    if (Math.abs(Number(d.sale_price) - o.salePrice) >= 0.01) ecarts.push(`prix ${o.salePrice} → ${d.sale_price}`);
+    if (Math.abs(Number(d.original_price) - o.originalPrice) >= 0.01) ecarts.push(`ancien prix ${o.originalPrice} → ${d.original_price}`);
+    if (live.status !== "ok") ecarts.push(`page du marchand : ${live.status} (${live.detail})`);
+    else if (live.livePrice && Math.abs(live.livePrice - o.salePrice) >= 0.01) ecarts.push(`prix sur la page : ${live.livePrice}`);
+    r.statut = ecarts.length ? "à revoir" : "ok";
+    if (ecarts.length) { r.ecarts = ecarts; rapport.alertes.push(`${role} : ${o.brand} ${o.nom} — ${ecarts.join(", ")}`); }
+    return r;
+  };
+  const roles = [["offre vedette", sel.accroche], ...sel.deals.map((d, i) => [`offre ${i + 1}`, d])];
+  for (const [role, o] of roles) rapport.offres.push(await verifier(o, role));
+  // Offre absente : même modèle, même boutique, même prix (une autre couleur, par exemple), vérifiée sur la page, avec sa photo détourée
+  for (const [i, r] of rapport.offres.entries()) {
+    if (r.statut === "ok") continue;
+    const o = roles[i][1];
+    const modele = norme(o.nom).split(/[^a-z0-9]+/).filter((m) => m.length >= 2);
+    const boutique = norme(o.merchant);
+    const pareils = tous.filter((d) => d.id !== o.id && norme(d.brand) === norme(o.brand) && norme(d.merchant).startsWith(boutique) &&
+      modele.every((m) => norme(d.title).split(/[^a-z0-9]+/).includes(m)) && Math.abs(Number(d.sale_price) - o.salePrice) < 0.01 && Math.abs(Number(d.original_price) - o.originalPrice) < 0.01 && !HORS.test(d.title || ""));
+    for (const d of pareils.slice(0, 6)) {
+      const live = await checkLiveOffer({ productUrl: d.product_url, salePrice: Number(d.sale_price) });
+      if (live.status !== "ok") continue;
+      try {
+        const { buf } = await fetchStudioImage(d.image_url);
+        let propre = buf;
+        try { propre = trimToContent(clearBorder(buf)); } catch {}
+        if (coupeEnHaut(buf)) continue;
+        const forme = (() => { try { return pointAttache(propre); } catch { return {}; } })();
+        if (/sneakers/.test(d.category)) { const vue = typeDeVue(propre); if (vue === "dessus") continue; forme.vue = vue; }
+        fs.mkdirSync(path.join(OUT, "produits"), { recursive: true });
+        const photo = `remplacement-${i}.png`;
+        fs.writeFileSync(path.join(OUT, "produits", photo), propre);
+        rapport.remplacements.push({ role: r.role, remplace: o.id, ...fiche(d), titreBrut: d.title, nom: nomCourt({ ...d, titreBrut: d.title, categorie: d.category }), photo, forme, page: live.detail });
+        console.log(`   🔁 ${r.role} : ${d.title} — ${d.sale_price} € au lieu de ${d.original_price} € (${live.detail})`);
+        break;
+      } catch (e) { console.log(`   ⏭️  ${d.title} — photo refusée (${e.message})`); }
+    }
+  }
+  // Vitrine du jour : mêmes règles qu'avant, offres disponibles sur la page, identifiants gardés pour les contrôles suivants
+  const dejaVus = [...roles.map(([, o]) => o.id), ...rapport.remplacements.map((r) => r.id)];
+  rapport.vitrine = await choisirMontage(dejaVus, true);
+  fs.mkdirSync(path.join(OUT, "produits"), { recursive: true });
+  for (const it of rapport.vitrine) fs.copyFileSync(path.join(root, "public", it.src), path.join(OUT, "produits", path.basename(it.src)));
+  const { nbOffres, nbBoutiques, remiseMax } = await chiffresSite();
+  rapport.chiffres = { nbOffres, nbBoutiques, remiseMaxSite: remiseMax, remiseMaxVitrine: Math.max(0, ...rapport.vitrine.map((it) => it.remise)) };
+  fs.writeFileSync(path.join(OUT, "controle.json"), JSON.stringify(rapport, null, 2));
+  console.log(`📋 contrôle : ${rapport.offres.filter((r) => r.statut === "ok").length}/${rapport.offres.length} offres conformes, ${rapport.remplacements.length} remplacement(s), vitrine de ${rapport.vitrine.length} articles`);
+  for (const a of rapport.alertes) console.log(`   ⚠️  ${a}`);
 }
 
 async function fabriquerAvecVoix() {
@@ -601,6 +676,10 @@ const props = {
   nbOffres: tous.length,
 };
 fs.writeFileSync(path.join(OUT, "offres.json"), JSON.stringify({ mode: MODE, fabriquee: new Date().toISOString(), retenues, audit }, null, 2));
+if (CONTROLE) {
+  await controleCampagne();
+  process.exit(0);
+}
 if (FORMAT === "voix" || FORMAT === "vintage") {
   await fabriquerAvecVoix();
   process.exit(0);
