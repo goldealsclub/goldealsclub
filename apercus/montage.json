@@ -239,22 +239,23 @@
    "voix": [
     {
      "fichier": "apercus/voix-b/e1-psst.mp3",
-     "t": 1.0,
-     "db": -1.5
+     "t": 1.0
     },
     {
      "fichier": "apercus/voix-b/e1-rdv.mp3",
-     "t": 5.6,
-     "db": -1.5
+     "t": 5.6
     },
     {
      "fichier": "apercus/voix-b/e1-pepites.mp3",
-     "t": 9.7,
-     "db": -1.5
+     "t": 9.7
     },
     {
-     "fichier": "apercus/voix-b/e1-alerte.mp3",
-     "t": 15.267
+     "fichier": "apercus/voix-b/e1-alerte-a.mp3",
+     "t": 15.5
+    },
+    {
+     "fichier": "apercus/voix-b/e1-alerte-b.mp3",
+     "t": 17.75
     }
    ]
   }

@@ -420,7 +420,7 @@ const Calendrier: React.FC<{ joursAvant: number; duree: number }> = ({ joursAvan
                 <defs><path id="cal-h" d="M-62 0 A62 62 0 0 1 62 0" /><path id="cal-b" d="M-70 0 A70 70 0 0 0 70 0" /></defs>
                 <g filter="url(#encre)">
                   <circle r="80" fill="rgba(243,235,216,.75)" stroke={ROUGE} strokeWidth={6} /><circle r="52" fill="none" stroke={ROUGE} strokeWidth={2.4} />
-                  <text textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="15" letterSpacing="2.5" fill={ROUGE}><textPath href="#cal-h" startOffset="50%">SOLDES D'HIVER</textPath></text>
+                  <text textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="15" letterSpacing="2.5" fill={ROUGE}><textPath href="#cal-h" startOffset="50%">SOLDES D’HIVER</textPath></text>
                   <text textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="15" letterSpacing="2.5" fill={ROUGE}><textPath href="#cal-b" startOffset="50%">GOLDEALS CLUB</textPath></text>
                   <text y="15" textAnchor="middle" fontFamily={GOTHIC} fontSize="46" fill={ROUGE}>8 H</text>
                 </g>
@@ -447,7 +447,7 @@ const Calendrier: React.FC<{ joursAvant: number; duree: number }> = ({ joursAvan
 // ── Épisode 1, plan 3 : le compte à rebours mécanique ──
 // joursAvant 5 … 1 : « Plus que / 5 jours / avant les soldes » (une vidéo par jour de diffusion, du 1er au 5 janvier).
 // joursAvant 0 : version intemporelle, pour une vidéo diffusée plusieurs jours : « Rendez-vous / 6 janvier / mercredi dès 8 h ».
-const CompteARebours: React.FC<{ joursAvant: number; duree: number }> = ({ joursAvant, duree }) => {
+const CompteARebours: React.FC<{ joursAvant: number; duree: number; veille?: "compteur" | "demain" }> = ({ joursAvant, duree, veille = "compteur" }) => {
   const f = useCurrentFrame();
   const intemporel = !(joursAvant >= 1);
   const J = intemporel ? 6 : Math.max(1, Math.min(9, Math.round(joursAvant)));
@@ -459,8 +459,11 @@ const CompteARebours: React.FC<{ joursAvant: number; duree: number }> = ({ jours
   const dernierCran = crans[crans.length - 1] ?? 0;
   const pose = f >= dernierCran + 4;
   const mot = intemporel ? "JANVIER" : J > 1 ? "JOURS" : "JOUR";
-  const titre = intemporel ? "Rendez-vous" : "Plus que";
-  const dessous = intemporel ? "MERCREDI DÈS 8 H" : "AVANT LES SOLDES";
+  // le 5 janvier : « Plus que / 1 jour / c'est demain ! », ou bien « C'est / demain ! » (le chiffre tombe à 1, puis la plaque bascule sur « DEMAIN ! »)
+  const demain = !intemporel && J === 1 && veille === "demain";
+  const titre = intemporel ? "Rendez-vous" : demain ? "C’est" : "Plus que";
+  const dessous = intemporel || demain ? "MERCREDI DÈS 8 H" : J === 1 ? "C’EST DEMAIN\u00a0!" : "AVANT LES SOLDES";
+  const bascule = demain ? k(f, dernierCran + 10, 8, Easing.inOut(Easing.cubic)) : 0; // 0 → 1 : la plaque tourne sur elle-même
   // le mot (« jours ») s'imprime quand le chiffre se pose ; sa largeur suit sa longueur
   const imprime = k(f, dernierCran + 2, 7, Easing.out(Easing.cubic));
   const tete = -10 + (pose ? amorti((f - dernierCran - 4) / 30, -3, 0.5, 0.3) : 0) + 1.2 * Math.sin((TAU * f) / 60)
@@ -477,6 +480,11 @@ const CompteARebours: React.FC<{ joursAvant: number; duree: number }> = ({ jours
           {[[24, 24], [796, 24], [24, 344], [796, 344]].map(([x, y], i) => (
             <div key={i} style={{ position: "absolute", left: x, top: y, width: 14, height: 14, borderRadius: 7, background: OCRE }} />
           ))}
+          {bascule > 0.5 ? (
+            <div style={{ fontFamily: GOTHIC, fontSize: 236, lineHeight: 1, letterSpacing: "0.03em", color: "#F1C66B", textShadow: `6px 6px 0 ${ROUGE}`, whiteSpace: "nowrap",
+              transform: `scaleY(${Math.max(0.02, (bascule - 0.5) * 2).toFixed(3)})` }}>DEMAIN&nbsp;!</div>
+          ) : null}
+          <div style={{ display: bascule > 0.5 ? "none" : "flex", alignItems: "center", gap: 40, transform: `scaleY(${Math.max(0.02, 1 - bascule * 2).toFixed(3)})` }}>
           <div style={{ width: LW, height: H, background: NOIR, borderRadius: 12, overflow: "hidden", position: "relative", boxShadow: `7px 8px 0 ${OCRE}`, flex: "none" }}>
             <div style={{ position: "absolute", left: 0, right: 0, top: 0, transform: `translateY(${(-pos * H).toFixed(1)}px)` }}>
               {chiffres.map((c) => <div key={c} style={{ height: H, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: GOTHIC, fontSize: 270, lineHeight: 1, color: c === J ? "#F1C66B" : PAPIER }}>{c}</div>)}
@@ -485,8 +493,9 @@ const CompteARebours: React.FC<{ joursAvant: number; duree: number }> = ({ jours
           </div>
           <div style={{ fontFamily: GOTHIC, fontSize: mot.length > 5 ? 150 : 196, lineHeight: 1, letterSpacing: "0.02em", color: PAPIER, whiteSpace: "nowrap",
             opacity: imprime, transform: `translateY(${((1 - imprime) * 10).toFixed(1)}px)`, textShadow: `5px 5px 0 ${ROUGE}` }}>{mot}</div>
+          </div>
         </div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 812, textAlign: "center", fontFamily: GOTHIC, fontSize: 84, lineHeight: 1, letterSpacing: "0.04em", color: NOIR,
+        <div style={{ position: "absolute", left: 0, right: 0, top: 812, textAlign: "center", fontFamily: GOTHIC, fontSize: 84, lineHeight: 1, letterSpacing: "0.04em", color: !intemporel && J === 1 && !demain ? ROUGE : NOIR,
           opacity: k(f, 36, 8), transform: `translateY(${((1 - k(f, 36, 8)) * 14).toFixed(1)}px)` }}>{dessous}</div>
       </Plan>
       <Plan duree={duree} profondeur={0.045}>
@@ -580,7 +589,18 @@ const AvantPremiere: React.FC<{ produits: ProduitVitrine[]; nbBoutiques: number;
 };
 
 // ── Épisode 1 ─────────────────────────────────────────────────────
-export type Episode1Props = { joursAvant: number; produits: ProduitVitrine[]; nbOffres: number; nbBoutiques: number };
+export type Episode1Props = {
+  joursAvant: number; produits: ProduitVitrine[]; nbOffres: number; nbBoutiques: number;
+  /** date de publication (AAAA-MM-JJ) : si elle est donnée, elle décide du compteur et du calendrier (1er janvier → 5 jours … 5 janvier → demain ; hors période → version intemporelle) */
+  datePublication?: string;
+  /** le 5 janvier : « Plus que 1 jour / c'est demain ! » (compteur) ou « C'est / demain ! » (demain) */
+  veille?: "compteur" | "demain";
+};
+/** Jours restants avant l'ouverture des soldes (mercredi 6 janvier 2027, 8 h) ; 0 = hors du 1er–5 janvier → version intemporelle. */
+export const joursAvantSoldes = (date: string) => {
+  const j = Math.round((Date.UTC(2027, 0, 6) - Date.parse(`${date}T00:00:00Z`)) / 86400000);
+  return j >= 1 && j <= 5 ? j : 0;
+};
 export const E1 = { nuit: 100, calendrier: 100, compte: 75, vitrine: 145, fin: 170 };
 export const E1_FRAMES = E1.nuit + E1.calendrier + E1.compte + E1.vitrine + E1.fin;
 const V1 = 0.6; // la nuit, les rayons tournent plus lentement
@@ -602,7 +622,8 @@ const etatFinE1 = (l: number, angle: number): EtatDevanture => ({
   nuit: 0.64 * k(l, 0, 24), lumiere: 1,
 });
 
-export const Episode1: React.FC<Episode1Props> = ({ joursAvant, produits, nbBoutiques }) => {
+export const Episode1: React.FC<Episode1Props> = ({ joursAvant: joursDonnes, produits, nbBoutiques, datePublication, veille = "compteur" }) => {
+  const joursAvant = datePublication ? joursAvantSoldes(datePublication) : joursDonnes;
   const f = useCurrentFrame();
   const angle = angleRayons(f, V1);
   // plan 1 : nuit, l'enseigne hésite (panne), s'allume, puis la lumière tombe sur l'affiche
@@ -619,7 +640,7 @@ export const Episode1: React.FC<Episode1Props> = ({ joursAvant, produits, nbBout
       <Fond angle={angle} />
       <Sequence from={0} durationInFrames={E1.nuit}><Devanture e={ouverture} /></Sequence>
       <Sequence from={B1.calendrier} durationInFrames={E1.calendrier}><Calendrier joursAvant={joursAvant} duree={E1.calendrier} /></Sequence>
-      <Sequence from={B1.compte} durationInFrames={E1.compte}><CompteARebours joursAvant={joursAvant} duree={E1.compte} /></Sequence>
+      <Sequence from={B1.compte} durationInFrames={E1.compte}><CompteARebours joursAvant={joursAvant} duree={E1.compte} veille={veille} /></Sequence>
       <Sequence from={B1.vitrine} durationInFrames={E1.vitrine + 40}>
         <Profondeur echelle={interpolate(f, [B1.fin, B1.fin + 24], [1, 0.9], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) })}>
           <AvantPremiere produits={produits} nbBoutiques={nbBoutiques} duree={E1.vitrine + 40} />
