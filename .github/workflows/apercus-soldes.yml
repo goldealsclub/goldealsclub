@@ -58,6 +58,10 @@ jobs:
             git fetch -q origin main && git show origin/main:public/deals.json > public/deals.json
             mkdir -p sortie-apercus && cd remotion && node scripts/generate-concept.mjs --format=vintage --mode=pendant --controle=../apercus/selection.json --out=../sortie-apercus
           else node scripts/soldes/apercus.mjs; [ -f scripts/soldes/sons.py ] && python3 scripts/soldes/sons.py || true
+            if grep -q '"ecoute"' apercus/commande.json; then
+              pip install -q faster-whisper || pip install -q --break-system-packages faster-whisper
+              python3 scripts/soldes/ecoute.py || true
+            fi
             if grep -q '"decoupe"' apercus/commande.json; then
               pip install -q faster-whisper || pip install -q --break-system-packages faster-whisper
               python3 scripts/soldes/decoupe.py || echo "découpe impossible : la prise est gardée telle quelle"
