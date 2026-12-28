@@ -21,6 +21,8 @@ export async function geminiSpeak(text, wav, consigne = CONSIGNE_PRESENTATION) {
     generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } } },
   };
   let last = "";
+  // une prise de plusieurs phrases (une par ligne, séparées par des pauses) est plus longue et plus lente à produire
+  const lignes = text.split(/\n+/).filter((l) => l.trim()).length;
   for (const model of modeles()) {
     for (let attempt = 1; attempt <= 6; attempt++) {
       // Délai maximal : une requête sans réponse ne bloque plus le rendu.
@@ -28,7 +30,7 @@ export async function geminiSpeak(text, wav, consigne = CONSIGNE_PRESENTATION) {
       try {
         r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
           method: "POST", headers: { "x-goog-api-key": KEY, "Content-Type": "application/json" }, body: JSON.stringify(body),
-          signal: AbortSignal.timeout(90000),
+          signal: AbortSignal.timeout(lignes > 1 ? 240000 : 90000),
         });
       } catch (e) {
         last = `${model} : pas de réponse (${e.name})`;
@@ -61,8 +63,8 @@ export async function geminiSpeak(text, wav, consigne = CONSIGNE_PRESENTATION) {
       const d = ffDuration(wav);
       // Durée attendue d'après le texte (≈ 14 caractères par seconde) : une prise bien trop
       // longue contient autre chose que la phrase (hésitations, mots ajoutés) et est refaite.
-      const attendue = Math.max(1.5, text.length / 14);
-      if (d < 0.8 || d > 14 || d > attendue * 1.7) {
+      const attendue = Math.max(1.5, text.length / 14) + (lignes - 1) * 0.9;
+      if (d < 0.8 || d > (lignes > 1 ? 55 : 14) || d > attendue * 1.7) {
         last = `${model} : durée anormale (${d.toFixed(1)} s pour ${text.length} caractères)`;
         console.warn(`   ⚠️  voix Gemini, essai ${attempt} : ${last}`);
         continue;

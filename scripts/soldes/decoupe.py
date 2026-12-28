@@ -13,7 +13,10 @@ modele = WhisperModel("small", device="cpu", compute_type="int8")
 rapport = {}
 for prise in cmd.get("decoupe", []):
     wav = os.path.join(OUT, "voix", prise["prise"] + ".wav")
-    if not os.path.exists(wav): continue
+    mp3 = wav[:-4] + ".mp3"
+    if os.path.exists(mp3):  # on repart du mp3 de la prise retenue (le wav peut être celui d'un essai écarté)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp3, "-ac", "1", "-ar", "24000", wav], check=True)
+    if not os.path.exists(wav): print(f"{prise['prise']} : pas de prise"); continue
     segs, _ = modele.transcribe(wav, language="fr", word_timestamps=True, initial_prompt=prise.get("indice", ""))
     mots = [(w.start, w.end, w.word) for s in segs for w in s.words]
     flux = [(a, b, n) for a, b, w in mots for n in norme(w)]

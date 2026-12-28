@@ -19,10 +19,10 @@
     "milliers",
     "bio"
    ],
-   "note": "Prononciations : « soldes » exactement comme « solde » (o ouvert, s final muet), jamais « saldes » ni « soldats » ; « New Balance » à l'anglaise (niou-balanss) ; « Puma » (pou-ma) ; « adidas » à la française (a-di-dass) ; « Superdry » (su-peur-draï) ; « Napapijri » (na-pa-pi-ri) ; « Goldeals Club » à l'anglaise (gold-dîls cleub) ; « en bio » (an-bi-o). Marque une vraie pause d'environ une seconde entre chaque phrase."
+   "note": "Prononciations : « soldes » exactement comme « solde » (o ouvert, s final muet), jamais « saldes » ni « soldats » ; « New Balance » à l'anglaise (niou-balanss) ; « Puma » (pou-ma) ; « adidas » à la française (a-di-dass) ; « Superdry » (su-peur-draï) ; « Napapijri » (na-pa-pi-ri) ; « Goldeals Club » à l'anglaise (gold-dîls cleub) ; « en bio » (an-bi-o). Marque une courte pause nette (environ trois quarts de seconde) entre chaque phrase."
   }
  ],
- "modele": "gemini-2.5-flash-preview-tts,gemini-3.1-flash-tts-preview",
+ "modele": "gemini-2.5-flash-preview-tts,gemini-2.5-pro-preview-tts,gemini-3.8-flash-lite-tts",
  "decoupe": [
   {
    "prise": "e2-complet",
@@ -99,5 +99,5 @@
    ]
   }
  ],
- "lance": "2026-12-28 09:03"
+ "lance": "2026-12-28 09:20"
 }
