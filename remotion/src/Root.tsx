@@ -11,6 +11,7 @@ import { ConceptSoldes, conceptFrames, type ConceptSoldesProps } from "./Concept
 import { SoldesVoix, soldesVoixFrames, type SoldesVoixProps } from "./SoldesVoix";
 import { CampagneElement, SoldesVintage, soldesVintageFrames, type SoldesVintageProps } from "./SoldesVintage";
 import { Episode1, Episode2, DernierPlanE1, E1_FRAMES, E2_FRAMES, dureeE2, type Episode1Props, type Episode2Props } from "./SoldesEpisodes";
+import { ApercuPresentation, type ApercuProps } from "./SoldesPresentation";
 import { deals } from "./data";
 import { StyleProvider } from "./lib/style-context";
 import { STYLES, type StyleId } from "./lib/styles";
@@ -166,6 +167,10 @@ export const RemotionRoot = () => (
       defaultProps={{ accroche: undefined as unknown as Episode2Props["accroche"], deals: [], montage: [], nbOffres: 16650, nbBoutiques: 27, remiseMax: 69 } as Episode2Props}
       calculateMetadata={({ props }) => ({ durationInFrames: dureeE2((props as Episode2Props).timing) })} />
     <Composition id="soldes-raccord" component={DernierPlanE1} durationInFrames={1} fps={30} width={1080} height={1920} />
+    {/* Épisode 1, version présentation : aperçus scène par scène (avant validation) */}
+    <Composition id="soldes-presentation-apercu" component={ApercuPresentation as unknown as React.FC<Record<string, unknown>>} durationInFrames={240} fps={30} width={1080} height={1920}
+      defaultProps={{ scene: "galerie-a", nbBoutiques: 27, offre: { capture: "concept/capture-offre-puma.png", marchand: { nom: "Puma", src: "partenaires/partner-puma.svg", ratio: 48 / 37 }, produit: "PUMA Caven 2.0", prix: "34 €" },
+        produits: [], articles: [], marques: [] } satisfies ApercuProps} />
 
     {/* ── Couverture des vidéos (image fixe) ─────────────────────── */}
     <Composition

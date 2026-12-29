@@ -880,3 +880,6 @@ export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nb
 export const DernierPlanE1: React.FC = () => (
   <AbsoluteFill style={{ background: PAPIER }}><Camera t={T_RACCORD - 1}><Fond angle={ANGLE_RACCORD} /><Devanture e={etatFinE1(E1.fin - 1, ANGLE_RACCORD)} /></Camera></AbsoluteFill>
 );
+
+// Décor partagé avec les scènes de présentation (épisode 1, version « présentation »)
+export { Camera, Profondeur, Nuit, Halos, Lampe, cone, ovale, angleRayons, Enseigne, Clochette };
