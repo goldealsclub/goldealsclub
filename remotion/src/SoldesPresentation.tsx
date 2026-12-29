@@ -20,6 +20,31 @@ export const PARTENAIRES: Partenaire[] = [
   { nom: "DressInn", src: "partenaires/partner-dressinn.svg", ratio: 3.6 },
   { nom: "Direct Running", src: "partenaires/partner-directrunning.svg", ratio: 97 / 28 },
 ];
+const pa = (nom: string, fichier: string, ratio: number): Partenaire => ({ nom, src: `partenaires/partner-${fichier}`, ratio });
+/** Toutes les boutiques partenaires qui ont un logo officiel sur le site, dans l'ordre du mur (les plus connues en haut,
+ *  les boutiques d'un même groupe dispersées). Filtrées le jour du rendu sur les boutiques présentes au catalogue. */
+export const MUR: Partenaire[] = [
+  PARTENAIRES[0], PARTENAIRES[1], PARTENAIRES[2], PARTENAIRES[3],
+  pa("Atmosfera Sport", "atmosferasport.png", 608 / 120), PARTENAIRES[5], pa("Sport Is Good", "sportisgood.svg", 2.97), PARTENAIRES[4],
+  PARTENAIRES[6], pa("RunnerInn", "runnerinn.svg", 7), pa("PlanetFoot", "planetfoot.png", 800 / 104), pa("Foot Store", "foot-store.svg", 1.212),
+  pa("Basket Center", "basketcenter.svg", 1.212), pa("TrekkInn", "trekkinn.svg", 4.333), pa("Sneakids", "sneakids.svg", 1.499), pa("Wilson", "wilson.svg", 4.035),
+  pa("Sneakin", "sneakin.svg", 1.976), pa("GoalInn", "goalinn.svg", 2.839), pa("Deeluxe", "deeluxe.svg", 4.594), pa("Kaporal", "kaporal.png", 151 / 60),
+  pa("TrainInn", "traininn.svg", 4.048), pa("Training Fit", "trainingfit.svg", 1.212), pa("SnowInn", "snowinn.svg", 5.742), pa("Geographical Norway", "geographicalnorway.png", 258 / 44),
+  pa("KidInn", "kidinn.svg", 2.889), pa("Sport Outlet", "sportoutlet.svg", 4.535), pa("XtremeInn", "xtremeinn.svg", 5.974),
+];
+/** Le mur, limité aux boutiques présentes au catalogue (noms du flux, sans « FR »/« EU ») ; sans liste, tout le mur. */
+export const murDuJour = (boutiques?: string[]) => {
+  if (!boutiques || !boutiques.length) return MUR;
+  const presentes = new Set(boutiques.map((b) => b.replace(/\s+(FR|EU|France)$/i, "").trim().toLowerCase()));
+  return MUR.filter((p) => presentes.has(p.nom.toLowerCase()));
+};
+/** Case n° i du mur : 4 colonnes, la dernière rangée centrée. */
+const MUR_W = 226, MUR_H = 120, MUR_GX = 13, MUR_GY = 14, MUR_Y = 360;
+const caseMur = (i: number, n: number) => {
+  const col = i % 4, ligne = Math.floor(i / 4), derniere = Math.floor((n - 1) / 4), dansLigne = ligne === derniere ? n - derniere * 4 : 4;
+  const x0 = (1080 - (dansLigne * MUR_W + (dansLigne - 1) * MUR_GX)) / 2;
+  return { x: x0 + col * (MUR_W + MUR_GX), y: MUR_Y + ligne * (MUR_H + MUR_GY), w: MUR_W, h: MUR_H };
+};
 const MOT = { src: "campagne/logo-mot.png", ratio: 550 / 65 };
 
 /** Le logo, dans la plus grande boîte qui le contient sans le déformer. */
@@ -127,41 +152,50 @@ const balance = (f: number, t: number, amp = 3.2) => (f > t ? amorti((f - t) / 3
 //    puis les autres s'allument dans leurs cadres ; le compteur à rouleaux donne le nombre réel.
 // ════════════════════════════════════════════════════════════════════════════════════════
 export type TempsGalerie = { jd: number; snipes: number; puma: number; autres: number; compteur: number };
-export const GalerieEnseignes: React.FC<{ t: TempsGalerie; nbBoutiques: number }> = ({ t, nbBoutiques }) => {
+export const GalerieEnseignes: React.FC<{ t: TempsGalerie; nbBoutiques: number; boutiques?: string[] }> = ({ t, nbBoutiques, boutiques }) => {
   const f = useCurrentFrame();
-  const [jd, sn, pu, ...autres] = PARTENAIRES;
+  const [jd, sn, pu] = PARTENAIRES;
+  const mur = murDuJour(boutiques);
+  const m = k(f, t.autres, 16, Easing.inOut(Easing.cubic)); // JD, Snipes et Puma rejoignent le mur
+  const versCase = (p: Partenaire, depart: { x: number; y: number; w: number; h: number }) => {
+    const c = caseMur(Math.max(0, mur.indexOf(p)), mur.length);
+    return { x: depart.x + (c.x - depart.x) * m, y: depart.y + (c.y - depart.y) * m, w: depart.w + (c.w - depart.w) * m, h: depart.h + (c.h - depart.h) * m };
+  };
+  const rj = versCase(jd, { x: 110, y: 390, w: 400, h: 250 }), rs = versCase(sn, { x: 560, y: 390, w: 410, h: 250 }), rp = versCase(pu, { x: 360, y: 700, w: 360, h: 220 });
   const projJD = k(f, t.jd - 4, 8);
   const descente = k(f, t.snipes - 10, 14, Easing.out(Easing.back(1.4)));
   const pivot = k(f, t.puma - 8, 12, Easing.out(Easing.back(1.8)));
-  const tete = -6 + 5 * k(f, t.snipes - 4, 10) + 5 * k(f, t.puma - 4, 10) - 9 * k(f, t.autres, 14) + 4 * k(f, t.compteur, 12);
-  const cadres = [[110, 960], [560, 960], [110, 1150], [560, 1150]];
+  const tete = -6 + 5 * k(f, t.snipes - 4, 10) + 5 * k(f, t.puma - 4, 10) - 12 * k(f, t.autres + 6, 30) + 6 * k(f, t.compteur, 12);
   return (
-    <Decor kicks={[t.jd, t.snipes, t.puma, t.compteur]}>
+    <Decor kicks={[t.jd, t.snipes, t.puma, t.autres + 10, t.autres + 22, t.compteur]}>
       <text x={540} y={300} textAnchor="middle" fontFamily={GOTHIC} fontSize={56} letterSpacing="4" fill={NOIR} opacity={k(f, 2, 10)}>NOS BOUTIQUES PARTENAIRES</text>
       <line x1={250} x2={830} y1={322} y2={322} stroke={ROUGE} strokeWidth={4} opacity={k(f, 6, 10)} />
       {/* JD Sports : le projecteur s'allume dessus */}
-      <g opacity={0.25 + 0.75 * projJD} transform={`rotate(${balance(f, t.jd, 1.5).toFixed(2)} 310 380)`}>
-        <line x1={200} y1={330} x2={200} y2={392} stroke={ENCRE} strokeWidth={3} /><line x1={420} y1={330} x2={420} y2={392} stroke={ENCRE} strokeWidth={3} />
-        <Plaque p={jd} x={110} y={390} w={400} h={250} allume={k(f, t.jd, 14)} />
+      <g opacity={0.25 + 0.75 * projJD} transform={`rotate(${(balance(f, t.jd, 1.5) * (1 - m)).toFixed(2)} 310 380)`}>
+        <g opacity={1 - m}><line x1={200} y1={330} x2={200} y2={392} stroke={ENCRE} strokeWidth={3} /><line x1={420} y1={330} x2={420} y2={392} stroke={ENCRE} strokeWidth={3} /></g>
+        <Plaque p={jd} x={rj.x} y={rj.y} w={rj.w} h={rj.h} allume={k(f, t.jd, 14)} ampoules={m < 0.05} />
       </g>
-      <Projecteur x={310} y={250} cible={[310, 640]} largeur={460} force={projJD} />
+      <Projecteur x={310} y={250} cible={[310, 640]} largeur={460} force={projJD * (1 - m)} />
       {/* Snipes : descend au bout de ses deux chaînes */}
-      <g transform={`translate(0 ${(-520 * (1 - descente)).toFixed(1)}) rotate(${balance(f, t.snipes, 3).toFixed(2)} 765 330)`}>
-        {[655, 875].map((cx) => <line key={cx} x1={cx} y1={-200} x2={cx} y2={392} stroke={ENCRE} strokeWidth={4} strokeDasharray="9 5" />)}
-        <Plaque p={sn} x={560} y={390} w={410} h={250} allume={k(f, t.snipes + 2, 14)} />
+      <g transform={`translate(0 ${(-520 * (1 - descente)).toFixed(1)}) rotate(${(balance(f, t.snipes, 3) * (1 - m)).toFixed(2)} 765 330)`}>
+        <g opacity={1 - m}>{[655, 875].map((cx) => <line key={cx} x1={cx} y1={-200} x2={cx} y2={392} stroke={ENCRE} strokeWidth={4} strokeDasharray="9 5" />)}</g>
+        <Plaque p={sn} x={rs.x} y={rs.y} w={rs.w} h={rs.h} allume={k(f, t.snipes + 2, 14)} ampoules={m < 0.05} />
       </g>
       {/* Puma : pivote mécaniquement sur son axe vertical */}
       <g transform={`translate(540 0) scale(${Math.max(0.02, Math.abs(Math.cos((1 - Math.min(1, pivot)) * Math.PI / 2)) * (pivot > 1 ? 1 : 1)).toFixed(3)} 1) translate(-540 0)`} opacity={pivot > 0.02 ? 1 : 0}>
-        <line x1={540} y1={680} x2={540} y2={700} stroke={ENCRE} strokeWidth={6} />
-        <Plaque p={pu} x={360} y={700} w={360} h={220} allume={k(f, t.puma + 2, 12)} />
+        <line x1={540} y1={680} x2={540} y2={700} stroke={ENCRE} strokeWidth={6} opacity={1 - m} />
+        <Plaque p={pu} x={rp.x} y={rp.y} w={rp.w} h={rp.h} allume={k(f, t.puma + 2, 12)} ampoules={m < 0.05} />
       </g>
-      {/* les autres, dans des cadres rétro qui s'allument l'un après l'autre */}
-      {autres.map((p, i) => {
-        const a = k(f, t.autres + i * 6, 10, Easing.out(Easing.back(1.6)));
-        const [x, y] = cadres[i];
+      {/* « … et bien d'autres ! » : toutes les autres boutiques partenaires tombent en cascade dans le mur */}
+      {mur.map((p, i) => {
+        if (p === jd || p === sn || p === pu) return null;
+        const r = mur.slice(0, i).filter((q) => q !== jd && q !== sn && q !== pu).length; // rang dans la cascade
+        const d = t.autres + 6 + r * 1.3, a = k(f, d, 9, Easing.out(Easing.back(1.5)));
+        if (a <= 0) return null;
+        const c = caseMur(i, mur.length), cx = c.x + c.w / 2, cy = c.y + c.h / 2;
         return (
-          <g key={p.nom} opacity={Math.min(1, a * 3)} transform={`translate(${x + 205} ${y + 75}) scale(${(0.85 + 0.15 * a).toFixed(3)}) rotate(${balance(f, t.autres + i * 6 + 10, 2).toFixed(2)}) translate(${-(x + 205)} ${-(y + 75)})`}>
-            <Plaque p={p} x={x} y={y} w={410} h={150} allume={k(f, t.autres + i * 6 + 4, 10)} ampoules={false} />
+          <g key={p.nom} opacity={Math.min(1, a * 2.5)} transform={`translate(${cx} ${(cy - 70 * (1 - a)).toFixed(1)}) rotate(${balance(f, d + 8, 2.2).toFixed(2)}) scale(${(0.8 + 0.2 * a).toFixed(3)}) translate(${-cx} ${-cy})`}>
+            <Plaque p={p} x={c.x} y={c.y} w={c.w} h={c.h} ampoules={false} />
           </g>
         );
       })}
@@ -284,7 +318,7 @@ const RubanSite: React.FC<{ y: number; t: number; texte?: string }> = ({ y, t, t
 };
 
 /** Proposition A « la couronne » : les enseignes se rassemblent autour du médaillon Goldeals Club. */
-export const SignatureCouronne: React.FC<{ t: TempsSignature }> = ({ t }) => {
+export const SignatureCouronne: React.FC<{ t: TempsSignature; boutiques?: string[] }> = ({ t, boutiques }) => {
   const f = useCurrentFrame();
   const cx = 540, cy = 860;
   const avance = 1 + 0.05 * k(f, t.rassemble, 90, Easing.inOut(Easing.sin)); // légère avancée de caméra
@@ -292,22 +326,31 @@ export const SignatureCouronne: React.FC<{ t: TempsSignature }> = ({ t }) => {
     const a = (i / PARTENAIRES.length) * TAU - Math.PI / 2 + 0.22;
     return [cx + Math.cos(a) * 375, cy + Math.sin(a) * 330] as [number, number];
   });
-  const depart: Array<[number, number]> = [[310, 515], [765, 515], [540, 810], [315, 1035], [765, 1035], [315, 1225], [765, 1225]]; // positions dans la galerie
+  const mur = murDuJour(boutiques);
+  const depart = PARTENAIRES.map((p) => { const c = caseMur(Math.max(0, mur.indexOf(p)), mur.length); return [c.x + c.w / 2, c.y + c.h / 2] as [number, number]; }); // leur case dans le mur
+  const efface = k(f, t.rassemble, 12);
   return (
     <>
       <AbsoluteFill style={{ transform: `scale(${avance.toFixed(4)})`, transformOrigin: "540px 860px" }}>
         <Decor kicks={[t.rassemble, t.adresse]} vitesse={1.6}>
-          <g opacity={k(f, t.rassemble, 10)}><Medaillon cx={cx} cy={cy} r={215} allume={k(f, t.rassemble + 6, 30, Easing.linear)} /></g>
+          {/* le reste du mur s'efface pour laisser place au médaillon */}
+          {efface < 1 ? mur.map((p, i) => {
+            if (PARTENAIRES.includes(p)) return null;
+            const c = caseMur(i, mur.length);
+            return <g key={p.nom} opacity={1 - efface} transform={`translate(0 ${(40 * efface).toFixed(1)})`}><Plaque p={p} x={c.x} y={c.y} w={c.w} h={c.h} ampoules={false} /></g>;
+          }) : null}
+          {/* les enseignes passent derrière le médaillon en rejoignant la couronne */}
           {PARTENAIRES.map((p, i) => {
-            const a = k(f, t.rassemble + i * 3, 22, Easing.inOut(Easing.cubic));
+            const a = k(f, t.rassemble + 2 + i * 2, 20, Easing.inOut(Easing.cubic));
             const [x0, y0] = depart[i], [x1, y1] = places[i];
-            const x = x0 + (x1 - x0) * a, y = y0 + (y1 - y0) * a, s = 1 - 0.42 * a;
+            const x = x0 + (x1 - x0) * a, y = y0 + (y1 - y0) * a, s = 0.565 + 0.015 * a;
             return (
               <g key={p.nom} transform={`translate(${x} ${y}) scale(${s.toFixed(3)}) rotate(${balance(f, t.rassemble + 24 + i * 3, 2.5).toFixed(2)})`}>
                 <Plaque p={p} x={-200} y={-100} w={400} h={200} ampoules={false} />
               </g>
             );
           })}
+          <g opacity={k(f, t.rassemble + 4, 10)}><Medaillon cx={cx} cy={cy} r={215} allume={k(f, t.rassemble + 6, 30, Easing.linear)} /></g>
           {/* « Une seule adresse » : petite ponctuation de lumière */}
           <circle cx={cx} cy={cy} r={300} fill="#F6DFA0" opacity={0.25 * Math.sin(Math.PI * Math.min(1, Math.max(0, (f - t.adresse) / 14)))} style={{ mixBlendMode: "screen" }} />
         </Decor>
@@ -557,18 +600,18 @@ export const AlerteEnveloppe: React.FC<{ t: TempsAlerte; articles: ArticleAlerte
 };
 
 // ── Composition d'aperçu : une scène à la fois, pour les images fixes et les extraits ──
-export type ApercuProps = { scene: "galerie-a" | "galerie-b" | "signature-a" | "signature-b" | "parcours" | "alerte"; nbBoutiques: number; offre: OffreDemo; produits: string[]; articles: ArticleAlerte[]; marques: string[] };
-export const ApercuPresentation: React.FC<ApercuProps> = ({ scene, nbBoutiques, offre, produits, articles, marques }) => {
+export type ApercuProps = { scene: "galerie-a" | "galerie-b" | "signature-a" | "signature-b" | "parcours" | "alerte"; nbBoutiques: number; boutiques?: string[]; offre: OffreDemo; produits: string[]; articles: ArticleAlerte[]; marques: string[] };
+export const ApercuPresentation: React.FC<ApercuProps> = ({ scene, nbBoutiques, boutiques, offre, produits, articles, marques }) => {
   // instants calés sur la voix (presentation-timeline.json, en images depuis le début de chaque scène)
-  const tg: TempsGalerie = { jd: 5, snipes: 38, puma: 63, autres: 70, compteur: 92 };
+  const tg: TempsGalerie = { jd: 5, snipes: 38, puma: 63, autres: 70, compteur: 106 }; // galerie : 141 images (4,7 s)
   const ts: TempsSignature = { rassemble: 0, preferees: 9, adresse: 59, site: 104 };
   const tp: TempsParcours = { deniche: 8, choisit: 43, clic: 69, marchand: 81, badges: 131 };
   const ta: TempsAlerte = { arrivee: 0, ouvre: 18, marques: 37, taille: 77, mail: 116, appel: 149 };
   return (
     <AbsoluteFill style={{ background: PAPIER }}>
-      {scene === "galerie-a" ? <GalerieEnseignes t={tg} nbBoutiques={nbBoutiques} /> : null}
+      {scene === "galerie-a" ? <GalerieEnseignes t={tg} nbBoutiques={nbBoutiques} boutiques={boutiques} /> : null}
       {scene === "galerie-b" ? <TableauMagasin t={tg} nbBoutiques={nbBoutiques} /> : null}
-      {scene === "signature-a" ? <SignatureCouronne t={ts} /> : null}
+      {scene === "signature-a" ? <SignatureCouronne t={ts} boutiques={boutiques} /> : null}
       {scene === "signature-b" ? <SignaturePlaque t={ts} /> : null}
       {scene === "parcours" ? <Parcours t={tp} offre={offre} produits={produits} /> : null}
       {scene === "alerte" ? <AlerteEnveloppe t={ta} articles={articles} marques={marques} /> : null}
