@@ -1,1 +1,64 @@
-{"action":"ecoute","fichiers":["apercus/mix-episode-1-definitif.mp3"],"lance":"2026-12-29 15:45"}
+{
+ "action": "voix_b",
+ "voix": "Algieba",
+ "essais": 3,
+ "consigne": "Tu es un comédien français, voix masculine chaleureuse, rassurante, complice et souriante, professionnelle et naturelle, légèrement grave mais bien timbrée : le narrateur d'une réclame vintage américaine des années 50-60, adaptée avec élégance au français d'aujourd'hui, pour Goldeals Club, un site qui réunit les promotions des boutiques de mode et de sneakers. Une seule prise, même micro, même niveau. Prononciation française irréprochable, respirations naturelles, vrais silences. Jamais robotique, jamais monotone, jamais théâtral. L'énergie évolue nettement au fil du texte : mystérieuse au début, puis de plus en plus enthousiaste et chaleureuse.",
+ "tons": {
+  "retouche2": "Même comédien, même micro, même niveau et même énergie que les prises précédentes de cette publicité : voix masculine chaleureuse, complice, souriante, naturelle et professionnelle. « Vous choisissez votre offre. » : simple, complice, comme on montre du doigt. « Et vous achetez directement chez nos partenaires, sans surcoût. » : rassurant et chaleureux, « sans surcoût » bien posé, avec un sourire. « Recevez les meilleures offres de vos marques préférées, dans votre taille, directement par e-mail. » : souriant, enthousiaste, engageant, fluide, sans traîner. « Activez gratuitement votre alerte dès maintenant. » : invitation enjouée et convaincante, « gratuitement » bien mis en valeur."
+ },
+ "repliques": [
+  {
+   "id": "e1-retouche2",
+   "ton": "retouche2",
+   "texte": "Vous choisissez votre offre.\n\nEt vous achetez directement chez nos partenaires, sans surcoût.\n\nRecevez les meilleures offres de vos marques préférées, dans votre taille, directement par e-mail.\n\nActivez gratuitement votre alerte dès maintenant.",
+   "mots": [
+    "choisissez",
+    "partenaires",
+    "surcout",
+    "marques",
+    "taille",
+    "gratuitement",
+    "maintenant"
+   ],
+   "note": "Prononciations : « surcoût » (sur-kou) ; « e-mail » (i-mèl). Marque une courte pause nette (environ une demi-seconde) entre chaque phrase."
+  }
+ ],
+ "modele": "gemini-2.5-flash-preview-tts,gemini-2.5-pro-preview-tts",
+ "decoupe": [
+  {
+   "prise": "e1-retouche2",
+   "indice": "Vous choisissez votre offre. Et vous achetez directement chez nos partenaires, sans surcoût. Recevez les meilleures offres de vos marques préférées, dans votre taille, directement par e-mail. Activez gratuitement votre alerte dès maintenant.",
+   "repliques": [
+    {
+     "id": "p3-choisissez",
+     "texte": "Vous choisissez votre offre.",
+     "repere": [
+      "choisissez"
+     ]
+    },
+    {
+     "id": "p3-achetez",
+     "texte": "Et vous achetez directement chez nos partenaires, sans surcoût.",
+     "repere": [
+      "partenaires"
+     ]
+    },
+    {
+     "id": "p3-recevez",
+     "texte": "Recevez les meilleures offres de vos marques préférées, dans votre taille, directement par e-mail.",
+     "repere": [
+      "taille"
+     ]
+    },
+    {
+     "id": "p3-activez",
+     "texte": "Activez gratuitement votre alerte dès maintenant.",
+     "repere": [
+      "gratuitement"
+     ]
+    }
+   ]
+  }
+ ],
+ "lance": "2026-12-29 16:10"
+}
