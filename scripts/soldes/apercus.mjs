@@ -120,9 +120,10 @@ if (cmd.action === "voix_b") {
 
 if (cmd.action === "controle_voix") {
   // contrôle des prises (je ne peux pas les écouter) : transcription exacte et remarques d'un relecteur
-  for (const f of fs.readdirSync("voix-precedentes").filter((x) => /^voix-[AB]-e\d-(debut|fin)\.mp3$/.test(x)).sort()) {
-    const b64 = fs.readFileSync(path.join("voix-precedentes", f)).toString("base64");
-    const body = { contents: [{ parts: [{ inlineData: { mimeType: "audio/mpeg", data: b64 } }, { text: "Transcris exactement ce qui est dit (en français), puis en une ligne : le ton est-il naturel ou artificiel, y a-t-il un défaut audible (mot ajouté, coupure, prononciation, bruit) ? Réponds au format : TEXTE: … | AVIS: …" }] }] };
+  const liste = cmd.fichiers ? cmd.fichiers : fs.readdirSync("voix-precedentes").filter((x) => /^voix-[AB]-e\d-(debut|fin)\.mp3$/.test(x)).sort().map((x) => path.join("voix-precedentes", x));
+  for (const f of liste) {
+    const b64 = fs.readFileSync(f).toString("base64");
+    const body = { contents: [{ parts: [{ inlineData: { mimeType: "audio/mpeg", data: b64 } }, { text: cmd.question || "Transcris exactement ce qui est dit (en français), puis en une ligne : le ton est-il naturel ou artificiel, y a-t-il un défaut audible (mot ajouté, coupure, prononciation, bruit) ? Réponds au format : TEXTE: … | AVIS: …" }] }] };
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.MODELE_ECOUTE || "gemini-3.5-flash-lite"}:generateContent`, { method: "POST",
         headers: { "x-goog-api-key": process.env.GEMINI_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
