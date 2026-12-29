@@ -129,9 +129,14 @@ const Rouleaux: React.FC<{ valeur: number; x: number; y: number; debut: number; 
 };
 
 /** Le décor commun : papier, rayons, défs. `kicks` : instants où les rayons accélèrent (une enseigne apparaît). */
+/** Angle des rayons au début de la scène : dans l'épisode, une scène qui suit sans coupure reprend les rayons là où la précédente les a laissés. */
+export const AngleDepart = React.createContext(0);
+/** Angle des rayons d'une scène à l'image f (pour enchaîner la suivante sans saut). */
+export const angleDecor = (f: number, kicks: number[] = [], vitesse = 1, depart = 0) => depart + angleRayons(f, vitesse) + kicks.reduce((s, t) => s + 7 * k(f, t, 14), 0);
+export const KICKS_GALERIE = (t: TempsGalerie) => [t.jd, t.snipes, t.puma, t.autres + 10, t.autres + 22, t.compteur];
 const Decor: React.FC<{ kicks?: number[]; vitesse?: number; children: React.ReactNode }> = ({ kicks = [], vitesse = 1, children }) => {
   const f = useCurrentFrame();
-  const angle = angleRayons(f, vitesse) + kicks.reduce((s, t) => s + 7 * k(f, t, 14), 0);
+  const angle = angleDecor(f, kicks, vitesse, React.useContext(AngleDepart));
   return (
     <AbsoluteFill>
       <Fond angle={angle} />
@@ -165,9 +170,9 @@ export const GalerieEnseignes: React.FC<{ t: TempsGalerie; nbBoutiques: number; 
   const projJD = k(f, t.jd - 4, 8);
   const descente = k(f, t.snipes - 10, 14, Easing.out(Easing.back(1.4)));
   const pivot = k(f, t.puma - 8, 12, Easing.out(Easing.back(1.8)));
-  const tete = -6 + 5 * k(f, t.snipes - 4, 10) + 5 * k(f, t.puma - 4, 10) - 12 * k(f, t.autres + 6, 30) + 6 * k(f, t.compteur, 12);
+  const tete = -6 + 5 * k(f, t.snipes - 4, 10) + 5 * k(f, t.puma - 4, 10) - 12 * k(f, t.autres + 6, 30) + 6 * k(f, t.compteur, 12); // finit à -2, comme le début de la signature
   return (
-    <Decor kicks={[t.jd, t.snipes, t.puma, t.autres + 10, t.autres + 22, t.compteur]}>
+    <Decor kicks={KICKS_GALERIE(t)}>
       <text x={540} y={300} textAnchor="middle" fontFamily={GOTHIC} fontSize={56} letterSpacing="4" fill={NOIR} opacity={k(f, 2, 10)}>NOS BOUTIQUES PARTENAIRES</text>
       <line x1={250} x2={830} y1={322} y2={322} stroke={ROUGE} strokeWidth={4} opacity={k(f, 6, 10)} />
       {/* JD Sports : le projecteur s'allume dessus */}
@@ -201,12 +206,11 @@ export const GalerieEnseignes: React.FC<{ t: TempsGalerie; nbBoutiques: number; 
       })}
       {/* le nombre réel de boutiques partenaires */}
       <g opacity={k(f, t.compteur - 2, 8)}>
-        <Rouleaux valeur={nbBoutiques} x={110} y={1352} debut={t.compteur} taille={92} />
-        <text x={262} y={1412} fontFamily={GOTHIC} fontSize={64} fill={NOIR} letterSpacing="2">BOUTIQUES</text>
-        <text x={262} y={1456} fontFamily={GOTHIC} fontSize={40} fill={ROUGE} letterSpacing="3">PARTENAIRES</text>
+        <Rouleaux valeur={nbBoutiques} x={430} y={1352} debut={t.compteur} taille={92} />
+        <text x={582} y={1412} fontFamily={GOTHIC} fontSize={64} fill={NOIR} letterSpacing="2">BOUTIQUES</text>
+        <text x={582} y={1456} fontFamily={GOTHIC} fontSize={40} fill={ROUGE} letterSpacing="3">PARTENAIRES</text>
       </g>
-      <Mannequin x={735} y={1275} s={0.6} entree={-60} sacs={false} tete={tete} reactions={[t.jd + 2, t.snipes + 2, t.puma + 2]} />
-      <Sacs x={905} y={1330} s={0.6} />
+      <Mannequin x={-40} y={1270} s={0.58} entree={-60} sacs={false} tete={tete} reactions={[t.jd + 2, t.snipes + 2, t.puma + 2]} />
     </Decor>
   );
 };
@@ -359,7 +363,7 @@ export const SignatureCouronne: React.FC<{ t: TempsSignature; boutiques?: string
       <Tampon texte="Une seule adresse." y={1272} t={t.adresse} taille={104} />
       <RubanSite y={1430} t={t.site} />
       <svg width="1080" height="1920" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-        <Mannequin x={-40} y={1270} s={0.58} entree={-60} sacs={false} tete={-8 + 6 * k(f, t.adresse - 2, 8)} reactions={[t.adresse + 1]} />
+        <Mannequin x={-40} y={1270} s={0.58} entree={-60} sacs={false} tete={-2 - 6 * k(f, 4, 12) + 6 * k(f, t.adresse - 2, 8)} reactions={[t.adresse + 1]} />
       </svg>
     </>
   );

@@ -369,8 +369,8 @@ const PageCalendrier: React.FC<{ jour: number }> = ({ jour }) => (
   </g>
 );
 
-const Calendrier: React.FC<{ joursAvant: number; duree: number }> = ({ joursAvant, duree }) => {
-  const f = useCurrentFrame();
+const Calendrier: React.FC<{ joursAvant: number; duree: number; rythme?: number }> = ({ joursAvant, duree, rythme = 1 }) => {
+  const f = useCurrentFrame() * rythme; // rythme > 1 : même animation, plus rapide (version « présentation »)
   const J = joursAvant >= 1 ? Math.max(1, Math.min(5, Math.round(joursAvant))) : 5; // 0 = version intemporelle : toutes les pages jusqu'au 6
   const instants = [14, 26, 36, 44, 51].slice(5 - J);
   const premier = 6 - J;
@@ -449,8 +449,8 @@ const Calendrier: React.FC<{ joursAvant: number; duree: number }> = ({ joursAvan
 // ── Épisode 1, plan 3 : le compte à rebours mécanique ──
 // joursAvant 5 … 1 : « Plus que / 5 jours / avant les soldes » (une vidéo par jour de diffusion, du 1er au 5 janvier).
 // joursAvant 0 : version intemporelle, pour une vidéo diffusée plusieurs jours : « Rendez-vous / 6 janvier / mercredi dès 8 h ».
-const CompteARebours: React.FC<{ joursAvant: number; duree: number; veille?: "compteur" | "demain" }> = ({ joursAvant, duree, veille = "compteur" }) => {
-  const f = useCurrentFrame();
+const CompteARebours: React.FC<{ joursAvant: number; duree: number; veille?: "compteur" | "demain"; rythme?: number }> = ({ joursAvant, duree, veille = "compteur", rythme = 1 }) => {
+  const f = useCurrentFrame() * rythme;
   const intemporel = !(joursAvant >= 1);
   const J = intemporel ? 6 : Math.max(1, Math.min(9, Math.round(joursAvant)));
   // le chiffre défile mécaniquement jusqu'au bon jour (en descendant ; jusqu'au 6 en montant pour la date)
@@ -882,4 +882,5 @@ export const DernierPlanE1: React.FC = () => (
 );
 
 // Décor partagé avec les scènes de présentation (épisode 1, version « présentation »)
-export { Camera, Profondeur, Nuit, Halos, Lampe, cone, ovale, angleRayons, Enseigne, Clochette };
+export { Camera, Profondeur, Nuit, Halos, Lampe, cone, ovale, angleRayons, Enseigne, Clochette, Calendrier, CompteARebours, Devanture, Fondu, Iris, etatFinE1, T_RACCORD, V1 };
+export type { EtatDevanture };

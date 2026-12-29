@@ -10,6 +10,7 @@ import { Pepite, PEPITE_FRAMES } from "./Pepite";
 import { ConceptSoldes, conceptFrames, type ConceptSoldesProps } from "./ConceptSoldes";
 import { SoldesVoix, soldesVoixFrames, type SoldesVoixProps } from "./SoldesVoix";
 import { CampagneElement, SoldesVintage, soldesVintageFrames, type SoldesVintageProps } from "./SoldesVintage";
+import { EpisodePresentation, P1_FRAMES, type EpisodePresentationProps } from "./SoldesEpisodePresentation";
 import { Episode1, Episode2, DernierPlanE1, E1_FRAMES, E2_FRAMES, dureeE2, type Episode1Props, type Episode2Props } from "./SoldesEpisodes";
 import { ApercuPresentation, type ApercuProps } from "./SoldesPresentation";
 import { deals } from "./data";
@@ -161,6 +162,8 @@ export const RemotionRoot = () => (
     />
 
     {/* ── Soldes en deux épisodes (brief du 27/12, 19 h 48) ───────── */}
+    <Composition id="soldes-episode-1-presentation" component={EpisodePresentation as unknown as React.FC<Record<string, unknown>>} durationInFrames={P1_FRAMES} fps={30} width={1080} height={1920}
+      defaultProps={{ datePublication: "2027-01-01", nbBoutiques: 30, offre: { capture: "concept/capture-offre-puma.png", marchand: { nom: "Puma", src: "partenaires/partner-puma.svg", ratio: 48 / 37 }, produit: "PUMA Caven 2.0", prix: "34 €" }, produits: [], articles: [], marques: [] } as unknown as Record<string, unknown>} />
     <Composition id="soldes-episode-1" component={Episode1} durationInFrames={E1_FRAMES} fps={30} width={1080} height={1920}
       defaultProps={{ joursAvant: 5, produits: [], nbOffres: 16650, nbBoutiques: 27 } as Episode1Props} />
     <Composition id="soldes-episode-2" component={Episode2} durationInFrames={E2_FRAMES} fps={30} width={1080} height={1920}
