@@ -174,6 +174,8 @@ type EtatDevanture = {
   appel?: number; fleche?: number;
   /** version publicitaire de l'épisode 1 : la promesse sous le titre (0 → 1), et le bandeau sans « lien en bio » (bouton des plateformes) */
   promesse?: number; pub?: boolean;
+  /** reflet lumineux qui balaie le bandeau d'appel à l'action (position 0 → 1, absent = aucun) */
+  reflet?: number;
 };
 
 const Pancarte: React.FC<{ apparait: number; face: number; balance: number }> = ({ apparait, face, balance }) => {
@@ -318,25 +320,32 @@ const Devanture: React.FC<{ e: EtatDevanture; sacs?: boolean }> = ({ e, sacs = t
             </g>
           </svg>
           {(e.promesse ?? 0) > 0 && e.bandeau <= 0 ? (
-            <div style={{ position: "absolute", left: 0, right: 0, top: 352, textAlign: "center", fontFamily: GOTHIC, fontSize: 66, lineHeight: 1.08, letterSpacing: "0.03em", textTransform: "uppercase",
+            <div style={{ position: "absolute", left: 0, right: 0, top: 340, textAlign: "center", fontFamily: GOTHIC, fontSize: 66, lineHeight: 1.08, letterSpacing: "0.03em", textTransform: "uppercase",
               opacity: Math.min(1, (e.promesse ?? 0) * 2), transform: `rotate(1deg) scale(${(1.08 - 0.08 * (e.promesse ?? 0)).toFixed(4)})` }}>
-              <div style={{ color: NOIR }}>Vos marques préférées.</div>
-              <div style={{ color: ROUGE }}>Les meilleures affaires.</div>
+              <div style={{ color: NOIR, fontSize: 60 }}>Vos boutiques préférées.</div>
+              <div style={{ color: ROUGE, fontSize: 84, lineHeight: 1 }}>Une seule adresse.</div>
             </div>
           ) : null}
           {e.bandeau > 0 ? (
             <div style={{ position: "absolute", left: 30, top: 322, width: 820, height: 186, opacity: Math.min(1, e.bandeau * 3),
-              transform: `rotate(${(1.4 + 3 * (1 - e.bandeau)).toFixed(2)}deg) scale(${(1 + 0.08 * (1 - e.bandeau) + 0.045 * (e.appel ?? 0)).toFixed(4)})`, transformOrigin: "50% 50%" }}>
+              transform: `rotate(${(1.4 + 3 * (1 - e.bandeau)).toFixed(2)}deg) scale(${((e.pub ? 1.07 : 1) + 0.08 * (1 - e.bandeau) + 0.045 * (e.appel ?? 0)).toFixed(4)})`, transformOrigin: "50% 50%" }}>
               <svg width="820" height="186" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
                 <path d="M6 8 L826 12 L822 192 L10 190 Z" fill={ENCRE} opacity={0.22} />
                 <path d="M0 0 L820 4 L816 186 L4 182 Z" fill={PAPIER} stroke={ENCRE} strokeWidth={2.2} filter="url(#trait)" />
                 <path d="M4 6 L818 10" stroke={ROUGE} strokeWidth={8} />
               </svg>
-              <div style={{ position: "absolute", left: 30, top: 18, fontFamily: GOTHIC, fontSize: 64, lineHeight: 1, letterSpacing: "0.03em", textTransform: "uppercase", color: NOIR, whiteSpace: "nowrap" }}>
-                Activez votre alerte <span style={{ color: ROUGE }}>{e.pub ? "gratuite" : "soldes"}</span>
+              <div style={e.pub ? { position: "absolute", left: 18, top: 14, padding: "6px 16px 0", background: NOIR, fontFamily: GOTHIC, fontSize: 64, lineHeight: 1, letterSpacing: "0.03em", textTransform: "uppercase", color: "#FBF6EA", whiteSpace: "nowrap" }
+                : { position: "absolute", left: 30, top: 18, fontFamily: GOTHIC, fontSize: 64, lineHeight: 1, letterSpacing: "0.03em", textTransform: "uppercase", color: NOIR, whiteSpace: "nowrap" }}>
+                Activez votre alerte <span style={{ color: e.pub ? "#F1C66B" : ROUGE }}>{e.pub ? "gratuite" : "soldes"}</span>
               </div>
-              <Ruban x={56} y={90} texte="GOLDEALSCLUB.COM" deroule={Math.min(1, e.bandeau * 1.4)} police={GOTHIC} poids={400} taille={54} hauteur={70} espace="0.02em" marge={28} />
-              <div style={{ position: "absolute", left: 504, top: 110, display: "inline-flex", alignItems: "center", gap: 10, fontFamily: JOST, fontWeight: 700, fontSize: e.pub ? 28 : 34,
+              <Ruban x={56} y={e.pub ? 92 : 90} texte="GOLDEALSCLUB.COM" deroule={Math.min(1, e.bandeau * 1.4)} police={GOTHIC} poids={400} taille={e.pub ? 62 : 54} hauteur={e.pub ? 76 : 70} espace="0.02em" marge={28} />
+              {e.pub && e.reflet !== undefined && e.reflet >= 0 && e.reflet <= 1 ? (
+                <div style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none", mixBlendMode: "screen" }}>
+                  <div style={{ position: "absolute", top: -40, bottom: -40, width: 120, left: `${(-15 + 130 * e.reflet).toFixed(1)}%`, transform: "skewX(-20deg)",
+                    background: "linear-gradient(90deg, rgba(255,240,200,0) 0%, rgba(255,240,200,.55) 50%, rgba(255,240,200,0) 100%)" }} />
+                </div>
+              ) : null}
+              <div style={{ position: "absolute", left: e.pub ? 548 : 504, top: e.pub ? 118 : 110, display: "inline-flex", alignItems: "center", gap: 10, fontFamily: JOST, fontWeight: 700, fontSize: e.pub ? 28 : 34,
                 letterSpacing: e.pub ? "0.08em" : "0.12em", textTransform: "uppercase", color: NOIR, borderBottom: `5px solid ${ROUGE}`, paddingBottom: 4, whiteSpace: "nowrap" }}>
                 {e.pub ? "Un seul e-mail" : "Lien en bio"}
                 {e.pub ? null : <svg width="28" height="28" viewBox="0 0 34 34" style={{ overflow: "visible", transform: `translateY(${(-9 * (e.fleche ?? 0)).toFixed(1)}px)` }}><path d="M17 30 L17 6 M6 16 L17 5 L28 16" fill="none" stroke={ROUGE} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" /></svg>}
@@ -378,7 +387,7 @@ const PageCalendrier: React.FC<{ jour: number }> = ({ jour }) => (
   </g>
 );
 
-const Calendrier: React.FC<{ joursAvant: number; duree: number; rythme?: number; temps?: (f: number) => number }> = ({ joursAvant, duree, rythme = 1, temps }) => {
+const Calendrier: React.FC<{ joursAvant: number; duree: number; rythme?: number; temps?: (f: number) => number; tampon8h?: string; tamponEchelle?: number; tamponPos?: [number, number] }> = ({ joursAvant, duree, rythme = 1, temps, tampon8h = "8 H", tamponEchelle = 1, tamponPos }) => {
   const f = temps ? temps(useCurrentFrame()) : useCurrentFrame() * rythme; // rythme / temps : même animation, recalée (version « présentation »)
   const J = joursAvant >= 1 ? Math.max(1, Math.min(5, Math.round(joursAvant))) : 5; // 0 = version intemporelle : toutes les pages jusqu'au 6
   const instants = [14, 26, 36, 44, 51].slice(5 - J);
@@ -426,14 +435,14 @@ const Calendrier: React.FC<{ joursAvant: number; duree: number; rythme?: number;
             <path d={`M${X + 198} ${Y + 108} C${X + 330} ${Y + 104} ${X + 356} ${Y + 236} ${X + 330} ${Y + 330} C${X + 300} ${Y + 436} ${X + 90} ${Y + 444} ${X + 62} ${Y + 320} C${X + 36} ${Y + 210} ${X + 96} ${Y + 112} ${X + 214} ${Y + 118}`}
               fill="none" stroke={ROUGE} strokeWidth={9} strokeLinecap="round" pathLength={1} strokeDasharray="1" strokeDashoffset={(1 - crayon).toFixed(3)} filter="url(#trait)" style={{ mixBlendMode: "multiply" }} />
             {tampon > 0 ? (
-              <g transform={`translate(${X + 352} ${Y + 566}) rotate(${(-14 + 6 * (1 - tampon)).toFixed(2)}) scale(${(0.85 * (1 + 0.4 * (1 - tampon) - 0.06 * Math.sin(Math.PI * choc))).toFixed(4)})`}
+              <g transform={`translate(${tamponPos ? tamponPos[0] : X + 352} ${tamponPos ? tamponPos[1] : Y + 566}) rotate(${(-14 + 6 * (1 - tampon)).toFixed(2)}) scale(${(0.85 * tamponEchelle * (1 + 0.4 * (1 - tampon) - 0.06 * Math.sin(Math.PI * choc))).toFixed(4)})`}
                 opacity={0.95 * Math.min(1, tampon * 2)} style={{ mixBlendMode: "multiply" }}>
                 <defs><path id="cal-h" d="M-62 0 A62 62 0 0 1 62 0" /><path id="cal-b" d="M-70 0 A70 70 0 0 0 70 0" /></defs>
                 <g filter="url(#encre)">
                   <circle r="80" fill="rgba(243,235,216,.75)" stroke={ROUGE} strokeWidth={6} /><circle r="52" fill="none" stroke={ROUGE} strokeWidth={2.4} />
                   <text textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="15" letterSpacing="2.5" fill={ROUGE}><textPath href="#cal-h" startOffset="50%">SOLDES D’HIVER</textPath></text>
                   <text textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="15" letterSpacing="2.5" fill={ROUGE}><textPath href="#cal-b" startOffset="50%">GOLDEALS CLUB</textPath></text>
-                  <text y="15" textAnchor="middle" fontFamily={GOTHIC} fontSize="46" fill={ROUGE}>8 H</text>
+                  <text y={tampon8h.length > 4 ? 12 : 15} textAnchor="middle" fontFamily={GOTHIC} fontSize={tampon8h.length > 4 ? 34 : 46} fill={ROUGE}>{tampon8h}</text>
                 </g>
               </g>
             ) : null}

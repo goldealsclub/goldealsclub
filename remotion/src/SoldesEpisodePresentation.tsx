@@ -13,16 +13,16 @@ import {
   type EtatDevanture,
 } from "./SoldesEpisodes";
 import {
-  GalerieEnseignes, SignatureCouronne, Parcours, AlerteEnveloppe, AngleDepart, angleDecor, KICKS_GALERIE,
+  GalerieEnseignes, SignatureCouronne, Parcours, AlerteEnveloppe, AngleDepart, angleDecor, KICKS_GALERIE, EXCLUES_PUB,
   type TempsGalerie, type TempsSignature, type TempsParcours, type TempsAlerte, type OffreDemo, type ArticleAlerte,
 } from "./SoldesPresentation";
 
 import TEMPS from "./soldes-presentation-temps.json"; // écrit par /home/claude/qa/presentation2.py (calage sur la voix)
 
 /** Durées des plans (images, 30 i/s), calées sur la voix : version définitive sponsorisée, ~32 s. */
-export const P1 = TEMPS.plans as { nuit: number; calendrier: number; compte: number; galerie: number; signature: number; parcours: number; alerte: number; fin: number };
+export const P1 = TEMPS.plans as { nuit: number; calendrier: number; galerie: number; signature: number; parcours: number; alerte: number; fin: number };
 const B = (() => {
-  const ordre = ["nuit", "calendrier", "compte", "galerie", "signature", "parcours", "alerte", "fin"] as const;
+  const ordre = ["nuit", "calendrier", "galerie", "signature", "parcours", "alerte", "fin"] as const;
   const b = {} as Record<(typeof ordre)[number], number>;
   let t = 0;
   for (const n of ordre) { b[n] = t; t += P1[n]; }
@@ -45,10 +45,13 @@ const tempsP = (f: number) => (f <= B.galerie ? f : B.galerie + ((f - B.galerie)
  *  (bandeau publicitaire sans « lien en bio », et le néon « On déniche. Vous cliquez. » reste allumé sur l'écran final). */
 const SONNE = TEMPS.fin.sonne; // la clochette, sur l'accord final
 const tempsFin = (l: number) => interpolate(l, [0, 40, SONNE, P1.fin - 1], [0, 60, 158, 209], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+const COMPOSE = TEMPS.fin.compose;
 const etatFinP = (l: number, angle: number): EtatDevanture => ({
   ...etatFinE1(tempsFin(l), angle),
   tinte: l >= SONNE ? l - SONNE : -1, forceTinte: 0.45 * (1 - k(l, SONNE + 12, 22, Easing.inOut(Easing.sin))),
   pub: true,
+  // un reflet lumineux balaie le bandeau d'appel à l'action toutes les 1,5 s, une fois l'écran composé
+  reflet: l >= COMPOSE ? ((l - COMPOSE) % 45) / 18 : -1,
 });
 const FinP: React.FC = () => {
   const l = useCurrentFrame();
@@ -84,7 +87,8 @@ const Neon: React.FC = () => {
 };
 
 /** Calendrier : les pages s'envolent en ~0,9 s, le cercle rouge sur « 6 » (image 38), le tampon « 8 H » (image 46), puis l'iris. */
-const tempsCalendrier = (l: number) => interpolate(l, [0, 28, 38, 46, 58], [0, 52, 60, 74, 86], { extrapolateLeft: "clamp", extrapolateRight: "extend" });
+const TC = TEMPS.calendrier;
+const tempsCalendrier = (l: number) => interpolate(l, [0, TC.pages, TC.cercle, TC.tampon, P1.calendrier], [0, 52, 60, 74, 96], { extrapolateLeft: "clamp", extrapolateRight: "extend" });
 
 export type EpisodePresentationProps = {
   datePublication?: string; joursAvant?: number; veille?: "compteur" | "demain";
@@ -98,25 +102,23 @@ export const EpisodePresentation: React.FC<EpisodePresentationProps> = ({ datePu
   // plan 1 : identique à l'épisode 1 (l'enseigne hésite, s'allume, la lumière tombe sur l'affiche)
   const l1 = f;
   // l'enseigne hésite deux fois puis s'allume (≈ 0,3 s), les ampoules s'allument en cascade, la caméra avance doucement vers la boutique
-  const panne = [[3, 4], [7, 8]].some(([a, b]) => l1 >= a && l1 <= b) || l1 >= 10;
+  const panne = [[2, 3], [5, 6]].some(([a, b]) => l1 >= a && l1 <= b) || l1 >= 8;
   const ouverture: EtatDevanture = {
-    z: 1 + 0.06 * k(l1, 0, P1.nuit, Easing.out(Easing.cubic)), rideau: 1, angle, courant: panne ? 1 : 0, cascade: k(l1, 10, 14, Easing.linear), or: k(l1, 12, 12),
-    ecrit: k(l1, 18, 22, Easing.bezier(0.45, 0.05, 0.35, 1)), points: l1 >= 44 ? 3 : l1 >= 41 ? 2 : l1 >= 38 ? 1 : 0,
-    pancarte: 0, face: 0, balance: 0, bandeau: 0, cloche: -1, nuit: 0.70, lumiere: panne ? k(l1, 10, 12) : 0,
-    promesse: k(l1, 42, 8, Easing.out(Easing.cubic)),
+    z: 1 + 0.06 * k(l1, 0, P1.nuit, Easing.out(Easing.cubic)), rideau: 1, angle, courant: panne ? 1 : 0, cascade: k(l1, 8, 12, Easing.linear), or: k(l1, 10, 10),
+    ecrit: k(l1, 13, 18, Easing.bezier(0.45, 0.05, 0.35, 1)), points: l1 >= 36 ? 3 : l1 >= 33 ? 2 : l1 >= 30 ? 1 : 0,
+    pancarte: 0, face: 0, balance: 0, bandeau: 0, cloche: -1, nuit: 0.70, lumiere: panne ? k(l1, 8, 10) : 0,
+    promesse: k(l1, 34, 8, Easing.out(Easing.cubic)),
   };
   return (
     <AbsoluteFill style={{ background: "#F3EAD6" }}>
       <Camera t={tempsP(f)}>
         <Fond angle={angle} />
         <Sequence from={0} durationInFrames={P1.nuit}><Devanture e={ouverture} /></Sequence>
-        {/* version intemporelle (diffusée du 1er au 5) : les feuilles s'envolent jusqu'au mercredi 6, le cercle rouge sur « 6 », le tampon « 8 H » */}
-        <Sequence from={B.calendrier} durationInFrames={P1.calendrier}><Calendrier joursAvant={0} duree={P1.calendrier} temps={tempsCalendrier} /></Sequence>
-        {/* le compteur mécanique affiche « 6 JANVIER · MERCREDI DÈS 8 H » (plus aucun nombre de jours) */}
-        <Sequence from={B.compte} durationInFrames={P1.compte}><CompteARebours joursAvant={0} duree={P1.compte} rythme={2} /></Sequence>
-        <Sequence from={B.galerie} durationInFrames={P1.galerie}><GalerieEnseignes t={TG} nbBoutiques={nbBoutiques} boutiques={boutiques} /></Sequence>
+        {/* un seul calendrier (intemporel) : les feuilles défilent jusqu'au mercredi 6 janvier, cercle rouge sur « 6 », tampon « DÈS 8 H » */}
+        <Sequence from={B.calendrier} durationInFrames={P1.calendrier}><Calendrier joursAvant={0} duree={P1.calendrier} temps={tempsCalendrier} tampon8h="DÈS 8 H" tamponEchelle={1.75} tamponPos={[690, 760]} /></Sequence>
+        <Sequence from={B.galerie} durationInFrames={P1.galerie}><GalerieEnseignes t={TG} nbBoutiques={nbBoutiques} boutiques={boutiques} exclues={EXCLUES_PUB} /></Sequence>
         <Sequence from={B.signature} durationInFrames={P1.signature}>
-          <AngleDepart.Provider value={ANGLE_SIGNATURE}><SignatureCouronne t={TS} boutiques={boutiques} nbBoutiques={nbBoutiques} /></AngleDepart.Provider>
+          <AngleDepart.Provider value={ANGLE_SIGNATURE}><SignatureCouronne t={TS} boutiques={boutiques} nbBoutiques={nbBoutiques} exclues={EXCLUES_PUB} /></AngleDepart.Provider>
         </Sequence>
         <Sequence from={B.parcours} durationInFrames={P1.parcours}><Parcours t={TP} offre={offre} produits={produits} /></Sequence>
         {/* l'alerte reste dans la vitrine pendant que la caméra recule jusqu'à la devanture */}
@@ -128,8 +130,8 @@ export const EpisodePresentation: React.FC<EpisodePresentationProps> = ({ datePu
         <Sequence from={B.fin} durationInFrames={P1.fin}><FinP /></Sequence>
         <Sequence from={B.fin} durationInFrames={P1.fin}><Neon /></Sequence>
         <Fondu B={B.calendrier} />
-        <Iris B={B.compte} d={6} de={[340, 790]} vers={[540, 585]} />
-        <Fondu B={B.galerie} d={6} />
+        {/* l'iris se ferme sur le 6 tamponné et se rouvre sur l'enseigne JD Sports */}
+        <Iris B={B.galerie} d={7} de={[520, 820]} vers={[310, 515]} />
         <Fondu B={B.parcours} d={6} />
         <Fondu B={B.alerte} d={6} />
       </Camera>

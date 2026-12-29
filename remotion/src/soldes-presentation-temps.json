@@ -1,57 +1,60 @@
 {
- "duree": 964,
+ "duree": 935,
  "plans": {
-  "nuit": 78,
-  "calendrier": 58,
-  "compte": 47,
-  "galerie": 116,
-  "signature": 119,
-  "parcours": 161,
-  "alerte": 206,
-  "fin": 179
+  "nuit": 70,
+  "calendrier": 90,
+  "galerie": 134,
+  "signature": 109,
+  "parcours": 207,
+  "alerte": 198,
+  "fin": 127
  },
  "debuts": {
   "nuit": 0,
-  "calendrier": 78,
-  "compte": 136,
-  "galerie": 183,
-  "signature": 299,
-  "parcours": 418,
-  "alerte": 579,
-  "fin": 785
+  "calendrier": 70,
+  "galerie": 160,
+  "signature": 294,
+  "parcours": 403,
+  "alerte": 610,
+  "fin": 808
+ },
+ "calendrier": {
+  "pages": 26,
+  "cercle": 33,
+  "tampon": 61
  },
  "galerie": {
-  "jd": 3,
-  "snipes": 34,
-  "puma": 61,
-  "autres": 75,
-  "compteur": 81
+  "jd": 4,
+  "snipes": 35,
+  "puma": 62,
+  "autres": 71,
+  "compteur": 82
  },
  "signature": {
   "rassemble": 0,
-  "preferees": 1,
-  "compteur": 24,
-  "adresse": 47,
-  "site": 80
+  "preferees": 12,
+  "adresse": 66,
+  "site": 75
  },
  "parcours": {
-  "deniche": 11,
-  "choisit": 51,
-  "clic": 85,
-  "marchand": 99,
-  "badges": 131
+  "deniche": 10,
+  "choisit": 58,
+  "clic": 100,
+  "marchand": 119,
+  "badges": 170
  },
  "alerte": {
   "arrivee": 0,
-  "ouvre": 18,
-  "marques": 34,
-  "taille": 64,
-  "mail": 94,
-  "appel": 141
+  "ouvre": 14,
+  "marques": 32,
+  "taille": 62,
+  "mail": 92,
+  "appel": 135
  },
  "fin": {
-  "neon": 79,
-  "allume": 88,
-  "sonne": 144
+  "neon": 48,
+  "allume": 57,
+  "sonne": 109,
+  "compose": 42
  }
 }

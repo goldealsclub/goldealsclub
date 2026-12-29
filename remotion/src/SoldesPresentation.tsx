@@ -33,10 +33,11 @@ export const MUR: Partenaire[] = [
   pa("KidInn", "kidinn.svg", 2.889), pa("Sport Outlet", "sportoutlet.svg", 4.535), pa("XtremeInn", "xtremeinn.svg", 5.974),
 ];
 /** Le mur, limité aux boutiques présentes au catalogue (noms du flux, sans « FR »/« EU ») ; sans liste, tout le mur. */
-export const murDuJour = (boutiques?: string[]) => {
-  if (!boutiques || !boutiques.length) return MUR;
+export const EXCLUES_PUB = ["Blue Tomato"]; // programme d'affiliation : pas de publicité Meta
+export const murDuJour = (boutiques?: string[], exclues: string[] = []) => {
+  if (!boutiques || !boutiques.length) return MUR.filter((p) => !exclues.includes(p.nom));
   const presentes = new Set(boutiques.map((b) => b.replace(/\s+(FR|EU|France)$/i, "").trim().toLowerCase()));
-  return MUR.filter((p) => presentes.has(p.nom.toLowerCase()));
+  return MUR.filter((p) => presentes.has(p.nom.toLowerCase()) && !exclues.includes(p.nom));
 };
 /** Nombre de cases du mur : les logos, plus une case « + N autres » si des boutiques partenaires n'ont pas de logo officiel. */
 const casesMur = (mur: Partenaire[], nb: number) => mur.length + (nb > mur.length ? 1 : 0);
@@ -45,15 +46,15 @@ export const PlaqueAutres: React.FC<{ n: number; x: number; y: number; w: number
   <g>
     <rect x={x + 9} y={y + 11} width={w} height={h} rx={16} fill={ENCRE} opacity={0.28} />
     <rect x={x} y={y} width={w} height={h} rx={16} fill={NOIR} stroke={OCRE} strokeWidth={5} />
-    <text x={x + w / 2} y={y + h / 2 + 4} textAnchor="middle" fontFamily={GOTHIC} fontSize={62} fill="#F1C66B">+{n}</text>
-    <text x={x + w / 2} y={y + h / 2 + 38} textAnchor="middle" fontFamily={GOTHIC} fontSize={24} letterSpacing="3" fill="#FBF6EA">AUTRES BOUTIQUES</text>
+    <text x={x + w / 2} y={y + h / 2 + 2} textAnchor="middle" fontFamily={GOTHIC} fontSize={58} fill="#F1C66B">+{n}</text>
+    <text x={x + w / 2} y={y + h / 2 + 36} textAnchor="middle" fontFamily={GOTHIC} fontSize={24} letterSpacing="2" fill="#FBF6EA">AUTRES BOUTIQUES</text>
   </g>
 );
 /** Case n° i du mur : 4 colonnes, la dernière rangée centrée. */
-const MUR_W = 226, MUR_H = 120, MUR_GX = 13, MUR_GY = 14, MUR_Y = 360;
+const MUR_W = 206, MUR_H = 112, MUR_GX = 12, MUR_GY = 12, MUR_Y = 360, MUR_X0 = 60, MUR_L = 860;
 const caseMur = (i: number, n: number) => {
   const col = i % 4, ligne = Math.floor(i / 4), derniere = Math.floor((n - 1) / 4), dansLigne = ligne === derniere ? n - derniere * 4 : 4;
-  const x0 = (1080 - (dansLigne * MUR_W + (dansLigne - 1) * MUR_GX)) / 2;
+  const x0 = MUR_X0 + (MUR_L - (dansLigne * MUR_W + (dansLigne - 1) * MUR_GX)) / 2;
   return { x: x0 + col * (MUR_W + MUR_GX), y: MUR_Y + ligne * (MUR_H + MUR_GY), w: MUR_W, h: MUR_H };
 };
 export const MOT = { src: "campagne/logo-mot.png", ratio: 550 / 65 };
@@ -87,13 +88,13 @@ export const Ampoules: React.FC<{ x: number; y: number; w: number; h: number; pa
 };
 
 /** Plaque émaillée : fond crème, liseré, ombre imprimée, vis ou ampoules ; le logo officiel au centre. */
-const Plaque: React.FC<{ p: Partenaire; x: number; y: number; w: number; h: number; allume?: number; ampoules?: boolean; fond?: string; bord?: string }> = ({ p, x, y, w, h, allume = 1, ampoules = true, fond = "#FBF6EA", bord = NOIR }) => (
+const Plaque: React.FC<{ p: Partenaire; x: number; y: number; w: number; h: number; allume?: number; ampoules?: boolean; fond?: string; bord?: string; serre?: boolean }> = ({ p, x, y, w, h, allume = 1, ampoules = true, fond = "#FBF6EA", bord = NOIR, serre = false }) => (
   <g>
     <rect x={x + 9} y={y + 11} width={w} height={h} rx={16} fill={ENCRE} opacity={0.28} />
     <rect x={x} y={y} width={w} height={h} rx={16} fill={fond} stroke={bord} strokeWidth={5} />
     <rect x={x + 12} y={y + 12} width={w - 24} height={h - 24} rx={10} fill="none" stroke={OCRE} strokeWidth={2.5} />
-    <LogoPartenaire p={p} cx={x + w / 2} cy={y + h / 2} w={w - 70} h={h - 64} />
-    {ampoules ? <Ampoules x={x + 6} y={y + 6} w={w - 12} h={h - 12} pas={Math.max(34, Math.round((w - 12) / 9))} allume={allume} r={5} /> : (
+    <LogoPartenaire p={p} cx={x + w / 2} cy={y + h / 2} w={serre ? w - 34 : w - 70} h={serre ? h - 30 : h - 64} />
+    {ampoules ? <Ampoules x={x + 6} y={y + 6} w={w - 12} h={h - 12} pas={Math.max(34, Math.round((w - 12) / 9))} allume={allume} r={5} /> : serre ? null : (
       [[x + 22, y + 22], [x + w - 22, y + 22], [x + 22, y + h - 22], [x + w - 22, y + h - 22]].map(([a, b], i) => <circle key={i} cx={a} cy={b} r={5} fill={OCRE} stroke={ENCRE} strokeWidth={1.2} />)
     )}
   </g>
@@ -168,10 +169,10 @@ const balance = (f: number, t: number, amp = 3.2) => (f > t ? amorti((f - t) / 3
 //    puis les autres s'allument dans leurs cadres ; le compteur à rouleaux donne le nombre réel.
 // ════════════════════════════════════════════════════════════════════════════════════════
 export type TempsGalerie = { jd: number; snipes: number; puma: number; autres: number; compteur: number };
-export const GalerieEnseignes: React.FC<{ t: TempsGalerie; nbBoutiques: number; boutiques?: string[] }> = ({ t, nbBoutiques, boutiques }) => {
+export const GalerieEnseignes: React.FC<{ t: TempsGalerie; nbBoutiques: number; boutiques?: string[]; exclues?: string[] }> = ({ t, nbBoutiques, boutiques, exclues = [] }) => {
   const f = useCurrentFrame();
   const [jd, sn, pu] = PARTENAIRES;
-  const mur = murDuJour(boutiques);
+  const mur = murDuJour(boutiques, exclues);
   const m = k(f, t.autres, 16, Easing.inOut(Easing.cubic)); // JD, Snipes et Puma rejoignent le mur
   const versCase = (p: Partenaire, depart: { x: number; y: number; w: number; h: number }) => {
     const c = caseMur(Math.max(0, mur.indexOf(p)), casesMur(mur, nbBoutiques));
@@ -206,27 +207,27 @@ export const GalerieEnseignes: React.FC<{ t: TempsGalerie; nbBoutiques: number; 
       {mur.map((p, i) => {
         if (p === jd || p === sn || p === pu) return null;
         const r = mur.slice(0, i).filter((q) => q !== jd && q !== sn && q !== pu).length; // rang dans la cascade
-        const d = t.autres + 6 + r * 1.0, a = k(f, d, 9, Easing.out(Easing.back(1.5)));
+        const d = t.autres + 6 + r * 0.8, a = k(f, d, 9, Easing.out(Easing.back(1.5)));
         if (a <= 0) return null;
         const c = caseMur(i, casesMur(mur, nbBoutiques)), cx = c.x + c.w / 2, cy = c.y + c.h / 2;
         return (
           <g key={p.nom} opacity={Math.min(1, a * 2.5)} transform={`translate(${cx} ${(cy - 70 * (1 - a)).toFixed(1)}) rotate(${balance(f, d + 8, 2.2).toFixed(2)}) scale(${(0.8 + 0.2 * a).toFixed(3)}) translate(${-cx} ${-cy})`}>
-            <Plaque p={p} x={c.x} y={c.y} w={c.w} h={c.h} ampoules={false} />
+            <Plaque p={p} x={c.x} y={c.y} w={c.w} h={c.h} ampoules={false} serre />
           </g>
         );
       })}
       {nbBoutiques > mur.length ? (() => {
-        const d = t.autres + 6 + (mur.length - 3) * 1.0 + 2, a = k(f, d, 9, Easing.out(Easing.back(1.5)));
+        const d = t.autres + 6 + (mur.length - 3) * 0.8 + 2, a = k(f, d, 9, Easing.out(Easing.back(1.5)));
         const c = caseMur(mur.length, mur.length + 1), cx = c.x + c.w / 2, cy = c.y + c.h / 2;
         return a > 0 ? <g opacity={Math.min(1, a * 2.5)} transform={`translate(${cx} ${(cy - 70 * (1 - a)).toFixed(1)}) scale(${(0.8 + 0.2 * a).toFixed(3)}) translate(${-cx} ${-cy})`}><PlaqueAutres n={nbBoutiques - mur.length} {...c} /></g> : null;
       })() : null}
       {/* le nombre réel de boutiques partenaires */}
       <g opacity={k(f, t.compteur - 2, 8)}>
-        <Rouleaux valeur={nbBoutiques} x={430} y={1352} debut={t.compteur} taille={92} />
-        <text x={582} y={1412} fontFamily={GOTHIC} fontSize={64} fill={NOIR} letterSpacing="2">BOUTIQUES</text>
-        <text x={582} y={1456} fontFamily={GOTHIC} fontSize={40} fill={ROUGE} letterSpacing="3">PARTENAIRES</text>
+        <Rouleaux valeur={nbBoutiques} x={250} y={1262} debut={t.compteur} taille={112} />
+        <text x={430} y={1352} fontFamily={GOTHIC} fontSize={86} fill={NOIR} letterSpacing="2">BOUTIQUES</text>
+        <text x={432} y={1398} fontFamily={GOTHIC} fontSize={44} fill={ROUGE} letterSpacing="6">PARTENAIRES</text>
       </g>
-      <Mannequin x={-40} y={1270} s={0.58} entree={-60} sacs={false} tete={tete} reactions={[t.jd + 2, t.snipes + 2, t.puma + 2]} />
+      <Mannequin x={-60} y={1300} s={0.5} entree={-60} sacs={false} tete={tete} reactions={[t.jd + 2, t.snipes + 2, t.puma + 2]} />
     </Decor>
   );
 };
@@ -338,7 +339,7 @@ const RubanSite: React.FC<{ y: number; t: number; texte?: string }> = ({ y, t, t
 };
 
 /** Proposition A « la couronne » : les enseignes se rassemblent autour du médaillon Goldeals Club. */
-export const SignatureCouronne: React.FC<{ t: TempsSignature; boutiques?: string[]; nbBoutiques?: number }> = ({ t, boutiques, nbBoutiques = 0 }) => {
+export const SignatureCouronne: React.FC<{ t: TempsSignature; boutiques?: string[]; nbBoutiques?: number; exclues?: string[] }> = ({ t, boutiques, nbBoutiques = 0, exclues = [] }) => {
   const f = useCurrentFrame();
   const cx = 540, cy = 860;
   const avance = 1 + 0.05 * k(f, t.rassemble, 90, Easing.inOut(Easing.sin)); // légère avancée de caméra
@@ -346,9 +347,11 @@ export const SignatureCouronne: React.FC<{ t: TempsSignature; boutiques?: string
     const a = (i / PARTENAIRES.length) * TAU - Math.PI / 2 + 0.22;
     return [cx + Math.cos(a) * 375, cy + Math.sin(a) * 330] as [number, number];
   });
-  const mur = murDuJour(boutiques);
+  const mur = murDuJour(boutiques, exclues);
+  const remplace = mur.find((p) => !PARTENAIRES.includes(p)) ?? PARTENAIRES[0];
+  const COURONNE = PARTENAIRES.map((p) => (exclues.includes(p.nom) ? remplace : p)); // une enseigne exclue de la pub cède sa place
   const nCases = casesMur(mur, nbBoutiques);
-  const depart = PARTENAIRES.map((p) => { const c = caseMur(Math.max(0, mur.indexOf(p)), nCases); return [c.x + c.w / 2, c.y + c.h / 2] as [number, number]; }); // leur case dans le mur
+  const depart = COURONNE.map((p) => { const c = caseMur(Math.max(0, mur.indexOf(p)), nCases); return [c.x + c.w / 2, c.y + c.h / 2] as [number, number]; }); // leur case dans le mur
   const efface = k(f, t.rassemble, 12);
   return (
     <>
@@ -356,9 +359,9 @@ export const SignatureCouronne: React.FC<{ t: TempsSignature; boutiques?: string
         <Decor kicks={[t.rassemble, t.adresse]} vitesse={1.6}>
           {/* le reste du mur s'efface pour laisser place au médaillon */}
           {efface < 1 ? mur.map((p, i) => {
-            if (PARTENAIRES.includes(p)) return null;
+            if (COURONNE.includes(p)) return null;
             const c = caseMur(i, nCases);
-            return <g key={p.nom} opacity={1 - efface} transform={`translate(0 ${(40 * efface).toFixed(1)})`}><Plaque p={p} x={c.x} y={c.y} w={c.w} h={c.h} ampoules={false} /></g>;
+            return <g key={p.nom} opacity={1 - efface} transform={`translate(0 ${(40 * efface).toFixed(1)})`}><Plaque p={p} x={c.x} y={c.y} w={c.w} h={c.h} ampoules={false} serre /></g>;
           }) : null}
           {efface < 1 && nCases > mur.length ? <g opacity={1 - efface} transform={`translate(0 ${(40 * efface).toFixed(1)})`}><PlaqueAutres n={nbBoutiques - mur.length} {...caseMur(mur.length, nCases)} /></g> : null}
           {/* le compteur (déjà stabilisé) reste affiché pendant le rassemblement, puis s'efface avant le tampon */}
@@ -370,17 +373,17 @@ export const SignatureCouronne: React.FC<{ t: TempsSignature; boutiques?: string
             </g>
           ) : null}
           {/* les enseignes passent derrière le médaillon en rejoignant la couronne */}
-          {PARTENAIRES.map((p, i) => {
+          {COURONNE.map((p, i) => {
             const a = k(f, t.rassemble + 2 + i * 2, 20, Easing.inOut(Easing.cubic));
             const [x0, y0] = depart[i], [x1, y1] = places[i];
-            const x = x0 + (x1 - x0) * a, y = y0 + (y1 - y0) * a, s = 0.565 + 0.015 * a;
+            const x = x0 + (x1 - x0) * a, y = y0 + (y1 - y0) * a, s = 0.515 + 0.065 * a;
             return (
               <g key={p.nom} transform={`translate(${x} ${y}) scale(${s.toFixed(3)}) rotate(${balance(f, t.rassemble + 24 + i * 3, 2.5).toFixed(2)})`}>
                 <Plaque p={p} x={-200} y={-100} w={400} h={200} ampoules={false} />
               </g>
             );
           })}
-          <g opacity={k(f, t.rassemble + 4, 10)}><Medaillon cx={cx} cy={cy} r={215} allume={k(f, t.rassemble + 6, 30, Easing.linear)} /></g>
+          <g opacity={k(f, t.rassemble + 4, 10)}><Medaillon cx={cx} cy={cy} r={215} allume={k(f, t.rassemble + 18, 26, Easing.linear)} /></g>
           {/* « Une seule adresse » : petite ponctuation de lumière */}
           <circle cx={cx} cy={cy} r={300} fill="#F6DFA0" opacity={0.25 * Math.sin(Math.PI * Math.min(1, Math.max(0, (f - t.adresse) / 14)))} style={{ mixBlendMode: "screen" }} />
         </Decor>
@@ -484,6 +487,7 @@ export const Parcours: React.FC<{ t: TempsParcours; offre: OffreDemo; produits: 
   const [bx, by] = vue(bouton.x + 40, bouton.y + 40);
   const mainX = 980 + (bx - 980) * trajet, mainY = 1650 + (by - 1650) * trajet;
   const repere = Math.min(1, k(f, t.choisit + 8, 8)) * (1 - k(f, t.clic + 6, 6)); // le bouton s'entoure d'un liseré doré pendant le choix
+  const recul = k(f, t.badges - 8, 12, Easing.inOut(Easing.cubic)); // le téléphone recule : place aux garanties
   return (
     <>
       <Decor kicks={[t.deniche, t.marchand]}>
@@ -495,7 +499,7 @@ export const Parcours: React.FC<{ t: TempsParcours; offre: OffreDemo; produits: 
           return a < 1 ? <image key={i} href={staticFile(src)} x={x - 110 * s} y={y - 90 * s} width={220 * s} height={180 * s} opacity={1 - a * 0.6} preserveAspectRatio="xMidYMid meet" /> : null;
         })}
         {/* le téléphone : recto = notre site, verso = la boutique du marchand */}
-        <g transform={`translate(${ZC.x} ${ZC.y}) scale(${zoom.toFixed(4)}) translate(${-ZC.x} ${-ZC.y})`}>
+        <g transform={`translate(540 400) scale(${(1 - 0.2 * recul).toFixed(4)}) translate(-540 -400) translate(${ZC.x} ${ZC.y}) scale(${zoom.toFixed(4)}) translate(${-ZC.x} ${-ZC.y})`}>
         <g opacity={Math.min(1, arrivee * 2)} transform={`translate(540 ${954 + 80 * (1 - arrivee)}) scale(${(sx * (0.9 + 0.1 * arrivee)).toFixed(3)} ${(0.9 + 0.1 * arrivee).toFixed(3)}) translate(-540 -954)`}>
           <rect x={P.x - 26 + 12} y={P.y - 70 + 14} width={P.w + 52} height={P.h + 140} rx={58} fill={ENCRE} opacity={0.3} />
           <rect x={P.x - 26} y={P.y - 70} width={P.w + 52} height={P.h + 140} rx={58} fill={NOIR} stroke={OCRE} strokeWidth={6} />
@@ -520,8 +524,8 @@ export const Parcours: React.FC<{ t: TempsParcours; offre: OffreDemo; produits: 
                 <circle r={62} fill="#3E7D3A" stroke="#FBF6EA" strokeWidth={6} />
                 <path d="M-31 0 L-8 23 L34 -24" fill="none" stroke="#FBF6EA" strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" />
               </g>
-              <text x={540} y={P.y + 778} textAnchor="middle" fontFamily={GOTHIC} fontSize={36} letterSpacing="2" fill={NOIR}>VOUS ÊTES SUR LE SITE</text>
-              <text x={540} y={P.y + 820} textAnchor="middle" fontFamily={GOTHIC} fontSize={36} letterSpacing="2" fill={NOIR}>DU PARTENAIRE</text>
+              <text x={540} y={P.y + 778} textAnchor="middle" fontFamily={GOTHIC} fontSize={38} letterSpacing="2" fill={NOIR}>ACHAT ET PAIEMENT</text>
+              <text x={540} y={P.y + 822} textAnchor="middle" fontFamily={GOTHIC} fontSize={38} letterSpacing="2" fill={NOIR}>CHEZ LE PARTENAIRE</text>
             </g>
           )}
         </g>
@@ -543,14 +547,16 @@ export const Parcours: React.FC<{ t: TempsParcours; offre: OffreDemo; produits: 
           <span style={{ fontFamily: ITALIQUE, fontSize: 26, color: NOIR }}>promotion du moment</span>
         </div>
       ) : null}
-      {/* les arguments vérifiables, en petits tampons */}
-      {["Gratuit · sans surcoût", "Offres actualisées chaque nuit"].map((b, i) => {
-        const a = k(f, t.badges + i * 6, 6, Easing.out(Easing.back(2)));
+      {/* les garanties (vérifiées sur le site), assez grandes pour un téléphone */}
+      {["Service gratuit", "Sans surcoût", "Achat direct chez le partenaire", "Offres actualisées chaque nuit"].map((b, i) => {
+        const a = k(f, t.badges + i * 4, 6, Easing.out(Easing.back(2)));
         if (a <= 0) return null;
-        const pos = [[90, 1402, -4], [560, 1402, 3]][i];
+        const pos = [[70, 1236, -3], [560, 1236, 2], [70, 1322, 2], [560, 1322, -2]][i];
         return (
-          <div key={b} style={{ position: "absolute", left: pos[0], top: pos[1], transform: `rotate(${pos[2]}deg) scale(${(1.3 - 0.3 * a).toFixed(3)})`, opacity: Math.min(1, a * 2),
-            border: `4px solid ${ROUGE}`, borderRadius: 10, padding: "4px 16px 0", fontFamily: GOTHIC, fontSize: 40, letterSpacing: "0.04em", color: ROUGE, textTransform: "uppercase", background: "rgba(251,246,234,.8)" }}>{b}</div>
+          <div key={b} style={{ position: "absolute", left: pos[0], width: 450, top: pos[1], display: "flex", justifyContent: "center", transform: `rotate(${pos[2]}deg) scale(${(1.3 - 0.3 * a).toFixed(3)})`, opacity: Math.min(1, a * 2) }}>
+            <div style={{ border: `4px solid ${ROUGE}`, borderRadius: 10, padding: "4px 14px 0", fontFamily: GOTHIC, fontSize: i >= 2 ? 36 : 46, lineHeight: 1.15, letterSpacing: "0.03em", color: ROUGE,
+              textTransform: "uppercase", background: "rgba(251,246,234,.92)", whiteSpace: "nowrap" }}>✓ {b}</div>
+          </div>
         );
       })}
     </>
@@ -565,11 +571,11 @@ export type ArticleAlerte = { src: string; remise: number };
 export const AlerteEnveloppe: React.FC<{ t: TempsAlerte; articles: ArticleAlerte[]; marques: string[] }> = ({ t, articles, marques }) => {
   const f = useCurrentFrame();
   const vol = k(f, t.arrivee, 18, Easing.out(Easing.cubic));
-  const ex = 540 + (1 - vol) * 700, ey = 830 - (1 - vol) * 300, er = (1 - vol) * 24 + balance(f, t.arrivee + 18, 2);
+  const ex = 540 + (1 - vol) * 700, ey = 805 - (1 - vol) * 300, er = (1 - vol) * 24 + balance(f, t.arrivee + 18, 2);
   const rabat = k(f, t.ouvre, 10, Easing.inOut(Easing.cubic)); // 0 fermé → 1 ouvert
   const carte = k(f, t.ouvre + 8, 14, Easing.out(Easing.back(1.3)));
   const appel = k(f, t.appel, 10, Easing.out(Easing.back(1.5)));
-  const places: Array<[number, number, number]> = [[205, 560, -8], [875, 540, 7], [190, 785, 5], [890, 765, -6]];
+  const places: Array<[number, number, number]> = [[180, 540, -8], [900, 525, 7], [175, 765, 5], [905, 745, -6]];
   return (
     <>
       <Decor kicks={[t.ouvre, t.appel]}>
@@ -577,14 +583,10 @@ export const AlerteEnveloppe: React.FC<{ t: TempsAlerte; articles: ArticleAlerte
         {articles.slice(0, 4).map((a, i) => {
           const s = k(f, t.ouvre + 10 + i * 4, 14, Easing.out(Easing.back(1.4)));
           const [x, y, r] = places[i];
-          const X = 540 + (x - 540) * s, Y = 830 + (y - 830) * s;
+          const X = 540 + (x - 540) * s, Y = 805 + (y - 805) * s;
           return s > 0 ? (
-            <g key={i} transform={`translate(${X} ${Y}) rotate(${(r * s + balance(f, t.ouvre + 24 + i * 4, 2)).toFixed(2)}) scale(${(0.3 + 0.7 * s).toFixed(3)})`}>
+            <g key={i} transform={`translate(${X} ${Y}) rotate(${(r * s + balance(f, t.ouvre + 24 + i * 4, 2)).toFixed(2)}) scale(${(0.3 + 0.62 * s).toFixed(3)})`}>
               <image href={staticFile(a.src)} x={-150} y={-120} width={300} height={240} preserveAspectRatio="xMidYMid meet" />
-              <g transform="translate(110 -110) rotate(10)">
-                <rect x={-58} y={-30} width={116} height={60} rx={8} fill={ROUGE} stroke={NOIR} strokeWidth={3} />
-                <text x={0} y={16} textAnchor="middle" fontFamily={GOTHIC} fontSize={44} fill={PAPIER}>−{a.remise} %</text>
-              </g>
             </g>
           ) : null;
         })}
@@ -614,43 +616,59 @@ export const AlerteEnveloppe: React.FC<{ t: TempsAlerte; articles: ArticleAlerte
             <text y={20} textAnchor="middle" fontFamily={ITALIQUE} fontSize={56} fontWeight={700} fill="#5a3d12">G</text>
           </g>
         </g>
+        {/* étiquettes de remise au premier plan, côté extérieur : jamais derrière la carte ni sous les icônes */}
+        {articles.slice(0, 4).map((a, i) => {
+          const s = k(f, t.ouvre + 14 + i * 4, 10, Easing.out(Easing.back(1.6)));
+          const [x, y] = places[i];
+          const tx = x < 540 ? x - 62 : x - 48, ty = y - 92;
+          return s > 0 ? (
+            <g key={`e${i}`} transform={`translate(${tx} ${ty}) rotate(${x < 540 ? -8 : 8}) scale(${s.toFixed(3)})`}>
+              <rect x={-60} y={-31} width={120} height={62} rx={8} fill={ROUGE} stroke={NOIR} strokeWidth={3} />
+              <text x={0} y={16} textAnchor="middle" fontFamily={GOTHIC} fontSize={46} fill={PAPIER}>−{a.remise} %</text>
+            </g>
+          ) : null;
+        })}
       </Decor>
       {/* les arguments, un à un */}
       {/* les produits autour de l'enveloppe sont de vraies offres du moment, pas celles du 6 janvier */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1026, textAlign: "center", fontFamily: ITALIQUE, fontSize: 26, color: NOIR, opacity: 0.85 * k(f, t.ouvre + 26, 8) }}>Exemples d’offres du moment</div>
-      <div style={{ position: "absolute", left: 60, right: 60, top: 1070, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 14, opacity: k(f, t.marques, 8) }}>
-        <div style={{ width: "100%", textAlign: "center", fontFamily: GOTHIC, fontSize: 48, letterSpacing: "0.03em", color: NOIR }}>VOS MARQUES PRÉFÉRÉES</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1000, textAlign: "center", fontFamily: ITALIQUE, fontSize: 26, color: NOIR, opacity: 0.85 * k(f, t.ouvre + 26, 8) }}>Exemples d’offres du moment</div>
+      <div style={{ position: "absolute", left: 60, right: 60, top: 1036, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 14, opacity: k(f, t.marques, 8) }}>
+        <div style={{ width: "100%", textAlign: "center", fontFamily: GOTHIC, fontSize: 48, letterSpacing: "0.03em", color: NOIR }}><span style={{ color: ROUGE }}>✓</span> VOS MARQUES PRÉFÉRÉES</div>
         {marques.map((m, i) => (
           <div key={m} style={{ fontFamily: GOTHIC, fontSize: 40, padding: "4px 20px 0", borderRadius: 30, border: `3px solid ${NOIR}`, background: i === 0 ? NOIR : "#FBF6EA", color: i === 0 ? PAPIER : NOIR,
             opacity: k(f, t.marques + 4 + i * 3, 6), transform: `scale(${(0.8 + 0.2 * k(f, t.marques + 4 + i * 3, 6, Easing.out(Easing.back(2)))).toFixed(3)})` }}>{m.toUpperCase()}</div>
         ))}
       </div>
-      <div style={{ position: "absolute", left: 60, right: 60, top: 1196, display: "flex", justifyContent: "center", alignItems: "center", gap: 18, opacity: k(f, t.taille, 8) }}>
-        {[["POINTURE", "42"], ["TAILLE", "M"]].map(([l, v], i) => (
-          <div key={l} style={{ display: "flex", alignItems: "center", gap: 12, marginLeft: i ? 26 : 0 }}>
-            <div style={{ fontFamily: GOTHIC, fontSize: 46, color: NOIR }}>{l}</div>
-            <div style={{ width: 70, height: 70, display: "flex", alignItems: "center", justifyContent: "center", border: `3px solid ${NOIR}`, fontFamily: GOTHIC, fontSize: 44,
+      <div style={{ position: "absolute", left: 60, right: 60, top: 1180, display: "flex", justifyContent: "center", alignItems: "flex-start", gap: 16, opacity: k(f, t.taille, 8) }}>
+        <div style={{ fontFamily: GOTHIC, fontSize: 48, letterSpacing: "0.03em", color: NOIR, marginRight: 8 }}><span style={{ color: ROUGE }}>✓</span> DANS VOTRE TAILLE</div>
+        {[["pointure", "42"], ["taille", "M"]].map(([l, v], i) => (
+          <div key={l} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
+            <div style={{ width: 66, height: 66, display: "flex", alignItems: "center", justifyContent: "center", border: `3px solid ${NOIR}`, fontFamily: GOTHIC, fontSize: 42,
               background: "#FBF6EA", transform: `rotate(${i ? 4 : -4}deg) scale(${(0.7 + 0.3 * k(f, t.taille + 3 + i * 4, 6, Easing.out(Easing.back(2)))).toFixed(3)})` }}>{v}</div>
+            <div style={{ fontFamily: ITALIQUE, fontSize: 22, color: NOIR }}>{l}</div>
           </div>
         ))}
       </div>
-      <div style={{ position: "absolute", left: 60, right: 60, top: 1284, textAlign: "center", opacity: k(f, t.mail, 8) }}>
-        <div style={{ fontFamily: ITALIQUE, fontSize: 44, color: NOIR }}>Les meilleures offres dans votre boîte mail</div>
+      <div style={{ position: "absolute", left: 60, right: 60, top: 1280, textAlign: "center", opacity: k(f, t.mail, 8) }}>
+        <div style={{ fontFamily: GOTHIC, fontSize: 48, letterSpacing: "0.03em", color: NOIR }}><span style={{ color: ROUGE }}>✓</span> DIRECTEMENT PAR E-MAIL</div>
       </div>
       {/* la gratuité et l'unique e-mail, en tampon bien visible */}
       {(() => {
         const a = k(f, t.mail + 12, 7, Easing.out(Easing.back(2)));
+        const fort = k(f, t.appel + 4, 10, Easing.out(Easing.back(1.8)));             // au moment de l'appel : le tampon devient rouge plein et grossit
+        const lueur = f > t.appel + 14 ? 0.5 + 0.5 * Math.sin(((f - t.appel - 14) / 30) * TAU * 0.8) : 0;
         return a > 0 ? (
           <div style={{ position: "absolute", left: 0, right: 0, top: 1350, display: "flex", justifyContent: "center", opacity: Math.min(1, a * 2) }}>
-            <div style={{ transform: `rotate(-2deg) scale(${(1.35 - 0.35 * a).toFixed(3)})`, border: `5px solid ${ROUGE}`, borderRadius: 10, padding: "6px 26px 0", background: "rgba(251,246,234,.92)",
-              fontFamily: GOTHIC, fontSize: 56, letterSpacing: "0.05em", color: ROUGE, whiteSpace: "nowrap" }}>GRATUIT · UN SEUL E-MAIL</div>
+            <div style={{ transform: `rotate(-2deg) scale(${(1.35 - 0.35 * a + 0.16 * fort).toFixed(3)})`, border: `5px solid ${ROUGE}`, borderRadius: 10, padding: "6px 26px 0",
+              background: fort > 0.5 ? ROUGE : "rgba(251,246,234,.92)", boxShadow: fort > 0.5 ? `0 0 ${(18 + 16 * lueur).toFixed(0)}px rgba(232,72,72,${(0.35 + 0.3 * lueur).toFixed(2)}), 6px 7px 0 ${BORDEAUX}` : "none",
+              fontFamily: GOTHIC, fontSize: 56, letterSpacing: "0.05em", color: fort > 0.5 ? PAPIER : ROUGE, whiteSpace: "nowrap" }}>GRATUIT · UN SEUL E-MAIL</div>
           </div>
         ) : null;
       })()}
       {/* l'appel à l'action */}
       {appel > 0 ? (
         <div style={{ position: "absolute", left: 0, right: 0, top: 222, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, transform: `scale(${(0.85 + 0.15 * appel).toFixed(3)})`, transformOrigin: "50% 0%", opacity: Math.min(1, appel * 2) }}>
-          <div style={{ background: ROUGE, color: PAPIER, fontFamily: GOTHIC, fontSize: 72, letterSpacing: "0.05em", padding: "6px 32px 0", boxShadow: `8px 9px 0 ${BORDEAUX}` }}>ACTIVEZ VOTRE ALERTE SOLDES</div>
+          <div style={{ background: ROUGE, color: PAPIER, fontFamily: GOTHIC, fontSize: 68, letterSpacing: "0.05em", padding: "6px 30px 0", boxShadow: `8px 9px 0 ${BORDEAUX}` }}>ACTIVEZ VOTRE ALERTE SOLDES</div>
           <div style={{ display: "flex", gap: 24, alignItems: "center" }}>
             <div style={{ fontFamily: GOTHIC, fontSize: 58, letterSpacing: "0.06em", color: NOIR, background: "rgba(251,246,234,.9)", padding: "0 14px" }}>GOLDEALSCLUB.COM</div>
 
