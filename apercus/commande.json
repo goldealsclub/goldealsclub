@@ -35,7 +35,7 @@
    "note": "Prononciations : « soldes » comme « solde » (o ouvert, s final muet), jamais « saldes » ni « soldats » ; « 6 janvier » = « six janvier » ; « 8 heures » = « huit heures » ; « streetwear » à l'anglaise (strit-wère) ; « Goldeals Club » à l'anglaise, bien articulé (gold-dîls cleub). Courte pause nette (trois quarts de seconde) entre chaque paragraphe."
   }
  ],
- "modele": "gemini-2.5-flash-preview-tts,gemini-2.5-pro-preview-tts,gemini-3.8-flash-lite-tts",
+ "modele": "gemini-2.5-flash-preview-tts,gemini-2.5-pro-preview-tts",
  "decoupe": [
   {
    "prise": "e1-contraste",
@@ -124,5 +124,5 @@
    ]
   }
  ],
- "lance": "2026-12-28 11:45"
+ "lance": "2026-12-29 09:06"
 }
