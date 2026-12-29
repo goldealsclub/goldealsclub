@@ -172,6 +172,8 @@ type EtatDevanture = {
   tinte?: number; forceTinte?: number;
   /** épisode 1 : impulsion du bandeau d'appel à l'action (0 → 1 → 0) et rebond de la flèche « lien en bio » */
   appel?: number; fleche?: number;
+  /** version publicitaire de l'épisode 1 : la promesse sous le titre (0 → 1), et le bandeau sans « lien en bio » (bouton des plateformes) */
+  promesse?: number; pub?: boolean;
 };
 
 const Pancarte: React.FC<{ apparait: number; face: number; balance: number }> = ({ apparait, face, balance }) => {
@@ -315,6 +317,13 @@ const Devanture: React.FC<{ e: EtatDevanture; sacs?: boolean }> = ({ e, sacs = t
               {[0, 1, 2].map((i) => <circle key={i} cx={402 + i * 30} cy={-4} r="8.5" fill={NOIR} opacity={e.points > i ? 1 : 0} />)}
             </g>
           </svg>
+          {(e.promesse ?? 0) > 0 && e.bandeau <= 0 ? (
+            <div style={{ position: "absolute", left: 0, right: 0, top: 352, textAlign: "center", fontFamily: GOTHIC, fontSize: 66, lineHeight: 1.08, letterSpacing: "0.03em", textTransform: "uppercase",
+              opacity: Math.min(1, (e.promesse ?? 0) * 2), transform: `rotate(1deg) scale(${(1.08 - 0.08 * (e.promesse ?? 0)).toFixed(4)})` }}>
+              <div style={{ color: NOIR }}>Vos marques préférées.</div>
+              <div style={{ color: ROUGE }}>Les meilleures affaires.</div>
+            </div>
+          ) : null}
           {e.bandeau > 0 ? (
             <div style={{ position: "absolute", left: 30, top: 322, width: 820, height: 186, opacity: Math.min(1, e.bandeau * 3),
               transform: `rotate(${(1.4 + 3 * (1 - e.bandeau)).toFixed(2)}deg) scale(${(1 + 0.08 * (1 - e.bandeau) + 0.045 * (e.appel ?? 0)).toFixed(4)})`, transformOrigin: "50% 50%" }}>
@@ -324,13 +333,13 @@ const Devanture: React.FC<{ e: EtatDevanture; sacs?: boolean }> = ({ e, sacs = t
                 <path d="M4 6 L818 10" stroke={ROUGE} strokeWidth={8} />
               </svg>
               <div style={{ position: "absolute", left: 30, top: 18, fontFamily: GOTHIC, fontSize: 64, lineHeight: 1, letterSpacing: "0.03em", textTransform: "uppercase", color: NOIR, whiteSpace: "nowrap" }}>
-                Activez votre alerte <span style={{ color: ROUGE }}>soldes</span>
+                Activez votre alerte <span style={{ color: ROUGE }}>{e.pub ? "gratuite" : "soldes"}</span>
               </div>
               <Ruban x={56} y={90} texte="GOLDEALSCLUB.COM" deroule={Math.min(1, e.bandeau * 1.4)} police={GOTHIC} poids={400} taille={54} hauteur={70} espace="0.02em" marge={28} />
-              <div style={{ position: "absolute", left: 504, top: 110, display: "inline-flex", alignItems: "center", gap: 10, fontFamily: JOST, fontWeight: 700, fontSize: 34,
-                letterSpacing: "0.12em", textTransform: "uppercase", color: NOIR, borderBottom: `5px solid ${ROUGE}`, paddingBottom: 4, whiteSpace: "nowrap" }}>
-                Lien en bio
-                <svg width="28" height="28" viewBox="0 0 34 34" style={{ overflow: "visible", transform: `translateY(${(-9 * (e.fleche ?? 0)).toFixed(1)}px)` }}><path d="M17 30 L17 6 M6 16 L17 5 L28 16" fill="none" stroke={ROUGE} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <div style={{ position: "absolute", left: 504, top: 110, display: "inline-flex", alignItems: "center", gap: 10, fontFamily: JOST, fontWeight: 700, fontSize: e.pub ? 28 : 34,
+                letterSpacing: e.pub ? "0.08em" : "0.12em", textTransform: "uppercase", color: NOIR, borderBottom: `5px solid ${ROUGE}`, paddingBottom: 4, whiteSpace: "nowrap" }}>
+                {e.pub ? "Un seul e-mail" : "Lien en bio"}
+                {e.pub ? null : <svg width="28" height="28" viewBox="0 0 34 34" style={{ overflow: "visible", transform: `translateY(${(-9 * (e.fleche ?? 0)).toFixed(1)}px)` }}><path d="M17 30 L17 6 M6 16 L17 5 L28 16" fill="none" stroke={ROUGE} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" /></svg>}
               </div>
             </div>
           ) : null}
@@ -369,8 +378,8 @@ const PageCalendrier: React.FC<{ jour: number }> = ({ jour }) => (
   </g>
 );
 
-const Calendrier: React.FC<{ joursAvant: number; duree: number; rythme?: number }> = ({ joursAvant, duree, rythme = 1 }) => {
-  const f = useCurrentFrame() * rythme; // rythme > 1 : même animation, plus rapide (version « présentation »)
+const Calendrier: React.FC<{ joursAvant: number; duree: number; rythme?: number; temps?: (f: number) => number }> = ({ joursAvant, duree, rythme = 1, temps }) => {
+  const f = temps ? temps(useCurrentFrame()) : useCurrentFrame() * rythme; // rythme / temps : même animation, recalée (version « présentation »)
   const J = joursAvant >= 1 ? Math.max(1, Math.min(5, Math.round(joursAvant))) : 5; // 0 = version intemporelle : toutes les pages jusqu'au 6
   const instants = [14, 26, 36, 44, 51].slice(5 - J);
   const premier = 6 - J;

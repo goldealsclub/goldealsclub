@@ -1,0 +1,57 @@
+{
+ "duree": 964,
+ "plans": {
+  "nuit": 78,
+  "calendrier": 58,
+  "compte": 47,
+  "galerie": 116,
+  "signature": 119,
+  "parcours": 161,
+  "alerte": 206,
+  "fin": 179
+ },
+ "debuts": {
+  "nuit": 0,
+  "calendrier": 78,
+  "compte": 136,
+  "galerie": 183,
+  "signature": 299,
+  "parcours": 418,
+  "alerte": 579,
+  "fin": 785
+ },
+ "galerie": {
+  "jd": 3,
+  "snipes": 34,
+  "puma": 61,
+  "autres": 75,
+  "compteur": 81
+ },
+ "signature": {
+  "rassemble": 0,
+  "preferees": 1,
+  "compteur": 24,
+  "adresse": 47,
+  "site": 80
+ },
+ "parcours": {
+  "deniche": 11,
+  "choisit": 51,
+  "clic": 85,
+  "marchand": 99,
+  "badges": 131
+ },
+ "alerte": {
+  "arrivee": 0,
+  "ouvre": 18,
+  "marques": 34,
+  "taille": 64,
+  "mail": 94,
+  "appel": 141
+ },
+ "fin": {
+  "neon": 79,
+  "allume": 88,
+  "sonne": 144
+ }
+}
