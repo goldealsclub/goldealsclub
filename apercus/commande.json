@@ -1,11 +1,1 @@
-{
- "action": "controle_voix",
- "fichiers": [
-  "apercus/ecoute/A-debut.mp3",
-  "apercus/ecoute/B-debut.mp3",
-  "apercus/ecoute/A-complet.mp3",
-  "apercus/ecoute/B-complet.mp3"
- ],
- "question": "Écoute attentivement. 1) Transcris exactement ce qui est dit, mot pour mot, en français. 2) Le mot après « les » au début est-il prononcé « soldes » (o comme dans « sol ») ou bien « soldats » / « saldes » ? 3) Note de 1 à 5 l'enthousiasme de la phrase « Les meilleures offres streetwear… » et celui de la phrase finale, s'il y en a. Réponds au format : TEXTE: … | SOLDES: correct ou incorrect (ce que tu entends) | ENTHOUSIASME: … | AVIS: …",
- "lance": "2026-12-29 09:20"
-}
+{"action":"mixage","lance":"2026-12-29 09:30"}
