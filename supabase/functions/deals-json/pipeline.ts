@@ -41,6 +41,7 @@ export const PROTECTED_MERCHANTS = [
   "Direct Volley FR",
   // Daisycon (acceptée le 29/12/2026).
   "Dr. Martens FR",
+  "AllSaints FR",
   // Kwanko (acceptés le 17/12/2026)
   "Kaporal FR",
   "Geographical Norway FR",
@@ -92,6 +93,7 @@ export const MERCHANT_CAPS: Record<string, number> = {
   "Direct Volley FR": 9000,
   // Dr. Martens (Daisycon) : ~3 700 lignes dont ~950 en promo.
   "Dr. Martens FR": 6000,
+  "AllSaints FR": 6000,
 };
 export const PAGE = 1000;
 export const RECENT_DISCOVERY_LIMIT = 5000;
