@@ -70,6 +70,12 @@ const PREVIEW_LIMIT = 4;
 const Index = () => {
   const { t } = useI18n();
   const { filteredDeals: deals, loading } = useGender();
+  // Lien publicitaire de la campagne soldes (…/#alerte-soldes) : on amène le visiteur au formulaire d'alerte une fois la page chargée.
+  useEffect(() => {
+    if (loading || window.location.hash !== "#alerte-soldes") return;
+    const id = window.setTimeout(() => document.getElementById("alerte-soldes")?.scrollIntoView({ block: "center" }), 400);
+    return () => window.clearTimeout(id);
+  }, [loading]);
 
   // Vitrine : articles tendance (modèles et marques recherchés), partenaires mélangés
   // (Snipes ≈ 2 sur 5), sans répéter un article d'une section à l'autre.
@@ -304,7 +310,7 @@ const Index = () => {
 
       {/* Alerte soldes (jusqu'au 6 janvier) */}
       <div className="container mx-auto px-4">
-        <AlerteSoldes source="accueil" className="mt-12" />
+        <div id="alerte-soldes" className="scroll-mt-24"><AlerteSoldes source="accueil" className="mt-12" /></div>
       </div>
 
       {/* New Deals — APERÇU */}
