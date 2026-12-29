@@ -419,6 +419,9 @@ Deno.serve(async (req) => {
       "product_price_old","base_price","saving",
       // Code-barres : sert à vérifier les remises en comparant le même produit entre partenaires
       "ean","product_GTIN",
+      // Spacefoot (Direct Running, Handball Store, Direct Volley) : la taille est dans custom_1
+      // (confirmé par Spacefoot le 29/12/2026, « Fashion:size » vide chez eux).
+      "custom_1",
     ].join(",");
 
     const PUBLISHER_ID = Deno.env.get("AWIN_PUBLISHER_ID") || "2806680";
@@ -698,7 +701,7 @@ Deno.serve(async (req) => {
         flame_count: flameCount,
         detected_at: runStartedAt,
         // Taille de cette ligne du flux (une ligne = une taille d'un coloris) ; regroupées par coloris dans deals-json.
-        size: ((r["Fashion:size"] || r.size || "").trim().slice(0, 24)) || null,
+        size: ((r["Fashion:size"] || r.size || (/^(Direct Running|Handball Store|Direct Volley)\b/i.test(merchant) ? r.custom_1 : "") || "").trim().slice(0, 24)) || null,
         ean: /^\d{8,14}$/.test((r.ean || r.product_GTIN || r.gtin || "").trim()) ? (r.ean || r.product_GTIN || r.gtin).trim().replace(/^0+(?=\d{12,13}$)/, "") : null,
       });
 
