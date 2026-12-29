@@ -149,9 +149,9 @@ jobs:
         # (raquettes, balles, ballons, sacs, golf et autre matériel écartés à l'import, demande de Goldy du 24/12).
         # Dr. Martens (EU) (15138), acceptée le 29/12/2026 : ~950 promos en stock (boots, babies, Chelsea).
         # AllSaints (20868), acceptée le 28/12/2026 : ajoutée au catalogue normal le 29/12 (en attendant l'espace luxe).
-        # Flux encore vide chez Daisycon à cette date : les offres apparaîtront d'elles-mêmes quand il sera rempli.
+        # Son flux (3 068 produits) n'existe qu'en version Allemagne/anglais (locale 4) : d'où le @en-4.
         env:
-          DAISYCON_PROGRAMMES: "17002:7:Puma FR,14965:7:Superdry FR,20602:7:DressInn FR,20607:1:RunnerInn FR,20601:1:GoalInn FR,20617:1:TrainInn FR,21630:7:Place des Tendances FR,15679:7:Zadig&Voltaire FR,17192:7:Citadium FR,20605:1:KidInn FR,20618:1:TrekkInn FR,20620:1:XtremeInn FR,20614:1:SnowInn FR,15224:7:Stella McCartney FR,19810:7:Giglio FR,23314:1:Wilson FR,15138:7:Dr. Martens FR,20868:7:AllSaints FR"
+          DAISYCON_PROGRAMMES: "17002:7:Puma FR,14965:7:Superdry FR,20602:7:DressInn FR,20607:1:RunnerInn FR,20601:1:GoalInn FR,20617:1:TrainInn FR,21630:7:Place des Tendances FR,15679:7:Zadig&Voltaire FR,17192:7:Citadium FR,20605:1:KidInn FR,20618:1:TrekkInn FR,20620:1:XtremeInn FR,20614:1:SnowInn FR,15224:7:Stella McCartney FR,19810:7:Giglio FR,23314:1:Wilson FR,15138:7:Dr. Martens FR,20868:7@en-4:AllSaints FR"
         run: |
           mkdir -p /tmp/gfeeds
           python3 scripts/daisycon-vers-awin.py --test
@@ -159,9 +159,12 @@ jobs:
           D_FIDS=""
           for E in $(echo "$DAISYCON_PROGRAMMES" | tr ',' '\n' | tr ' ' '_'); do
             P="${E%%:*}"; RESTE="${E#*:}"; STD="${RESTE%%:*}"; NOM="${RESTE#*:}"; NOM="${NOM//_/ }"
+            # Flux publié hors France : 20868:7@en-4:Nom = langue en, pays 4 (Allemagne). Par défaut fr-5 (France).
+            LANGUE=fr; PAYS=5
+            case "$STD" in *@*) LOC="${STD#*@}"; STD="${STD%%@*}"; LANGUE="${LOC%%-*}"; PAYS="${LOC#*-}";; esac
             # En mode test, seulement les campagnes demandées (D17002…).
             if [ -n "$TEST" ] && ! echo ",$TEST," | grep -q ",D$P,"; then continue; fi
-            curl -sSfL --http1.1 --compressed --retry 4 --retry-all-errors --retry-delay 20 -m 2400 "https://daisycon.io/datafeed/?media_id=460459&standard_id=$STD&language_code=fr&locale_id=5&type=csv&program_id=$P&html_transform=none&encoding=utf8&general=false" -o /tmp/daisycon-$P.csv \
+            curl -sSfL --http1.1 --compressed --retry 4 --retry-all-errors --retry-delay 20 -m 2400 "https://daisycon.io/datafeed/?media_id=460459&standard_id=$STD&language_code=$LANGUE&locale_id=$PAYS&type=csv&program_id=$P&html_transform=none&encoding=utf8&general=false" -o /tmp/daisycon-$P.csv \
               && python3 scripts/daisycon-vers-awin.py /tmp/daisycon-$P.csv "$P" "$NOM" /tmp/gfeeds/D$P.csv \
               && D_FIDS="$D_FIDS D$P" \
               || echo "::notice::Daisycon $P : téléchargement refusé"
