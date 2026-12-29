@@ -35,6 +35,12 @@ export const PROTECTED_MERCHANTS = [
   "Citadium FR",
   // Wilson (Daisycon, acceptée le 23/12/2026) : chaussures et vêtements seulement.
   "Wilson FR",
+  // Awin (acceptés le 28/12/2026) : importés mais jamais repérés, faute de figurer dans les
+  // 5 000 dernières lignes : toute nouvelle boutique doit être listée ici.
+  "Handball Store FR",
+  "Direct Volley FR",
+  // Daisycon (acceptée le 29/12/2026).
+  "Dr. Martens FR",
   // Kwanko (acceptés le 17/12/2026)
   "Kaporal FR",
   "Geographical Norway FR",
@@ -81,6 +87,11 @@ export const MERCHANT_CAPS: Record<string, number> = {
   "Kaporal FR": 6000,
   "Geographical Norway FR": 9000,
   "Deeluxe FR": 9000,
+  // Handball Store / Direct Volley (même plateforme que Basket Center) : une ligne par taille.
+  "Handball Store FR": 9000,
+  "Direct Volley FR": 9000,
+  // Dr. Martens (Daisycon) : ~3 700 lignes dont ~950 en promo.
+  "Dr. Martens FR": 6000,
 };
 export const PAGE = 1000;
 export const RECENT_DISCOVERY_LIMIT = 5000;

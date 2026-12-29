@@ -123,7 +123,7 @@ def titre_francais(t):
 
 
 COULEUR_REPETEE = re.compile(r" - ([^,]+), \1$")
-MARQUES_ECRITURE = {"adidas": "adidas", "adidas originals": "adidas Originals", "jjxx": "JJXX", "ugg": "UGG",
+MARQUES_ECRITURE = {"dr. martens": "Dr. Martens", "adidas": "adidas", "adidas originals": "adidas Originals", "jjxx": "JJXX", "ugg": "UGG",
                     "asics": "ASICS", "puma": "PUMA"}
 
 
