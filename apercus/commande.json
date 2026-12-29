@@ -1,1 +1,101 @@
-{"action":"mixage","lance":"2026-12-29 09:30"}
+{
+ "action": "voix_b",
+ "voix": "Algieba",
+ "essais": 2,
+ "consigne": "Tu es un comédien français, voix masculine chaleureuse, rassurante, complice et souriante, professionnelle et naturelle, légèrement grave mais bien timbrée : le narrateur d'une réclame vintage américaine des années 50-60, adaptée avec élégance au français d'aujourd'hui, pour Goldeals Club, un site qui réunit les promotions des boutiques de mode et de sneakers. Une seule prise, même micro, même niveau. Prononciation française irréprochable, respirations naturelles, vrais silences. Jamais robotique, jamais monotone, jamais théâtral. L'énergie évolue nettement au fil du texte : mystérieuse au début, puis de plus en plus enthousiaste et chaleureuse.",
+ "tons": {
+  "presentation": "« Psst… les soldes arrivent… » : chuchoté, complice et mystérieux, comme un secret. « Rendez-vous le 6 janvier, dès 8 heures. » : clair, posé, confiant. « JD Sports, Snipes, Puma… et bien d'autres ! » : vif et réjoui, chaque nom bien détaché, petite envolée sur « et bien d'autres ». « Vos boutiques préférées… Une seule adresse. » : la phrase signature, dite lentement avec intention, un temps de suspension après « préférées », puis « Une seule adresse. » affirmé, mémorable. « Goldeals Club ! » : fier et souriant. « On vous déniche les meilleures affaires… et vous achetez directement chez nos partenaires. » : rassurant et chaleureux, comme on explique un bon plan à un ami. « Recevez les offres de vos marques préférées, dans votre taille, directement par e-mail. » : souriant, enthousiaste, engageant. « Activez votre alerte gratuite : le lien est en bio ! » : invitation enjouée qui donne envie d'agir. « Goldeals Club… On déniche, vous cliquez ! » : la signature finale, chaleureuse et complice, avec un sourire, un léger temps après « Goldeals Club… »."
+ },
+ "repliques": [
+  {
+   "id": "e1-presentation",
+   "ton": "presentation",
+   "texte": "Psst… les soldes arrivent…\n\nRendez-vous le 6 janvier, dès 8 heures.\n\nJD Sports, Snipes, Puma… et bien d'autres !\n\nVos boutiques préférées… Une seule adresse.\n\nGoldeals Club !\n\nOn vous déniche les meilleures affaires… et vous achetez directement chez nos partenaires.\n\nRecevez les offres de vos marques préférées, dans votre taille, directement par e-mail.\n\nActivez votre alerte gratuite : le lien est en bio !\n\nGoldeals Club… On déniche, vous cliquez !",
+   "mots": [
+    "soldes",
+    "janvier",
+    "snipes",
+    "puma",
+    "adresse",
+    "affaires",
+    "taille",
+    "bio",
+    "deniche"
+   ],
+   "note": "Prononciations : « soldes » comme « solde » (o ouvert, s muet), jamais « saldes » ni « soldats » ; « 6 janvier » = « six janvier » ; « 8 heures » = « huit heures » ; « JD Sports » à l'anglaise (djé-dî sports) ; « Snipes » (snaïps) ; « Puma » (pou-ma) ; « Goldeals Club » à l'anglaise, bien articulé (gold-dîls cleub) ; « e-mail » (i-mèl). Marque une courte pause nette (environ une demi-seconde) entre chaque paragraphe."
+  }
+ ],
+ "modele": "gemini-2.5-flash-preview-tts,gemini-2.5-pro-preview-tts",
+ "decoupe": [
+  {
+   "prise": "e1-presentation",
+   "indice": "Psst, les soldes arrivent. JD Sports, Snipes, Puma. Vos boutiques préférées, une seule adresse. Goldeals Club. On déniche, vous cliquez.",
+   "repliques": [
+    {
+     "id": "p-psst",
+     "texte": "Psst… les soldes arrivent…",
+     "repere": [
+      "soldes"
+     ]
+    },
+    {
+     "id": "p-rdv",
+     "texte": "Rendez-vous le 6 janvier, dès 8 heures.",
+     "repere": [
+      "janvier"
+     ]
+    },
+    {
+     "id": "p-partenaires",
+     "texte": "JD Sports, Snipes, Puma… et bien d'autres !",
+     "repere": [
+      "jd"
+     ]
+    },
+    {
+     "id": "p-signature",
+     "texte": "Vos boutiques préférées… Une seule adresse.",
+     "repere": [
+      "seule"
+     ]
+    },
+    {
+     "id": "p-goldeals",
+     "texte": "Goldeals Club !",
+     "repere": [
+      "goldeals"
+     ]
+    },
+    {
+     "id": "p-principe",
+     "texte": "On vous déniche les meilleures affaires… et vous achetez directement chez nos partenaires.",
+     "repere": [
+      "directement"
+     ]
+    },
+    {
+     "id": "p-alerte",
+     "texte": "Recevez les offres de vos marques préférées, dans votre taille, directement par e-mail.",
+     "repere": [
+      "taille"
+     ]
+    },
+    {
+     "id": "p-appel",
+     "texte": "Activez votre alerte gratuite : le lien est en bio !",
+     "repere": [
+      "bio"
+     ]
+    },
+    {
+     "id": "p-fin",
+     "texte": "Goldeals Club… On déniche, vous cliquez !",
+     "repere": [
+      "deniche"
+     ]
+    }
+   ]
+  }
+ ],
+ "lance": "2026-12-29 14:20"
+}
