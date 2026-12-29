@@ -7,6 +7,14 @@ on:
         description: "Expression des produits à afficher"
         required: false
         default: ""
+      fids:
+        description: "FID Awin, séparés par des virgules (vide = liste par défaut)"
+        required: false
+        default: ""
+      cols:
+        description: "Colonnes à demander (vide = colonnes de prix)"
+        required: false
+        default: ""
 
 jobs:
   diag:
@@ -18,7 +26,11 @@ jobs:
         env:
           AWIN_API_KEY: ${{ secrets.AWIN_API_KEY }}
           MATCH: ${{ github.event.inputs.match }}
+          FIDS: ${{ github.event.inputs.fids }}
+          COLS: ${{ github.event.inputs.cols }}
         run: |
           [ -z "$MATCH" ] && unset MATCH
+          [ -z "$FIDS" ] && unset FIDS
+          [ -z "$COLS" ] && unset COLS
           node scripts/diag/awin-price-columns.mjs | tee /tmp/out.txt
           while IFS= read -r l; do echo "::notice::$l"; done < /tmp/out.txt
