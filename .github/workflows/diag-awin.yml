@@ -15,6 +15,10 @@ on:
         description: "Colonnes à demander (vide = colonnes de prix)"
         required: false
         default: ""
+      mode:
+        description: "colonnes (défaut) ou programmes (annonceurs FR par statut)"
+        required: false
+        default: "colonnes"
 
 jobs:
   diag:
@@ -32,5 +36,10 @@ jobs:
           [ -z "$MATCH" ] && unset MATCH
           [ -z "$FIDS" ] && unset FIDS
           [ -z "$COLS" ] && unset COLS
+          if [ "${{ github.event.inputs.mode }}" = "programmes" ]; then
+            node scripts/diag/awin-programmes.mjs | tee /tmp/out.txt
+            while IFS= read -r l; do echo "::notice::$l"; done < /tmp/out.txt
+            exit 0
+          fi
           node scripts/diag/awin-price-columns.mjs | tee /tmp/out.txt
           while IFS= read -r l; do echo "::notice::$l"; done < /tmp/out.txt
