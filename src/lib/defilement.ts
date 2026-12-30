@@ -21,16 +21,49 @@ export function basEntete(): number {
   return r.bottom > 0 && getComputedStyle(h).visibility !== "hidden" ? r.bottom : 0;
 }
 
-export function allerVers(el: HTMLElement | null, reduit = false) {
-  if (!el) return;
+/**
+ * Gestes du visiteur qui mettent fin à tout pilotage automatique (correction de position, focus) :
+ * toucher, clic, molette, touche du clavier, focus dans un champ, ouverture du clavier du téléphone.
+ * Le premier clic qui lance le défilement est déjà passé quand allerVers est appelé : il ne compte pas.
+ */
+const GESTES = ["pointerdown", "touchstart", "wheel", "keydown", "focusin"] as const;
+
+/** Renvoie une fonction qui annule le pilotage (utile aux tests et aux navigations). */
+export function allerVers(el: HTMLElement | null, reduit = false): () => void {
+  if (!el) return () => {};
+  const minuteries: number[] = [];
+  let fini = false;
+  const vv = window.visualViewport;
+  const hauteurVue = vv?.height ?? window.innerHeight;
+  const arreter = () => {
+    if (fini) return;
+    fini = true;
+    minuteries.forEach((m) => window.clearTimeout(m));
+    GESTES.forEach((g) => window.removeEventListener(g, arreter, true));
+    vv?.removeEventListener("resize", surClavier);
+  };
+  // Clavier du téléphone qui s'ouvre : la hauteur visible chute nettement.
+  const surClavier = () => { if (vv && vv.height < hauteurVue - 120) arreter(); };
+  GESTES.forEach((g) => window.addEventListener(g, arreter, { capture: true, passive: true }));
+  vv?.addEventListener("resize", surClavier);
+
   window.dispatchEvent(new CustomEvent(EVT_PREPARER_DEFILEMENT));
   // repère : bas de l'en-tête replié (mesuré à chaque étape) + 12 px
   const ecart = () => el.getBoundingClientRect().top - basEntete() - MARGE_HAUT;
   const viser = (doux: boolean) => window.scrollTo({ top: Math.max(0, Math.round(window.scrollY + ecart())), behavior: doux ? "smooth" : "auto" });
-  // l'en-tête met 300 ms à se replier : on part ensuite, puis on corrige à l'arrivée
-  window.setTimeout(() => viser(!reduit), reduit ? 0 : 320);
-  window.setTimeout(() => { if (Math.abs(ecart()) > 3) viser(false); }, reduit ? 350 : 1350);
-  // focus sur la section (lecteurs d'écran, clavier) sans ouvrir le clavier du téléphone
+  const plus = (ms: number, f: () => void) => minuteries.push(window.setTimeout(() => { if (!fini) f(); }, ms));
+  // l'en-tête met 300 ms à se replier : on part ensuite, puis petite correction à l'arrivée (seulement si
+  // le visiteur n'a rien touché entre-temps)
+  plus(reduit ? 0 : 320, () => viser(!reduit));
+  plus(reduit ? 350 : 1350, () => { if (Math.abs(ecart()) > 3) viser(false); });
+  // Focus sur la section (lecteurs d'écran, clavier), jamais sur un champ : pas de clavier qui s'ouvre.
+  // Seulement si le focus est encore sur le bouton cliqué ou nulle part (le visiteur n'a rien choisi).
   if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
-  window.setTimeout(() => { try { el.focus({ preventScroll: true }); } catch { /* rien */ } }, reduit ? 360 : 1400);
+  const depart = document.activeElement;
+  plus(reduit ? 360 : 1400, () => {
+    const a = document.activeElement;
+    if (a === depart || a === document.body || a === null) { try { el.focus({ preventScroll: true }); } catch { /* rien */ } }
+    arreter();
+  });
+  return arreter;
 }

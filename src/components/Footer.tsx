@@ -10,13 +10,15 @@ import { EDITEUR } from "@/lib/editeur";
 const Footer = () => {
   const { t } = useI18n();
 
-  const categoryKeys = {
+  // Clés des catégories du catalogue (data.ts → categoryList) : vestes, t-shirts, pantalons, accessoires.
+  // (Avant le 31/12/2026, ces 4 liens du pied de page s'affichaient vides : clés anglaises.)
+  const categoryKeys: Record<string, string> = {
     sneakers: t.sneakers,
-    jackets: t.jackets,
+    vestes: t.jackets,
     hoodies: t.hoodies,
-    tshirts: t.tshirts,
-    pants: t.pants,
-    accessories: t.accessories,
+    "t-shirts": t.tshirts,
+    pantalons: t.pants,
+    accessoires: t.accessories,
   };
 
   return (
@@ -26,30 +28,30 @@ const Footer = () => {
           {/* Brand */}
           <div>
             <h3 className="font-display text-lg text-background mb-3 tracking-wider">GOLDEALS CLUB</h3>
-            <p className="text-xs font-body leading-relaxed text-background/50">{t.footerTagline}</p>
+            <p className="text-xs font-body leading-relaxed text-background/70">{t.footerTagline}</p>
             <SuivezNous variant="footer" />
           </div>
 
           {/* Nav */}
           <div>
-            <h4 className="font-display text-[11px] uppercase tracking-[0.2em] text-background/40 mb-4">{t.footerNav}</h4>
+            <h4 className="font-display text-[11px] uppercase tracking-[0.2em] text-background/60 mb-4">{t.footerNav}</h4>
             <div className="flex flex-col gap-2">
-              <Link to="/" className="text-xs font-body text-background/60 hover:text-background transition-colors">{t.home}</Link>
-              <Link to="/favorites" className="text-xs font-body text-background/60 hover:text-background transition-colors">{t.favorites}</Link>
-              <Link to="/cadeaux" className="text-xs font-body text-background/60 hover:text-background transition-colors">Idées cadeaux</Link>
-              <Link to="/soldes" className="text-xs font-body text-background/60 hover:text-background transition-colors">Soldes</Link>
-              <Link to="/trends" className="text-xs font-body text-background/60 hover:text-background transition-colors">{t.trends}</Link>
-              <Link to="/sellers" className="text-xs font-body text-background/60 hover:text-background transition-colors">{t.sellers}</Link>
-              <Link to="/media-kit" className="text-xs font-body text-background/60 hover:text-background transition-colors">Marques & partenaires</Link>
+              <Link to="/" className="text-xs font-body text-background/80 hover:text-background transition-colors">{t.home}</Link>
+              <Link to="/favorites" className="text-xs font-body text-background/80 hover:text-background transition-colors">{t.favorites}</Link>
+              <Link to="/cadeaux" className="text-xs font-body text-background/80 hover:text-background transition-colors">Idées cadeaux</Link>
+              <Link to="/soldes" className="text-xs font-body text-background/80 hover:text-background transition-colors">Soldes</Link>
+              <Link to="/trends" className="text-xs font-body text-background/80 hover:text-background transition-colors">{t.trends}</Link>
+              <Link to="/sellers" className="text-xs font-body text-background/80 hover:text-background transition-colors">{t.sellers}</Link>
+              <Link to="/media-kit" className="text-xs font-body text-background/80 hover:text-background transition-colors">Marques & partenaires</Link>
             </div>
           </div>
 
           {/* Categories */}
           <div>
-            <h4 className="font-display text-[11px] uppercase tracking-[0.2em] text-background/40 mb-4">{t.footerCategories}</h4>
+            <h4 className="font-display text-[11px] uppercase tracking-[0.2em] text-background/60 mb-4">{t.footerCategories}</h4>
             <div className="flex flex-col gap-2">
               {categoryList.map((cat) => (
-                <Link key={cat.key} to={`/category/${cat.key}`} className="text-xs font-body text-background/60 hover:text-background transition-colors">
+                <Link key={cat.key} to={`/category/${cat.key}`} className="text-xs font-body text-background/80 hover:text-background transition-colors">
                   {categoryKeys[cat.key]}
                 </Link>
               ))}
@@ -68,20 +70,22 @@ const Footer = () => {
         <div className="border-t border-background/10 mt-12 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-[11px] font-display uppercase tracking-[0.2em] text-background/70">On déniche. Vous cliquez.</p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-            <Link to="/about" className="text-[11px] font-body text-background/60 hover:text-background transition-colors">{t.footerAbout}</Link>
-            <Link to="/contact" className="text-[11px] font-body text-background/60 hover:text-background transition-colors">{t.footerContact}</Link>
-            <Link to="/privacy" className="text-[11px] font-body text-background/60 hover:text-background transition-colors">{t.footerPrivacy}</Link>
-            <Link to="/privacy#cookies" className="text-[11px] font-body text-background/60 hover:text-background transition-colors">Cookies</Link>
-            <Link to="/terms" className="text-[11px] font-body text-background/60 hover:text-background transition-colors">{t.footerTerms}</Link>
-            <Link to="/mentions-legales" className="text-[11px] font-body text-background/60 hover:text-background transition-colors">Mentions légales</Link>
+            <Link to="/about" className="text-[11px] font-body text-background/80 hover:text-background transition-colors">{t.footerAbout}</Link>
+            <Link to="/contact" className="text-[11px] font-body text-background/80 hover:text-background transition-colors">{t.footerContact}</Link>
+            <Link to="/privacy" className="text-[11px] font-body text-background/80 hover:text-background transition-colors">{t.footerPrivacy}</Link>
+            <Link to="/privacy#cookies" className="text-[11px] font-body text-background/80 hover:text-background transition-colors">Cookies</Link>
+            <Link to="/terms" className="text-[11px] font-body text-background/80 hover:text-background transition-colors">{t.footerTerms}</Link>
+            <Link to="/mentions-legales" className="text-[11px] font-body text-background/80 hover:text-background transition-colors">Mentions légales</Link>
+            {/* Assistance : rechargement complet (ancien bouton flottant, qui masquait des éléments en bas d'écran) */}
+            <button type="button" onClick={() => { void import("@/lib/hard-refresh").then((m) => m.hardRefresh()); }} className="text-[11px] font-body text-background/80 hover:text-background transition-colors underline-offset-2 hover:underline" title="Vide le cache du site et recharge la page">Problème d'affichage ? Recharger le site</button>
           </div>
         </div>
         <div className="mt-12 pt-6 border-t border-background/10 text-center">
-          <p className="text-[10px] font-body text-background/55">© {new Date().getFullYear()} GOLDEALS CLUB. Tous droits réservés.</p>
-          <p className="text-[10px] font-body text-background/55 mt-2">
+          <p className="text-[10px] font-body text-background/70">© {new Date().getFullYear()} GOLDEALS CLUB. Tous droits réservés.</p>
+          <p className="text-[10px] font-body text-background/70 mt-2">
             Édité par {EDITEUR.raisonSociale}, SAS au capital de {EDITEUR.capital} — SIREN {EDITEUR.siren} ({EDITEUR.rcs}) — TVA {EDITEUR.tva} — {EDITEUR.adresse}
           </p>
-          <p className="text-[10px] font-body text-background/55 mt-1">
+          <p className="text-[10px] font-body text-background/70 mt-1">
             Liens affiliés : nous pouvons toucher une commission sur vos achats, sans surcoût pour vous.
           </p>
         </div>

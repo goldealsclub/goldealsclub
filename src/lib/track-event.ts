@@ -17,7 +17,11 @@ export type EventType =
   | "filter_use"
   | "social_follow"
   | "soldes_tout_voir"
-  | "alerte_inscription";
+  | "alerte_inscription"
+  | "alerte_cta"
+  | "alerte_formulaire"
+  | "alerte_personnaliser"
+  | "alerte_erreur";
 
 function getSessionId(): string {
   try {

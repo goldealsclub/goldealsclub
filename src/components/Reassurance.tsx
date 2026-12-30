@@ -18,9 +18,9 @@ const Reassurance = ({ nbBoutiques, nbOffres }: { nbBoutiques: number; nbOffres:
     <div className="container mx-auto px-4 py-6 md:py-7 grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)] lg:items-center">
       <div>
         <h2 id="signature" className="font-display text-xl md:text-2xl tracking-wider leading-tight">
-          Vos boutiques préférées. <span className="text-foreground/55">Une seule adresse.</span>
+          Vos boutiques préférées. <span className="text-foreground/70">Une seule adresse.</span>
         </h2>
-        <p className="font-body text-[13px] text-foreground/65 mt-2 leading-relaxed max-w-xl">
+        <p className="font-body text-[13px] text-foreground/80 mt-2 leading-relaxed max-w-xl">
           Goldeals Club déniche pour vous les meilleures promotions mode, sneakers et accessoires auprès de ses boutiques partenaires.
           Découvrez les offres qui vous intéressent et achetez directement sur le site du partenaire.
           {nbOffres > 0 && <> <span className="text-foreground/80">{nbOffres.toLocaleString("fr-FR")} offres de {nbBoutiques} boutiques aujourd'hui.</span></>}

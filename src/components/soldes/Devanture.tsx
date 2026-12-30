@@ -20,6 +20,8 @@ import type { EtatCampagne } from "@/lib/campagne";
 import { CompteARebours, Enseigne, useEtatAlerte, useMedia } from "./AfficheSoldes";
 import { DefsSoldes, dateLongue, textesSoldes } from "./elements";
 import { allerVers } from "@/lib/defilement";
+import { trackEvent } from "@/lib/track-event";
+import { sourceVisite } from "@/lib/track-click";
 import { useGender } from "@/lib/gender-context";
 
 /**
@@ -103,6 +105,7 @@ export default function Devanture({ etat, variante, ouverture = false, onOuvert 
     const f = document.getElementById("alerte-soldes");
     if (!f) return;
     e.preventDefault();
+    trackEvent("alerte_cta", { metadata: { emplacement: `devanture_${variante}`, src: sourceVisite() || null } });
     allerVers(f, reduit);
   };
 

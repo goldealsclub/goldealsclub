@@ -733,7 +733,7 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
           {totalPages > 1 && (
             <div className="flex items-center justify-center gap-2 mt-12 pb-8">
               <button type="button" onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage <= 1} aria-label="Page précédente"
-                className="text-[10px] font-display uppercase tracking-wider px-4 py-2 border border-foreground/10 text-foreground/50 hover:text-foreground hover:border-foreground/30 transition-colors disabled:opacity-30 disabled:pointer-events-none">
+                className="text-[10px] font-display uppercase tracking-wider px-4 py-2 border border-foreground/15 text-foreground/75 hover:text-foreground hover:border-foreground/30 transition-colors disabled:opacity-30 disabled:pointer-events-none">
                 ←
               </button>
               {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
@@ -744,14 +744,14 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
                 return (
                   <button key={pageNum} type="button" onClick={() => handlePageChange(pageNum)} aria-current={pageNum === currentPage ? "page" : undefined}
                     className={`text-[10px] font-display w-8 h-8 flex items-center justify-center border transition-colors ${
-                      pageNum === currentPage ? "bg-primary text-primary-foreground border-primary" : "border-foreground/10 text-foreground/50 hover:text-foreground hover:border-foreground/30"
+                      pageNum === currentPage ? "bg-primary text-primary-foreground border-primary" : "border-foreground/15 text-foreground/75 hover:text-foreground hover:border-foreground/30"
                     }`}>
                     {pageNum}
                   </button>
                 );
               })}
               <button type="button" onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage >= totalPages} aria-label="Page suivante"
-                className="text-[10px] font-display uppercase tracking-wider px-4 py-2 border border-foreground/10 text-foreground/50 hover:text-foreground hover:border-foreground/30 transition-colors disabled:opacity-30 disabled:pointer-events-none">
+                className="text-[10px] font-display uppercase tracking-wider px-4 py-2 border border-foreground/15 text-foreground/75 hover:text-foreground hover:border-foreground/30 transition-colors disabled:opacity-30 disabled:pointer-events-none">
                 →
               </button>
             </div>

@@ -52,7 +52,7 @@ const BrandPageStandard = () => {
       <Header />
       <div className="container mx-auto px-4 py-12">
         <h1 className="font-display text-3xl md:text-4xl tracking-wider mb-2">{brandName}</h1>
-        <p className="font-body text-xs text-foreground/50 mb-4">
+        <p className="font-body text-xs text-foreground/70 mb-4">
           {brandDeals.length} {brandDeals.length > 1 ? "produits" : "produit"} {brandName}
         </p>
 

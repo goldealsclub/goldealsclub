@@ -15,7 +15,9 @@ const BackToTop = () => {
   return (
     <button
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className="fixed bottom-6 right-6 z-50 w-10 h-10 bg-primary text-primary-foreground flex items-center justify-center shadow-lg hover:bg-foreground/80 transition-all animate-fade-in"
+      // Ordinateur seulement : sur téléphone, il couvrait le bas des fiches (prix, bouton d'achat) ;
+      // l'en-tête réapparaît de toute façon dès qu'on remonte.
+      className="hidden md:flex fixed bottom-6 right-6 z-50 w-10 h-10 bg-primary text-primary-foreground items-center justify-center shadow-lg hover:bg-foreground/80 transition-all animate-fade-in"
       aria-label="Retour en haut"
     >
       <ArrowUp className="w-4 h-4" strokeWidth={1.5} />

@@ -228,7 +228,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
         {/* Marque et boutique sur une ligne : « NIKE · chez Snipes » */}
         <p className="carte-marchand text-[10px] font-body uppercase tracking-wider mb-1.5 truncate">
           <span className="text-foreground/80 font-semibold">{deal.brand}</span>
-          <span className="text-foreground/45"> · chez {boutique}</span>
+          <span className="text-foreground/70"> · chez {boutique}</span>
         </p>
 
         <Link to={`/deal/${deal.id}`}>
@@ -238,7 +238,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
         </Link>
 
         <div className="flex items-baseline gap-2 mb-3 flex-wrap">
-          <span className={`font-display text-lg ${promoPrice ? "text-foreground/40 line-through" : ""}`}>
+          <span className={`font-display text-lg ${promoPrice ? "text-foreground/60 line-through" : ""}`}>
             {formatCurrency(deal.sale_price, deal.currency)}
           </span>
           {promoPrice && bestPromo && (
@@ -247,7 +247,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
             </span>
           )}
           {deal.original_price && !promoPrice && (
-            <span className="font-body text-sm text-foreground/40 line-through">{formatCurrency(deal.original_price, deal.currency)}</span>
+            <span className="font-body text-sm text-foreground/65 line-through">{formatCurrency(deal.original_price, deal.currency)}</span>
           )}
         </div>
 
@@ -293,16 +293,16 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
               <GitCompareArrows className="w-4 h-4" strokeWidth={1.5} />
             </button>
             <div className="flex items-center gap-0.5 ml-1">
-              <button onClick={() => vote(1)} className={`p-1 rounded-sm transition-colors ${userVote === 1 ? "text-foreground" : "text-foreground/30 hover:text-foreground/60"}`}>
+              <button onClick={() => vote(1)} aria-label="Bon plan : j'approuve" aria-pressed={userVote === 1} className={`p-1 rounded-sm transition-colors ${userVote === 1 ? "text-foreground" : "text-foreground/30 hover:text-foreground/60"}`}>
                 <ThumbsUp className="w-3.5 h-3.5" strokeWidth={1.5} />
               </button>
               {score !== 0 && <span className="text-[10px] font-body text-foreground/50 min-w-[1ch] text-center">{score}</span>}
-              <button onClick={() => vote(-1)} className={`p-1 rounded-sm transition-colors ${userVote === -1 ? "text-foreground" : "text-foreground/30 hover:text-foreground/60"}`}>
+              <button onClick={() => vote(-1)} aria-label="Bon plan : je n'approuve pas" aria-pressed={userVote === -1} className={`p-1 rounded-sm transition-colors ${userVote === -1 ? "text-foreground" : "text-foreground/30 hover:text-foreground/60"}`}>
                 <ThumbsDown className="w-3.5 h-3.5" strokeWidth={1.5} />
               </button>
             </div>
           </div>
-          <Link to={`/deal/${deal.id}`} className="carte-details text-[10px] font-display uppercase tracking-wider text-foreground/55 hover:text-foreground underline-offset-4 hover:underline transition-colors">
+          <Link to={`/deal/${deal.id}`} className="carte-details text-[11px] font-display uppercase tracking-wider text-foreground/75 hover:text-foreground underline-offset-4 hover:underline transition-colors">
             {t.voirDetails}
           </Link>
         </div>

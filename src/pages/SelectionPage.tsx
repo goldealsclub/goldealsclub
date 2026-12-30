@@ -36,7 +36,7 @@ const chip = (actif: boolean) =>
   `text-[10px] font-display uppercase tracking-wider px-4 py-2 border transition-colors ${
     actif
       ? "bg-primary text-primary-foreground border-primary"
-      : "border-foreground/10 text-foreground/50 hover:text-foreground hover:border-foreground/30"
+      : "border-foreground/15 text-foreground/75 hover:text-foreground hover:border-foreground/30"
   }`;
 
 const SelectionPage = () => {

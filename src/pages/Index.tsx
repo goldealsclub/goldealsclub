@@ -175,8 +175,8 @@ const Accueil = () => {
 
   const categoryKeys: Record<string, string> = {
     sneakers: t.sneakers, jackets: t.jackets, hoodies: t.hoodies,
-    tshirts: t.tshirts, pants: t.pants, pantalons: "Pantalons",
-    accessories: t.accessories, accessoires: "Accessoires", vestes: t.jackets, autres: "Autres",
+    tshirts: t.tshirts, "t-shirts": t.tshirts, pants: t.pants, pantalons: t.pants,
+    accessories: t.accessories, accessoires: t.accessories, vestes: t.jackets, autres: "Autres",
   };
 
   return (

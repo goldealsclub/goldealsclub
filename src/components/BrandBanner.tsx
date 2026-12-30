@@ -110,7 +110,7 @@ const BrandBanner = ({ deals }: BrandBannerProps) => {
                     {name}
                   </span>
                 )}
-                <span className="text-[11px] font-body font-semibold text-foreground/60">
+                <span className="text-[11px] font-body font-semibold text-foreground/75">
                   {count}
                 </span>
               </Link>

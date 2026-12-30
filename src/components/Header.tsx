@@ -236,7 +236,7 @@ const Header = () => {
           <div className="hidden md:block bg-primary/5 border-b border-foreground/6">
             <div className="container mx-auto px-4 flex items-center justify-center gap-1.5 h-6">
               <RefreshCw className="w-3 h-3 text-foreground/40" />
-              <span className="text-[10px] font-body text-foreground/50">
+              <span className="text-[10px] font-body text-foreground/70">
                 Offres actualisées le {format(new Date(getLastUpdatedDate()), "d MMM yyyy 'à' HH'h'mm", { locale: fr })}
               </span>
               <span className="text-foreground/20 text-[10px] mx-1">·</span>
@@ -250,9 +250,9 @@ const Header = () => {
               Elle s'arrête au survol, au toucher ou au clavier, le temps de choisir une boutique. */}
           <div className="container mx-auto px-4 pt-1.5 pb-2 flex flex-col md:flex-row md:items-center gap-1 md:gap-4">
             <p className="shrink-0 md:w-52 text-center md:text-left min-[360px]:whitespace-nowrap md:whitespace-normal leading-none md:leading-tight">
-              <span className="text-[9.5px] md:text-[10px] font-display uppercase tracking-[0.12em] md:tracking-[0.2em] text-foreground/70 md:block">Nos boutiques partenaires</span>
-              <span className="md:hidden text-[10px] font-body text-foreground/50"> · touchez <span className="max-[359px]:hidden">un logo </span>pour filtrer</span>
-              <span className="hidden md:block text-[10px] font-body text-foreground/50 mt-1">Cliquez sur un logo pour voir ses offres</span>
+              <span className="text-[10.5px] md:text-[10px] font-display uppercase tracking-[0.1em] md:tracking-[0.2em] text-foreground/85 md:block">Nos boutiques partenaires</span>
+              <span className="md:hidden text-[11px] font-body text-foreground/75"> · touchez <span className="max-[359px]:hidden">un logo </span>pour filtrer</span>
+              <span className="hidden md:block text-[10px] font-body text-foreground/70 mt-1">Cliquez sur un logo pour voir ses offres</span>
             </p>
             <Defilant label="Nos boutiques partenaires" className="w-full min-w-0 gap-x-2 [mask-image:linear-gradient(90deg,transparent,#000_4%,#000_96%,transparent)]"
               classeRang="flex gap-x-2 items-center"
@@ -372,7 +372,7 @@ const Header = () => {
               className={`text-[10px] font-display uppercase tracking-[0.2em] transition-colors ${
                 gender === tab.key
                   ? "text-foreground"
-                  : "text-foreground/35 hover:text-foreground/70"
+                  : "text-foreground/80 hover:text-foreground"
               }`}
             >
               {tab.label}
