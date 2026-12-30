@@ -494,6 +494,31 @@ async function controleCampagne() {
   // Offre nouvellement choisie (« photo »: true dans la sélection) : sa photo détourée, pour la vidéo et le site
   for (const [i, [role, o]] of roles.entries()) {
     if (!o.photo) continue;
+    // plusieurs candidats possibles pour une place (« candidats ») : le premier dont la page et la photo détourée sont valables
+    if (o.candidats) {
+      fs.mkdirSync(path.join(OUT, "produits"), { recursive: true });
+      for (const [j, id] of o.candidats.entries()) {
+        const d = parId.get(id);
+        if (!d) { console.log(`   ⏭️  ${role} : ${id} absent du catalogue`); continue; }
+        const live = await checkLiveOffer({ productUrl: d.product_url, salePrice: Number(d.sale_price) });
+        if (live.status !== "ok") { console.log(`   ⏭️  ${role} : ${d.title} — page ${live.status}`); continue; }
+        try {
+          const { buf } = await fetchStudioImage(d.image_url);
+          let propre = buf;
+          try { propre = trimToContent(clearBorder(buf)); } catch {}
+          if (coupeEnHaut(buf)) { console.log(`   ⏭️  ${role} : ${d.title} — photo coupée en haut`); continue; }
+          const forme = (() => { try { return pointAttache(propre); } catch { return {}; } })();
+          if (/sneakers/.test(d.category)) { forme.vue = typeDeVue(propre); if (forme.vue === "dessus") continue; }
+          const photo = `choisie-${i}-${j}.png`;
+          fs.writeFileSync(path.join(OUT, "produits", photo), propre);
+          rapport.offres[i].choisie = { ...fiche(d), verif: d.verif || null, tailles: (d.sizes || []).length, page: live.detail, photo: { fichier: photo, forme } };
+          console.log(`   📷 ${role} : ${d.title} — ${d.sale_price} € (${live.detail}), photo ${photo}`);
+          break;
+        } catch (e) { console.log(`   ⏭️  ${role} : ${d.title} — photo refusée (${e.message.slice(0, 120)})`); }
+      }
+      if (!rapport.offres[i].choisie) rapport.alertes.push(`${role} : aucun candidat valable`);
+      continue;
+    }
     const d = parId.get(o.id);
     if (!d) continue;
     fs.mkdirSync(path.join(OUT, "produits"), { recursive: true });

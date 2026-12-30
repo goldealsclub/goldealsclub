@@ -19,7 +19,12 @@
    "salePrice": 34.99,
    "originalPrice": 64.99,
    "titreBrut": "Baskets Puma Caven 2.0 Blanc",
-   "photo": true
+   "photo": true,
+   "candidats": [
+    "awin-114822-41137345139",
+    "awin-D20602-144891911",
+    "awin-114822-41137346973"
+   ]
   },
   {
    "id": "awin-65154-45396722731",
@@ -47,7 +52,14 @@
    "salePrice": 37.53,
    "originalPrice": 96,
    "titreBrut": "Sweatshirt Napapijri B-Nedles C",
-   "photo": true
+   "photo": true,
+   "candidats": [
+    "awin-65156-42283583238",
+    "awin-65156-36486139702",
+    "awin-D20602-145212868",
+    "awin-D20602-148753989",
+    "awin-D20602-148177604"
+   ]
   }
  ],
  "exclureBoutiques": [
