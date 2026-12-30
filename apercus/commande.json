@@ -1,4 +1,7 @@
 {
- "action": "mixage",
- "note": "bande-son de l'épisode 2 (pub), prise e2p-3"
+ "action": "controle_voix",
+ "fichiers": [
+  "apercus/mix-episode-2-pub.mp3"
+ ],
+ "question": "Tu es directeur artistique son. Voici la bande-son complète (voix off, musique rock'n'roll rétro, bruitages) d'une publicité française de 34 s pour un site de bons plans. 1) Transcris le texte dit, phrase par phrase. 2) La voix est-elle homogène du début à la fin (même timbre, même personnalité, aucune impression de collage, rien de robotique) ? Cite toute phrase qui détonne. 3) Les marques (New Balance, Puma, adidas, Superdry, Napapijri, Goldeals Club) et chaque prix sont-ils bien compréhensibles ? 4) La musique couvre-t-elle la voix à un moment ? 5) Les bruitages gênent-ils la compréhension ? 6) Y a-t-il une coupure, un mot tronqué ou un blanc anormal entre les phrases ? Termine par « NOTE HOMOGÉNÉITÉ : x/10 » et « PROBLÈMES : … »"
 }
