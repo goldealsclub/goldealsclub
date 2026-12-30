@@ -488,6 +488,24 @@ async function controleCampagne() {
       } catch (e) { console.log(`   ⏭️  ${d.title} — photo refusée (${e.message})`); }
     }
   }
+  // Offre nouvellement choisie (« photo »: true dans la sélection) : sa photo détourée, pour la vidéo et le site
+  for (const [i, [role, o]] of roles.entries()) {
+    if (!o.photo) continue;
+    const d = parId.get(o.id);
+    if (!d) continue;
+    try {
+      const { buf } = await fetchStudioImage(d.image_url);
+      let propre = buf;
+      try { propre = trimToContent(clearBorder(buf)); } catch {}
+      const forme = (() => { try { return pointAttache(propre); } catch { return {}; } })();
+      if (/sneakers/.test(d.category)) forme.vue = typeDeVue(propre);
+      fs.mkdirSync(path.join(OUT, "produits"), { recursive: true });
+      const photo = `choisie-${i}.png`;
+      fs.writeFileSync(path.join(OUT, "produits", photo), propre);
+      rapport.offres[i].photo = { fichier: photo, forme, coupeEnHaut: coupeEnHaut(buf), image: d.image_url };
+      console.log(`   📷 ${role} : photo détourée (${photo})`);
+    } catch (e) { rapport.alertes.push(`${role} : photo refusée (${e.message})`); }
+  }
   // Vitrine du jour : mêmes règles qu'avant, offres disponibles sur la page, identifiants gardés pour les contrôles suivants
   const dejaVus = [...roles.map(([, o]) => o.id), ...rapport.remplacements.map((r) => r.id)];
   rapport.vitrine = await choisirMontage(dejaVus, true);

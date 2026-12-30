@@ -1,4 +1,6 @@
 {
+ "_note": "Offres de la publicité (épisode 2) : même liste pour la vidéo et la rubrique « Vus dans notre pub » du site. Mise à jour du 30/12/2026.",
+ "photos": true,
  "accroche": {
   "id": "awin-D20602-150478586",
   "brand": "New Balance",
@@ -10,13 +12,14 @@
  },
  "deals": [
   {
-   "id": "awin-D17002-392290_04_38",
-   "brand": "PUMA",
+   "id": "awin-D20602-145085916",
+   "brand": "Puma",
    "nom": "Caven 2.0",
-   "merchant": "PUMA",
-   "salePrice": 34,
-   "originalPrice": 65,
-   "titreBrut": "PUMA Sneakers Caven 2.0 Unisexe"
+   "merchant": "DressInn",
+   "salePrice": 34.99,
+   "originalPrice": 64.99,
+   "titreBrut": "Baskets Puma Caven 2.0 Blanc",
+   "photo": true
   },
   {
    "id": "awin-65154-45396722731",
@@ -28,13 +31,14 @@
    "titreBrut": "Veste adidas Harden NXT"
   },
   {
-   "id": "awin-D14965-10406075008388TU005",
+   "id": "awin-D14965-1040607500838D8B003",
    "brand": "Superdry",
    "nom": "Veste Polaire Borg Vintage",
    "merchant": "Superdry",
    "salePrice": 69.99,
    "originalPrice": 99.99,
-   "titreBrut": "Superdry Homme Veste Polaire Borg Vintage Retro Brown"
+   "titreBrut": "Superdry Homme Veste Polaire Borg Vintage Retro Khaki",
+   "photo": true
   },
   {
    "id": "awin-65156-40209819919",
