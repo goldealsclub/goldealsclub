@@ -51,19 +51,20 @@ DEB = 16
 vP = 2                                               # « C'est parti pour les soldes ! » avec la clochette
 vV = vP + round(V["parti"]["duree"] * FPS) - 4       # la phrase de l'offre vedette suit sans temps mort
 PROD, prixV = 28, 40                                 # produit, prix, ancien prix barré et remise lisibles avant 2 s (brief du 30/12)
-vedette = max(prixV + 66, vV + round(V["vedette"]["duree"] * FPS) + 8)
+LIT = 54                                             # prix lisible au moins 1,8 s (offre visible plus de 3,5 s en tout)
+vedette = max(prixV + LIT, vV + round(V["vedette"]["duree"] * FPS) + 8)
 offs, voixO = [], []
 for i in range(4):
     v = V[f"o{i + 1}"]; vO = -6
     prix = vO + round(v["repere"] * FPS) - 3
     verifie(prix >= 18, f"o{i + 1} : prix trop tôt ({prix})")
-    offs.append({"frames": max(prix + 66, vO + round(v["duree"] * FPS) + 8), "prix": prix}); voixO.append(vO)
+    offs.append({"frames": max(prix + LIT, vO + round(v["duree"] * FPS) + 8), "prix": prix}); voixO.append(vO)
 debuts = [vedette]
 for o in offs: debuts.append(debuts[-1] + o["frames"])
 bV = debuts[-1]
-vVit = 8
+vVit = 2
 promesse = vVit + round(V["vitrine"]["repere"] * FPS) - 6   # la promesse remplace le compteur quand la voix dit « vos boutiques »
-VIT = max(140, vVit + round(V["vitrine"]["duree"] * FPS) + 18, promesse + 60)
+VIT = max(140, vVit + round(V["vitrine"]["duree"] * FPS) + 8, promesse + 60)
 bF = bV + VIT
 vFin = max(-4, 20 - round(V["fin"]["repere"] * FPS))      # « On déniche. » s'écrit de l'image 18 à 34
 finVoix = vFin + round(V["fin"]["duree"] * FPS)
@@ -72,8 +73,8 @@ cible = T(bF + finVoix + 2)
 tb = [DEB / FPS + (b - B["attaque"]) for b in B["battements"] if b >= B["attaque"]]
 Tc = min((t for t in tb if t > 20), key=lambda t: abs(t + LEAD - cible))
 Th = Tc + LEAD
-vAppel = max(finVoix + 6, round(Th * FPS) - bF + 8)          # « Cliquez pour découvrir… » après l'accord final
-FIN = max(166, vAppel + round(V["appel"]["duree"] * FPS) + 30)
+vAppel = finVoix + 6                                          # « Cliquez pour découvrir… » enchaîné, sur la fin de l'accord
+FIN = max(166, vAppel + round(V["appel"]["duree"] * FPS) + 24)
 E2 = bF + FIN
 verifie(29 * FPS <= E2 <= 32 * FPS + 15, f"épisode 2 : {T(E2)} s (cible 29 à 32 s)")
 verifie(FIN - 74 >= 90, f"écran final complet seulement {T(FIN - 74)} s")
