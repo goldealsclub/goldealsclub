@@ -43,11 +43,11 @@ const PREFIXE = FORMAT === "vintage" ? `soldes-vintage${TEST ? "-test" : ""}` : 
 // « pendant » du 6 janvier au 2 février 2027 (« C'est les soldes ») ; hors de ces dates, rien n'est fabriqué.
 const JOUR_PARIS = new Date().toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
 const modeDuJour = () => (JOUR_PARIS >= "2027-01-01" && JOUR_PARIS <= "2027-01-05" ? "avant"
-  : JOUR_PARIS >= "2027-01-06" && JOUR_PARIS <= "2027-02-02" ? "pendant" : null);
+  : JOUR_PARIS >= "2027-01-06" && JOUR_PARIS <= "2027-02-09" ? "pendant" : null);
 const MODE_DEMANDE = arg("mode", FORMAT === "voix" ? "pendant" : "avant");
 const MODE = MODE_DEMANDE === "auto" ? modeDuJour() : MODE_DEMANDE === "pendant" ? "pendant" : "avant";
 if (!MODE) {
-  console.log(`ℹ️  ${JOUR_PARIS} : hors période des soldes d'hiver (1er janvier – 2 février 2027), pas de vidéo.`);
+  console.log(`ℹ️  ${JOUR_PARIS} : hors période des soldes d'hiver (1er janvier – 9 février 2027), pas de vidéo.`);
   process.exit(0);
 }
 const OUT = arg("out", "/mnt/documents/concept");
