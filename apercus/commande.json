@@ -1,12 +1,1 @@
-{
- "action": "controle_voix",
- "fichiers": [
-  "apercus/comparaison/V0.mp3",
-  "apercus/comparaison/V1.mp3",
-  "apercus/comparaison/V2.mp3",
-  "apercus/comparaison/V3.mp3",
-  "apercus/comparaison/V4.mp3"
- ],
- "question": "Tu es directeur artistique son pour une publicité française. Ce fichier est la voix off seule d'une publicité de 32 s, assemblée phrase par phrase. Juge UNIQUEMENT l'homogénéité de la voix du début à la fin : même timbre, même personnalité, même proximité du micro, même niveau, intonations naturelles et chaleureuses, enchaînements fluides, aucune impression de juxtaposition de plusieurs enregistrements, aucun effet robotique. Cite précisément chaque phrase qui détonne (avec le moment approximatif en secondes) et pourquoi. Termine par une ligne « NOTE HOMOGÉNÉITÉ : x/10 » et une ligne « PHRASES QUI DÉTONNENT : … » (ou « aucune »).",
- "lance": "2026-12-30 10:20"
-}
+{"action":"mixage","lance":"2026-12-30 10:35"}

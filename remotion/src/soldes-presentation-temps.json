@@ -1,13 +1,13 @@
 {
- "duree": 986,
+ "duree": 973,
  "plans": {
   "nuit": 70,
   "calendrier": 90,
   "galerie": 134,
   "signature": 138,
-  "parcours": 215,
-  "alerte": 209,
-  "fin": 130
+  "parcours": 199,
+  "alerte": 208,
+  "fin": 134
  },
  "debuts": {
   "nuit": 0,
@@ -15,8 +15,8 @@
   "galerie": 160,
   "signature": 294,
   "parcours": 432,
-  "alerte": 647,
-  "fin": 856
+  "alerte": 631,
+  "fin": 839
  },
  "calendrier": {
   "pages": 26,
@@ -38,23 +38,23 @@
  },
  "parcours": {
   "deniche": 10,
-  "choisit": 58,
-  "clic": 104,
-  "marchand": 125,
-  "badges": 182
+  "choisit": 63,
+  "clic": 98,
+  "marchand": 122,
+  "badges": 169
  },
  "alerte": {
   "arrivee": 0,
   "ouvre": 14,
-  "marques": 48,
-  "taille": 83,
-  "mail": 116,
-  "appel": 160
+  "marques": 54,
+  "taille": 77,
+  "mail": 109,
+  "appel": 157
  },
  "fin": {
-  "neon": 48,
-  "allume": 57,
-  "sonne": 111,
+  "neon": 52,
+  "allume": 61,
+  "sonne": 116,
   "compose": 42
  }
 }

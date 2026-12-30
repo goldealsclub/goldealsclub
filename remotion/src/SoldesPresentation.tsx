@@ -185,8 +185,6 @@ export const GalerieEnseignes: React.FC<{ t: TempsGalerie; nbBoutiques: number; 
   const tete = -6 + 5 * k(f, t.snipes - 4, 10) + 5 * k(f, t.puma - 4, 10) - 12 * k(f, t.autres + 6, 30) + 6 * k(f, t.compteur, 12); // finit à -2, comme le début de la signature
   return (
     <Decor kicks={KICKS_GALERIE(t)}>
-      <text x={540} y={300} textAnchor="middle" fontFamily={GOTHIC} fontSize={56} letterSpacing="4" fill={NOIR} opacity={k(f, 2, 10)}>NOS BOUTIQUES PARTENAIRES</text>
-      <line x1={250} x2={830} y1={322} y2={322} stroke={ROUGE} strokeWidth={4} opacity={k(f, 6, 10)} />
       {/* JD Sports : le projecteur s'allume dessus */}
       <g opacity={0.25 + 0.75 * projJD} transform={`rotate(${(balance(f, t.jd, 1.5) * (1 - m)).toFixed(2)} 310 380)`}>
         <g opacity={1 - m}><line x1={200} y1={330} x2={200} y2={392} stroke={ENCRE} strokeWidth={3} /><line x1={420} y1={330} x2={420} y2={392} stroke={ENCRE} strokeWidth={3} /></g>
@@ -194,7 +192,7 @@ export const GalerieEnseignes: React.FC<{ t: TempsGalerie; nbBoutiques: number; 
       </g>
       <Projecteur x={310} y={250} cible={[310, 640]} largeur={460} force={projJD * (1 - m)} />
       {/* Snipes : descend au bout de ses deux chaînes */}
-      <g transform={`translate(0 ${(-520 * (1 - descente)).toFixed(1)}) rotate(${(balance(f, t.snipes, 3) * (1 - m)).toFixed(2)} 765 330)`}>
+      <g opacity={descente > 0 ? 1 : 0} transform={`translate(0 ${(-760 * (1 - descente)).toFixed(1)}) rotate(${(balance(f, t.snipes, 3) * (1 - m)).toFixed(2)} 765 330)`}>
         <g opacity={1 - m}>{[655, 875].map((cx) => <line key={cx} x1={cx} y1={-200} x2={cx} y2={392} stroke={ENCRE} strokeWidth={4} strokeDasharray="9 5" />)}</g>
         <Plaque p={sn} x={rs.x} y={rs.y} w={rs.w} h={rs.h} allume={k(f, t.snipes + 2, 14)} ampoules={m < 0.05} />
       </g>
@@ -227,6 +225,9 @@ export const GalerieEnseignes: React.FC<{ t: TempsGalerie; nbBoutiques: number; 
         <text x={430} y={1352} fontFamily={GOTHIC} fontSize={86} fill={NOIR} letterSpacing="2">BOUTIQUES</text>
         <text x={432} y={1398} fontFamily={GOTHIC} fontSize={44} fill={ROUGE} letterSpacing="6">PARTENAIRES</text>
       </g>
+      {/* le titre au premier plan : l'enseigne Snipes passe derrière pendant sa descente */}
+      <text x={540} y={300} textAnchor="middle" fontFamily={GOTHIC} fontSize={56} letterSpacing="4" fill={NOIR} opacity={k(f, 2, 10)}>NOS BOUTIQUES PARTENAIRES</text>
+      <line x1={250} x2={830} y1={322} y2={322} stroke={ROUGE} strokeWidth={4} opacity={k(f, 6, 10)} />
       <Mannequin x={-60} y={1300} s={0.5} entree={-60} sacs={false} tete={tete} reactions={[t.jd + 2, t.snipes + 2, t.puma + 2]} />
     </Decor>
   );
@@ -575,6 +576,10 @@ export const AlerteEnveloppe: React.FC<{ t: TempsAlerte; articles: ArticleAlerte
   const rabat = k(f, t.ouvre, 10, Easing.inOut(Easing.cubic)); // 0 fermé → 1 ouvert
   const carte = k(f, t.ouvre + 8, 14, Easing.out(Easing.back(1.3)));
   const appel = k(f, t.appel, 10, Easing.out(Easing.back(1.5)));
+  // la banderole « Activez votre alerte gratuite » descend dès l'ouverture de l'enveloppe et reste jusqu'à l'écran final ;
+  // à « Activez… » (voix), elle se gonfle légèrement pour relancer l'attention
+  const banniere = k(f, t.ouvre + 4, 16, Easing.out(Easing.cubic));
+  const relance = Math.sin(Math.PI * Math.min(1, Math.max(0, (f - t.appel) / 14)));
   const places: Array<[number, number, number]> = [[180, 540, -8], [900, 525, 7], [175, 765, 5], [905, 745, -6]];
   return (
     <>
@@ -666,9 +671,13 @@ export const AlerteEnveloppe: React.FC<{ t: TempsAlerte; articles: ArticleAlerte
         ) : null;
       })()}
       {/* l'appel à l'action */}
-      {appel > 0 ? (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 222, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, transform: `scale(${(0.85 + 0.15 * appel).toFixed(3)})`, transformOrigin: "50% 0%", opacity: Math.min(1, appel * 2) }}>
-          <div style={{ background: ROUGE, color: PAPIER, fontFamily: GOTHIC, fontSize: 68, letterSpacing: "0.05em", padding: "6px 30px 0", boxShadow: `8px 9px 0 ${BORDEAUX}` }}>ACTIVEZ VOTRE ALERTE SOLDES</div>
+      {banniere > 0 ? (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 222, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, opacity: Math.min(1, banniere * 1.6),
+          transform: `translateY(${(-80 * (1 - banniere)).toFixed(1)}px) rotate(${(balance(f, t.ouvre + 18, 1.2)).toFixed(2)}deg) scale(${(1 + 0.07 * relance).toFixed(4)})`, transformOrigin: "50% 0%" }}>
+          <div style={{ filter: `drop-shadow(7px 8px 0 ${BORDEAUX})` }}>
+            <div style={{ background: ROUGE, color: PAPIER, fontFamily: GOTHIC, fontSize: 66, letterSpacing: "0.05em", padding: "8px 62px 2px", boxShadow: "inset 0 0 0 4px rgba(251,246,234,.55)",
+              clipPath: "polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%)" }}>ACTIVEZ VOTRE ALERTE <span style={{ color: "#F1C66B" }}>GRATUITE</span></div>
+          </div>
           <div style={{ display: "flex", gap: 24, alignItems: "center" }}>
             <div style={{ fontFamily: GOTHIC, fontSize: 58, letterSpacing: "0.06em", color: NOIR, background: "rgba(251,246,234,.9)", padding: "0 14px" }}>GOLDEALSCLUB.COM</div>
 
