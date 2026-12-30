@@ -14,7 +14,13 @@ export async function controleSite({ site, liens, sortie, ouverte, titre }) {
   let chromium;
   try { ({ chromium } = await import("playwright")); } catch { return [{ niveau: "🟠", sujet: "site sur téléphone et ordinateur", detail: "navigateur de contrôle indisponible : non vérifié" }]; }
   const res = [];
-  const browser = await chromium.launch();
+  let browser;
+  try {
+    // Google Chrome du serveur de contrôle (présent sur les machines GitHub), sinon le navigateur de Playwright
+    browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+  } catch (e) {
+    return [{ niveau: "🟠", sujet: "site sur téléphone et ordinateur", detail: `navigateur de contrôle indisponible (${e.message.split("\n")[0].slice(0, 80)}) : non vérifié` }];
+  }
   const hote = new URL(site).hostname.replace(/^www\./, "");
   const appareils = [
     ["téléphone", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }],
