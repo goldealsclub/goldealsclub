@@ -501,7 +501,8 @@ async function controleCampagne() {
         const d = parId.get(id);
         if (!d) { console.log(`   ⏭️  ${role} : ${id} absent du catalogue`); continue; }
         const live = await checkLiveOffer({ productUrl: d.product_url, salePrice: Number(d.sale_price) });
-        if (live.status !== "ok") { console.log(`   ⏭️  ${role} : ${d.title} — page ${live.status}`); continue; }
+        if (live.status !== "ok" && live.status !== "non-verifiable") { console.log(`   ⏭️  ${role} : ${d.title} — page ${live.status}`); continue; }
+        if (live.status !== "ok") console.log(`   ⚠️  ${role} : ${d.title} — page non vérifiable (${live.detail}), photo essayée quand même`);
         try {
           const { buf } = await fetchStudioImage(d.image_url);
           let propre = buf;

@@ -21,6 +21,7 @@
    "titreBrut": "Baskets Puma Caven 2.0 Blanc",
    "photo": true,
    "candidats": [
+    "awin-D20602-145085916",
     "awin-114822-41137345139",
     "awin-D20602-144891911",
     "awin-114822-41137346973"
@@ -45,21 +46,13 @@
    "titreBrut": "Superdry Homme Veste Polaire Borg Vintage Retro Khaki"
   },
   {
-   "id": "awin-65156-42283583242",
+   "id": "awin-65156-42283583238",
    "brand": "Napapijri",
-   "nom": "Sweatshirt B-Nedles C",
+   "nom": "Sweatshirt B-Badge C",
    "merchant": "Direct Running",
    "salePrice": 37.53,
    "originalPrice": 96,
-   "titreBrut": "Sweatshirt Napapijri B-Nedles C",
-   "photo": true,
-   "candidats": [
-    "awin-65156-42283583238",
-    "awin-65156-36486139702",
-    "awin-D20602-145212868",
-    "awin-D20602-148753989",
-    "awin-D20602-148177604"
-   ]
+   "titreBrut": "Sweatshirt Napapijri B-Badge C"
   }
  ],
  "exclureBoutiques": [
