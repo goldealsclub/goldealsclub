@@ -1,0 +1,131 @@
+{
+ "_note": "Configuration commune de la publicité des soldes (épisode 2 « C'est parti pour les soldes ! ») : la vidéo, la rubrique « Vus dans notre pub » de /soldes et le contrôle des offres lisent ce fichier. Les prix servent de référence (ceux annoncés dans la pub) : le site affiche toujours le prix réel du catalogue du jour. Mise à jour : 30/12/2026.",
+ "campagne": "soldes_hiver_2027",
+ "titre": "Vus dans notre pub",
+ "debut": "2027-01-06T08:00:00+01:00",
+ "exclureBoutiques": [
+  "Blue Tomato"
+ ],
+ "offres": [
+  {
+   "id": "awin-D20602-150478586",
+   "role": "vedette",
+   "image": "/campagne/pub/new-balance-530.webp",
+   "marque": "New Balance",
+   "nom": "530",
+   "boutique": "DressInn",
+   "prix": 79.99,
+   "ancien": 130,
+   "video": {
+    "photo": "concept/offre-5.png",
+    "logo": "concept/partner-dressinn.svg",
+    "logoCarre": false,
+    "categorie": "sneakers",
+    "ratio": 0.47389033942558745,
+    "attache": {
+     "x": 0.3922976501305483,
+     "y": 0.05203856749311295
+    },
+    "talon": "gauche",
+    "vue": "profil",
+    "voix": "Les New Balance à moins de 80 euros !"
+   }
+  },
+  {
+   "id": "awin-D17002-404486_09_4070032660509",
+   "role": "offre",
+   "image": "/campagne/pub/puma-caven-iii.webp",
+   "marque": "Puma",
+   "nom": "Caven III",
+   "boutique": "Puma",
+   "prix": 34,
+   "ancien": 53,
+   "video": {
+    "photo": "concept/offre-puma-caven-iii.png",
+    "logo": "concept/partner-puma.svg",
+    "logoCarre": true,
+    "categorie": "sneakers",
+    "ratio": 0.5104438642297651,
+    "attache": {
+     "x": 0.6246736292428199,
+     "y": 0.05046035805626599
+    },
+    "talon": "droite",
+    "vue": "profil",
+    "voix": "Et les Puma… à seulement 34 euros !"
+   }
+  },
+  {
+   "id": "awin-65154-45396722731",
+   "role": "offre",
+   "image": "/campagne/pub/adidas-harden-nxt.webp",
+   "marque": "adidas",
+   "nom": "Veste Harden NXT",
+   "boutique": "Basket Center",
+   "prix": 58.5,
+   "ancien": 130,
+   "video": {
+    "photo": "concept/offre-2.png",
+    "logo": "concept/partner-basketcenter.svg",
+    "logoCarre": true,
+    "categorie": "vestes",
+    "ratio": 1.4493850520340588,
+    "attache": {
+     "x": 0.3973509933774834,
+     "y": 0.040443864229765016
+    },
+    "talon": "gauche",
+    "vue": null,
+    "voix": "La veste adidas… à moins de 60 euros !"
+   }
+  },
+  {
+   "id": "awin-D14965-1040607500838D8B003",
+   "role": "offre",
+   "image": "/campagne/pub/superdry-polaire-borg-kaki.webp",
+   "marque": "Superdry",
+   "nom": "Veste Polaire Borg Vintage",
+   "boutique": "Superdry",
+   "prix": 69.99,
+   "ancien": 99.99,
+   "video": {
+    "photo": "concept/offre-superdry-kaki.png",
+    "logo": "concept/partner-superdry.svg",
+    "logoCarre": false,
+    "categorie": "vestes",
+    "ratio": 1.535070140280561,
+    "attache": {
+     "x": 0.5480961923847696,
+     "y": 0.06590078328981724
+    },
+    "talon": "droite",
+    "vue": null,
+    "voix": "On a aussi déniché cette polaire Superdry… à moins de 70 euros !"
+   }
+  },
+  {
+   "id": "awin-65156-42283583238",
+   "role": "offre",
+   "image": "/campagne/pub/napapijri-b-badge-c.webp",
+   "marque": "Napapijri",
+   "nom": "Sweatshirt B-Badge C",
+   "boutique": "Direct Running",
+   "prix": 37.53,
+   "ancien": 96,
+   "video": {
+    "photo": "concept/offre-napapijri-b-badge-retouche.png",
+    "logo": "concept/partner-directrunning.svg",
+    "logoCarre": false,
+    "categorie": "hoodies",
+    "ratio": 0.9406005221932114,
+    "attache": {
+     "x": 0.5985639686684073,
+     "y": 0.042491325468424705
+    },
+    "talon": "droite",
+    "vue": null,
+    "voix": "Et ce sweat Napapijri… à moins 61 % !"
+   }
+  }
+ ]
+}

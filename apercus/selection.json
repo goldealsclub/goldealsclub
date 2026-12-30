@@ -1,30 +1,25 @@
 {
- "_note": "Offres de la publicité (épisode 2) : même liste pour la vidéo et la rubrique « Vus dans notre pub » du site. Mise à jour du 30/12/2026.",
- "photos": true,
+ "_note": "Écrit par scripts/soldes/selection-depuis-config.py à partir de public/campagne/pub-soldes.json : ne pas modifier à la main.",
+ "exclureBoutiques": [
+  "Blue Tomato"
+ ],
+ "vitrine": false,
  "accroche": {
   "id": "awin-D20602-150478586",
   "brand": "New Balance",
   "nom": "530",
   "merchant": "DressInn",
   "salePrice": 79.99,
-  "originalPrice": 130,
-  "titreBrut": "Baskets New Balance 530 Blanc"
+  "originalPrice": 130
  },
  "deals": [
   {
-   "id": "awin-D20602-145085916",
+   "id": "awin-D17002-404486_09_4070032660509",
    "brand": "Puma",
-   "nom": "Caven 2.0",
-   "merchant": "DressInn",
-   "salePrice": 34.99,
-   "originalPrice": 64.99,
-   "titreBrut": "Baskets Puma Caven 2.0 Blanc",
-   "photo": true,
-   "candidats": [
-    "awin-D17002-404486_09_4070032660509",
-    "awin-7322-43915294858",
-    "awin-D17002-404747_11_4070032702155"
-   ]
+   "nom": "Caven III",
+   "merchant": "Puma",
+   "salePrice": 34,
+   "originalPrice": 53
   },
   {
    "id": "awin-65154-45396722731",
@@ -32,8 +27,7 @@
    "nom": "Veste Harden NXT",
    "merchant": "Basket Center",
    "salePrice": 58.5,
-   "originalPrice": 130,
-   "titreBrut": "Veste adidas Harden NXT"
+   "originalPrice": 130
   },
   {
    "id": "awin-D14965-1040607500838D8B003",
@@ -41,8 +35,7 @@
    "nom": "Veste Polaire Borg Vintage",
    "merchant": "Superdry",
    "salePrice": 69.99,
-   "originalPrice": 99.99,
-   "titreBrut": "Superdry Homme Veste Polaire Borg Vintage Retro Khaki"
+   "originalPrice": 99.99
   },
   {
    "id": "awin-65156-42283583238",
@@ -50,12 +43,7 @@
    "nom": "Sweatshirt B-Badge C",
    "merchant": "Direct Running",
    "salePrice": 37.53,
-   "originalPrice": 96,
-   "titreBrut": "Sweatshirt Napapijri B-Badge C"
+   "originalPrice": 96
   }
- ],
- "exclureBoutiques": [
-  "Blue Tomato"
- ],
- "vitrine": false
+ ]
 }
