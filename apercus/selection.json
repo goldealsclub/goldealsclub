@@ -37,17 +37,20 @@
    "merchant": "Superdry",
    "salePrice": 69.99,
    "originalPrice": 99.99,
-   "titreBrut": "Superdry Homme Veste Polaire Borg Vintage Retro Khaki",
-   "photo": true
+   "titreBrut": "Superdry Homme Veste Polaire Borg Vintage Retro Khaki"
   },
   {
-   "id": "awin-65156-40209819919",
+   "id": "awin-65156-42283583242",
    "brand": "Napapijri",
-   "nom": "Sweatshirt B-Ambra",
+   "nom": "Sweatshirt B-Nedles C",
    "merchant": "Direct Running",
-   "salePrice": 61.3,
-   "originalPrice": 160,
-   "titreBrut": "Sweatshirt Napapijri B-Ambra"
+   "salePrice": 37.53,
+   "originalPrice": 96,
+   "titreBrut": "Sweatshirt Napapijri B-Nedles C",
+   "photo": true
   }
+ ],
+ "exclureBoutiques": [
+  "Blue Tomato"
  ]
 }

@@ -349,11 +349,13 @@ const RAYONS_VITRINE = [
 ];
 // Vitrine : remises sous 70 %, comme « jusqu'à −X % » de la carte (au-delà, une remise n'est retenue
 // qu'avec un prix de départ confirmé) — sinon une étiquette afficherait plus que le maximum annoncé.
+// Boutiques à écarter de la vitrine (contrôle d'une campagne sponsorisée : Blue Tomato exclu des publicités Meta)
+let EXCLURE_VITRINE = [];
 async function choisirMontage(dejaVus, enDirect = false) {
   const vus = new Set(dejaVus);
   const items = [];
   const parMarque = new Map();
-  const vivier = tous.filter((d) => !vus.has(d.id) && BOUTIQUES.some((b) => b[0] === d.merchant) && rangMarque(d.brand) < 99 && d.image_url &&
+  const vivier = tous.filter((d) => !vus.has(d.id) && BOUTIQUES.some((b) => b[0] === d.merchant) && !EXCLURE_VITRINE.some((x) => String(d.merchant).toLowerCase().startsWith(x.toLowerCase())) && rangMarque(d.brand) < 99 && d.image_url &&
     Number(d.sale_price) >= 10 && d.original_price > d.sale_price && d.discount_percent >= 20 && d.discount_percent < 70 && !HORS.test(d.title || ""))
     .sort((a, b) => score(b) - score(a));
   for (const [categorie, test] of RAYONS_VITRINE) {
@@ -438,6 +440,7 @@ async function chiffresSite() {
 
 async function controleCampagne() {
   const sel = JSON.parse(fs.readFileSync(CONTROLE, "utf8"));
+  EXCLURE_VITRINE = sel.exclureBoutiques || [];
   const parId = new Map(tous.map((d) => [d.id, d]));
   const norme = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const rapport = { fabrique: new Date().toISOString(), catalogue: tous.length, offres: [], remplacements: [], vitrine: [], alertes: [] };
