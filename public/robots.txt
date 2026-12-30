@@ -14,5 +14,6 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api/
+Disallow: /recherche
 
 Sitemap: https://www.goldealsclub.com/sitemap.xml

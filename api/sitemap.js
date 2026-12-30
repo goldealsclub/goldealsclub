@@ -33,6 +33,13 @@ export default async function handler(req, res) {
       for (const [b, n] of brandCounts) {
         if (n >= 5) entries.push(url(`/brand/${encodeURIComponent(b)}`, today, "daily", "0.7"));
       }
+      // Boutiques partenaires : toutes leurs offres, toutes marques (même slug que src/lib/boutiques.ts)
+      const slugs = new Set();
+      for (const d of deals) {
+        const slug = String(d.merchant || "").replace(/\s+(FR|EU|UK|DE|France)$/i, "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        if (slug) slugs.add(slug);
+      }
+      for (const s of slugs) entries.push(url(`/boutique/${s}`, today, "daily", "0.8"));
       const seen = new Set();
       for (const d of deals) {
         if (!d.id || seen.has(d.id) || !(Number(d.sale_price) > 0)) continue;

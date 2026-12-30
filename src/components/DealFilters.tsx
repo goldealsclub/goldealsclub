@@ -8,6 +8,7 @@ import { useI18n } from "@/lib/i18n";
 import { useGender } from "@/lib/gender-context";
 import FlameIndicator from "./FlameIndicator";
 import { sortBrandsByPopularity } from "@/lib/brand-popularity";
+import { trackEvent } from "@/lib/track-event";
 import { taillesDe, familleDe, ordreTaille, libelleTaille, correspondance, type FamilleTaille } from "@/lib/sizes";
 
 export type SortKey = "relevance" | "discount" | "popularity" | "newest" | "priceAsc" | "priceDesc";
@@ -246,6 +247,18 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
     if (n.toString() !== sp.toString()) setSp(n, { replace: true });
   }, [filters, sort, page]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Mesure : une utilisation de filtre par changement (regroupée sur 1,5 s), sans les valeurs choisies.
+  const premierRendu = useRef(true);
+  useEffect(() => {
+    if (premierRendu.current) { premierRendu.current = false; return; }
+    const id = window.setTimeout(() => {
+      const familles = Object.entries(filters).filter(([, v]) => (Array.isArray(v) ? v.length : v !== null && v !== false && v !== "all")).map(([k]) => k);
+      trackEvent("filter_use", { metadata: { familles: familles.join(","), resultats: filteredRef.current } });
+    }, 1500);
+    return () => window.clearTimeout(id);
+  }, [filters]);
+  const filteredRef = useRef(0);
+
   // Panneau plein écran sur mobile : pas de défilement de la page derrière
   useEffect(() => {
     if (!showFilters || !mobile) return;
@@ -396,6 +409,7 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
     return result;
   }, [sourceDeals, filters, sort, taillesParId, garderOrdre]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  filteredRef.current = filtered.length;
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
   const currentPage = Math.min(page, totalPages || 1);
   const paginatedDeals = useMemo(() => filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE), [filtered, currentPage]);
