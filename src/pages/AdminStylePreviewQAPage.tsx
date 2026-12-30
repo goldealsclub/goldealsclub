@@ -11,6 +11,9 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { StylePreview } from "@/components/admin/StylePreview";
 import type { BgPreset } from "@/pages/AdminVideoPage";
+import { chargerPolicesAdmin } from "@/lib/polices-admin";
+// Inter et Playfair (rendu des vidéos) : chargées ici seulement, plus pour tout le site.
+void chargerPolicesAdmin();
 
 const SCENES: Record<string, { label: string; width: number }> = {
   desktop: { label: "Desktop grid", width: 900 },

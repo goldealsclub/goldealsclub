@@ -27,6 +27,9 @@ import {
 import brandNikeUrl from "@/assets/brand-nike.svg";
 import brandAdidasUrl from "@/assets/brand-adidas.svg";
 import brandJdUrl from "@/assets/brand-jdsports.png";
+import { chargerPolicesAdmin } from "@/lib/polices-admin";
+// Inter et Playfair (rendu des vidéos) : chargées ici seulement, plus pour tout le site.
+void chargerPolicesAdmin();
 // Logos partenaires servis depuis /public — URLs absolues.
 const snipesLogoUrl = "/partners/snipes-logo.png";
 const kappaLogoUrl = "/partners/kappa-logo.png";

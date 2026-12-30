@@ -13,6 +13,9 @@
  */
 import { BG_PRESETS, type BgPreset } from "@/pages/AdminVideoPage";
 import { cn } from "@/lib/utils";
+import { chargerPolicesAdmin } from "@/lib/polices-admin";
+// Inter et Playfair (rendu des vidéos) : chargées ici seulement, plus pour tout le site.
+void chargerPolicesAdmin();
 
 type StyleId = "adidas" | "zara" | "nike";
 

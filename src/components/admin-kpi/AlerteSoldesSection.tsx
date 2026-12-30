@@ -12,6 +12,7 @@ interface Suivi {
   envois: { envoye: number; en_attente_ou_cours: number; echec_temporaire: number; echec_definitif: number; echecs: { email: string; etat: string; tentatives: number; date: string; detail: string }[] } | null;
   campagne: { statut?: string; dernier_passage?: string; dernier_bilan?: Record<string, unknown>; derniere_erreur?: string };
   erreurBrevo?: string; erreurRedis?: string;
+  mesure?: { depuis: string; sources: { source: string; visites: number; alerte_cta: number; alerte_formulaire: number; alerte_inscription: number; alerte_erreur: number; clics_boutiques: number; taux: number | null }[]; offres: Record<string, { vues: number; clics: number }> };
 }
 
 const STATUTS: Record<string, string> = {
@@ -91,6 +92,21 @@ export default function AlerteSoldesSection({ motDePasse }: { motDePasse: string
         {confirmer("catalogue", occupe === "catalogue" ? "Lancement…" : "Relancer le catalogue")}
       </div>
       {resultat && <p className="text-sm border-l-2 border-foreground/40 pl-3">{resultat}</p>}
+      {s.mesure && (
+        <div className="overflow-x-auto">
+          <p className="text-sm font-display uppercase tracking-wider mb-2">Publicité : de la visite à l'inscription (depuis le {s.mesure.depuis.split("-").reverse().join("/")})</p>
+          <table className="text-xs w-full min-w-[640px]">
+            <thead><tr className="text-left text-foreground/70">{["Source", "Visites", "Clics « Activer mon alerte »", "Formulaires vus", "Inscriptions", "Erreurs", "Taux d'inscription", "Clics vers les boutiques"].map((h) => <th key={h} className="py-1 pr-3 font-normal">{h}</th>)}</tr></thead>
+            <tbody>{s.mesure.sources.map((x) => (
+              <tr key={x.source} className="border-t border-foreground/10"><td className="py-1 pr-3 font-medium">{x.source}</td><td className="pr-3">{x.visites}</td><td className="pr-3">{x.alerte_cta}</td><td className="pr-3">{x.alerte_formulaire}</td><td className="pr-3">{x.alerte_inscription}</td><td className="pr-3">{x.alerte_erreur}</td><td className="pr-3">{x.taux === null ? "—" : `${x.taux} %`}</td><td>{x.clics_boutiques}</td></tr>
+            ))}</tbody>
+          </table>
+          {!!Object.keys(s.mesure.offres).length && (
+            <p className="text-xs mt-2"><strong>Les 5 offres de la pub :</strong> {Object.entries(s.mesure.offres).sort().map(([rang, v]) => `${rang === "1" ? "vedette" : `offre ${rang}`} ${v.vues} vue(s) / ${v.clics} clic(s)`).join(" · ")}</p>
+          )}
+          <p className="text-xs text-foreground/70 mt-1">Visiteurs ayant accepté la mesure d'audience seulement (compteurs anonymes, aucune adresse e-mail). Vercel Analytics, sans cookie, compte tous les visiteurs par source.</p>
+        </div>
+      )}
       {!!e?.echecs.length && (
         <details><summary className="text-sm cursor-pointer">Détail des échecs ({e.echecs.length})</summary>
           <ul className="text-xs mt-2 space-y-1">{e.echecs.map((x) => <li key={x.email}>{x.email} — {x.etat === "echec_definitif" ? "définitif" : "temporaire"}, {x.tentatives} essai(s), {heure(x.date)} : {x.detail}</li>)}</ul>

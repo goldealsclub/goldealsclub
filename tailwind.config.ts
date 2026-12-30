@@ -14,8 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ["Syne", "sans-serif"],
-        body: ["Sora", "sans-serif"],
+        // Polices hébergées par le site (@fontsource-variable, main.tsx) : plus d'appel à Google Fonts.
+        display: ["Syne Variable", "Syne", "sans-serif"],
+        body: ["Sora Variable", "Sora", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",

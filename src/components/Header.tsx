@@ -266,7 +266,7 @@ const Header = () => {
                     actif ? "border-foreground" : "border-transparent hover:border-foreground/20"
                   }`;
                 const logo = (src: string, alt: string) => (a: boolean) => (
-                  <span className={tuile(a)}><img src={src} alt={alt} className="max-h-full max-w-full object-contain" /></span>
+                  <span className={tuile(a)}><img src={src} alt={alt} decoding="async" className="max-h-full max-w-full object-contain" /></span>
                 );
                 const texte = (nom: string) => (a: boolean) => (
                   <span className={tuile(a)}>

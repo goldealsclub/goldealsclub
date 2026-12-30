@@ -6,6 +6,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { VIDEO_FONT_PRELOAD } from "@/lib/video-tokens";
+import { chargerPolicesAdmin } from "@/lib/polices-admin";
 import {
   applyBgPreset,
   drawSelectionFrame,
@@ -79,6 +80,7 @@ export async function renderStyleVideo(opts: RenderOptions): Promise<RenderResul
   const ctx = canvas.getContext("2d")!;
 
   try {
+    await chargerPolicesAdmin();
     await Promise.all(VIDEO_FONT_PRELOAD.map((f) => (document as any).fonts?.load(f)));
     await (document as any).fonts?.ready;
   } catch {}

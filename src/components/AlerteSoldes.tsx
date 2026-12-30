@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { BellRing, Check, ChevronDown, Loader2 } from "lucide-react";
 import { trackEvent } from "@/lib/track-event";
 import { sourceVisite } from "@/lib/track-click";
+import { metaLead } from "@/lib/meta-pixel";
 import { mesTaillesEnregistrees } from "@/lib/sizes";
 import { libellePointure } from "@/lib/pointures.js";
 import { FIN_INSCRIPTION_SOLDES, OUVERTURE_SOLDES, GENRES, MARQUES_ALERTE, POINTURES, TAILLES } from "@/lib/alerte-soldes.js";
@@ -145,6 +146,8 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
       setEtat("ok");
       // inscription à l'alerte : comptée à part, avec la source de la visite (pub_instagram, google…)
       trackEvent("alerte_inscription", { metadata: { emplacement: source, src: sourceVisite() || null, perso: !!recap } });
+      // Pixel Meta (seulement avec l'accord « publicité ») : conversion « Lead », sans adresse e-mail.
+      metaLead(source);
     } catch (err) {
       setErreur("service"); setEtat("erreur");
       trackEvent("alerte_erreur", { metadata: { emplacement: source, code: Number(String(err instanceof Error ? err.message : "")) || 0, src: sourceVisite() || null } });

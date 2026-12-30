@@ -132,7 +132,11 @@ export default function Devanture({ etat, variante, ouverture = false, onOuvert 
               <a href="#alerte-soldes" onClick={versAlerte} className="sd-plaque sd-dev-cta"><span aria-hidden="true">🔔</span> {T.cta}</a>
             ) : etatAlerte === null ? (
               // vérification en cours (premier chargement) : place réservée, aucun autre bouton qui s'affiche puis disparaît
-              <span className="sd-plaque sd-dev-cta sd-dev-cta--attente" aria-busy="true" aria-label="Chargement"><span className="sd-dev-points" aria-hidden="true"><i /><i /><i /></span></span>
+              <span className="sd-plaque sd-dev-cta sd-dev-cta--attente" aria-busy="true" aria-label="Chargement">
+                {/* même texte, invisible : exactement la taille du vrai bouton (aucun décalage à l'arrivée) */}
+                <span className="sd-dev-cta-fantome" aria-hidden="true"><span aria-hidden="true">🔔</span> {T.cta}</span>
+                <span className="sd-dev-points" aria-hidden="true"><i /><i /><i /></span>
+              </span>
             ) : (
               <Link to="/category/all" className="sd-plaque sd-dev-cta">Voir les bons plans du moment</Link>
             )}

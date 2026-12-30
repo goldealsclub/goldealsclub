@@ -299,7 +299,44 @@ async function suivi(req, res) {
     } catch (e) { out.erreurRedis = e.message; }
   }
   out.campagne.statut = out.campagne.statut || (Date.now() < OUVERTURE_SOLDES ? "en_attente_ouverture" : "en_attente");
+  if (redisDisponible()) { try { out.mesure = await mesurePub(); } catch (e) { out.erreurMesure = e.message; } }
   return res.status(200).json(out);
+}
+
+/**
+ * Mesure de la campagne (compteurs anonymes de /api/evt, visiteurs ayant accepté la mesure d'audience),
+ * du 28 décembre 2026 à aujourd'hui : visites, clics sur l'alerte, formulaires vus, inscriptions, erreurs
+ * et clics vers les boutiques, par source (pub_instagram, pub_facebook, pub_tiktok…) ; vues et clics des
+ * 5 offres « Vues dans notre pub ». Aucune adresse e-mail n'y figure.
+ */
+async function mesurePub() {
+  const jours = [];
+  const fin = Date.now();
+  for (let t = Date.parse("2026-12-28T12:00:00Z"); t <= fin + 3600000 && jours.length < 60; t += 86400000) jours.push(new Date(t).toISOString().slice(0, 10));
+  const r = await pipeline(jours.flatMap((j) => [["HGETALL", `s:${j}`], ["HGETALL", `e:${j}`]]));
+  const parSource = {};
+  const offres = {};
+  const ligne = (src) => (parSource[src] ??= { visites: 0, alerte_cta: 0, alerte_formulaire: 0, alerte_inscription: 0, alerte_erreur: 0, clics_boutiques: 0 });
+  for (let i = 0; i < r.length; i += 2) {
+    const s = r[i] || [], e = r[i + 1] || [];
+    for (let k = 0; k < s.length; k += 2) ligne(s[k]).visites += Number(s[k + 1]) || 0;
+    for (let k = 0; k < e.length; k += 2) {
+      const [type, src] = String(e[k]).split(/:(.*)/s);
+      const n = Number(e[k + 1]) || 0;
+      if (/^alerte_(cta|formulaire|inscription|erreur)$/.test(type) && src) ligne(src)[type] += n;
+      else if (type === "clic_source" && src) ligne(src).clics_boutiques += n;
+      else if (/^(deal_view|merchant_redirect)$/.test(type) && /^vus_dans_notre_pub_\d/.test(src || "")) {
+        const rang = src.replace("vus_dans_notre_pub_", "");
+        (offres[rang] ??= { vues: 0, clics: 0 })[type === "deal_view" ? "vues" : "clics"] += n;
+      }
+    }
+  }
+  const sources = Object.entries(parSource)
+    .map(([source, v]) => ({ source, ...v, taux: v.visites ? Math.round((v.alerte_inscription / v.visites) * 1000) / 10 : null }))
+    .filter((x) => x.visites || x.alerte_inscription || x.alerte_cta)
+    .sort((a, b) => (b.source.startsWith("pub_") - a.source.startsWith("pub_")) || b.visites - a.visites)
+    .slice(0, 15);
+  return { depuis: jours[0], sources, offres };
 }
 
 async function action(req, res) {

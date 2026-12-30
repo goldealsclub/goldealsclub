@@ -16,7 +16,7 @@
   color: var(--noir);
   /* Une seule texture pour toute la zone de campagne : aucun raccord entre les sections. */
   background: var(--papier) url("/campagne/papier-tuile.jpg") repeat 0 0 / 512px 512px;
-  font-family: "SD Jost", "Sora", system-ui, sans-serif;
+  font-family: "SD Jost", "Sora Variable", "Sora", system-ui, sans-serif;
   overflow-x: clip;
 }
 .sd *, .sd *::before, .sd *::after { box-sizing: border-box; }
@@ -267,7 +267,7 @@
 
 /* Barre d'annonce (en-tête) */
 .sd-annonce { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 12px; min-height: 34px; padding: 6px 12px; background: #6A2027; color: #F3EBD8;
-  font: 600 13px/1.25 "SD Jost", "Sora", sans-serif; letter-spacing: .04em; text-align: center; }
+  font: 600 13px/1.25 "SD Jost", "Sora Variable", "Sora", sans-serif; letter-spacing: .04em; text-align: center; }
 .sd-annonce a { text-decoration: underline; text-underline-offset: 3px; font-weight: 700; white-space: nowrap; }
 
 /* ═════════ Tablette ═════════ */
@@ -336,7 +336,7 @@
 .sd-pub-t3 { font-size: clamp(30px, 8vw, 74px); }
 .sd-pub-rubrique { max-width: 1180px; margin: 0 auto; }
 .sd-pub-h2 { text-align: center; margin: 0 0 clamp(10px, 2vw, 18px); }
-.sd-pub-h2 span { display: inline-block; max-width: calc(100% - 8px); background: var(--noir); color: var(--carton); font: 400 clamp(18px, 5.2vw, 32px)/1 "SD Gothic", "Sora", sans-serif;
+.sd-pub-h2 span { display: inline-block; max-width: calc(100% - 8px); background: var(--noir); color: var(--carton); font: 400 clamp(18px, 5.2vw, 32px)/1 "SD Gothic", "Sora Variable", "Sora", sans-serif;
   letter-spacing: .05em; text-transform: uppercase; padding: 8px clamp(12px, 3vw, 22px) 6px; transform: rotate(-1.5deg); box-shadow: 4px 4px 0 var(--rouge); white-space: nowrap; }
 .sd-pub-grille { display: grid; gap: clamp(12px, 2vw, 22px); grid-template-columns: 1fr; }
 /* ordinateur : l'offre vedette en large (photo | infos), puis les quatre autres sur une ligne : les cinq produits d'un coup d'œil */
@@ -403,10 +403,10 @@
 .sd-pub-alt-prix { font-weight: 700; color: var(--rouge); }
 .sd-pub-tout { display: flex; align-items: center; justify-content: center; width: min(100%, 460px); min-height: 52px; margin: clamp(16px, 3vw, 28px) auto 0;
   background: var(--noir); color: var(--carton) !important; border: 2.5px solid var(--noir); box-shadow: 4px 4px 0 var(--rouge);
-  font: 400 22px/1 "SD Gothic", "Sora", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+  font: 400 22px/1 "SD Gothic", "Sora Variable", "Sora", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 .sd-pub-tout:hover, .sd-pub-tout:focus-visible { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--rouge); }
 .sd-pub-promesse { max-width: 860px; margin: clamp(26px, 5vw, 46px) auto 0; text-align: center; }
-.sd-pub-p1, .sd-pub-p2 { margin: 0; font-family: "SD Gothic", "Sora", sans-serif; text-transform: uppercase; letter-spacing: .03em; line-height: 1; }
+.sd-pub-p1, .sd-pub-p2 { margin: 0; font-family: "SD Gothic", "Sora Variable", "Sora", sans-serif; text-transform: uppercase; letter-spacing: .03em; line-height: 1; }
 .sd-pub-p1 { font-size: clamp(28px, 6vw, 46px); color: var(--noir); }
 .sd-pub-p2 { font-size: clamp(38px, 8.4vw, 66px); color: var(--rouge); text-shadow: 3px 3px 0 var(--noir); }
 .sd-pub-texte { font: 500 15px/1.55 "SD Jost", sans-serif; margin: 14px auto 0; max-width: 620px; color: rgba(30,26,22,.86); }

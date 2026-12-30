@@ -144,3 +144,9 @@ if (typeof window !== "undefined") {
   };
   window.addEventListener(CONSENT_EVENT, w.__goldealsPixelEcoute);
 }
+
+/** Inscription confirmée à l'alerte soldes (aucune donnée personnelle transmise). */
+export function metaLead(emplacement: string) {
+  if (!pret()) return;
+  fbq("track", "Lead", { content_name: "alerte_soldes", content_category: emplacement });
+}
