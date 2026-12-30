@@ -46,6 +46,8 @@ export const PROTECTED_MERCHANTS = [
   "Kaporal FR",
   "Geographical Norway FR",
   "Deeluxe FR",
+  "Sarenza FR",
+  "i-Run FR",
 ];
 
 export const PER_MERCHANT_CAP = 2500;
@@ -88,6 +90,8 @@ export const MERCHANT_CAPS: Record<string, number> = {
   "Kaporal FR": 6000,
   "Geographical Norway FR": 9000,
   "Deeluxe FR": 9000,
+  "Sarenza FR": 9000,
+  "i-Run FR": 9000,
   // Handball Store / Direct Volley (même plateforme que Basket Center) : une ligne par taille.
   "Handball Store FR": 9000,
   "Direct Volley FR": 9000,

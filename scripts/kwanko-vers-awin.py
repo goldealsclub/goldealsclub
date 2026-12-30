@@ -30,21 +30,23 @@ COLONNES = [
 ]
 
 # Variantes de noms de colonnes, par ordre de préférence (en minuscules).
+# Format Kwanko standard v4 (Sarenza, i-Run) : « name », « price », « crossed price », « product url »,
+# « image url », « SIZE », « universal reference » (EAN), « internal reference ».
 CHAMPS = {
     "titre": ["productname", "name", "title", "nom"],
-    "id": ["id", "productsku", "sku", "productid", "merchant_ref", "supplier_ref", "ean"],
+    "id": ["internal reference", "id", "productsku", "sku", "productid", "merchant_ref", "supplier_ref", "ean"],
     # « final_price » (Deeluxe) est le prix payé ; « price » y est alors le prix de référence.
     "prix": ["final_price", "saleprice", "sale_price", "price", "prix"],
-    "barre": ["compareatprice", "oldprice", "old_price", "price_old", "priceold", "rrp", "prixbarre"],
-    "lien": ["producturl", "product_url", "url", "trackingurl", "link"],
-    "image": ["imageurl", "main_image", "image", "image_link", "largeimage"],
+    "barre": ["crossed price", "compareatprice", "oldprice", "old_price", "price_old", "priceold", "rrp", "prixbarre"],
+    "lien": ["product url", "producturl", "product_url", "url", "trackingurl", "link"],
+    "image": ["image url zoom", "image url", "imageurl", "main_image", "image", "image_link", "largeimage"],
     "marque": ["manufacturername", "brand", "marque"],
     "categorie": ["category", "categorie", "productcategory"],
     "description": ["description"],
     "genre": ["gender", "additional_gender", "genre"],
     "taille": ["size", "additional_size", "taille"],
     "couleur": ["color", "additional_color", "colour", "couleur"],
-    "ean": ["ean", "gtin"],
+    "ean": ["ean", "gtin", "universal reference"],
     "stock": ["instock", "availability", "stock"],
 }
 
