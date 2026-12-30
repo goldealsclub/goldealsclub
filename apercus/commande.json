@@ -8,7 +8,7 @@
  },
  "repliques": [
   {
-   "id": "e1-retouche2",
+   "id": "e1-retouche3",
    "ton": "retouche2",
    "texte": "Vous choisissez votre offre.\n\nEt vous achetez directement chez nos partenaires, sans surcoût.\n\nRecevez les meilleures offres de vos marques préférées, dans votre taille, directement par e-mail.\n\nActivez gratuitement votre alerte dès maintenant.",
    "mots": [
@@ -26,32 +26,32 @@
  "modele": "gemini-2.5-flash-preview-tts,gemini-2.5-pro-preview-tts",
  "decoupe": [
   {
-   "prise": "e1-retouche2",
+   "prise": "e1-retouche3",
    "indice": "Vous choisissez votre offre. Et vous achetez directement chez nos partenaires, sans surcoût. Recevez les meilleures offres de vos marques préférées, dans votre taille, directement par e-mail. Activez gratuitement votre alerte dès maintenant.",
    "repliques": [
     {
-     "id": "p3-choisissez",
+     "id": "p4-choisissez",
      "texte": "Vous choisissez votre offre.",
      "repere": [
       "choisissez"
      ]
     },
     {
-     "id": "p3-achetez",
+     "id": "p4-achetez",
      "texte": "Et vous achetez directement chez nos partenaires, sans surcoût.",
      "repere": [
       "partenaires"
      ]
     },
     {
-     "id": "p3-recevez",
+     "id": "p4-recevez",
      "texte": "Recevez les meilleures offres de vos marques préférées, dans votre taille, directement par e-mail.",
      "repere": [
       "taille"
      ]
     },
     {
-     "id": "p3-activez",
+     "id": "p4-activez",
      "texte": "Activez gratuitement votre alerte dès maintenant.",
      "repere": [
       "gratuitement"
@@ -60,5 +60,5 @@
    ]
   }
  ],
- "lance": "2026-12-30 09:22"
+ "lance": "2026-12-30 09:31"
 }
