@@ -12,12 +12,16 @@ unifie l'écriture des marques (« ADIDAS », « Adidas » → « adidas ») et 
 doublons (même article, même prix : autres coloris, ou même article chez deux boutiques ;
 on garde 3 coloris pour une sneaker, 1 pour le reste).
 
+Handball Store FR et Direct Volley FR (Awin, acceptés le 28/12/2026) : boutiques de matériel de
+handball et de volley ; plafond bas (300) et même score que les gros catalogues, pour ne garder que
+les baskets et vêtements de grandes marques (décision de Goldy du 28/12/2026).
+
 Usage : python3 scripts/selection-marchands.py chemin/deals.json   (réécrit le fichier)
 """
 import json, re, sys, datetime
 from collections import Counter, defaultdict
 
-PLAFONDS = {"Direct Running FR": 1500, "Atmosfera Sport FR": 1500, "Basket Center FR": 1500, "Sneakids FR": 1500, "Foot Store FR": 1500, "Puma FR": 1500, "Superdry FR": 800, "DressInn FR": 2000, "RunnerInn FR": 1500, "GoalInn FR": 1000, "TrainInn FR": 1000, "KidInn FR": 1000, "TrekkInn FR": 1000, "XtremeInn FR": 1000, "SnowInn FR": 800, "Giglio FR": 1500, "Stella McCartney FR": 800, "Place des Tendances FR": 1500, "Citadium FR": 2000, "Blue Tomato FR": 1500}
+PLAFONDS = {"Direct Running FR": 1500, "Atmosfera Sport FR": 1500, "Basket Center FR": 1500, "Sneakids FR": 1500, "Foot Store FR": 1500, "Puma FR": 1500, "Superdry FR": 800, "DressInn FR": 2000, "RunnerInn FR": 1500, "GoalInn FR": 1000, "TrainInn FR": 1000, "KidInn FR": 1000, "TrekkInn FR": 1000, "XtremeInn FR": 1000, "SnowInn FR": 800, "Giglio FR": 1500, "Stella McCartney FR": 800, "Place des Tendances FR": 1500, "Citadium FR": 2000, "Blue Tomato FR": 1500, "Handball Store FR": 300, "Direct Volley FR": 300, "Sarenza FR": 2000, "i-Run FR": 1500}
 COLORIS_MAX = 3
 SCORE_MIN = 8  # en dessous : article banal (t-shirt basique, legging, enfant à petite remise…)
 
@@ -119,7 +123,7 @@ def titre_francais(t):
 
 
 COULEUR_REPETEE = re.compile(r" - ([^,]+), \1$")
-MARQUES_ECRITURE = {"adidas": "adidas", "adidas originals": "adidas Originals", "jjxx": "JJXX", "ugg": "UGG",
+MARQUES_ECRITURE = {"dr. martens": "Dr. Martens", "adidas": "adidas", "adidas originals": "adidas Originals", "jjxx": "JJXX", "ugg": "UGG",
                     "asics": "ASICS", "puma": "PUMA"}
 
 

@@ -21,6 +21,11 @@ import partnerTrekkInn from "@/assets/partner-trekkinn.svg";
 import partnerXtremeInn from "@/assets/partner-xtremeinn.svg";
 import partnerSnowInn from "@/assets/partner-snowinn.svg";
 import partnerWilson from "@/assets/partner-wilson.svg";
+import partnerHandballStore from "@/assets/partner-handballstore.svg";
+import partnerDirectVolley from "@/assets/partner-directvolley.svg";
+import partnerDrMartens from "@/assets/partner-drmartens.svg";
+import partnerAllSaints from "@/assets/partner-allsaints.png";
+import partnerSarenza from "@/assets/partner-sarenza.svg";
 import partnerKappa from "@/assets/partner-kappa.png";
 import partnerSneakin from "@/assets/partner-sneakin.svg";
 import partnerSportOutlet from "@/assets/partner-sportoutlet.svg";
@@ -250,6 +255,9 @@ const Header = () => {
                   { key: "snipes", render: logo(partnerSnipes, "Snipes") },
                   { key: "puma", render: logo(partnerPuma, "Puma") },
                   { key: "superdry", render: logo(partnerSuperdry, "Superdry") },
+                  { key: "sarenza", render: logo(partnerSarenza, "Sarenza") },
+                  { key: "dr. martens", render: logo(partnerDrMartens, "Dr. Martens") },
+                  { key: "allsaints", render: logo(partnerAllSaints, "AllSaints") },
                   { key: "kappa", render: logo(partnerKappa, "Kappa") },
                   { key: "planetfoot", render: logo(partnerPlanetFoot, "PlanetFoot") },
                   { key: "blue tomato", render: logo(partnerBlueTomato, "Blue Tomato") },
@@ -271,6 +279,8 @@ const Header = () => {
                   { key: "kidinn", render: logo(partnerKidInn, "KidInn") },
                   { key: "xtremeinn", render: logo(partnerXtremeInn, "XtremeInn") },
                   { key: "wilson", render: logo(partnerWilson, "Wilson") },
+                  { key: "handball store", render: logo(partnerHandballStore, "Handball Store") },
+                  { key: "direct volley", render: logo(partnerDirectVolley, "Direct Volley") },
                   { key: "geographical norway", render: logo(partnerGeographicalNorway, "Geographical Norway") },
                   { key: "kaporal", render: logo(partnerKaporal, "Kaporal") },
                   { key: "deeluxe", render: logo(partnerDeeluxe, "Deeluxe") },
@@ -295,7 +305,7 @@ const Header = () => {
                 // Kappa : boutique verrouillée le 11/12/2026, offres retirées tant qu'elle est fermée.
                 // Sport Outlet : images du flux Awin cassées depuis le 15/12/2026 (passage de la
                 // boutique sur Shopify), offres retirées chaque nuit tant que le flux n'est pas réparé.
-                const AVEC_OFFRES: Record<string, string> = { kappa: "Kappa", "sport-outlet": "Sport Outlet", planetfoot: "PlanetFoot", "jd sports": "JD Sports", "direct running": "Direct Running", atmosfera: "Atmosfera Sport", "basket center": "Basket Center", sneakids: "Sneakids", "foot store": "Foot Store", "blue tomato": "Blue Tomato", puma: "Puma", superdry: "Superdry", "training fit": "Training Fit", dressinn: "DressInn", runnerinn: "RunnerInn", goalinn: "GoalInn", traininn: "TrainInn", trekkinn: "TrekkInn", snowinn: "SnowInn", kidinn: "KidInn", xtremeinn: "XtremeInn", wilson: "Wilson", "geographical norway": "Geographical Norway", kaporal: "Kaporal", deeluxe: "Deeluxe" };
+                const AVEC_OFFRES: Record<string, string> = { kappa: "Kappa", "sport-outlet": "Sport Outlet", planetfoot: "PlanetFoot", "jd sports": "JD Sports", "direct running": "Direct Running", atmosfera: "Atmosfera Sport", "basket center": "Basket Center", sneakids: "Sneakids", "foot store": "Foot Store", "blue tomato": "Blue Tomato", puma: "Puma", superdry: "Superdry", "training fit": "Training Fit", dressinn: "DressInn", runnerinn: "RunnerInn", goalinn: "GoalInn", traininn: "TrainInn", trekkinn: "TrekkInn", snowinn: "SnowInn", kidinn: "KidInn", xtremeinn: "XtremeInn", wilson: "Wilson", "geographical norway": "Geographical Norway", kaporal: "Kaporal", deeluxe: "Deeluxe", "handball store": "Handball Store", "direct volley": "Direct Volley", "dr. martens": "Dr. Martens", allsaints: "AllSaints", sarenza: "Sarenza" };
                 const visibles = partners.filter((p) => !AVEC_OFFRES[p.key] || (counts.get(AVEC_OFFRES[p.key]) || 0) > 0);
                 // Marques premium : affichées seulement quand leur sélection est en ligne ; le clic
                 // ouvre leur page sobre (/brand/hugo-boss), à l'écart des bons plans de tous les jours.

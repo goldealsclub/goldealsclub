@@ -82,6 +82,7 @@ const Index = () => {
     setExclusCampagne((p) => (p.size === ids.size && [...ids].every((x) => p.has(x)) ? p : ids));
   }, []);
   const mesurePopulaires = usePopulaires();
+  // Lien publicitaire de la campagne soldes (…/#alerte-soldes) : on amène le visiteur au formulaire d'alerte une fois la page chargée.
   useEffect(() => {
     if (loading || window.location.hash !== "#alerte-soldes") return;
     const id = window.setTimeout(() => document.getElementById("alerte-soldes")?.scrollIntoView({ block: "center" }), 400);

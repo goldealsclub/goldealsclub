@@ -147,8 +147,11 @@ jobs:
         # (src/lib/premium.json) tant que les marques n'ont pas validé l'aperçu ; filtre enfant / parfum / maison.
         # Wilson (INT) (23314, flux servi seulement en standard 1), acceptée le 23/12/2026 : chaussures, vêtements, casquettes et bonnets seulement
         # (raquettes, balles, ballons, sacs, golf et autre matériel écartés à l'import, demande de Goldy du 24/12).
+        # Dr. Martens (EU) (15138), acceptée le 29/12/2026 : ~950 promos en stock (boots, babies, Chelsea).
+        # AllSaints (20868), acceptée le 28/12/2026 : ajoutée au catalogue normal le 29/12 (en attendant l'espace luxe).
+        # Son flux (3 068 produits) n'existe qu'en version Allemagne/anglais (locale 4) : d'où le @en-4.
         env:
-          DAISYCON_PROGRAMMES: "17002:7:Puma FR,14965:7:Superdry FR,20602:7:DressInn FR,20607:1:RunnerInn FR,20601:1:GoalInn FR,20617:1:TrainInn FR,21630:7:Place des Tendances FR,15679:7:Zadig&Voltaire FR,17192:7:Citadium FR,20605:1:KidInn FR,20618:1:TrekkInn FR,20620:1:XtremeInn FR,20614:1:SnowInn FR,15224:7:Stella McCartney FR,19810:7:Giglio FR,23314:1:Wilson FR"
+          DAISYCON_PROGRAMMES: "17002:7:Puma FR,14965:7:Superdry FR,20602:7:DressInn FR,20607:1:RunnerInn FR,20601:1:GoalInn FR,20617:1:TrainInn FR,21630:7:Place des Tendances FR,15679:7:Zadig&Voltaire FR,17192:7:Citadium FR,20605:1:KidInn FR,20618:1:TrekkInn FR,20620:1:XtremeInn FR,20614:1:SnowInn FR,15224:7:Stella McCartney FR,19810:7:Giglio FR,23314:1:Wilson FR,15138:7:Dr. Martens FR,20868:7@en-4:AllSaints FR"
         run: |
           mkdir -p /tmp/gfeeds
           python3 scripts/daisycon-vers-awin.py --test
@@ -156,9 +159,12 @@ jobs:
           D_FIDS=""
           for E in $(echo "$DAISYCON_PROGRAMMES" | tr ',' '\n' | tr ' ' '_'); do
             P="${E%%:*}"; RESTE="${E#*:}"; STD="${RESTE%%:*}"; NOM="${RESTE#*:}"; NOM="${NOM//_/ }"
+            # Flux publié hors France : 20868:7@en-4:Nom = langue en, pays 4 (Allemagne). Par défaut fr-5 (France).
+            LANGUE=fr; PAYS=5
+            case "$STD" in *@*) LOC="${STD#*@}"; STD="${STD%%@*}"; LANGUE="${LOC%%-*}"; PAYS="${LOC#*-}";; esac
             # En mode test, seulement les campagnes demandées (D17002…).
             if [ -n "$TEST" ] && ! echo ",$TEST," | grep -q ",D$P,"; then continue; fi
-            curl -sSfL --http1.1 --compressed --retry 4 --retry-all-errors --retry-delay 20 -m 2400 "https://daisycon.io/datafeed/?media_id=460459&standard_id=$STD&language_code=fr&locale_id=5&type=csv&program_id=$P&html_transform=none&encoding=utf8&general=false" -o /tmp/daisycon-$P.csv \
+            curl -sSfL --http1.1 --compressed --retry 4 --retry-all-errors --retry-delay 20 -m 2400 "https://daisycon.io/datafeed/?media_id=460459&standard_id=$STD&language_code=$LANGUE&locale_id=$PAYS&type=csv&program_id=$P&html_transform=none&encoding=utf8&general=false" -o /tmp/daisycon-$P.csv \
               && python3 scripts/daisycon-vers-awin.py /tmp/daisycon-$P.csv "$P" "$NOM" /tmp/gfeeds/D$P.csv \
               && D_FIDS="$D_FIDS D$P" \
               || echo "::notice::Daisycon $P : téléchargement refusé"
@@ -186,16 +192,20 @@ jobs:
         # Chaque flux a sa propre adresse avec une clé d'accès : elles sont dans le secret KWANKO_FLUX,
         # une ligne par campagne « <programme> <adresse> » (configuration « Goldeals catalogue » :
         # CSV à tabulations). Picture FR (74507) est acceptée mais son flux n'est plus mis à jour
-        # depuis le 03/09/2026 : pas branchée. Deeluxe (53401, flux v4) : boots et fixations de
+        # depuis le 03/09/2026 : pas branchée. Sarenza (77073, acceptée le 21/12) et i-Run (22315,
+        # acceptée le 17/12) : flux standard v4, branchés le 30/12/2026 (adresses dans KWANKO_FLUX_2). Deeluxe (53401, flux v4) : boots et fixations de
         # snowboard, valises et matériel écartés par le convertisseur.
         env:
-          KWANKO_PROGRAMMES: "81399:Kaporal FR,81137:Geographical Norway FR,53401:Deeluxe FR"
+          KWANKO_PROGRAMMES: "81399:Kaporal FR,81137:Geographical Norway FR,53401:Deeluxe FR,77073:Sarenza FR,22315:i-Run FR"
           KWANKO_FLUX: ${{ secrets.KWANKO_FLUX }}
+          # Adresses ajoutées ensuite (Sarenza 77073, i-Run 22315 le 30/12/2026), même format, une ligne par campagne.
+          KWANKO_FLUX_2: ${{ secrets.KWANKO_FLUX_2 }}
         run: |
           mkdir -p /tmp/gfeeds
           TEST="${{ github.event.inputs.test_fids }}"
           K_FIDS=""
           python3 scripts/kwanko-vers-awin.py --test
+          KWANKO_FLUX=$(printf '%s\n%s\n' "$KWANKO_FLUX" "$KWANKO_FLUX_2")
           [ -z "$KWANKO_FLUX" ] && echo "::notice::Kwanko : secret KWANKO_FLUX absent, flux ignorés"
           for E in $(echo "$KWANKO_PROGRAMMES" | tr ',' '\n' | tr ' ' '_'); do
             P="${E%%:*}"; NOM="${E#*:}"; NOM="${NOM//_/ }"

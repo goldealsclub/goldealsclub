@@ -4,7 +4,7 @@ import zlib from "zlib";
 const KEY = process.env.AWIN_API_KEY;
 const FIDS = (process.env.FIDS || "48225,87190,87833,90621,111256,112989").split(",");
 const MATCH = new RegExp(process.env.MATCH || "PREDATOR ACCURACY\\.2|ULTRABOOST 20|CodeChaos 21|Copa PURE III PRO|X_PLRBOOST|Chuck Taylor ALL STAR Lift Hi", "i");
-const COLS = ["merchant_name","product_name","aw_product_id","search_price","store_price","display_price","rrp_price","base_price",
+const COLS = process.env.COLS ? process.env.COLS.split(",") : ["merchant_name","product_name","aw_product_id","search_price","store_price","display_price","rrp_price","base_price",
   "product_price_old","saving","savings_percent","custom_1","custom_2","custom_3","custom_4","custom_5","merchant_deep_link"];
 const parse = (line) => { const out = []; let cur = "", q = false;
   for (let i = 0; i < line.length; i++) { const c = line[i];

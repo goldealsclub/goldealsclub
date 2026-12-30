@@ -30,21 +30,23 @@ COLONNES = [
 ]
 
 # Variantes de noms de colonnes, par ordre de préférence (en minuscules).
+# Format Kwanko standard v4 (Sarenza, i-Run) : « name », « price », « crossed price », « product url »,
+# « image url », « SIZE », « universal reference » (EAN), « internal reference ».
 CHAMPS = {
     "titre": ["productname", "name", "title", "nom"],
-    "id": ["id", "productsku", "sku", "productid", "merchant_ref", "supplier_ref", "ean"],
+    "id": ["internal reference", "id_variante", "id", "productsku", "sku", "productid", "merchant_ref", "supplier_ref", "ean"],
     # « final_price » (Deeluxe) est le prix payé ; « price » y est alors le prix de référence.
-    "prix": ["final_price", "saleprice", "sale_price", "price", "prix"],
-    "barre": ["compareatprice", "oldprice", "old_price", "price_old", "priceold", "rrp", "prixbarre"],
-    "lien": ["producturl", "product_url", "url", "trackingurl", "link"],
-    "image": ["imageurl", "main_image", "image", "image_link", "largeimage"],
+    "prix": ["prix_promo", "final_price", "saleprice", "sale_price", "price", "prix"],
+    "barre": ["crossed price", "compareatprice", "oldprice", "old_price", "price_old", "priceold", "rrp", "prixbarre"],
+    "lien": ["product url", "producturl", "product_url", "url", "trackingurl", "link"],
+    "image": ["image url zoom", "image url", "imageurl", "main_image", "image", "image_link", "largeimage"],
     "marque": ["manufacturername", "brand", "marque"],
-    "categorie": ["category", "categorie", "productcategory"],
+    "categorie": ["product_type", "category", "categorie", "productcategory"],
     "description": ["description"],
     "genre": ["gender", "additional_gender", "genre"],
-    "taille": ["size", "additional_size", "taille"],
+    "taille": ["size", "availables_sizes", "available_sizes", "additional_size", "taille"],
     "couleur": ["color", "additional_color", "colour", "couleur"],
-    "ean": ["ean", "gtin"],
+    "ean": ["ean", "gtin", "universal reference"],
     "stock": ["instock", "availability", "stock"],
 }
 
@@ -104,6 +106,9 @@ def convertir(src, prog, marchand, dst):
                 prix, barre = nombre(col(r, "prix")), nombre(col(r, "barre"))
                 if not barre and "final_price" in noms and "price" in noms:
                     barre = nombre(r.get(noms["price"]))
+                # i-Run : « prix_promo » est le prix payé, « prix » le prix de référence.
+                if not barre and "prix_promo" in noms and "prix" in noms:
+                    barre = nombre(r.get(noms["prix"]))
                 if not (barre > prix > 0) or not en_stock(col(r, "stock")):
                     continue
                 if HORS.search(f"{col(r, 'titre')} {col(r, 'categorie')}"):
@@ -117,15 +122,20 @@ def convertir(src, prog, marchand, dst):
                 marque = propre(col(r, "marque")) or marchand.replace(" FR", "")
                 if marque.islower():  # « deeluxe » → « Deeluxe »
                     marque = marque.title()
-                w.writerow([
-                    lien, titre(col(r, "titre"), taille, propre(col(r, "couleur"))), ident, f"K{prog}", marchand,
-                    propre(col(r, "description"))[:1500], propre(col(r, "categorie")).replace("|", " > "),
-                    f"{prix:.2f}", f"{barre:.2f}", marque,
-                    # Pas d'adresse directe : dans le flux configuré, ProductURLClean est aussi un lien
-                    # de suivi (sous-domaine de la boutique, ex. enx.kaporal.fr/?P513…V4).
-                    "", image, propre(col(r, "genre")), "EUR",
-                    re.sub(r"\D", "", col(r, "ean")), taille[:24], "1", "kwanko",
-                ])
+                # i-Run : toutes les tailles dispo sur une ligne (« 40.5|41|42 ») → une ligne par taille,
+                # regroupées ensuite par coloris comme les autres flux.
+                tailles = [t.strip() for t in taille.split("|") if t.strip()] if "|" in taille else [taille]
+                for i, t in enumerate(tailles[:40]):
+                    w.writerow([
+                        lien, titre(col(r, "titre"), taille if len(tailles) == 1 else "", propre(col(r, "couleur"))),
+                        ident if i == 0 else f"{ident}-{t}", f"K{prog}", marchand,
+                        propre(col(r, "description"))[:1500], propre(col(r, "categorie")).replace("|", " > "),
+                        f"{prix:.2f}", f"{barre:.2f}", marque,
+                        # Pas d'adresse directe : dans le flux configuré, ProductURLClean est aussi un lien
+                        # de suivi (sous-domaine de la boutique, ex. enx.kaporal.fr/?P513…V4).
+                        "", image, propre(col(r, "genre")), "EUR",
+                        re.sub(r"\D", "", col(r, "ean")), t[:24], "1", "kwanko",
+                    ])
                 gardes += 1
     print(f"::notice::Kwanko {prog} ({marchand}) : {gardes} promos en stock sur {total} lignes")
     return gardes, total
