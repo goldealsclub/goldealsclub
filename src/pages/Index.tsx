@@ -1,3 +1,4 @@
+import { allerVers } from "@/lib/defilement";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
@@ -105,7 +106,7 @@ const Accueil = () => {
   // Lien publicitaire de la campagne soldes (…/#alerte-soldes) : on amène le visiteur au formulaire d'alerte une fois la page chargée.
   useEffect(() => {
     if (loading || window.location.hash !== "#alerte-soldes") return;
-    const id = window.setTimeout(() => document.getElementById("alerte-soldes")?.scrollIntoView({ block: "center" }), 400);
+    const id = window.setTimeout(() => allerVers(document.getElementById("alerte-soldes"), true), 400);
     return () => window.clearTimeout(id);
   }, [loading]);
 

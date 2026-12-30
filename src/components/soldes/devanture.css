@@ -32,6 +32,11 @@
 .sd-dev-cta { min-height: 60px; padding: 14px 30px; font-size: 16px; letter-spacing: .08em; background: var(--rouge);
   border-color: #0e0c0a; box-shadow: 4px 4px 0 #0e0c0a, 0 0 0 4px rgba(217, 165, 63, .18); }
 .sd-dev-cta:hover { background: #9e2822; box-shadow: 5px 5px 0 #0e0c0a, 0 0 0 4px rgba(217, 165, 63, .28); }
+.sd-dev-cta--attente { min-width: min(100%, 360px); cursor: default; opacity: .85; }
+.sd-dev-points { display: inline-flex; gap: 7px; }
+.sd-dev-points i { width: 7px; height: 7px; border-radius: 50%; background: var(--carton); opacity: .35; animation: sd-point 1s ease-in-out infinite; }
+.sd-dev-points i:nth-child(2) { animation-delay: .15s; } .sd-dev-points i:nth-child(3) { animation-delay: .3s; }
+@keyframes sd-point { 50% { opacity: 1; } }
 .sd-dev-rassure { margin: 2px 0 0; font: 600 13px/1.4 "SD Jost", sans-serif; letter-spacing: .04em; color: rgba(243, 235, 216, .9); }
 .sd-dev-signature { margin-top: 26px; padding-top: 18px; border-top: 1px solid rgba(217, 165, 63, .35); max-width: 560px; }
 .sd-dev-sig1 { margin: 0 0 8px; font: 400 clamp(22px, 2.3vw, 30px)/1.15 "SD Gothic", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
@@ -79,15 +84,6 @@
 .sd-dev-pancarte span { display: block; margin-top: 4px; font: 700 10.5px/1.2 "SD Jost", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 .sd-dev-trottoir { height: 18px; margin: 0 -21px; background: linear-gradient(180deg, #0e0c0a 0 5px, #3a332c 5px 100%); }
 
-/* ───── Logos des partenaires ───── */
-.sd-logos { position: relative; z-index: 1; padding: 18px 0 26px; }
-.sd-logos-titre { margin: 0 0 12px; text-align: center; font: 700 12px/1 "SD Jost", sans-serif; letter-spacing: .2em; text-transform: uppercase; color: rgba(243, 235, 216, .85); transition: color 1.2s ease .5s; }
-.sd-logos-piste { column-gap: 12px; padding: 4px 0 6px; -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-.sd-logos-rang { display: flex; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.sd-logos-rang > span { width: 118px; height: 50px; padding: 8px 12px; display: flex; align-items: center; justify-content: center;
-  background: var(--carton); border: 2px solid #0e0c0a; border-radius: 4px; box-shadow: 2px 2px 0 rgba(0, 0, 0, .35); }
-.sd-logos-rang img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
-
 /* ───── Ouverture (6 janvier, 8 h) ───── */
 .sd-dev[data-etat="ouvre"] .sd-dev-nuit { opacity: 0; }
 .sd-dev[data-etat="ouvre"] .sd-dev-rideau { transform: translateY(-101%); }
@@ -97,7 +93,7 @@
 .sd-dev[data-etat="ouvre"] .sd-dev-enseigne .sd-enseigne { box-shadow: 0 0 0 3px var(--or), 0 0 46px 10px rgba(247, 214, 120, .55); }
 .sd-dev[data-etat="ouvre"] .sd-dev-rayons-accel { animation: sd-tourne 9s cubic-bezier(.3, 0, .2, 1) 1 both; }
 .sd-dev-rayons-accel { position: absolute; inset: 0; }
-.sd-dev[data-etat="ouvre"] .sd-dev-texte, .sd-dev[data-etat="ouvre"] .sd-logos-titre { color: var(--noir); }
+.sd-dev[data-etat="ouvre"] .sd-dev-texte { color: var(--noir); }
 .sd-dev[data-etat="ouvre"] .sd-dev-presente img { filter: none; }
 .sd-dev[data-etat="ouvre"] .sd-dev-presente { color: var(--noir); }
 .sd-dev[data-etat="ouvre"] .sd-dev-concept, .sd-dev[data-etat="ouvre"] .sd-dev-lien { color: rgba(30, 26, 22, .85) !important; }
@@ -122,13 +118,35 @@
   .sd-dev-auvent { height: 40px; margin: 0 -20px 12px; }
   .sd-dev-baies { height: clamp(230px, 62vw, 300px); gap: 10px; }
   .sd-dev-trottoir { margin: 0 -15px; }
-  .sd-logos-rang > span { width: 96px; height: 42px; padding: 6px 9px; }
 }
 @media (max-width: 359px) {
-  .sd-dev-cta { font-size: 14px; padding: 12px 14px; }
+  .sd-dev-grille { padding-top: 14px; }
+  .sd-dev-presente { margin-bottom: 4px; }
+  .sd-dev-titre:not(.sd-dev-titre--ouvert) { font-size: 44px; }
+  .sd-dev-titre--ouvert { font-size: min(24px, 6.6vw); line-height: 1; }
+  .sd-dev-date { margin: 6px 0 10px; }
+  .sd-dev-rebours { margin-bottom: 12px; }
+  .sd-dev-cta { font-size: 14px; padding: 12px 14px; min-height: 54px; }
   .sd-dev .sd-volet { width: 24px; height: 38px; }
 }
 
+/* Téléphone à écran court (iPhone SE, navigateurs intégrés d'Instagram / Facebook / TikTok) */
+@media (max-width: 899px) and (max-height: 700px) {
+  .sd-dev-grille { padding-top: 12px; }
+  .sd-dev-presente { margin-bottom: 2px; }
+  .sd-dev-titre:not(.sd-dev-titre--ouvert) { font-size: min(44px, 12vw); }
+  .sd-dev-titre--ouvert { font-size: min(24px, 6.6vw); line-height: 1; }
+  .sd-dev-date { margin: 4px 0 8px; }
+  .sd-dev-rebours { margin-bottom: 10px; }
+  .sd-dev-cta { min-height: 54px; }
+}
+/* Ordinateur à écran bas (1366 × 768…) : le bouton d'alerte reste au-dessus du bandeau cookies */
+@media (min-width: 900px) and (max-height: 820px) {
+  .sd-dev-grille { padding-top: 18px; }
+  .sd-dev-presente { margin-bottom: 10px; }
+  .sd-dev-titre:not(.sd-dev-titre--ouvert) { font-size: clamp(54px, 6vw, 88px); }
+  .sd-dev-titre--ouvert { font-size: clamp(30px, 3vw, 44px); }
+}
 @media (prefers-reduced-motion: reduce) {
   .sd-dev-pancarte, .sd-dev[data-etat="ouvre"] .sd-dev-rayons-accel { animation: none; }
   .sd-dev *, .sd-dev-nuit { transition: none !important; }

@@ -11,11 +11,15 @@ import type { EtatCampagne } from "@/lib/campagne";
 import type { ArticleBanniere, OffreDetouree } from "@/lib/selection-soldes";
 import { AncienPrix, Etiquette, LienBoutique, Prix, Tampon, dateLongue, nomBoutique, type TexteSoldes } from "./elements";
 import type { Lang } from "@/lib/i18n";
-import { alerteOuverte } from "@/components/AlerteSoldes";
+import { alerteOuverte, etatAlerteConnu } from "@/components/AlerteSoldes";
 
 /** Le formulaire d'alerte n'est affiché que s'il est réellement ouvert (même test que le formulaire). */
 export function useAlerteOuverte(): boolean {
-  const [ok, setOk] = useState(false);
+  return useEtatAlerte() === true;
+}
+/** true / false une fois la réponse connue ; null pendant la vérification (premier chargement de la visite). */
+export function useEtatAlerte(): boolean | null {
+  const [ok, setOk] = useState<boolean | null>(() => etatAlerteConnu());
   useEffect(() => { let v = true; alerteOuverte().then((x) => v && setOk(x)); return () => { v = false; }; }, []);
   return ok;
 }

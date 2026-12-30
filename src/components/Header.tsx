@@ -47,8 +47,10 @@ import partnerFootStore from "@/assets/partner-foot-store.svg";
 import partnerBlueTomato from "@/assets/partner-bluetomato.png";
 import BrandBanner from "@/components/BrandBanner";
 import Defilant from "@/components/Defilant";
+import { EVT_PREPARER_DEFILEMENT } from "@/lib/defilement";
 import SearchOverlay from "@/components/SearchOverlay";
 import { BarreAnnonceSoldes } from "@/components/soldes/SoldesAccueil";
+import { useCampagne } from "@/lib/campagne";
 import AlertPreferences from "@/components/AlertPreferences";
 import { ALERTES_EMAIL_ACTIVES } from "@/lib/fonctionnalites";
 import { format } from "date-fns";
@@ -99,10 +101,10 @@ const Header = () => {
     const basculer = (m: boolean) => {
       masqueActuel = m;
       setMasque(m);
-      verrou = performance.now() + 450;
+      verrou = Math.max(verrou, performance.now() + 450);
       haut = bas = window.scrollY;
     };
-    const ro = new ResizeObserver(() => { verrou = performance.now() + 450; haut = bas = window.scrollY; });
+    const ro = new ResizeObserver(() => { verrou = Math.max(verrou, performance.now() + 450); haut = bas = window.scrollY; });
     if (enteteRef.current) ro.observe(enteteRef.current);
     const onScroll = () => {
       cancelAnimationFrame(raf);
@@ -123,8 +125,12 @@ const Header = () => {
         else if (masqueActuel && haut - y > 40) basculer(false);
       });
     };
+    // Défilement programmé vers une section (bouton « Activer mon alerte soldes ») : barre du logo
+    // affichée et figée le temps du trajet, pour que la cible ne soit ni décalée ni cachée à l'arrivée.
+    const preparer = () => { basculer(false); verrou = performance.now() + 1900; };
+    window.addEventListener(EVT_PREPARER_DEFILEMENT, preparer);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); ro.disconnect(); };
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener(EVT_PREPARER_DEFILEMENT, preparer); cancelAnimationFrame(raf); ro.disconnect(); };
   }, []);
 
   useEffect(() => {
@@ -169,11 +175,20 @@ const Header = () => {
         });
       }
     };
+    const replier = () => setScrolled(true);
+    window.addEventListener(EVT_PREPARER_DEFILEMENT, replier);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener(EVT_PREPARER_DEFILEMENT, replier); };
   }, []);
 
   const isHomePage = location.pathname === "/" || location.pathname === "/index";
+  // Page Soldes (destination des pubs) : en-tête allégé — pas de rangée des marques, pas de barre d'annonce,
+  // et au téléphone ni barre de genre ni champ de recherche (la loupe reste dans la barre).
+  const pageSoldes = location.pathname === "/soldes" || location.pathname.startsWith("/soldes/");
+  // Accueil avant l'ouverture : la devanture porte déjà le bouton d'alerte → au téléphone, pas de barre
+  // d'annonce en double (et pas de barre de genre sous 360 px), pour que ce bouton tienne au premier écran.
+  const campagne = useCampagne();
+  const accueilAvant = isHomePage && campagne?.phase === "avant";
 
   const handleGenderClick = (key: Gender | "all") => {
     setGender(key);
@@ -214,7 +229,8 @@ const Header = () => {
         }`}
       >
         {/* Campagne soldes : annonce selon la phase (rien hors campagne) */}
-        <BarreAnnonceSoldes />
+        {/* Page Soldes : l'annonce est déjà le sujet de la page (en-tête plus court pour les visiteurs des pubs) */}
+        {!pageSoldes && (accueilAvant ? <div className="hidden md:block"><BarreAnnonceSoldes /></div> : <BarreAnnonceSoldes />)}
         {/* Update date bar */}
         {getLastUpdatedDate() && (
           <div className="hidden md:block bg-primary/5 border-b border-foreground/6">
@@ -235,7 +251,7 @@ const Header = () => {
           <div className="container mx-auto px-4 pt-1.5 pb-2 flex flex-col md:flex-row md:items-center gap-1 md:gap-4">
             <p className="shrink-0 md:w-52 text-center md:text-left min-[360px]:whitespace-nowrap md:whitespace-normal leading-none md:leading-tight">
               <span className="text-[9.5px] md:text-[10px] font-display uppercase tracking-[0.12em] md:tracking-[0.2em] text-foreground/70 md:block">Nos boutiques partenaires</span>
-              <span className="md:hidden text-[10px] font-body text-foreground/50"> · touchez un logo pour filtrer</span>
+              <span className="md:hidden text-[10px] font-body text-foreground/50"> · touchez <span className="max-[359px]:hidden">un logo </span>pour filtrer</span>
               <span className="hidden md:block text-[10px] font-body text-foreground/50 mt-1">Cliquez sur un logo pour voir ses offres</span>
             </p>
             <Defilant label="Nos boutiques partenaires" className="w-full min-w-0 gap-x-2 [mask-image:linear-gradient(90deg,transparent,#000_4%,#000_96%,transparent)]"
@@ -346,8 +362,8 @@ const Header = () => {
         </div>
       </div>
 
-      {/* Gender bar - always visible */}
-      <div className="border-b border-foreground/6 bg-muted/30">
+      {/* Gender bar - toujours visible, sauf sur la page Soldes au téléphone (en-tête plus court) */}
+      <div className={`border-b border-foreground/6 bg-muted/30 ${pageSoldes ? "hidden md:block" : accueilAvant ? "max-[359px]:hidden" : ""}`}>
         <div className="container mx-auto px-4 flex items-center justify-center gap-6 h-8">
           {genderTabs.map((tab) => (
             <button
@@ -464,7 +480,7 @@ const Header = () => {
           </div>
         </div>
         {/* Téléphone : accès direct à la recherche (le champ ouvre la recherche complète) */}
-        <div className={`md:hidden overflow-hidden transition-all duration-300 ${scrolled ? "max-h-0 opacity-0" : "max-h-20 opacity-100 pt-1.5 pb-2.5"}`}>
+        <div className={`md:hidden overflow-hidden transition-all duration-300 ${scrolled || pageSoldes ? "max-h-0 opacity-0" : "max-h-20 opacity-100 pt-1.5 pb-2.5"}`}>
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
@@ -539,7 +555,7 @@ const Header = () => {
           </nav>
         </div>
       )}
-      {!isHomePage && (
+      {!isHomePage && !pageSoldes && (
         // La rangée des marques se replie au défilement pour laisser la place aux offres.
         <div className={`transition-all duration-300 overflow-hidden ${scrolled ? "max-h-0 opacity-0" : "max-h-24 opacity-100"}`}>
           <BrandBanner deals={filteredDeals} />

@@ -7,12 +7,24 @@ import { mesTaillesEnregistrees } from "@/lib/sizes";
 import { libellePointure } from "@/lib/pointures.js";
 import { FIN_INSCRIPTION_SOLDES, GENRES, MARQUES_ALERTE, POINTURES, TAILLES } from "@/lib/alerte-soldes.js";
 
+/**
+ * L'alerte soldes est-elle ouverte (service d'e-mails branché et inscriptions pas encore closes) ?
+ * La réponse est gardée pour la visite (sessionStorage) : sur les pages suivantes, le bon bouton
+ * s'affiche dès le premier rendu, sans passer par un autre bouton.
+ */
+const CLE_ETAT = "gdc:alerte-soldes";
+export function etatAlerteConnu(): boolean | null {
+  if (typeof window === "undefined") return null;
+  if (Date.now() >= FIN_INSCRIPTION_SOLDES) return false;
+  try { const v = sessionStorage.getItem(CLE_ETAT); return v === "1" ? true : v === "0" ? false : null; } catch { return null; }
+}
 let etatCache: Promise<boolean> | null = null;
 export const alerteOuverte = () =>
-  (etatCache ??= fetch("/api/alerte-soldes")
+  (etatCache ??= (Date.now() >= FIN_INSCRIPTION_SOLDES ? Promise.resolve(false) : fetch("/api/alerte-soldes")
     .then((r) => (r.ok ? r.json() : {}))
     .then((j: { actif?: boolean; ouvert?: boolean }) => !!(j.actif && j.ouvert))
-    .catch(() => false));
+    .catch(() => false))
+    .then((ok) => { try { sessionStorage.setItem(CLE_ETAT, ok ? "1" : "0"); } catch { /* rien */ } return ok; }));
 
 const puce = (actif: boolean) =>
   `text-[10px] font-display uppercase tracking-wider px-3 py-2 border transition-colors ${
@@ -28,7 +40,7 @@ const champ = "w-full px-3 py-2 text-base sm:text-xs font-body border border-for
  */
 const AlerteSoldes = ({ source, className = "", replie = false }: { source: string; className?: string; replie?: boolean }) => {
   const [ouvert, setOuvert] = useState(!replie);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState<boolean | null>(() => etatAlerteConnu());
   const [genre, setGenre] = useState("tous");
   const [pointure, setPointure] = useState("");
   const [taille, setTaille] = useState("");
@@ -47,6 +59,8 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
       if (t.startsWith("t:") && TAILLES.includes(t.slice(2))) setTaille((v) => v || t.slice(2));
     }
   }, []);
+  // vérification en cours : place réservée (pas de saut de la page quand le formulaire arrive)
+  if (visible === null) return replie ? null : <div className={`border border-foreground/10 bg-foreground/[0.02] min-h-[380px] md:min-h-[300px] mb-10 animate-pulse ${className}`} aria-busy="true" />;
   if (!visible) return null;
 
   const basculer = (m: string) => setMarques((l) => (l.includes(m) ? l.filter((x) => x !== m) : [...l, m]));

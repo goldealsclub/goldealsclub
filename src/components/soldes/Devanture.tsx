@@ -17,8 +17,9 @@ import { Link } from "react-router-dom";
 import "./soldes.css";
 import "./devanture.css";
 import type { EtatCampagne } from "@/lib/campagne";
-import { CompteARebours, Enseigne, useAlerteOuverte, useMedia } from "./AfficheSoldes";
+import { CompteARebours, Enseigne, useEtatAlerte, useMedia } from "./AfficheSoldes";
 import { DefsSoldes, dateLongue, textesSoldes } from "./elements";
+import { allerVers } from "@/lib/defilement";
 import { useGender } from "@/lib/gender-context";
 
 /**
@@ -79,7 +80,8 @@ export default function Devanture({ etat, variante, ouverture = false, onOuvert 
   ouverture?: boolean;
   onOuvert?: () => void;
 }) {
-  const alerte = useAlerteOuverte();
+  const etatAlerte = useEtatAlerte();
+  const alerte = etatAlerte === true;
   const reduit = useMedia("(prefers-reduced-motion: reduce)");
   const { loading } = useGender();
   const [ouvre, setOuvre] = useState(false);
@@ -101,8 +103,7 @@ export default function Devanture({ etat, variante, ouverture = false, onOuvert 
     const f = document.getElementById("alerte-soldes");
     if (!f) return;
     e.preventDefault();
-    f.scrollIntoView({ behavior: reduit ? "auto" : "smooth", block: "start" });
-    window.setTimeout(() => f.querySelector<HTMLElement>("input[type=email]")?.focus({ preventScroll: true }), reduit ? 0 : 600);
+    allerVers(f, reduit);
   };
 
   return (
@@ -126,10 +127,13 @@ export default function Devanture({ etat, variante, ouverture = false, onOuvert 
               <Link to="/soldes" className="sd-plaque sd-dev-cta">{T.decouvrir}</Link>
             ) : alerte ? (
               <a href="#alerte-soldes" onClick={versAlerte} className="sd-plaque sd-dev-cta"><span aria-hidden="true">🔔</span> {T.cta}</a>
+            ) : etatAlerte === null ? (
+              // vérification en cours (premier chargement) : place réservée, aucun autre bouton qui s'affiche puis disparaît
+              <span className="sd-plaque sd-dev-cta sd-dev-cta--attente" aria-busy="true" aria-label="Chargement"><span className="sd-dev-points" aria-hidden="true"><i /><i /><i /></span></span>
             ) : (
               <Link to="/category/all" className="sd-plaque sd-dev-cta">Voir les bons plans du moment</Link>
             )}
-            {!ouvre && alerte && <p className="sd-dev-rassure">{T.rassure}</p>}
+            {!ouvre && etatAlerte !== false && <p className="sd-dev-rassure">{T.rassure}</p>}
           </div>
           <div className="sd-dev-signature">
             <p className="sd-dev-sig1">{T.signature1} <span>{T.signature2}</span></p>

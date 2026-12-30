@@ -14,6 +14,7 @@ import AfficheSoldes, { useAlerteOuverte } from "./AfficheSoldes";
 import VitrineSoldes from "./VitrineSoldes";
 import { DefsSoldes, dateLongue, imageProxy, textesSoldes } from "./elements";
 import Devanture, { useAnimationOuverture } from "./Devanture";
+import { allerVers } from "@/lib/defilement";
 
 export default function SoldesAccueil({ etat, onExclus }: { etat: EtatCampagne; onExclus: (ids: Set<string>) => void }) {
   const { allDeals, filteredDeals } = useGender();
@@ -73,7 +74,7 @@ export function BarreAnnonceSoldes() {
         ? <a href="/#alerte-soldes" onClick={(e) => {
             e.preventDefault();
             const f = document.getElementById("alerte-soldes");
-            if (lieu.pathname === "/" && f) f.scrollIntoView({ behavior: "smooth", block: "center" });
+            if (f) allerVers(f, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
             else aller("/#alerte-soldes");
           }}>{t.alerte}</a>
         : <Link to={etat.phase === "avant" ? "/trends" : "/soldes"}>{etat.phase === "avant" ? t.voirPromos : t.voirSoldes}</Link>}
