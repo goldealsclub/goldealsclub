@@ -179,11 +179,11 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
     return (
       <div ref={confirmation} tabIndex={-1} role="status" aria-live="polite"
         className={`alerte-confirmation relative overflow-hidden border-2 border-[#B3302A] bg-[#F3EBD8] text-[#1E1A16] px-5 py-6 mb-10 outline-none ${className}`}>
-        <span className="alerte-tampon absolute right-3 top-3 sm:right-5 sm:top-4 border-[3px] border-double border-[#B3302A] text-[#B3302A] px-2.5 py-1 font-display text-[11px] sm:text-xs uppercase tracking-[0.18em]" aria-hidden="true">Alerte activée</span>
-        <div className="flex items-start gap-3 pr-24 sm:pr-36">
+        <span className="alerte-tampon inline-block mb-3 sm:mb-0 sm:absolute sm:right-5 sm:top-4 border-[3px] border-double border-[#B3302A] text-[#B3302A] px-2.5 py-1 font-display text-[11px] sm:text-xs uppercase tracking-[0.18em]" aria-hidden="true">Alerte activée</span>
+        <div className="flex items-start gap-3 sm:pr-40">
           <span className="alerte-coche shrink-0 w-9 h-9 rounded-full bg-[#B3302A] text-white flex items-center justify-center" aria-hidden="true"><Check className="w-5 h-5" strokeWidth={3} /></span>
           <div>
-            <p className="font-display text-lg sm:text-xl uppercase tracking-wide leading-tight">Votre alerte est activée !</p>
+            <p className="font-display text-lg sm:text-xl uppercase tracking-wide leading-tight">Votre alerte est activée&nbsp;!</p>
             <p className="text-sm font-body mt-2 leading-relaxed">
               {apresOuverture
                 ? "Les soldes sont ouvertes : votre sélection des meilleures offres part dans les deux prochaines heures."
