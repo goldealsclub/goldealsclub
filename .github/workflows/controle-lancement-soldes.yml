@@ -15,10 +15,13 @@ on:
     branches: [finition-soldes-vintage]
     paths:
       - "scripts/soldes/controle-lancement.mjs"
+      - "scripts/soldes/controle-site.mjs"
       - ".github/workflows/controle-lancement-soldes.yml"
+      - "controle-lancement/demande.txt"   # relance manuelle depuis la branche de prévisualisation
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: controle-lancement-soldes
@@ -38,6 +41,8 @@ jobs:
       - name: Catalogue du jour (branche main)
         run: git fetch -q origin main && git show origin/main:public/deals.json > public/deals.json && git show origin/main:public/stats.json > public/stats.json
       - name: Contrôle
+        env:
+          CHROME: /usr/bin/google-chrome
         run: node scripts/soldes/controle-lancement.mjs --sortie=controle-lancement
       - name: Rapport sur la branche controles-soldes
         if: always()
@@ -48,3 +53,13 @@ jobs:
           git config user.name "goldeals-bot" && git config user.email "contact@goldealsclub.com"
           git add -A && git commit -qm "Contrôle de la campagne des soldes : $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" controles-soldes
+      - name: Rapport en commentaire du ticket « Contrôles de la campagne des soldes » (notification GitHub)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f controle-lancement/rapport.md ] || exit 0
+          n=$(gh issue list --repo "${{ github.repository }}" --state open --search "Contrôles de la campagne des soldes in:title" --json number -q '.[0].number')
+          [ -n "$n" ] || n=$(gh issue create --repo "${{ github.repository }}" --title "Contrôles de la campagne des soldes" --body "Rapports automatiques (6 janvier 7 h 30 et 8 h 10, puis chaque matin). Aucune publicité n'est lancée par ces contrôles." | grep -o '[0-9]*$')
+          head -c 60000 controle-lancement/rapport.md > /tmp/commentaire.md
+          gh issue comment "$n" --repo "${{ github.repository }}" --body-file /tmp/commentaire.md

@@ -16,8 +16,8 @@ const ASSURANCES = [
   "Service gratuit",
   "Sans surcoût",
   "Achat et paiement directement chez le partenaire",
-  "Offres actualisées chaque nuit",
-  "Boutiques partenaires identifiées sur chaque offre",
+  "Offres actualisées quotidiennement",
+  "Boutiques partenaires identifiées",
 ];
 
 function CartePub({ ligne, rang }: { ligne: LignePub; rang: number }) {
@@ -174,15 +174,16 @@ export default function PubSoldes({ etat, deals }: { etat: EtatCampagne; deals: 
         <p className="sd-pub-titre" id="sd-pub-titre"><span className="sd-pub-t1">C'est parti</span> <span className="sd-pub-t2">pour les</span> <span className="sd-pub-t3">soldes !</span></p>
       </div>
       <div className="sd-pub-rubrique" ref={zone}>
-        <h2 className="sd-pub-h2"><span>{config?.titre || "Vus dans notre pub"}</span></h2>
+        <h2 className="sd-pub-h2"><span>{config?.titre || "Les offres vues dans notre pub"}</span></h2>
         <div className="sd-pub-grille">
           <CartePub ligne={vedette} rang={0} />
           <AutresOffres lignes={autres} />
         </div>
         <a className="sd-pub-tout" href="#toutes-les-soldes" onClick={(e) => {
+          trackEvent("soldes_tout_voir", { metadata: { source: "vus_dans_notre_pub", campagne: config?.campagne } });
           const cible = document.getElementById("toutes-les-soldes");
           if (cible) { e.preventDefault(); cible.scrollIntoView({ behavior: "smooth", block: "start" }); }
-        }}>Découvrir toutes les soldes</a>
+        }}>Découvrir tous les soldes</a>
       </div>
       <div className="sd-pub-promesse">
         <img className="sd-pub-mannequin" src="/campagne/mannequin.webp" alt="" aria-hidden="true" width={640} height={1285} loading="lazy" decoding="async" />
@@ -190,7 +191,7 @@ export default function PubSoldes({ etat, deals }: { etat: EtatCampagne; deals: 
         <p className="sd-pub-p2">Une seule adresse.</p>
         <p className="sd-pub-texte">
           Goldeals Club déniche pour vous les meilleures offres mode, sneakers et accessoires auprès de ses boutiques partenaires.
-          Vous choisissez votre offre et achetez directement sur le site du partenaire.
+          Vous choisissez votre offre et achetez directement sur le site de la boutique partenaire.
         </p>
         <ul className="sd-pub-assurances">
           {ASSURANCES.map((a) => <li key={a}><span aria-hidden="true">✓</span> {a}</li>)}

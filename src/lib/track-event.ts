@@ -15,8 +15,9 @@ export type EventType =
   | "search_query"
   | "search_no_result"
   | "filter_use"
-  | "alert_signup"
-  | "social_follow";
+  | "social_follow"
+  | "soldes_tout_voir"
+  | "alerte_inscription";
 
 function getSessionId(): string {
   try {

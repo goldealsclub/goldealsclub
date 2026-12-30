@@ -1,7 +1,7 @@
 {
  "_note": "Configuration commune de la publicité des soldes (épisode 2 « C'est parti pour les soldes ! ») : la vidéo, la rubrique « Vus dans notre pub » de /soldes et le contrôle des offres lisent ce fichier. Les prix servent de référence (ceux annoncés dans la pub) : le site affiche toujours le prix réel du catalogue du jour. Mise à jour : 30/12/2026 (après-midi) : offre vedette New Balance 2010 (Snipes), veste adidas Tech Apparel et doudoune Napapijri A-Molveno (Direct Running), validées par Goldy.",
  "campagne": "soldes_hiver_2027",
- "titre": "Vus dans notre pub",
+ "titre": "Les offres vues dans notre pub",
  "debut": "2027-01-06T08:00:00+01:00",
  "exclureBoutiques": [
   "Blue Tomato"
@@ -9,7 +9,14 @@
  "promessesChiffrees": {
   "offresMin": 14000,
   "remiseMax": 67,
-  "_note": "ce que montre la vitrine de la vidéo : « plus de 14 000 promos » (si validé) et « jusqu'à −67 % »"
+  "_note": "ce que montre la vitrine de la vidéo : « plus de 14 000 promos » (si validé) et « jusqu'à −67 % »",
+  "preuveRemise": {
+   "id": "awin-122628-46200496366",
+   "nom": "adidas Gazelle Bold",
+   "boutique": "Snipes",
+   "prix": 40,
+   "ancien": 119.99
+  }
  },
  "offres": [
   {
