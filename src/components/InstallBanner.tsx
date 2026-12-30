@@ -16,7 +16,9 @@ const InstallBanner = () => {
     // Visiteurs arrivés par le lien de l'alerte soldes (publicité, …/#alerte-soldes) : pas de panneau
     // d'installation par-dessus le formulaire, pendant toute leur visite.
     try {
-      if (window.location.hash === "#alerte-soldes") sessionStorage.setItem("arrivee-alerte-soldes", "1");
+      // idem pour les visiteurs de la publicité des soldes (liens de campagne soldes_hiver_2027)
+      const pub = new URLSearchParams(window.location.search).get("utm_campaign") === "soldes_hiver_2027";
+      if (window.location.hash === "#alerte-soldes" || pub) sessionStorage.setItem("arrivee-alerte-soldes", "1");
       if (sessionStorage.getItem("arrivee-alerte-soldes")) setDismissed(true);
     } catch {
       if (window.location.hash === "#alerte-soldes") setDismissed(true);

@@ -775,7 +775,28 @@ const Compteur: React.FC<{ valeur: number; debut: number; duree: number }> = ({ 
   return <div style={{ display: "flex", justifyContent: "center" }}>{cases}</div>;
 };
 
-const Vitrine: React.FC<{ mode: SoldesVintageProps["mode"]; items: SoldesVintageProps["montage"]; nbOffres: number; nbBoutiques: number; remiseMax?: number; duree: number }> = ({ mode, items, nbOffres, nbBoutiques, remiseMax, duree }) => {
+/** La promesse de la marque, imprimée en deux coups de tampon au-dessus de la vitrine (même lettrage que l'épisode 1). */
+const Promesse: React.FC<{ debut: number }> = ({ debut }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const ligne = (t: number) => spring({ frame: f - t, fps, config: { damping: 12, mass: 0.6, stiffness: 210 } });
+  const l1 = ligne(debut), l2 = ligne(debut + 9);
+  const trait = k(f, debut + 16, 10, Easing.inOut(Easing.quad));
+  const style = (v: number): React.CSSProperties => ({ opacity: Math.min(1, v * 3), transform: `scale(${(1.35 - 0.35 * v).toFixed(4)}) rotate(${((1 - v) * -3).toFixed(2)}deg)`, transformOrigin: "50% 60%" });
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: 262, textAlign: "center", fontFamily: GOTHIC, textTransform: "uppercase", letterSpacing: "0.03em", transform: "rotate(-1.5deg)" }}>
+      <div style={{ ...style(l1), fontSize: 82, lineHeight: 1.02, color: NOIR }}>Vos boutiques préférées.</div>
+      <div style={{ ...style(l2), fontSize: 118, lineHeight: 1.0, color: ROUGE, textShadow: `6px 5px 0 ${NOIR}`, marginTop: 6 }}>Une seule adresse.</div>
+      <svg width="760" height="30" viewBox="0 0 760 30" style={{ display: "block", margin: "6px auto 0", overflow: "visible" }}>
+        <path d="M10 18 C190 8 420 6 750 14" pathLength={1} stroke={OCRE} strokeWidth={9} strokeLinecap="round" fill="none" strokeDasharray="1" strokeDashoffset={(1 - trait).toFixed(3)} filter="url(#trait)" />
+      </svg>
+    </div>
+  );
+};
+
+/** promesse (version publicitaire de l'épisode 2) : image où la promesse « Vos boutiques préférées. Une seule adresse. » prend la place du compteur ;
+ *  sousTitre : la ligne sous « promos » (par défaut « dans N boutiques · actualisées chaque nuit »). */
+const Vitrine: React.FC<{ mode: SoldesVintageProps["mode"]; items: SoldesVintageProps["montage"]; nbOffres: number; nbBoutiques: number; remiseMax?: number; duree: number; promesse?: number; sousTitre?: string }> = ({ mode, items, nbOffres, nbBoutiques, remiseMax, duree, promesse, sousTitre }) => {
   const f = useCurrentFrame();
   // trois étagères dans la partie gauche de la vitrine (le mannequin se tient devant la partie droite)
   // dernière étiquette au-dessus du bord intérieur du cadre (y 1554)
@@ -788,14 +809,18 @@ const Vitrine: React.FC<{ mode: SoldesVintageProps["mode"]; items: SoldesVintage
   const promos = k(f, 10, 16, Easing.bezier(0.45, 0.05, 0.35, 1));
   const carte = k(f, 22, 10);
   const balance = amorti((f - 36) / 30, 7, 1.1, 0.8) + 0.8 * Math.sin((TAU * f) / 90);
+  const sortie = promesse !== undefined ? k(f, promesse - 6, 8, Easing.in(Easing.cubic)) : 0;
   return (
     <AbsoluteFill>
       <Plan duree={duree} profondeur={0.012}>
-        <Surtitre x={0} y={250} largeur={1080} align="center" texte="Et ce n'est pas tout" opacite={k(f, 6, 10)} />
-        <div style={{ position: "absolute", left: 0, right: 0, top: 300 }}><Compteur valeur={nbOffres} debut={6} duree={30} /></div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 452, textAlign: "center", fontFamily: SCRIPT, fontSize: 124, lineHeight: 1.1, color: ROUGE,
-          textShadow: `6px 5px 0 ${NOIR}`, clipPath: `inset(-20% ${((1 - promos) * 100).toFixed(1)}% -20% 0)` }}>promos</div>
-        <Surtitre x={0} y={604} largeur={1080} align="center" taille={24} texte={`dans ${nbBoutiques} boutiques · actualisées chaque nuit`} opacite={k(f, 24, 10)} />
+        <div style={{ position: "absolute", inset: 0, opacity: 1 - sortie, transform: `translateY(${(-26 * sortie).toFixed(1)}px)` }}>
+          <Surtitre x={0} y={250} largeur={1080} align="center" texte="Et ce n'est pas tout" opacite={k(f, 6, 10)} />
+          <div style={{ position: "absolute", left: 0, right: 0, top: 300 }}><Compteur valeur={nbOffres} debut={6} duree={30} /></div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 452, textAlign: "center", fontFamily: SCRIPT, fontSize: 124, lineHeight: 1.1, color: ROUGE,
+            textShadow: `6px 5px 0 ${NOIR}`, clipPath: `inset(-20% ${((1 - promos) * 100).toFixed(1)}% -20% 0)` }}>promos</div>
+          <Surtitre x={0} y={604} largeur={1080} align="center" taille={24} texte={sousTitre ?? `dans ${nbBoutiques} boutiques · actualisées chaque nuit`} opacite={k(f, 24, 10)} />
+        </div>
+        {promesse !== undefined ? <Promesse debut={promesse} /> : null}
         <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           <Defs />
           {/* fond de vitrine : papier teinté, plus sombre en haut (profondeur), reflets peints sur la vitre */}
@@ -868,7 +893,32 @@ const Vitrine: React.FC<{ mode: SoldesVintageProps["mode"]; items: SoldesVintage
 };
 
 // ── Scène 4 : la fin, l'enseigne Goldeals Club ─────────────────────
-const Fin: React.FC<{ mode: SoldesVintageProps["mode"]; duree: number }> = ({ mode, duree }) => {
+/** Appel à l'action de la publicité : « Cliquez pour en profiter », souligné, et une flèche dessinée à la main vers le bouton des plateformes (en bas). */
+const Cliquez: React.FC<{ debut: number }> = ({ debut }) => {
+  const f = useCurrentFrame();
+  const v = k(f, debut, 10);
+  const trait = k(f, debut + 6, 10, Easing.inOut(Easing.quad));
+  const fleche = k(f, debut + 12, 12, Easing.inOut(Easing.quad));
+  const t = f - debut - 30;
+  const rebond = t > 0 ? 7 * Math.pow(Math.max(0, Math.sin((TAU * t) / 48)), 3) : 0;
+  return (
+    <div style={{ position: "absolute", left: 100, top: 1322, width: 600, opacity: v, transform: `translateY(${((1 - v) * 10).toFixed(1)}px)` }}>
+      <svg width="0" height="0" style={{ position: "absolute" }}><Defs /></svg>
+      <div style={{ fontFamily: JOST, fontWeight: 700, fontSize: 40, letterSpacing: "0.1em", textTransform: "uppercase", color: NOIR, whiteSpace: "nowrap" }}>Cliquez pour en profiter</div>
+      <svg width="600" height="24" viewBox="0 0 600 24" style={{ display: "block", overflow: "visible" }}>
+        <path d="M2 12 C160 6 380 4 560 10" pathLength={1} stroke={ROUGE} strokeWidth={6} strokeLinecap="round" fill="none" strokeDasharray="1" strokeDashoffset={(1 - trait).toFixed(3)} filter="url(#trait)" style={{ mixBlendMode: "multiply" }} />
+      </svg>
+      {/* la flèche plonge vers le bouton de la publicité, sous l'image (au-dessus des légendes des réseaux) */}
+      <svg width="140" height="170" viewBox="0 0 140 170" style={{ position: "absolute", left: 430, top: 58, overflow: "visible", transform: `translateY(${rebond.toFixed(2)}px)` }}>
+        <path d="M18 8 C70 20 104 54 96 132" fill="none" stroke={ROUGE} strokeWidth={6.5} strokeLinecap="round" pathLength={1} strokeDasharray="1" strokeDashoffset={(1 - fleche).toFixed(3)} filter="url(#trait)" style={{ mixBlendMode: "multiply" }} />
+        {fleche >= 1 ? <path d="M78 116 L96 138 L114 114" fill="none" stroke={ROUGE} strokeWidth={6.5} strokeLinecap="round" strokeLinejoin="round" filter="url(#trait)" style={{ mixBlendMode: "multiply" }} /> : null}
+      </svg>
+    </div>
+  );
+};
+
+/** pub : version publicitaire (bouton des plateformes) — « Cliquez pour en profiter » et une flèche vers le bouton, sans « lien en bio ». */
+const Fin: React.FC<{ mode: SoldesVintageProps["mode"]; duree: number; pub?: boolean }> = ({ mode, duree, pub }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const descente = spring({ frame: f - 4, fps, config: { damping: 13, mass: 1, stiffness: 120 } });
@@ -943,7 +993,8 @@ const Fin: React.FC<{ mode: SoldesVintageProps["mode"]; duree: number }> = ({ mo
         </div>
         <Invitation x={0} y={1134} ligne="" debut={40} taille={78} espace="0.01em" />
         {/* « lien en bio » bien visible, dans la zone sûre des Reels et de TikTok */}
-        <div style={{ position: "absolute", left: 120, top: 1324, width: 560, opacity: k(f, 52, 10), transform: `translateY(${((1 - k(f, 52, 10)) * 10).toFixed(1)}px)` }}>
+        {pub ? <Cliquez debut={50} /> : null}
+        <div style={{ position: "absolute", left: 120, top: 1324, width: 560, opacity: k(f, 52, 10), transform: `translateY(${((1 - k(f, 52, 10)) * 10).toFixed(1)}px)`, display: pub ? "none" : undefined }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 14, fontFamily: JOST, fontWeight: 700, fontSize: 40, letterSpacing: "0.14em", textTransform: "uppercase", color: NOIR,
             borderBottom: `5px solid ${ROUGE}`, paddingBottom: 6 }}>
             Lien en bio

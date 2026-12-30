@@ -61,15 +61,15 @@ const CookieBanner = () => {
       aria-label="Consentement aux cookies"
       className="fixed bottom-0 left-0 right-0 z-[60] border-t border-foreground/15 bg-background shadow-[0_-12px_40px_rgba(0,0,0,0.18)]"
     >
-      <div className="container mx-auto px-4 py-5 md:py-6">
-        <div className="flex flex-col lg:flex-row gap-5 lg:gap-8 lg:items-center">
+      <div className="container mx-auto px-4 py-3 md:py-6">
+        <div className="flex flex-col lg:flex-row gap-3 md:gap-5 lg:gap-8 lg:items-center">
           <div className="flex gap-3 flex-1">
             <Cookie className="w-4 h-4 mt-1 shrink-0 text-foreground/50" strokeWidth={1.5} />
             <div className="flex-1">
-              <p className="font-display text-[11px] uppercase tracking-[0.22em] text-foreground mb-2">
+              <p className="font-display text-[11px] uppercase tracking-[0.22em] text-foreground mb-1 md:mb-2">
                 Cookies, mesure d'audience & publicité
               </p>
-              <p className="font-body text-xs md:text-[13px] text-foreground/60 leading-relaxed max-w-2xl">
+              <p className="font-body text-xs md:text-[13px] text-foreground/60 leading-snug md:leading-relaxed max-w-2xl">
                 Avec votre accord, nous mesurons la fréquentation et les clics vers nos boutiques
                 partenaires (Awin), et nous utilisons le pixel Meta pour mesurer nos publicités sur
                 Facebook et Instagram et vous y montrer des promos qui vous correspondent. Vous pouvez
@@ -102,7 +102,7 @@ const CookieBanner = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="grid grid-cols-3 md:flex md:flex-wrap items-center gap-2 shrink-0 [&>button]:px-1 [&>button]:tracking-[0.1em] md:[&>button]:px-5 md:[&>button]:tracking-[0.2em]">
             <button onClick={reject} className={principal}>
               Tout refuser
             </button>

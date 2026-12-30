@@ -27,6 +27,10 @@ def verifie(cond, msg):
 
 # ══ Les offres : catalogue du jour (prix, lien, titre), photo et forme de la vidéo ══
 pct = lambda s, o: round((1 - s / o) * 100)
+def ancien_confirme(page, a):
+    """ancien prix confirmé seulement si la page publie le même prix de référence que celui affiché"""
+    m = re.search(r"prix de référence ([\d.]+)", page.get("detail") or "")
+    return bool(m) and abs(float(m.group(1)) - a) < 0.01
 def offre(o):
     d = parId.get(o["id"])
     verifie(d is not None, f"{o['marque']} {o['nom']} : absente du catalogue du jour")
@@ -38,7 +42,7 @@ def offre(o):
     return {"id": o["id"], "title": d.get("title", ""), "titreBrut": d.get("title", ""), "brand": o["marque"], "nom": o["nom"], "merchant": o["boutique"],
             "merchantLogo": v["logo"], "logoCarre": v["logoCarre"], "imageUrl": v["photo"], "ratio": v["ratio"], "attache": v["attache"], "talon": v["talon"], "vue": v.get("vue"),
             "salePrice": s, "originalPrice": a, "discountPercent": pct(s, a), "lien": d.get("product_url", ""), "categorie": v["categorie"],
-            "prixVerifie": page.get("statut") == "ok" or d.get("verif") == "partenaire", "ancienConfirme": "prix de référence" in (page.get("detail") or "")}
+            "prixVerifie": page.get("statut") == "ok" or d.get("verif") == "partenaire", "ancienConfirme": ancien_confirme(page, a)}
 offres = [offre(o) for o in cfg["offres"]]
 accroche, deals = offres[0], offres[1:5]
 montage = [{"src": f"concept/montage-e2-{i + 1}.png", "brand": v["brand"], "categorie": v["categorie"], "ratio": v["ratio"], "remise": v["remise"], "verifie": v["verifie"], "id": v["id"]}

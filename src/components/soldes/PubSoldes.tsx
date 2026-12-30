@@ -1,0 +1,158 @@
+/**
+ * Haut de la page /soldes pendant les soldes : la suite directe de la publicité « C'est parti pour les soldes ! ».
+ * Le visiteur retrouve tout de suite les cinq offres de la vidéo (rubrique « Vus dans notre pub »), dans le même
+ * ordre, avec les mêmes photos et les mêmes boutiques, au prix réel du jour (voir src/lib/pub-soldes.ts).
+ * Puis la promesse de Goldeals Club, les éléments de réassurance et l'accès à toutes les soldes.
+ */
+import { useEffect, useMemo, useRef } from "react";
+import "./soldes.css";
+import type { Deal } from "@/lib/data";
+import type { EtatCampagne } from "@/lib/campagne";
+import { lignesPub, pubVisible, remiseAffichee, useConfigPub, type LignePub } from "@/lib/pub-soldes";
+import { trackEvent } from "@/lib/track-event";
+import { AncienPrix, DefsSoldes, LienBoutique, Prix, Tampon, dateLongue, nomBoutique } from "./elements";
+
+const ASSURANCES = [
+  "Service gratuit",
+  "Sans surcoût",
+  "Achat et paiement directement chez le partenaire",
+  "Offres actualisées chaque nuit",
+  "Boutiques partenaires identifiées sur chaque offre",
+];
+
+function CartePub({ ligne, rang }: { ligne: LignePub; rang: number }) {
+  const { pub, deal, etat, alternatives } = ligne;
+  const vedette = pub.role === "vedette";
+  const source = `vus_dans_notre_pub_${rang + 1}`;
+  const nom = `${pub.marque} ${pub.nom}`;
+  if (!deal || etat === "indisponible") {
+    return (
+      <article className={`sd-pub-carte sd-pub-carte--epuisee${vedette ? " sd-pub-carte--vedette" : ""}`} data-etat="indisponible">
+        <div className="sd-pub-photo"><img src={pub.image} alt="" loading={vedette ? "eager" : "lazy"} width={600} height={600} /></div>
+        <div className="sd-pub-infos">
+          <p className="sd-pub-marque">{nom}</p>
+          <p className="sd-pub-epuisee">Offre épuisée chez {pub.boutique}</p>
+          {alternatives.length ? (
+            <div className="sd-pub-alternatives">
+              <p>À la place :</p>
+              {alternatives.map((d) => (
+                <LienBoutique key={d.id} deal={d} source={`${source}_alternative`} className="sd-pub-alt">
+                  <span>{d.title}</span>
+                  <span className="sd-pub-alt-prix">{Number(d.sale_price).toLocaleString("fr-FR", { minimumFractionDigits: 2 })} € · {nomBoutique(d.merchant)}</span>
+                </LienBoutique>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </article>
+    );
+  }
+  const prix = Number(deal.sale_price);
+  const ancien = Number(deal.original_price);
+  const remise = remiseAffichee(prix, ancien);
+  return (
+    <article className={`sd-pub-carte${vedette ? " sd-pub-carte--vedette" : ""}`} data-etat={etat}>
+      {vedette ? <span className="sd-pub-badge-vedette">★ Offre vedette</span> : <span className="sd-pub-rang">Offre {rang}/4</span>}
+      <LienBoutique deal={deal} source={source} className="sd-pub-photo">
+        <img src={pub.image} alt={nom} loading={vedette ? "eager" : "lazy"} fetchPriority={vedette ? "high" : "auto"} width={600} height={600} />
+        {remise ? <Tampon remise={remise} verifie={deal.verif === "partenaire"} className="sd-pub-tampon" /> : null}
+      </LienBoutique>
+      <div className="sd-pub-infos">
+        <p className="sd-pub-marque">{pub.marque}</p>
+        <p className="sd-pub-nom">{pub.nom}</p>
+        <p className="sd-pub-chez">chez <strong>{nomBoutique(deal.merchant)}</strong></p>
+        <div className="sd-pub-prix">
+          {ancien > prix ? <AncienPrix valeur={ancien} /> : null}
+          <Prix valeur={prix} />
+        </div>
+        {etat === "baisse" ? <p className="sd-pub-note">Encore moins cher que dans notre pub !</p> : null}
+        {etat === "hausse" ? <p className="sd-pub-note">Prix mis à jour par la boutique depuis notre pub.</p> : null}
+        <LienBoutique deal={deal} source={source} className="sd-pub-voir">Voir l'offre</LienBoutique>
+      </div>
+    </article>
+  );
+}
+
+export default function PubSoldes({ etat, deals }: { etat: EtatCampagne; deals: Deal[] }) {
+  const config = useConfigPub();
+  const lignes = useMemo(() => lignesPub(config, deals), [config, deals]);
+  const visible = pubVisible(config, new Date(), etat.apercu) && lignes.length > 0 && deals.length > 0;
+  const boutiques = useMemo(() => new Set(deals.map((d) => nomBoutique(d.merchant).toLowerCase())).size, [deals]);
+  const zone = useRef<HTMLDivElement>(null);
+
+  // Vues de la rubrique (une fois par visite, avec l'accord de mesure) : base du taux de clic par produit.
+  useEffect(() => {
+    if (!visible || !zone.current || typeof IntersectionObserver === "undefined") return;
+    const cle = `pub-soldes-vue-${config?.campagne}`;
+    try { if (sessionStorage.getItem(cle)) return; } catch { /* rien */ }
+    const obs = new IntersectionObserver((entrees) => {
+      if (!entrees.some((e) => e.isIntersecting)) return;
+      lignes.forEach((l, i) => l.deal && trackEvent("deal_view", { dealId: l.deal.id, metadata: { source: `vus_dans_notre_pub_${i + 1}`, campagne: config?.campagne } }));
+      try { sessionStorage.setItem(cle, "1"); } catch { /* rien */ }
+      obs.disconnect();
+    }, { threshold: 0.4 });
+    obs.observe(zone.current);
+    return () => obs.disconnect();
+  }, [visible, lignes, config]);
+
+  // Visiteurs de la publicité (liens de campagne) : on les amène directement à la rubrique, les offres de la vidéo à l'écran.
+  const haut = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!visible || !config) return;
+    let pub = false;
+    try { pub = new URLSearchParams(window.location.search).get("utm_campaign") === config.campagne; } catch { /* rien */ }
+    if (!pub || window.scrollY > 40) return;
+    // la rubrique en haut de l'écran. L'en-tête (haut sur téléphone) se masque quand on descend : on descend jusqu'à la rubrique,
+    // un petit mouvement vers le bas le fait se masquer, puis on recale finement (moins de 40 px vers le haut : il reste masqué).
+    const versRubrique = () => { const el = haut.current; if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY); };
+    const recaler = () => {
+      const titre = haut.current?.querySelector(".sd-pub-h2"); const entete = document.querySelector("header");
+      if (!titre) return;
+      const bas = entete ? Math.max(0, entete.getBoundingClientRect().bottom) : 0;   // en-tête affiché ou masqué
+      const ecart = titre.getBoundingClientRect().top - (bas + 8);
+      if (Math.abs(ecart) > 6) window.scrollTo(0, Math.max(122, window.scrollY + ecart)); // sous 120 px, l'en-tête se déplierait
+    };
+    const ids = [window.setTimeout(versRubrique, 500), window.setTimeout(() => window.scrollBy(0, 24), 800),
+      ...[1400, 2000, 2600].map((t) => window.setTimeout(recaler, t))];
+    return () => ids.forEach((i) => window.clearTimeout(i));
+  }, [visible, config]);
+
+  if (!visible) return null;
+  const [vedette, ...autres] = lignes;
+  return (
+    <section className="sd sd-pub scroll-mt-0" data-phase={etat.phase} aria-labelledby="sd-pub-titre" ref={haut}>
+      <DefsSoldes />
+      <div className="sd-rayons-cadre" aria-hidden="true"><div className="sd-rayons" /></div>
+      <div className="sd-pub-tete">
+        <p className="sd-pub-sur">Soldes d'hiver · jusqu'au {dateLongue(etat.fin, "fr")}</p>
+        <p className="sd-pub-titre" id="sd-pub-titre"><span className="sd-pub-t1">C'est parti</span> <span className="sd-pub-t2">pour les</span> <span className="sd-pub-t3">soldes !</span></p>
+      </div>
+      <div className="sd-pub-rubrique" ref={zone}>
+        <h2 className="sd-pub-h2"><span>{config?.titre || "Vus dans notre pub"}</span></h2>
+        <div className="sd-pub-grille">
+          <CartePub ligne={vedette} rang={0} />
+          <div className="sd-pub-autres" role="list" aria-label="Les autres offres de la publicité">
+            {autres.map((l, i) => <div role="listitem" key={l.pub.id}><CartePub ligne={l} rang={i + 1} /></div>)}
+          </div>
+        </div>
+        <a className="sd-pub-tout" href="#toutes-les-soldes" onClick={(e) => {
+          const cible = document.getElementById("toutes-les-soldes");
+          if (cible) { e.preventDefault(); cible.scrollIntoView({ behavior: "smooth", block: "start" }); }
+        }}>Découvrir toutes les soldes</a>
+      </div>
+      <div className="sd-pub-promesse">
+        <img className="sd-pub-mannequin" src="/campagne/mannequin.webp" alt="" aria-hidden="true" width={640} height={1285} loading="lazy" decoding="async" />
+        <p className="sd-pub-p1">Vos boutiques préférées.</p>
+        <p className="sd-pub-p2">Une seule adresse.</p>
+        <p className="sd-pub-texte">
+          Goldeals Club déniche pour vous les meilleures offres mode, sneakers et accessoires auprès de ses boutiques partenaires.
+          Vous choisissez votre offre et achetez directement sur le site du partenaire.
+        </p>
+        <ul className="sd-pub-assurances">
+          {ASSURANCES.map((a) => <li key={a}><span aria-hidden="true">✓</span> {a}</li>)}
+        </ul>
+        <p className="sd-pub-boutiques">{deals.length.toLocaleString("fr-FR")} offres en ce moment dans {boutiques} boutiques partenaires</p>
+      </div>
+    </section>
+  );
+}

@@ -24,6 +24,8 @@ import {
 } from "@/lib/selections.js";
 import type { Deal } from "@/lib/data";
 import { faqSoldes, faqJsonLd } from "@/lib/guide-soldes.js";
+import { useCampagne } from "@/lib/campagne";
+import PubSoldes from "@/components/soldes/PubSoldes";
 
 // Données structurées FAQ de /soldes (calculées une fois au chargement : pas de nouvel objet à chaque rendu).
 const FAQ_SOLDES_LD = faqJsonLd(faqSoldes());
@@ -41,6 +43,9 @@ const SelectionPage = () => {
   // Toutes les offres, sans le filtre de genre de l'en-tête : « Idées cadeaux pour femme »
   // doit montrer les offres femme même si le visiteur a choisi « Homme » ailleurs.
   const { allDeals, loading } = useGender();
+  // Pendant les soldes, /soldes commence par la suite de la publicité (« Vus dans notre pub »).
+  const campagne = useCampagne();
+  const suitePub = selection?.chemin === "/soldes" && campagne && campagne.phase !== "avant";
 
   const offres = useMemo<Deal[]>(
     () => (selection ? (offresSelection(selection, allDeals) as Deal[]) : []),
@@ -86,6 +91,7 @@ const SelectionPage = () => {
         />
       )}
       <Header />
+      {suitePub && campagne && !loading ? <PubSoldes etat={campagne} deals={allDeals} /> : null}
       <div className="container mx-auto px-4 py-12">
         <h1 className="font-display text-3xl md:text-4xl tracking-wider mb-2">{nomSelection(selection)}</h1>
         {!loading && (
@@ -143,6 +149,7 @@ const SelectionPage = () => {
           </section>
         )}
 
+        <div id="toutes-les-soldes" className="scroll-mt-24" />
         {loading ? (
           <>
             <DealFiltersSkeleton />

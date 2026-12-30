@@ -176,6 +176,8 @@ type EtatDevanture = {
   promesse?: number; pub?: boolean;
   /** reflet lumineux qui balaie le bandeau d'appel à l'action (position 0 → 1, absent = aucun) */
   reflet?: number;
+  /** épisode 2 (lancement) : l'affiche du store annonce « Les soldes sont ouverts ! » (plus rien de l'attente : ni « arrivent », ni alerte, ni date) */
+  ouverts?: boolean;
 };
 
 const Pancarte: React.FC<{ apparait: number; face: number; balance: number }> = ({ apparait, face, balance }) => {
@@ -198,7 +200,7 @@ const Pancarte: React.FC<{ apparait: number; face: number; balance: number }> = 
             <text x="0" y="109" textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="22" letterSpacing="6" fill={PAPIER}>SOLDES D'HIVER</text>
             <text x="5" y="250" textAnchor="middle" fontFamily={PRIX} fontSize="76" fill={NOIR}>OUVERT</text>
             <text x="0" y="245" textAnchor="middle" fontFamily={PRIX} fontSize="76" fill={ROUGE}>OUVERT</text>
-            <text x="0" y="308" textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="24" letterSpacing="5" fill={NOIR}>ENTREZ, C'EST PARTI !</text>
+            <text x="0" y="308" textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="24" letterSpacing="5" fill={NOIR}>ENTREZ !</text>
           </g>
         ) : (
           <g>
@@ -311,6 +313,12 @@ const Devanture: React.FC<{ e: EtatDevanture; sacs?: boolean }> = ({ e, sacs = t
                 <text x="0" y="0" fontFamily={SCRIPT} fontSize="172" fill={ROUGE} filter="url(#encre)">Les soldes</text>
               </g>
             </g>
+            {e.ouverts ? (
+              <g transform="translate(444 372) rotate(-4)">
+                <text x="6" y="6" textAnchor="middle" fontFamily={GOTHIC} fontSize="150" letterSpacing="2" fill={NOIR} filter="url(#encre)" style={{ mixBlendMode: "multiply" }}>SONT OUVERTS !</text>
+                <text x="0" y="0" textAnchor="middle" fontFamily={GOTHIC} fontSize="150" letterSpacing="2" fill={ROUGE} filter="url(#encre)">SONT OUVERTS !</text>
+              </g>
+            ) : (
             <g transform="translate(250 292) rotate(-4)">
               <g mask="url(#aff-arr)">
                 <text x="7" y="6" fontFamily={SCRIPT} fontSize="142" fill={OCRE} filter="url(#encre)" style={{ mixBlendMode: "multiply" }}>arrivent</text>
@@ -318,6 +326,7 @@ const Devanture: React.FC<{ e: EtatDevanture; sacs?: boolean }> = ({ e, sacs = t
               </g>
               {[0, 1, 2].map((i) => <circle key={i} cx={402 + i * 30} cy={-4} r="8.5" fill={NOIR} opacity={e.points > i ? 1 : 0} />)}
             </g>
+            )}
           </svg>
           {(e.promesse ?? 0) > 0 && e.bandeau <= 0 ? (
             <div style={{ position: "absolute", left: 0, right: 0, top: 340, textAlign: "center", fontFamily: GOTHIC, fontSize: 66, lineHeight: 1.08, letterSpacing: "0.03em", textTransform: "uppercase",
@@ -694,25 +703,32 @@ const FinE1: React.FC<{ debut: number }> = ({ debut }) => {
 };
 
 // ── Épisode 2, plan 2 : « C'EST PARTI ! » et l'offre vedette avant 2 s ──
-const CestParti: React.FC<{ deal: SoldesDeal; duree: number; produit?: number; prix?: number; battements?: number[] }> = ({ deal, duree, produit = 34, prix = 48, battements = [] }) => {
+const CestParti: React.FC<{ deal: SoldesDeal; duree: number; produit?: number; prix?: number; battements?: number[]; titre0?: number }> = ({ deal, duree, produit = 34, prix = 48, battements = [], titre0 = 24 }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const lignes = ["C'EST", "PARTI !"];
-  let n = 0;
-  const titre = lignes.map((ligne, li) => (
-    <div key={li} style={{ display: "flex", fontFamily: PRIX, fontSize: 138, lineHeight: 1.08, color: ROUGE, textShadow: `7px 6px 0 ${NOIR}`, marginLeft: li ? 70 : 0 }}>
-      {ligne.split("").map((c, i) => {
-        const s = spring({ frame: f - (34 + n++ * 2), fps, config: { damping: 10, mass: 0.5, stiffness: 230 } });
-        return <span key={i} style={{ display: "inline-block", whiteSpace: "pre", opacity: Math.min(1, s * 3), transform: `scale(${(2.3 - 1.3 * s).toFixed(4)}) rotate(${((1 - s) * -14).toFixed(2)}deg)` }}>{c}</span>;
-      })}
+  // titre du lancement (brief du 30/12) : « C'EST PARTI / pour les / SOLDES ! », mot à mot, très vite (le produit et son prix suivent avant 2 s)
+  const t0 = titre0;
+  const mot = (t: number) => spring({ frame: f - t, fps, config: { damping: 10, mass: 0.5, stiffness: 240 } });
+  const pop = (v: number, rot = -10): React.CSSProperties => ({ display: "inline-block", whiteSpace: "pre", opacity: Math.min(1, v * 3), transform: `scale(${(2.1 - 1.1 * v).toFixed(4)}) rotate(${((1 - v) * rot).toFixed(2)}deg)` });
+  const ombre = `6px 5px 0 ${NOIR}`;
+  const ecritPour = k(f, t0 + 6, 7, Easing.bezier(0.45, 0.05, 0.35, 1));
+  const titre = (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
+      <div style={{ fontFamily: PRIX, fontSize: 98, lineHeight: 1.06, color: ROUGE, textShadow: ombre }}>
+        <span style={pop(mot(t0))}>C'EST </span><span style={pop(mot(t0 + 3))}>PARTI</span>
+      </div>
+      <div style={{ fontFamily: SCRIPT, fontSize: 112, lineHeight: 0.92, color: NOIR, marginLeft: 120, marginTop: -4, clipPath: `inset(-30% ${((1 - ecritPour) * 100).toFixed(1)}% -30% 0)` }}>pour les</div>
+      <div style={{ fontFamily: PRIX, fontSize: 150, lineHeight: 1.0, color: ROUGE, textShadow: `7px 6px 0 ${NOIR}`, marginLeft: 30 }}>
+        <span style={pop(mot(t0 + 10), -14)}>SOLDES</span><span style={pop(mot(t0 + 14), 20)}> !</span>
+      </div>
     </div>
-  ));
+  );
   const ratio = deal.ratio ?? 0.5;
   const cadre = ratio >= 0.9 ? { x: 150, y: 590, w: 480, h: 450, rot: -4 } : { x: 60, y: 640, w: 680, h: 360, rot: -5 };
   const remise = `−${Math.round((1 - deal.salePrice / deal.originalPrice) * 100)} %`;
   const bloc = k(f, produit + 10, 8);
   const tombe = spring({ frame: f - prix, fps, config: { damping: 11, mass: 0.55, stiffness: 190 } });
-  const crayon = k(f, Math.min(produit + 16, prix - 8), 7, Easing.inOut(Easing.quad));
+  const crayon = k(f, Math.max(produit + 12, prix + 1), 7, Easing.inOut(Easing.quad));
   const nom = [deal.brand, deal.nom].filter(Boolean).join(" ");
   const etoile = (x: number, y: number, r: number, t: number) => {
     const s = spring({ frame: f - t, fps, config: { damping: 9, mass: 0.4, stiffness: 200 } });
@@ -723,7 +739,7 @@ const CestParti: React.FC<{ deal: SoldesDeal; duree: number; produit?: number; p
     <AbsoluteFill>
       <Plan duree={duree} profondeur={0.015}>
         <svg width="1080" height="1920" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}><Defs />{etoile(930, 300, 56, 48)}{etoile(150, 560, 34, 52)}</svg>
-        <div style={{ position: "absolute", left: 86, top: 236, transform: "rotate(-5deg)", transformOrigin: "0 0" }}>{titre}</div>
+        <div style={{ position: "absolute", left: 80, top: 214, transform: "rotate(-5deg)", transformOrigin: "0 0" }}>{titre}</div>
         {/* bloc prix aéré : le prix d'abord, puis l'offre, le produit, l'ancien prix et la boutique */}
         <div style={{ position: "absolute", left: 84, top: 1066, display: "flex", alignItems: "center", gap: 30, opacity: bloc, transform: `translateY(${((1 - bloc) * 14).toFixed(1)}px)` }}>
           <Prix valeur={deal.salePrice} taille={128} apparition={tombe} />
@@ -813,6 +829,8 @@ export type Episode2Props = {
   timing?: TimingE2;
   /** intensité de la musique image par image (0 → 1), depuis son départ ; temps forts (images, depuis le début de l'épisode) */
   intensite?: number[]; debutMusique?: number; battements?: number[];
+  /** version publicitaire (brief du 30/12) : ouverture « Les soldes sont ouverts ! », promesse dans la vitrine, fin sans « lien en bio » */
+  pub?: boolean; promesseVitrine?: number; sousTitreVitrine?: string;
 };
 export const E2 = { ouverture: 40, vedette: 135, offre: 96, vitrine: 120, fin: 140 };
 /** Offre vedette + 4 offres (choix de Goldy du 27/12 : l'épisode 2 reste sous 30 s avec la voix). */
@@ -839,7 +857,7 @@ const VARIANTES: Array<{ entree: EntreeProduit; pose: Pose | null; sacs?: Pose; 
   { entree: "colle", pose: null, sacs: { x: 760, y: 1000, s: 1.05 }, reaction: "penche" },
 ];
 
-export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nbOffres, nbBoutiques, remiseMax, timing = TIMING_E2, intensite, debutMusique = 16, battements = [] }) => {
+export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nbOffres, nbBoutiques, remiseMax, timing = TIMING_E2, intensite, debutMusique = 16, battements = [], pub, promesseVitrine, sousTitreVitrine }) => {
   const f = useCurrentFrame();
   const total = dureeE2(timing);
   const angles = useMemo(() => anglesE2(total + 2, intensite, debutMusique), [total, intensite, debutMusique]);
@@ -851,16 +869,19 @@ export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nb
   const temps = (de: number, a: number) => battements.filter((b) => b >= de && b < a).map((b) => b - de);
   // plan 1 : le dernier plan de l'épisode 1, la clochette sonne, la pancarte se retourne, le store remonte d'un coup
   const fin1 = etatFinE1(E1.fin - 1, ANGLE_RACCORD);
+  // version publicitaire : ouverture resserrée (le store remonte dès 0,3 s), l'affiche dit « Les soldes sont ouverts ! » dès la première image
+  const P = pub ? { cloche: 1, store: [9, 16], nuit: [6, 12], zoom: [14, 28], fin: 30 } : { cloche: 2, store: [16, 24], nuit: [14, 20], zoom: [22, 38], fin: E2.ouverture };
   const ouverture: EtatDevanture = {
     ...fin1, angle, tinte: -1,
-    cloche: f >= 2 ? f - 2 : -1,
-    face: k(f, 3, 8, Easing.inOut(Easing.quad)),
-    balance: fin1.balance + (f > 13 ? amorti((f - 13) / 30, 4, 0.9, 0.5) : 0),
+    cloche: f >= P.cloche ? f - P.cloche : -1,
+    face: pub ? 1 : k(f, 3, 8, Easing.inOut(Easing.quad)),
+    balance: fin1.balance + (f > P.cloche + 1 ? amorti((f - P.cloche - 1) / 30, 4, 0.9, 0.5) : 0),
     pancarteSuit: true,
+    ...(pub ? { ouverts: true, bandeau: 0, appel: 0, fleche: 0, points: 0, pancarte: 1, promesse: 0 } : {}),
     cascade: f < 12 ? 1 : k(f, 13, 9, Easing.linear), chenillard: f > 24,
-    rideau: interpolate(f, [16, 24], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.in(Easing.cubic) }),
-    z: interpolate(f, [22, 38], [1, 2.5], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.in(Easing.cubic) }),
-    nuit: interpolate(f, [14, 20], [fin1.nuit, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+    rideau: interpolate(f, P.store, [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.in(Easing.cubic) }),
+    z: interpolate(f, P.zoom, [1, 2.5], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.in(Easing.cubic) }),
+    nuit: interpolate(f, P.nuit, [fin1.nuit, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
   };
   const types = ["balayage", "store", "dechirure", "balayage-inverse", "store"];
   const transitions = [
@@ -875,8 +896,8 @@ export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nb
      <Camera t={T_RACCORD + f}>
       <Fond angle={angle} />
       <Sequence from={0} durationInFrames={timing.vedette}>
-        <Profondeur echelle={interpolate(f, [20, 42], [0.86, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) })}>
-          <CestParti deal={accroche} duree={timing.vedette} produit={timing.produitVedette} prix={timing.prixVedette} battements={temps(0, timing.vedette)} />
+        <Profondeur echelle={interpolate(f, pub ? [14, 32] : [20, 42], [0.86, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) })}>
+          <CestParti deal={accroche} duree={timing.vedette} produit={timing.produitVedette} prix={timing.prixVedette} battements={temps(0, timing.vedette)} titre0={pub ? 22 : 34} />
         </Profondeur>
       </Sequence>
       {deals.slice(0, timing.offres.length).map((d, i) => (
@@ -885,9 +906,9 @@ export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nb
             battements={VARIANTES[i].suitMusique ? temps(debutOffre(i), debutOffre(i) + timing.offres[i].frames) : []} {...VARIANTES[i]} />
         </Sequence>
       ))}
-      <Sequence from={bVitrine} durationInFrames={timing.vitrine ?? E2.vitrine}><Vitrine mode="pendant" items={montage} nbOffres={nbOffres} nbBoutiques={nbBoutiques} remiseMax={remiseMax} duree={timing.vitrine ?? E2.vitrine} /></Sequence>
-      <Sequence from={bFin} durationInFrames={timing.fin ?? E2.fin}><Fin mode="pendant" duree={timing.fin ?? E2.fin} /></Sequence>
-      {f < E2.ouverture ? <AbsoluteFill style={{ transform: `translateY(${(f >= 22 && f < 38 ? 5 * Math.sin((Math.PI * (f - 22)) / 8) : 0).toFixed(2)}px)` }}><Devanture e={ouverture} /></AbsoluteFill> : null}
+      <Sequence from={bVitrine} durationInFrames={timing.vitrine ?? E2.vitrine}><Vitrine mode="pendant" items={montage} nbOffres={nbOffres} nbBoutiques={nbBoutiques} remiseMax={remiseMax} duree={timing.vitrine ?? E2.vitrine} promesse={promesseVitrine} sousTitre={sousTitreVitrine} /></Sequence>
+      <Sequence from={bFin} durationInFrames={timing.fin ?? E2.fin}><Fin mode="pendant" duree={timing.fin ?? E2.fin} pub={pub} /></Sequence>
+      {f < P.fin ? <AbsoluteFill style={{ transform: `translateY(${(f >= P.zoom[0] && f < P.zoom[1] ? 5 * Math.sin((Math.PI * (f - P.zoom[0])) / 8) : 0).toFixed(2)}px)` }}><Devanture e={ouverture} /></AbsoluteFill> : null}
       {transitions}
      </Camera>
     </AbsoluteFill>

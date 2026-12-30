@@ -1,0 +1,240 @@
+{
+ "fabrique": "2026-12-30T09:59:41.886Z",
+ "offres": [
+  {
+   "role": "offre vedette",
+   "id": "awin-D20602-150478586",
+   "montre": {
+    "marque": "New Balance",
+    "nom": "530",
+    "boutique": "DressInn",
+    "prix": 79.99,
+    "ancien": 130,
+    "remise": 38
+   },
+   "catalogue": {
+    "id": "awin-D20602-150478586",
+    "titre": "Baskets New Balance 530 Blanc",
+    "marque": "New Balance",
+    "boutique": "DressInn FR",
+    "prix": 79.99,
+    "ancien": 130,
+    "remise": 38,
+    "remiseCatalogue": 38,
+    "lien": "https://partners.tradeinn.com/c/?si=20602&li=1961534&wi=460459&pid=01d85ae8a111c34c8fe1837a16c85a10&dl=dressinn%2Ffr%2Fnew-balance-baskets-530%2F142769656%2Fp%3Fid_producte%3D150478586%26country%3DFR&ws="
+   },
+   "page": {
+    "statut": "ok",
+    "detail": "prix confirmé 79.99 €",
+    "prix": 79.99,
+    "ancien": null,
+    "titre": "New balance Baskets 530 Blanc | Dressinn"
+   },
+   "statut": "ok"
+  },
+  {
+   "role": "offre 1",
+   "id": "awin-D17002-404486_09_4070032660509",
+   "statut": "ok",
+   "page": {
+    "statut": "ok",
+    "detail": "prix confirmé 34.00 €, prix de référence 65.00 €"
+   }
+  },
+  {
+   "role": "offre 2",
+   "id": "awin-65154-45396722731",
+   "montre": {
+    "marque": "adidas",
+    "nom": "Veste Harden NXT",
+    "boutique": "Basket Center",
+    "prix": 58.5,
+    "ancien": 130,
+    "remise": 55
+   },
+   "catalogue": {
+    "id": "awin-65154-45396722731",
+    "titre": "Veste adidas Harden NXT",
+    "marque": "adidas",
+    "boutique": "Basket Center FR",
+    "prix": 58.5,
+    "ancien": 130,
+    "remise": 55,
+    "remiseCatalogue": 55,
+    "lien": "https://basket-center.fr/gh6696-veste-adidas-harden-nxt-noir-bleu-rouge?variant=1928402"
+   },
+   "page": {
+    "statut": "ok",
+    "detail": "prix confirmé 58.50 €, prix de référence 130.00 €",
+    "prix": 58.5,
+    "ancien": 130,
+    "titre": "Veste adidas Harden NXT"
+   },
+   "statut": "ok"
+  },
+  {
+   "role": "offre 3",
+   "id": "awin-D14965-1040607500838D8B003",
+   "montre": {
+    "marque": "Superdry",
+    "nom": "Veste Polaire Borg Vintage",
+    "boutique": "Superdry",
+    "prix": 69.99,
+    "ancien": 99.99,
+    "remise": 30
+   },
+   "catalogue": {
+    "id": "awin-D14965-1040607500838D8B003",
+    "titre": "Superdry Homme Veste Polaire Borg Vintage Retro Khaki",
+    "marque": "Superdry",
+    "boutique": "Superdry FR",
+    "prix": 69.99,
+    "ancien": 99.99,
+    "remise": 30,
+    "remiseCatalogue": 30,
+    "lien": "https://rkn3.net/c/?si=14965&li=1660601&wi=460459&pid=278794a0a30b345400b91665d53aeae7&dl=link%3Fid%3Dp5Zs8TJlngw%26offerid%3D1630652.445221994801125%26type%3D15%26murl%3Dhttps%253A%252F%252Fwww.superdry.fr%252Fhomme%252Fpolaire%252Fveste-polaire-borg-vintage-retro-276309.html%253Fproduct_276309_size%253D003&ws="
+   },
+   "page": {
+    "statut": "ok",
+    "detail": "prix confirmé 69.99 €",
+    "prix": 69.99,
+    "ancien": null,
+    "titre": "Veste Polaire Borg Vintage Retrokaki militaire pour Homme | Superdry FR"
+   },
+   "statut": "ok"
+  },
+  {
+   "role": "offre 4",
+   "id": "awin-65156-42283583238",
+   "statut": "ok",
+   "page": {
+    "statut": "ok",
+    "detail": "prix confirmé 37.53 €, prix de référence 96.00 €"
+   }
+  }
+ ],
+ "vitrine": [
+  {
+   "src": "concept/montage-1.png",
+   "brand": "adidas",
+   "categorie": "sneakers",
+   "ratio": 0.47128712871287126,
+   "remise": 67,
+   "verifie": true,
+   "id": "awin-122628-46200496366",
+   "titre": "Gazelle Bold",
+   "boutique": "Snipes EU",
+   "prix": 40,
+   "ancien": 119.99,
+   "page": "prix confirmé 40.00 €"
+  },
+  {
+   "src": "concept/montage-2.png",
+   "brand": "adidas",
+   "categorie": "casquette",
+   "ratio": 0.7721021611001965,
+   "remise": 43,
+   "verifie": true,
+   "id": "awin-D20602-151781641",
+   "titre": "Casquette Adidas Originals Pride Baseball Baseball Noir",
+   "boutique": "DressInn FR",
+   "prix": 15.99,
+   "ancien": 28,
+   "page": "prix confirmé 15.99 €"
+  },
+  {
+   "src": "concept/montage-3.png",
+   "brand": "Jordan",
+   "categorie": "sac",
+   "ratio": 1.2849557522123893,
+   "remise": 57,
+   "verifie": true,
+   "id": "awin-122628-43822183918",
+   "titre": "Mini Air Patrol Backpack",
+   "boutique": "Snipes EU",
+   "prix": 15,
+   "ancien": 34.99,
+   "page": "prix confirmé 15.00 €"
+  },
+  {
+   "src": "concept/montage-4.png",
+   "brand": "New Balance",
+   "categorie": "veste",
+   "ratio": 1.8705738705738706,
+   "remise": 63,
+   "verifie": true,
+   "id": "awin-D20602-148539888",
+   "titre": "Gilet New Balance Sport Essentials Noir Femme",
+   "boutique": "DressInn FR",
+   "prix": 51.99,
+   "ancien": 140,
+   "page": "prix confirmé 51.99 €"
+  },
+  {
+   "src": "concept/montage-5.png",
+   "brand": "Puma",
+   "categorie": "sweat",
+   "ratio": 1.7649769585253456,
+   "remise": 63,
+   "verifie": true,
+   "id": "awin-D20602-147712806",
+   "titre": "Sweat zippé Puma Evostripe Gris Homme",
+   "boutique": "DressInn FR",
+   "prix": 28.49,
+   "ancien": 77.99,
+   "page": "prix confirmé 28.49 €"
+  },
+  {
+   "src": "concept/montage-6.png",
+   "brand": "Nike",
+   "categorie": "t-shirt",
+   "ratio": 1.5680655066530194,
+   "remise": 67,
+   "verifie": true,
+   "id": "awin-122628-44147219870",
+   "titre": "Sportswear Chill Terry Twill Tank",
+   "boutique": "Snipes EU",
+   "prix": 15,
+   "ancien": 44.99,
+   "page": "prix confirmé 15.00 €"
+  },
+  {
+   "src": "concept/montage-7.png",
+   "brand": "Napapijri",
+   "categorie": "doudoune",
+   "ratio": 1.2207171314741037,
+   "remise": 65,
+   "verifie": true,
+   "id": "awin-65156-36486134381",
+   "titre": "Veste Napapijri a-circular puffer 1",
+   "boutique": "Direct Running FR",
+   "prix": 194.49,
+   "ancien": 549,
+   "page": "prix confirmé 194.49 €, prix de référence 549.00 €"
+  },
+  {
+   "src": "concept/montage-8.png",
+   "brand": "Jordan",
+   "categorie": "accessoire",
+   "ratio": 1.0404941660947151,
+   "remise": 64,
+   "verifie": true,
+   "id": "awin-122628-44573214020",
+   "titre": "Club Unstructured Hat",
+   "boutique": "Snipes EU",
+   "prix": 10,
+   "ancien": 27.99,
+   "page": "prix confirmé 10.00 €"
+  }
+ ],
+ "chiffres": {
+  "nbOffres": 15830,
+  "nbBoutiques": 29,
+  "remiseMaxSite": 69,
+  "remiseMaxVitrine": 67
+ },
+ "sources": [
+  "controle du 2026-12-30T09:59:41.886Z (vitrine, chiffres)",
+  "contrôles suivants du 30/12 (offres, photos)"
+ ]
+}
