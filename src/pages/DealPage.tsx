@@ -29,7 +29,7 @@ import Footer from "@/components/Footer";
 import PromoCodeBadge from "@/components/PromoCodeBadge";
 import { getPromoCodesForMerchant, getBestPromoForMerchant, applyPromoToPrice, getOffrePourMarchand } from "@/lib/promo-codes";
 import { OffrePartenaireCard } from "@/components/OffrePartenaireBanner";
-import { nomBoutique } from "@/lib/boutiques";
+import { nomBoutique, lienBoutique } from "@/lib/boutiques";
 
 function formatCurrency(price: number | null, currency: string): string {
   if (price === null) return "";
@@ -198,7 +198,7 @@ const DealPage = () => {
             className="flex flex-col justify-center"
           >
             <div className="flex items-center gap-2 mb-4 flex-wrap">
-              <span className="text-[10px] font-body uppercase tracking-wider text-foreground/50">{deal.merchant}</span>
+              <Link to={lienBoutique(deal.merchant)} className="text-[10px] font-body uppercase tracking-wider text-foreground/60 hover:text-foreground underline-offset-4 hover:underline">{nomBoutique(deal.merchant)}</Link>
               {trusted && (
                 <span className="text-[9px] font-body border border-foreground/15 px-2 py-0.5 uppercase tracking-wider text-foreground/40">
                   {t.trustedBadge}

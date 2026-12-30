@@ -73,7 +73,8 @@ const CategoryListe = () => {
         <div className="mb-6" />
 
         {/* Category navigation */}
-        <div className="flex flex-wrap gap-2 mb-8">
+        {/* Téléphone : une rangée défilante (au lieu de 4 lignes avant les offres) */}
+        <div className="flex flex-nowrap sm:flex-wrap gap-2 mb-6 sm:mb-8 overflow-x-auto brand-scroll -mx-4 px-4 sm:mx-0 sm:px-0 [&>a]:shrink-0">
           <Link
             to="/category/all"
             className={`text-[10px] font-display uppercase tracking-wider px-4 py-2 border transition-colors ${

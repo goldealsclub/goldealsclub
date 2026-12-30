@@ -206,7 +206,7 @@ const SearchOverlay = ({ open, onClose }: SearchOverlayProps) => {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Rechercher une marque, un modèle, une boutique…"
             aria-label="Rechercher une marque, un modèle, une boutique"
-            className="flex-1 bg-transparent text-base sm:text-lg font-body placeholder:text-foreground/35 focus:outline-none min-w-0"
+            className="flex-1 bg-transparent text-base sm:text-lg font-body placeholder:text-foreground/35 focus:outline-none min-w-0 [&::-webkit-search-cancel-button]:appearance-none"
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
@@ -345,11 +345,14 @@ const SearchOverlay = ({ open, onClose }: SearchOverlayProps) => {
             )}
 
             {(total > 0 || similairesSeuls) && (() => { const i = idx++; return (
+              // Collé en bas de l'écran : visible au-dessus du clavier du téléphone
+              <div className="sticky bottom-0 -mx-4 px-4 pt-2 pb-3 bg-background/95 backdrop-blur-sm">
               <button type="button" data-idx={i} onMouseEnter={() => setActiveIdx(i)} onClick={() => activate(i)}
                 className={`w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground px-6 py-3.5 text-[11px] font-display uppercase tracking-[0.18em] ${activeIdx === i ? "ring-2 ring-offset-2 ring-foreground/40" : ""}`}>
                 {total > 0 ? `Voir les ${total.toLocaleString("fr-FR")} résultat${total > 1 ? "s" : ""}` : "Voir les offres proches"}
                 <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
               </button>
+              </div>
             ); })()}
           </div>
         )}

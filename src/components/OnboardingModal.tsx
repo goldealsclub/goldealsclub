@@ -26,18 +26,24 @@ const puce = (actif: boolean) =>
  * elle interrompait les visiteurs arrivés d'une publicité (30/12/2026).
  */
 const OnboardingModal = () => {
-  const { t } = useI18n();
-  const { allDeals } = useGender();
   const [ouvert, setOuvert] = useState(false);
-  const [p, setP] = useState<Preferences>(prefsVides);
-  const [qMarque, setQMarque] = useState("");
-  const [toutesMarques, setToutesMarques] = useState(false);
-
   useEffect(() => {
-    const ouvrir = () => { setP(lirePreferences()); setQMarque(""); setToutesMarques(false); setOuvert(true); };
+    const ouvrir = () => setOuvert(true);
     window.addEventListener(EVT_OUVRIR, ouvrir);
     return () => window.removeEventListener(EVT_OUVRIR, ouvrir);
   }, []);
+  return ouvert ? <Fenetre fermer={() => setOuvert(false)} /> : null;
+};
+
+const Fenetre = ({ fermer }: { fermer: () => void }) => {
+  const { t } = useI18n();
+  const { allDeals } = useGender();
+  const ouvert = true;
+  const setOuvert = (v: boolean) => { if (!v) fermer(); };
+  const [p, setP] = useState<Preferences>(() => lirePreferences());
+  const [qMarque, setQMarque] = useState("");
+  const [toutesMarques, setToutesMarques] = useState(false);
+
   useEffect(() => {
     if (!ouvert) return;
     const avant = document.body.style.overflow;
@@ -45,7 +51,7 @@ const OnboardingModal = () => {
     const echap = (e: KeyboardEvent) => { if (e.key === "Escape") setOuvert(false); };
     window.addEventListener("keydown", echap);
     return () => { document.body.style.overflow = avant; window.removeEventListener("keydown", echap); };
-  }, [ouvert]);
+  }, [ouvert]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const marques = useMemo(() => {
     const c: Record<string, number> = {};
@@ -64,8 +70,6 @@ const OnboardingModal = () => {
     for (const d of allDeals) for (const k of taillesDe(d)) if (familleDe(k) === "pointure" ? Number(k.slice(2)) >= 35 : familleDe(k) === "vetement" && !/^\d/.test(k.slice(2))) s.add(k);
     return [...s].sort((a, b) => ordreTaille(a) - ordreTaille(b));
   }, [allDeals]);
-
-  if (!ouvert) return null;
 
   const bascule = <K extends "brands" | "merchants" | "categories" | "sizes">(cle: K, v: string) =>
     setP((x) => ({ ...x, [cle]: (x[cle] as string[]).includes(v) ? (x[cle] as string[]).filter((y) => y !== v) : [...(x[cle] as string[]), v] }));

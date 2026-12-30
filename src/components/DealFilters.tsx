@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { useSearchParams } from "react-router-dom";
 import { vitrine } from "@/lib/trending";
-import { X, SlidersHorizontal, ChevronDown, Search, BadgeCheck } from "lucide-react";
+import { X, SlidersHorizontal, ChevronDown, Search, BadgeCheck, ArrowUpDown } from "lucide-react";
 import { Deal, DealLevel, Category, deals as allDealsGlobal } from "@/lib/data";
 import { useI18n } from "@/lib/i18n";
 import { useGender } from "@/lib/gender-context";
@@ -467,13 +467,17 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
             {L.mySizes} : <strong>{mesTailles.map((k) => libelleTaille(k, lang as "fr")).join(", ")}</strong>
           </button>
         )}
-        {(["pointure", "vetement", "enfant", "unique"] as FamilleTaille[]).filter((fam) => tailles[fam].length).map((fam) => (
+        {([
+          ["pointure", L.pointure, tailles.pointure.filter((k) => Number(k.slice(2)) >= 35)],
+          ["pointure-enfant", `${L.pointure} · ${L.enfantT}`, tailles.pointure.filter((k) => Number(k.slice(2)) < 35)],
+          ["vetement", L.vetement, tailles.vetement],
+          ["enfant", L.enfantT, tailles.enfant],
+          ["unique", L.unique, tailles.unique],
+        ] as [string, string, string[]][]).filter(([, , liste]) => liste.length).map(([fam, titre, liste]) => (
           <div key={fam} className="mb-3 last:mb-0">
-            <p className="text-[9px] font-display uppercase tracking-widest text-foreground/40 mb-1.5">
-              {{ pointure: L.pointure, vetement: L.vetement, enfant: L.enfantT, unique: L.unique }[fam]}
-            </p>
-            <div className={fam === "pointure" ? "grid grid-cols-6 sm:grid-cols-8 gap-1" : "flex flex-wrap gap-1"}>
-              {tailles[fam].map((k) => (
+            <p className="text-[9px] font-display uppercase tracking-widest text-foreground/45 mb-1.5">{titre}</p>
+            <div className={fam.startsWith("pointure") ? "grid grid-cols-6 sm:grid-cols-8 gap-1" : "flex flex-wrap gap-1"}>
+              {liste.map((k) => (
                 <button key={k} type="button" aria-pressed={filters.sizes.includes(k)} title={`${facettes.taille[k] || 0}`}
                   onClick={() => setFilters((f) => ({ ...f, sizes: toggle(f.sizes, k) }))}
                   className={`text-[11px] font-display tabular-nums px-2 py-1.5 border transition-colors min-w-9 ${
@@ -647,9 +651,10 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
           <div className="flex items-center gap-2">
             <label className="flex-1 relative">
               <span className="sr-only">{L.sortMobile}</span>
-              <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}
-                className="w-full appearance-none bg-transparent border border-foreground/15 pl-3 pr-7 py-2.5 text-[10px] font-display uppercase tracking-wider text-foreground focus:outline-none">
-                {sortOptions.map((o) => <option key={o.key} value={o.key}>{L.sortMobile} : {o.label}</option>)}
+              <ArrowUpDown className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-foreground/60" strokeWidth={1.5} aria-hidden="true" />
+              <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label={L.sortMobile}
+                className="w-full appearance-none bg-transparent border border-foreground/15 pl-8 pr-7 py-2.5 text-[10px] font-display uppercase tracking-wider text-foreground focus:outline-none">
+                {sortOptions.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
               </select>
               <ChevronDown className="w-3 h-3 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
             </label>

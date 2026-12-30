@@ -176,7 +176,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
         {/* Hover overlay */}
         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-foreground/10">
           <span className="bg-primary text-primary-foreground px-6 py-3 text-[10px] font-display uppercase tracking-[0.2em]">
-            {t.seeOffer}
+            {t.voirDetails}
           </span>
         </div>
         {/* Discount badge */}
