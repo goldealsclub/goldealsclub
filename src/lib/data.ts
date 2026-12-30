@@ -451,7 +451,7 @@ async function fetchBundled(): Promise<any[] | null> {
 }
 
 /** Catalogue en mémoire : nombre d'offres du fichier publié et heure de sa lecture sur le réseau. */
-let _brut = { offres: 0, lu: 0 };
+let _brut: { offres: number; lu: number; version?: string } = { offres: 0, lu: 0 };
 export const etatCatalogueCharge = () => ({ ..._brut });
 /** Événement émis quand un catalogue plus récent remplace celui de la page (sans la recharger). */
 export const EVT_CATALOGUE_MAJ = "gdc:catalogue-maj";
@@ -474,6 +474,8 @@ export async function rechargerCatalogue(version = String(Date.now())): Promise<
   const raw = await r.json();
   if (!Array.isArray(raw) || !raw.length) throw new Error("catalogue vide");
   applyDeals(raw);
+  // Version explicite : ne dépend pas de l'horloge de l'appareil (souvent décalée de quelques minutes).
+  _brut.version = version;
   writeCache(raw);
   _loaded = true;
   if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(EVT_CATALOGUE_MAJ));

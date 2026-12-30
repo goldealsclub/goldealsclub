@@ -44,6 +44,12 @@ function heureParis(jour: string, h: number, m = 0): Date {
 }
 
 const CLE = "gdc-campagne-apercu";
+const CLE_ATTENTE = "gdc-campagne-apercu-attente";
+/** Aperçu forcé de l'écran d'attente du catalogue (?campagne=attente ou ?campagne=retard). */
+export function apercuAttente(): "attente" | "retard" | null {
+  if (typeof window === "undefined") return null;
+  try { const v = sessionStorage.getItem(CLE_ATTENTE); return v === "attente" || v === "retard" ? v : null; } catch { return null; }
+}
 
 /** Aperçu de l'animation d'ouverture (?campagne=ouverture), lu une seule fois par chargement. */
 let ouvertureDemandee = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("campagne") === "ouverture";
@@ -57,6 +63,9 @@ function lireApercu(): PhaseCampagne | "off" | null {
   if (typeof window === "undefined") return null;
   try {
     let q = new URLSearchParams(window.location.search).get("campagne");
+    // ?campagne=attente : aperçu de l'écran « Les offres arrivent… » (catalogue des soldes pas encore prêt)
+    if (q === "attente" || q === "retard") { sessionStorage.setItem(CLE_ATTENTE, q); q = "pendant"; }
+    else if (q) sessionStorage.removeItem(CLE_ATTENTE);
     if (q === "ouverture") q = "pendant";
     if (q && ["avant", "pendant", "fin", "off"].includes(q)) {
       sessionStorage.setItem(CLE, q);

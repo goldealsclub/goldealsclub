@@ -28,6 +28,9 @@ describe("vitrine des soldes à partir de 8 h", () => {
     expect(avant).toMatchObject({ etat: "attente", recharger: true });
     expect(decider(neuf, { offres: 16790, lu: h("09:16") }, h("09:16")).etat).toBe("pret");
   });
+  it("horloge de l'appareil en retard : le fichier rechargé pour cette version suffit", () => {
+    expect(decider(neuf, { offres: 16790, lu: h("08:50"), version: neuf.maj }, h("08:50")).etat).toBe("pret");
+  });
   it("même nombre d'offres mais fichier lu avant la publication : rechargé quand même", () => {
     expect(decider(neuf, { offres: 16790, lu: h("09:00") }, h("09:16"))).toMatchObject({ etat: "attente", recharger: true });
   });

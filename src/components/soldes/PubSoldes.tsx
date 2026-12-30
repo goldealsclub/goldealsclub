@@ -21,6 +21,9 @@ const ASSURANCES = [
   "Boutiques partenaires identifiées",
 ];
 
+/** « 204L » seul ne dit rien : la marque est ajoutée quand le titre de la boutique ne la contient pas. */
+const nomAlternative = (d: Deal) => (d.brand && !String(d.title).toLowerCase().includes(String(d.brand).toLowerCase()) ? `${d.brand} ${d.title}` : d.title);
+
 function CartePub({ ligne, rang }: { ligne: LignePub; rang: number }) {
   const { pub, deal, etat, alternatives } = ligne;
   const vedette = pub.role === "vedette";
@@ -38,7 +41,7 @@ function CartePub({ ligne, rang }: { ligne: LignePub; rang: number }) {
               <p>À la place :</p>
               {alternatives.map((d) => (
                 <LienBoutique key={d.id} deal={d} source={`${source}_alternative`} className="sd-pub-alt">
-                  <span>{d.title}</span>
+                  <span>{nomAlternative(d)}</span>
                   <span className="sd-pub-alt-prix">{Number(d.sale_price).toLocaleString("fr-FR", { minimumFractionDigits: 2 })} € · {nomBoutique(d.merchant)}</span>
                 </LienBoutique>
               ))}
@@ -73,7 +76,7 @@ function CartePub({ ligne, rang }: { ligne: LignePub; rang: number }) {
             <p>Au prix de notre pub ou moins :</p>
             {alternatives.map((d) => (
               <LienBoutique key={d.id} deal={d} source={`${source}_alternative`} className="sd-pub-alt">
-                <span>{d.title}</span>
+                <span>{nomAlternative(d)}</span>
                 <span className="sd-pub-alt-prix">{Number(d.sale_price).toLocaleString("fr-FR", { minimumFractionDigits: 2 })} € · {nomBoutique(d.merchant)}</span>
               </LienBoutique>
             ))}

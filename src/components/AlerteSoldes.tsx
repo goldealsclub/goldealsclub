@@ -213,7 +213,7 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
       </div>
       <p className="text-sm font-body text-foreground/85 leading-snug mt-2.5 max-w-xl">
         {soldesOuvertes
-          ? "Les soldes sont ouvertes : recevez aujourd'hui notre sélection des meilleures offres de nos boutiques partenaires, après vérification des prix. Inscriptions jusqu'à 12 h."
+          ? "Les soldes sont ouverts : recevez aujourd'hui notre sélection des meilleures offres de nos boutiques partenaires, après vérification des prix. Inscriptions jusqu'à 12 h."
           : "Le mercredi 6 janvier dans la matinée, recevez notre sélection des meilleures offres de nos boutiques partenaires, après vérification des prix."}
       </p>
       <p className="text-[11px] sm:text-xs font-display uppercase tracking-[0.06em] sm:tracking-wider text-foreground/80 mt-1.5">Gratuit • Un seul e-mail • Sans engagement</p>

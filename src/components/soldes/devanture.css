@@ -164,3 +164,8 @@
 @keyframes sd-apparition { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .sd-apparition { animation: sd-apparition .6s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .sd-apparition { animation: none; } .sd-dev-points i { animation: none; opacity: .8; } }
+
+/* Écran d'attente (catalogue des soldes pas encore prêt) : le titre « C'est parti… » prend sa place dans la page
+   (pendant l'animation, il est superposé au titre de nuit qui disparaît). */
+.sd-dev[data-attente] .sd-dev-titre--ferme { display: none; }
+.sd-dev[data-attente] .sd-dev-titre--ouvert { position: relative; inset: auto; opacity: 1; transform: rotate(-3deg); margin: 8px 0 6px; transition: none; }

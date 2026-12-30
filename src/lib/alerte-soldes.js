@@ -132,7 +132,7 @@ export function htmlAlerte(offres, profil, { site = "https://www.goldealsclub.co
         <a href="${site}/deal/${encodeURIComponent(d.id)}?${utm}" style="display:inline-block;margin-top:10px;background:#111;color:#fff;text-decoration:none;font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:9px 14px">Voir l'offre</a>
       </td></tr></table>
   </td></tr>`).join("");
-  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Les soldes sont ouvertes</title></head>
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Les soldes sont ouverts</title></head>
 <body style="margin:0;background:#f6f5f2">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f5f2"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;padding:24px">
