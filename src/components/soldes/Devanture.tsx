@@ -137,7 +137,7 @@ export default function Devanture({ etat, variante, ouverture = false, onOuvert 
           <p className="sd-presente sd-dev-presente"><img src="/campagne/logo-mot.png" alt="Goldeals Club" width={550} height={65} /> <span>présente</span></p>
           <div className="sd-dev-titres">
             <Titre id="sd-dev-titre" className="sd-dev-titre sd-dev-titre--ferme">{T.titre}</Titre>
-            <p className="sd-dev-titre sd-dev-titre--ouvert" aria-hidden={!ouvre}>{T.ouvert}</p>
+            <p className="sd-dev-titre sd-dev-titre--ouvert" aria-hidden={!ouvre}>{ouvre ? T.ouvert : ""}</p>
           </div>
           <p className="sd-dev-date"><span className="sd-ruban">{T.date}</span></p>
           <div className="sd-dev-rebours">
