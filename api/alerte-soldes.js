@@ -7,14 +7,26 @@
 //  - GET ?apercu=1&genre=homme&pointure=42&taille=M&marques=Nike,adidas
 //                           → l'e-mail tel qu'il partirait, avec le catalogue du moment.
 //  - GET ?stop=<email>&t=<signature> → désinscription en un clic (lien de l'e-mail).
-//  - tâche programmée Vercel (vercel.json → crons, le 6 janvier) : un e-mail par inscrit avec
-//    les meilleures promos dans sa taille et ses marques. Il ne part qu'une fois, le jour des
-//    soldes, et seulement quand le catalogue contient les prix soldés (fabriqué après 8 h).
+//  - GET ?envoi=1 (tâches programmées Vercel, vercel.json → crons, 6 et 7 janvier) : un passage
+//    d'envoi. Chaque inscrit a son état (api/_lib/alerte-envoi.js) : un e-mail par personne, jamais
+//    deux, les inscrits arrivés après un premier passage sont servis au suivant, les erreurs
+//    passagères sont réessayées. Rien ne part tant que le catalogue publié n'est pas celui des
+//    soldes (flux téléchargés après 8 h, complet, réellement en ligne).
+//  - Administration (en-tête x-admin-password) :
+//      GET  ?suivi=1                → état de la campagne (inscrits, envois, échecs, catalogue…)
+//      POST ?action=simulation      → passage complet SANS aucun envoi ni écriture (contrôle)
+//      POST ?action=relance         → nouveau passage, échecs définitifs compris
+//      POST ?action=catalogue       → relance la fabrication du catalogue (GitHub)
 import crypto from "crypto";
 import { expandDeals } from "../src/lib/catalogue-compact.js";
-import { choisirPour, htmlAlerte, profilPropre, FIN_INSCRIPTION_SOLDES, JOUR_SOLDES } from "../src/lib/alerte-soldes.js";
+import { choisirPour, htmlAlerte, profilPropre, FIN_INSCRIPTION_SOLDES, OUVERTURE_SOLDES, FIN_ENVOIS_SOLDES } from "../src/lib/alerte-soldes.js";
 import { redisDisponible, pipeline } from "./_lib/redis.js";
-import { jourParis } from "./_lib/periodes.js";
+import { autorise as adminAutorise } from "./_lib/auth.js";
+import { lancerWorkflow } from "./_lib/github.js";
+import { passageEnvoi, controleCatalogue, compterEtats, ETATS, ecrireEtat } from "./_lib/alerte-envoi.js";
+
+// Un passage d'envoi peut traiter plusieurs milliers d'inscrits : 5 minutes au plus.
+export const config = { maxDuration: 300 };
 
 const BREVO = "https://api.brevo.com/v3";
 const SITE = "https://www.goldealsclub.com";
@@ -22,8 +34,8 @@ const LISTE_ALERTE = "Alerte soldes";
 const LISTE_HEBDO = "Newsletter Goldeals Club";
 const ATTRIBUTS = ["ALERTE_GENRE", "ALERTE_POINTURE", "ALERTE_TAILLE", "ALERTE_MARQUES"];
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,24}$/i;
-// Les soldes d'hiver ouvrent à 8 h (Paris) = 7 h UTC : le catalogue doit être plus récent.
-const OUVERTURE_SOLDES = Date.parse(`${JOUR_SOLDES}T07:00:00Z`);
+const RAPPORT = process.env.RAPPORT_EMAIL || "contact@goldealsclub.com";
+const K = { etat: "as27:etat", campagne: "as27:campagne", verrou: "as27:verrou", notif: "as27:notif:" };
 
 const cle = () => String(process.env.BREVO_API_KEY || "").trim();
 const appel = (chemin, init = {}) =>
@@ -68,10 +80,12 @@ async function preparerAttributs() {
 }
 
 async function catalogue() {
-  const r = await fetch(`${SITE}/deals.json`, { signal: AbortSignal.timeout(15000) });
+  // Contourne le cache : le fichier servi doit être celui qui vient d'être publié.
+  const r = await fetch(`${SITE}/deals.json?v=${Date.now()}`, { cache: "no-store", signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error(`catalogue ${r.status}`);
   return expandDeals(await r.json());
 }
+const statsSite = () => fetch(`${SITE}/stats.json?v=${Date.now()}`, { cache: "no-store", signal: AbortSignal.timeout(10000) }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 
 const page = (titre, texte) => `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titre}</title></head><body style="font-family:Helvetica,Arial,sans-serif;max-width:520px;margin:60px auto;padding:0 20px;color:#111"><p style="letter-spacing:4px;font-weight:bold">GOLDEALS CLUB</p><h1 style="font-size:22px;font-weight:normal">${titre}</h1><p style="color:#555">${texte}</p><p><a href="${SITE}" style="color:#111">Retour au site</a></p></body></html>`;
 
@@ -97,7 +111,13 @@ async function inscrire(req, res) {
       delete attributes.SOURCE; // attribut SOURCE absent du compte Brevo
       r = await appel("/contacts", { method: "POST", body: JSON.stringify({ email, listIds: ids, updateEnabled: true, attributes }) });
     }
-    if (r.ok || r.status === 204) return res.status(200).json({ ok: true });
+    if (r.ok || r.status === 204) {
+      // Après l'ouverture : l'e-mail part au prochain passage (toutes les 30 à 60 min jusqu'à 13 h 30).
+      if (Date.now() >= OUVERTURE_SOLDES && redisDisponible()) {
+        await pipeline([["HSETNX", K.etat, email, ecrireEtat(ETATS.ATTENTE, 0, new Date().toISOString(), "inscrit après l'ouverture")]]).catch(() => null);
+      }
+      return res.status(200).json({ ok: true, apresOuverture: Date.now() >= OUVERTURE_SOLDES });
+    }
     console.error("alerte-soldes inscription", r.status, (await r.text()).slice(0, 200));
     return res.status(502).json({ ok: false, erreur: "brevo" });
   } catch (e) {
@@ -110,15 +130,15 @@ async function desinscrire(req, res) {
   const email = String(req.query.stop || "").trim().toLowerCase();
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   if (!EMAIL.test(email) || String(req.query.t || "") !== signature(email)) {
-    return res.status(400).send(page("Lien invalide", "Ce lien de désinscription n'est pas valable. Écris-nous à contact@goldealsclub.com et nous te retirons de la liste."));
+    return res.status(400).send(page("Lien invalide", "Ce lien de désinscription n'est pas valable. Écrivez-nous à contact@goldealsclub.com et nous vous retirons de la liste."));
   }
   try {
     const id = await idListe(LISTE_ALERTE, false);
     if (id) await appel(`/contacts/lists/${id}/contacts/remove`, { method: "POST", body: JSON.stringify({ emails: [email] }) });
-    return res.status(200).send(page("Désinscription confirmée", "Tu ne recevras plus l'alerte soldes de Goldeals Club."));
+    return res.status(200).send(page("Désinscription confirmée", "Vous ne recevrez plus l'alerte soldes de Goldeals Club."));
   } catch (e) {
     console.error("alerte-soldes désinscription", e.message);
-    return res.status(502).send(page("Désinscription impossible pour le moment", "Réessaie dans quelques minutes, ou écris-nous à contact@goldealsclub.com."));
+    return res.status(502).send(page("Désinscription impossible pour le moment", "Réessayez dans quelques minutes, ou écrivez-nous à contact@goldealsclub.com."));
   }
 }
 
@@ -134,69 +154,172 @@ async function contactsDeLaListe(id) {
   return out;
 }
 
+/** E-mail à l'administrateur, une seule fois par sujet et par 6 h (jamais en simulation). */
+async function notifier(type, sujet, texte) {
+  try {
+    if (redisDisponible()) {
+      const [ok] = await pipeline([["SET", K.notif + type, new Date().toISOString(), "NX", "EX", 21600]]);
+      if (ok !== "OK") return;
+    }
+    await appel("/smtp/email", { method: "POST", body: JSON.stringify({
+      sender: { name: "Goldeals Club", email: "contact@goldealsclub.com" }, to: [{ email: RAPPORT }],
+      subject: `[Alerte soldes] ${sujet}`,
+      htmlContent: `<p style="font-family:Helvetica,Arial,sans-serif">${texte}</p><p style="font-family:Helvetica,Arial,sans-serif"><a href="${SITE}/admin">Tableau de bord → Alerte soldes</a> (relance du catalogue ou des envois échoués).</p>`,
+    }) });
+  } catch (e) { console.error("alerte-soldes notification", e.message); }
+}
+
+const sujetEmail = (offres, repli) => {
+  const remiseMax = Math.max(...offres.map((d) => Math.round(Number(d.discount_percent) || 0)));
+  return repli >= 2 ? `C'est parti : les meilleures offres des soldes, jusqu'à -${remiseMax} %` : `C'est parti : les soldes dans votre taille, jusqu'à -${remiseMax} %`;
+};
+const construire = (c, profil, sel) => ({
+  to: [{ email: c.email }],
+  subject: sujetEmail(sel.offres, sel.repli),
+  htmlContent: htmlAlerte(sel.offres, profil, { site: SITE, desinscription: lienStop(c.email), repli: sel.repli }),
+});
+async function envoyerLotBrevo(versions) {
+  try {
+    const r = await appel("/smtp/email", { method: "POST", body: JSON.stringify({
+      sender: { name: "GOLDEALS CLUB", email: "contact@goldealsclub.com" }, replyTo: { email: "contact@goldealsclub.com" },
+      subject: versions[0].subject, htmlContent: versions[0].htmlContent, tags: ["alerte-soldes"], messageVersions: versions,
+    }) });
+    if (r.ok) return { ok: true, statut: r.status };
+    return { ok: false, statut: r.status, detail: (await r.text()).slice(0, 120) };
+  } catch (e) { return { ok: false, statut: 0, detail: e.message }; }
+}
+const lireEtats = async () => {
+  const [l] = await pipeline([["HGETALL", K.etat]]);
+  const m = new Map();
+  for (let i = 0; i < (l || []).length; i += 2) m.set(l[i], l[i + 1]);
+  return m;
+};
+const enregistrerEtats = async (maj) => {
+  if (!maj.size) return;
+  await pipeline([["HSET", K.etat, ...[...maj].flat()]]);
+};
+const noter = (champs) => pipeline([["HSET", K.campagne, ...Object.entries(champs).flatMap(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)])]]).catch(() => null);
+
+/**
+ * Un passage d'envoi. mode : "cron" (programmé), "relance" (administration, échecs définitifs
+ * compris), "simulation" (administration : tout est calculé, rien n'est envoyé ni écrit).
+ */
+async function passage(mode) {
+  const simulation = mode === "simulation";
+  const maintenant = Date.now();
+  if (!cle()) return { ok: false, statut: "indisponible", raison: "BREVO_API_KEY absente" };
+  if (!simulation && (maintenant < OUVERTURE_SOLDES || maintenant > FIN_ENVOIS_SOLDES)) return { ok: true, statut: "hors_fenetre", raison: "envois possibles le 6 janvier à partir de 8 h et jusqu'au 7 janvier" };
+
+  // 1) Catalogue des soldes publié ?
+  const stats = await statsSite();
+  let deals = null;
+  let ctrl = controleCatalogue(stats, { ouverture: OUVERTURE_SOLDES });
+  if (ctrl.ok || simulation) {
+    try { deals = await catalogue(); ctrl = controleCatalogue(stats, { ouverture: OUVERTURE_SOLDES, nbOffresServies: deals.length }); }
+    catch (e) { ctrl = { ...ctrl, ok: false, raison: `catalogue illisible (${e.message})` }; }
+  }
+  if (!simulation) await noter({ catalogue: ctrl, dernier_passage: new Date().toISOString() });
+  if (!ctrl.ok && !simulation) {
+    await noter({ statut: "attente_catalogue" });
+    // 9 h 30 à Paris sans catalogue des soldes : l'administrateur est prévenu (relance possible depuis le tableau de bord).
+    if (maintenant > OUVERTURE_SOLDES + 150 * 60000) await notifier("catalogue", "le catalogue des soldes n'est pas prêt", `Raison : ${ctrl.raison}. Les envois attendent ; ils partiront au premier passage après la publication du nouveau catalogue.`);
+    return { ok: true, statut: "attente_catalogue", raison: ctrl.raison, catalogue: ctrl };
+  }
+  if (!redisDisponible()) {
+    if (!simulation) await notifier("redis", "envoi impossible (Redis)", "Sans Redis, impossible de garantir un seul e-mail par inscrit : aucun envoi n'est fait.");
+    if (!simulation) return { ok: false, statut: "echec_temporaire", raison: "Redis indisponible : aucun envoi sans protection contre les doublons" };
+  }
+
+  // 2) Un seul passage à la fois.
+  if (!simulation) {
+    const [pris] = await pipeline([["SET", K.verrou, new Date().toISOString(), "NX", "EX", 600]]);
+    if (pris !== "OK") return { ok: true, statut: "en_cours", raison: "un autre passage est en cours" };
+  }
+  try {
+    const id = await idListe(LISTE_ALERTE, false);
+    const contacts = id ? await contactsDeLaListe(id) : [];
+    const etats = redisDisponible() ? await lireEtats() : new Map();
+    if (!simulation) await noter({ statut: "en_cours" });
+    const echantillon = [];
+    const bilan = await passageEnvoi({
+      contacts, deals, etats, construire: (c, profil, sel) => { const v = construire(c, profil, sel); if (simulation && echantillon.length < 5) echantillon.push({ sujet: v.subject, offres: sel.offres.length, repli: sel.repli }); return v; },
+      envoyerLot: simulation ? async () => ({ ok: true, statut: 200 }) : envoyerLotBrevo,
+      enregistrer: simulation ? async () => {} : enregistrerEtats,
+      relancerDefinitifs: mode === "relance",
+      budgetMs: 230000,
+    });
+    if (simulation) return { ok: true, statut: "simulation", catalogue: ctrl, bilan, echantillon, note: "Aucun e-mail envoyé, aucun état modifié." };
+    const statut = bilan.echecsTemporaires || bilan.reportes ? "partiel" : bilan.echecsDefinitifs ? "termine_avec_echecs" : "envoye";
+    await noter({ statut, dernier_bilan: { ...bilan, date: new Date().toISOString(), mode } });
+    if (bilan.echecsTemporaires || bilan.sansOffre) await notifier("temporaire", "envois en échec passager", `${bilan.echecsTemporaires} échec(s) passager(s), ${bilan.reportes} envoi(s) reporté(s) (${bilan.arret || "—"}). Nouvel essai automatique au prochain passage.`);
+    if (bilan.echecsDefinitifs) await notifier("definitif", "envois en échec définitif", `${bilan.echecsDefinitifs} adresse(s) en échec définitif. Relance possible depuis le tableau de bord.`);
+    return { ok: true, statut, bilan };
+  } catch (err) {
+    console.error("alerte-soldes envoi", err.message);
+    if (!simulation) {
+      await noter({ statut: "echec_temporaire", derniere_erreur: `${new Date().toISOString()} ${err.message}` });
+      await notifier("erreur", "erreur pendant un passage d'envoi", `Erreur : ${err.message}. Les états déjà enregistrés sont conservés ; le prochain passage reprend là où celui-ci s'est arrêté.`);
+    }
+    return { ok: false, statut: "echec_temporaire", raison: err.message };
+  } finally {
+    if (!simulation) await pipeline([["DEL", K.verrou]]).catch(() => null);
+  }
+}
+
 async function envoyer(req, res) {
   const secret = process.env.CRON_SECRET;
   const autorise = secret ? req.headers.authorization === `Bearer ${secret}` : /vercel-cron/i.test(String(req.headers["user-agent"] || ""));
   if (!autorise) return res.status(401).json({ ok: false });
-  if (!cle()) return res.status(200).json({ ok: false, raison: "BREVO_API_KEY absente" });
-  if (jourParis(Date.now()) !== JOUR_SOLDES) return res.status(200).json({ ok: true, raison: "pas le jour des soldes" });
+  const r = await passage("cron");
+  return res.status(r.ok ? 200 : 500).json(r);
+}
 
-  // Le catalogue doit contenir les prix soldés : fabriqué après l'ouverture (8 h).
-  const st = await fetch(`${SITE}/stats.json`, { cache: "no-store", signal: AbortSignal.timeout(10000) }).then((r) => r.json()).catch(() => ({}));
-  const maj = Date.parse(String(st.maj || "").replace(/\+00:00$/, "Z"));
-  if (!(maj >= OUVERTURE_SOLDES)) return res.status(200).json({ ok: true, raison: `catalogue des soldes pas encore prêt (${st.maj || "?"})` });
-
-  // Une seule fois : verrou dans Redis.
-  if (redisDisponible()) {
-    const [pris] = await pipeline([["SET", `alerte-soldes:${JOUR_SOLDES}`, new Date().toISOString(), "NX", "EX", 864000]]);
-    if (pris !== "OK") return res.status(200).json({ ok: true, raison: "déjà envoyée" });
-  }
-
+/** Suivi de la campagne pour le tableau de bord. */
+async function suivi(req, res) {
+  if (!adminAutorise(req, res)) return;
+  const stats = await statsSite();
+  const out = {
+    actif: !!cle(), redis: redisDisponible(), inscriptionsOuvertes: Date.now() < FIN_INSCRIPTION_SOLDES,
+    ouverture: new Date(OUVERTURE_SOLDES).toISOString(), finInscriptions: new Date(FIN_INSCRIPTION_SOLDES).toISOString(),
+    catalogue: controleCatalogue(stats, { ouverture: OUVERTURE_SOLDES }), inscrits: null, campagne: {}, envois: null,
+  };
   try {
-    const id = await idListe(LISTE_ALERTE, false);
-    if (!id) return res.status(200).json({ ok: true, raison: "aucun inscrit" });
-    const contacts = await contactsDeLaListe(id);
-    const deals = await catalogue();
-    const versions = [];
-    for (const c of contacts) {
-      const a = c.attributes || {};
-      const profil = { genre: a.ALERTE_GENRE, pointure: a.ALERTE_POINTURE, taille: a.ALERTE_TAILLE, marques: a.ALERTE_MARQUES };
-      const offres = choisirPour(profil, deals);
-      if (offres.length < 4) continue;
-      const remiseMax = Math.max(...offres.map((d) => Math.round(d.discount_percent)));
-      versions.push({
-        to: [{ email: c.email }],
-        subject: `C'est parti : les soldes dans ta taille, jusqu'à -${remiseMax} %`,
-        htmlContent: htmlAlerte(offres, profil, { site: SITE, desinscription: lienStop(c.email) }),
-      });
-    }
-    let envoyes = 0;
-    for (let i = 0; i < versions.length; i += 50) {
-      const lot = versions.slice(i, i + 50);
-      const r = await appel("/smtp/email", {
-        method: "POST",
-        body: JSON.stringify({
-          sender: { name: "GOLDEALS CLUB", email: "contact@goldealsclub.com" },
-          replyTo: { email: "contact@goldealsclub.com" },
-          subject: lot[0].subject,
-          htmlContent: lot[0].htmlContent,
-          tags: ["alerte-soldes"],
-          messageVersions: lot,
-        }),
-      });
-      if (!r.ok) throw new Error(`envoi ${r.status} ${(await r.text()).slice(0, 200)}`);
-      envoyes += lot.length;
-    }
-    return res.status(200).json({ ok: true, inscrits: contacts.length, envoyes });
-  } catch (err) {
-    console.error("alerte-soldes envoi", err.message);
-    return res.status(500).json({ ok: false, erreur: err.message });
+    const id = cle() ? await idListe(LISTE_ALERTE, false) : null;
+    if (id) { const r = await appel(`/contacts/lists/${id}`); if (r.ok) { const j = await r.json(); out.inscrits = j.uniqueSubscribers ?? j.totalSubscribers ?? null; } }
+    else if (cle()) out.inscrits = 0;
+  } catch (e) { out.erreurBrevo = e.message; }
+  if (redisDisponible()) {
+    try {
+      const etats = await lireEtats();
+      out.envois = compterEtats(etats);
+      // Inscrits sans état : pas encore traités (en attente du jour J ou du prochain passage).
+      if (out.inscrits !== null) out.envois.en_attente_ou_cours = Math.max(out.envois.en_attente_ou_cours, out.inscrits - out.envois.envoye - out.envois.echec_temporaire - out.envois.echec_definitif);
+      const [c] = await pipeline([["HGETALL", K.campagne]]);
+      for (let i = 0; i < (c || []).length; i += 2) { try { out.campagne[c[i]] = JSON.parse(c[i + 1]); } catch { out.campagne[c[i]] = c[i + 1]; } }
+    } catch (e) { out.erreurRedis = e.message; }
   }
+  out.campagne.statut = out.campagne.statut || (Date.now() < OUVERTURE_SOLDES ? "en_attente_ouverture" : "en_attente");
+  return res.status(200).json(out);
+}
+
+async function action(req, res) {
+  if (!adminAutorise(req, res)) return;
+  const quoi = String(req.query.action || "");
+  if (quoi === "simulation") return res.status(200).json(await passage("simulation"));
+  if (quoi === "relance") {
+    if (Date.now() < OUVERTURE_SOLDES) return res.status(409).json({ ok: false, raison: "les envois commencent le 6 janvier à 8 h" });
+    return res.status(200).json(await passage("relance"));
+  }
+  if (quoi === "catalogue") {
+    const r = await lancerWorkflow("catalogue-quotidien.yml", { auto: "false" });
+    return res.status(r.ok ? 200 : 502).json(r.ok ? { ok: true, raison: "fabrication du catalogue lancée (environ 1 h)" } : { ok: false, raison: r.raison || `GitHub ${r.statut}` });
+  }
+  return res.status(400).json({ ok: false, raison: "action inconnue" });
 }
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  if (req.method === "POST") return inscrire(req, res);
+  if (req.method === "POST") return req.query?.action ? action(req, res) : inscrire(req, res);
   if (req.method !== "GET") return res.status(405).end();
   if (req.query?.stop) return desinscrire(req, res);
   if (req.query?.apercu) {
@@ -206,5 +329,6 @@ export default async function handler(req, res) {
     return res.status(200).send(htmlAlerte(offres, profil, { site: SITE }));
   }
   if (req.query?.envoi) return envoyer(req, res);
+  if (req.query?.suivi) return suivi(req, res);
   return res.status(200).json({ actif: !!cle(), ouvert: Date.now() < FIN_INSCRIPTION_SOLDES });
 }

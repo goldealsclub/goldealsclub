@@ -12,6 +12,9 @@ genres = collections.Counter(x.get("gender") or "unisex" for x in d)
 marques = collections.Counter((x.get("brand") or "").strip() for x in d if x.get("brand"))
 stats = {
     "maj": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"),
+    # Heure de téléchargement des flux partenaires (workflow « Catalogue quotidien ») : sert à
+    # vérifier que le catalogue du 6 janvier contient bien les prix d'après l'ouverture des soldes.
+    "debut": os.environ.get("CATALOGUE_DEBUT") or None,
     "offres": len(d),
     "partenaires": len(marchands),
     "marques": len({(x.get("brand") or "").strip().lower() for x in d if x.get("brand")}),

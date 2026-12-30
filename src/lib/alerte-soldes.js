@@ -7,6 +7,10 @@ import { valeurPointure, POINTURES_FORMULAIRE } from "./pointures.js";
 /** Les inscriptions ferment quand l'e-mail est parti (6 janvier 2027, fin de matinée). */
 export const FIN_INSCRIPTION_SOLDES = Date.parse("2027-01-06T11:00:00Z");
 export const JOUR_SOLDES = "2027-01-06";
+/** Ouverture des soldes : mercredi 6 janvier 2027, 8 h à Paris (7 h UTC). */
+export const OUVERTURE_SOLDES = Date.parse("2027-01-06T07:00:00Z");
+/** Les envois de rattrapage (échecs passagers, catalogue en retard) s'arrêtent le 7 janvier au soir. */
+export const FIN_ENVOIS_SOLDES = Date.parse("2027-01-07T22:59:00Z");
 
 export const GENRES = [
   { id: "homme", libelle: "Homme" },
@@ -105,9 +109,18 @@ export function resumeProfil(profil) {
 }
 
 /** E-mail de l'alerte, prêt à envoyer (`desinscription` : adresse du lien de désinscription). */
-export function htmlAlerte(offres, profil, { site = "https://www.goldealsclub.com", desinscription = "#" } = {}) {
+/** Phrase honnête quand la sélection a dû être élargie (peu d'offres soldées pour ce profil). */
+export const PHRASES_REPLI = {
+  1: "Peu d'offres soldées dans vos marques ce matin : nous avons complété avec d'autres grandes marques, dans votre taille.",
+  2: "Peu d'offres soldées dans votre taille ce matin : nous avons complété avec les meilleures offres du moment, toutes tailles. Vérifiez la disponibilité de votre taille sur le site de la boutique.",
+  3: "Peu d'offres soldées correspondent à votre profil ce matin : voici les meilleures offres du moment, toutes tailles et tous styles confondus.",
+};
+
+/** E-mail de l'alerte, prêt à envoyer (`desinscription` : adresse du lien de désinscription ; `repli` : niveau d'élargissement). */
+export function htmlAlerte(offres, profil, { site = "https://www.goldealsclub.com", desinscription = "#", repli = 0 } = {}) {
   const utm = "utm_source=alerte_soldes&utm_medium=email&utm_campaign=soldes_hiver_2027";
   const resume = resumeProfil(profil);
+  const noteRepli = PHRASES_REPLI[repli] ? `<div style="font-size:13px;color:#7a2a20;background:#fbf3e6;margin-top:12px;padding:10px 12px">${esc(PHRASES_REPLI[repli])}</div>` : "";
   const cartes = offres.map((d) => `
   <tr><td style="padding:12px 0;border-bottom:1px solid #eee">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
@@ -127,6 +140,7 @@ export function htmlAlerte(offres, profil, { site = "https://www.goldealsclub.co
     <a href="${site}/?${utm}" style="font-size:20px;letter-spacing:4px;color:#111;text-decoration:none;font-weight:bold">GOLDEALS CLUB</a>
     <div style="font-size:22px;color:#111;margin-top:18px">Les soldes sont ouverts : votre sélection</div>
     <div style="font-size:13px;color:#666;margin-top:6px">Les meilleures promos du jour${resume ? ` pour vous (${esc(resume)})` : ""}, vérifiées ce matin chez nos boutiques partenaires. Les tailles partent vite : vérifiez la vôtre sur le site de la boutique.</div>
+    ${noteRepli}
   </td></tr>
   ${cartes}
   <tr><td style="font-family:Helvetica,Arial,sans-serif;text-align:center;padding:22px 0 6px">

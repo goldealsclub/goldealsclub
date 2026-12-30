@@ -6,7 +6,8 @@
 // toute double publication si GitHub lance aussi sa propre programmation.
 // Variable Vercel : GITHUB_DISPATCH_TOKEN (jeton GitHub « fine-grained » limité au dépôt
 // goldealsclub/goldealsclub, droit Actions : lecture et écriture).
-const DEPOT = "goldealsclub/goldealsclub";
+import { lancerWorkflow } from "./_lib/github.js";
+
 const WORKFLOWS = {
   videos: { fichier: "daily-tiktok-video.yml", inputs: { publish: "true" } },
   catalogue: { fichier: "catalogue-quotidien.yml", inputs: { auto: "true" } },
@@ -21,17 +22,9 @@ export default async function handler(req, res) {
   const quoi = String(req.query?.quoi || "");
   const w = WORKFLOWS[quoi];
   if (!w) return res.status(400).json({ ok: false, erreur: "quoi = videos ou catalogue" });
-  const jeton = String(process.env.GITHUB_DISPATCH_TOKEN || "").trim();
-  if (!jeton) return res.status(200).json({ ok: false, raison: "GITHUB_DISPATCH_TOKEN absent : seule la programmation GitHub tourne" });
-
-  const r = await fetch(`https://api.github.com/repos/${DEPOT}/actions/workflows/${w.fichier}/dispatches`, {
-    method: "POST",
-    headers: { authorization: `Bearer ${jeton}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "goldealsclub-declencheur" },
-    body: JSON.stringify({ ref: "main", inputs: w.inputs }),
-    signal: AbortSignal.timeout(10000),
-  });
-  if (r.status === 204) return res.status(200).json({ ok: true, lance: w.fichier });
-  const t = await r.text();
-  console.error("declencheur", quoi, r.status, t.slice(0, 200));
-  return res.status(502).json({ ok: false, statut: r.status });
+  const r = await lancerWorkflow(w.fichier, w.inputs);
+  if (r.ok) return res.status(200).json({ ok: true, lance: w.fichier });
+  if (!r.statut) return res.status(200).json({ ok: false, raison: `${r.raison} : seule la programmation GitHub tourne` });
+  console.error("declencheur", quoi, r.statut, r.raison);
+  return res.status(502).json({ ok: false, statut: r.statut });
 }

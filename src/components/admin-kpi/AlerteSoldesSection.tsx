@@ -1,0 +1,101 @@
+import { useCallback, useEffect, useState } from "react";
+
+/**
+ * Tableau de bord — « Alerte soldes » : inscrits, e-mails acceptés par Brevo, échecs, attente,
+ * catalogue des soldes, statut ; simulation sans envoi, relance des envois échoués, relance du catalogue.
+ * Source : /api/alerte-soldes?suivi=1 (mot de passe administrateur).
+ */
+interface Suivi {
+  actif: boolean; redis: boolean; inscriptionsOuvertes: boolean; ouverture: string; finInscriptions: string;
+  inscrits: number | null;
+  catalogue: { ok: boolean; raison: string; debut: string | null; maj: string | null; offres: number };
+  envois: { envoye: number; en_attente_ou_cours: number; echec_temporaire: number; echec_definitif: number; echecs: { email: string; etat: string; tentatives: number; date: string; detail: string }[] } | null;
+  campagne: { statut?: string; dernier_passage?: string; dernier_bilan?: Record<string, unknown>; derniere_erreur?: string };
+  erreurBrevo?: string; erreurRedis?: string;
+}
+
+const STATUTS: Record<string, string> = {
+  en_attente_ouverture: "En attente de l'ouverture (6 janvier, 8 h)",
+  en_attente: "En attente",
+  attente_catalogue: "En attente du catalogue des soldes",
+  en_cours: "Envoi en cours",
+  envoye: "Envoyé avec succès",
+  partiel: "Partiellement envoyé (la suite au prochain passage)",
+  termine_avec_echecs: "Terminé, avec des échecs définitifs",
+  echec_temporaire: "Échec temporaire (nouvel essai automatique)",
+};
+const heure = (iso?: string | null) => (iso ? new Date(iso).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" }) : "—");
+
+export default function AlerteSoldesSection({ motDePasse }: { motDePasse: string }) {
+  const [s, setS] = useState<Suivi | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [occupe, setOccupe] = useState<string | null>(null);
+  const [resultat, setResultat] = useState<string | null>(null);
+  const [aConfirmer, setAConfirmer] = useState<string | null>(null);
+
+  const charger = useCallback(async () => {
+    setErreur(null);
+    try {
+      const r = await fetch("/api/alerte-soldes?suivi=1", { headers: { "x-admin-password": motDePasse } });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.erreur || `HTTP ${r.status}`);
+      setS(j);
+    } catch (e) { setErreur(e instanceof Error ? e.message : String(e)); }
+  }, [motDePasse]);
+  useEffect(() => { void charger(); }, [charger]);
+
+  const agir = async (action: string) => {
+    setAConfirmer(null); setOccupe(action); setResultat(null);
+    try {
+      const r = await fetch(`/api/alerte-soldes?action=${action}`, { method: "POST", headers: { "x-admin-password": motDePasse } });
+      const j = await r.json();
+      if (action === "simulation" && j.bilan) {
+        const b = j.bilan;
+        setResultat(`Simulation (aucun e-mail envoyé) : ${b.inscrits} inscrits, ${b.aTraiter} à traiter, ${b.dejaEnvoyes} déjà servis, ${b.replis} sélection(s) élargie(s), ${b.sansOffre} sans offre. Catalogue : ${j.catalogue?.ok ? "celui des soldes" : j.catalogue?.raison || "?"}.`);
+      } else setResultat(j.raison || j.statut || (j.ok ? "Fait." : "Échec."));
+      await charger();
+    } catch (e) { setResultat(`Erreur : ${e instanceof Error ? e.message : String(e)}`); }
+    setOccupe(null);
+  };
+
+  if (erreur) return <p className="text-sm text-destructive">Suivi indisponible : {erreur}</p>;
+  if (!s) return <p className="text-sm text-foreground/70">Chargement…</p>;
+  const e = s.envois;
+  const cases: [string, string | number, string][] = [
+    ["Inscrits", s.inscrits ?? "—", "Liste Brevo « Alerte soldes »"],
+    ["E-mails acceptés par Brevo", e?.envoye ?? "—", "Un seul par inscrit"],
+    ["En attente", e?.en_attente_ou_cours ?? "—", "Pas encore traités"],
+    ["Échecs", e ? e.echec_temporaire + e.echec_definitif : "—", e ? `${e.echec_temporaire} temporaire(s), ${e.echec_definitif} définitif(s)` : ""],
+  ];
+  const bouton = "px-3 py-2 text-xs font-display uppercase tracking-wider border border-foreground/30 hover:border-foreground disabled:opacity-50";
+  const confirmer = (action: string, libelle: string) => aConfirmer === action
+    ? <span className="inline-flex gap-2"><button className={`${bouton} bg-foreground text-background`} onClick={() => agir(action)}>Confirmer : {libelle}</button><button className={bouton} onClick={() => setAConfirmer(null)}>Annuler</button></span>
+    : <button className={bouton} disabled={!!occupe} onClick={() => setAConfirmer(action)}>{libelle}</button>;
+
+  return (
+    <div className="space-y-5">
+      <p className="text-sm"><strong>Statut :</strong> {STATUTS[s.campagne.statut || ""] || s.campagne.statut} · dernier passage {heure(s.campagne.dernier_passage)}
+        {!s.actif && <span className="text-destructive"> · Brevo non configuré</span>}{!s.redis && <span className="text-destructive"> · Redis indisponible</span>}</p>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {cases.map(([t, v, d]) => (
+          <div key={t} className="border border-foreground/15 p-3"><p className="text-xs uppercase tracking-wider text-foreground/70">{t}</p><p className="text-2xl font-display mt-1">{v}</p><p className="text-xs text-foreground/70 mt-1">{d}</p></div>
+        ))}
+      </div>
+      <p className="text-sm"><strong>Catalogue :</strong> flux lus le {heure(s.catalogue.debut)}, publié le {heure(s.catalogue.maj)}, {s.catalogue.offres} offres —{" "}
+        {s.catalogue.ok ? <span className="text-green-700 dark:text-green-400">catalogue des soldes prêt</span> : <span>{s.catalogue.raison}</span>}</p>
+      <p className="text-xs text-foreground/70">Inscriptions {s.inscriptionsOuvertes ? `ouvertes jusqu'au ${heure(s.finInscriptions)}` : "closes"}. Envois automatiques le 6 janvier de 8 h 50 à 17 h 30 (toutes les 30 à 60 min), rattrapage le 7 ; catalogue spécial lancé à 8 h 01, relances à 8 h 40, 9 h 30 et 10 h 20.</p>
+      <div className="flex flex-wrap gap-2">
+        <button className={bouton} disabled={!!occupe} onClick={() => charger()}>Actualiser</button>
+        <button className={bouton} disabled={!!occupe} onClick={() => agir("simulation")}>{occupe === "simulation" ? "Simulation…" : "Simulation (sans envoi)"}</button>
+        {confirmer("relance", occupe === "relance" ? "Relance…" : "Relancer les envois échoués")}
+        {confirmer("catalogue", occupe === "catalogue" ? "Lancement…" : "Relancer le catalogue")}
+      </div>
+      {resultat && <p className="text-sm border-l-2 border-foreground/40 pl-3">{resultat}</p>}
+      {!!e?.echecs.length && (
+        <details><summary className="text-sm cursor-pointer">Détail des échecs ({e.echecs.length})</summary>
+          <ul className="text-xs mt-2 space-y-1">{e.echecs.map((x) => <li key={x.email}>{x.email} — {x.etat === "echec_definitif" ? "définitif" : "temporaire"}, {x.tentatives} essai(s), {heure(x.date)} : {x.detail}</li>)}</ul>
+        </details>
+      )}
+    </div>
+  );
+}

@@ -17,6 +17,11 @@ on:
     - cron: "43 3 * * *"
     - cron: "17 5 * * *"
     - cron: "37 6 * * *"
+  # Soldes d'hiver : catalogue spécial après l'ouverture du mercredi 6 janvier 2027 à 8 h (Paris)
+  # = 7 h UTC. Doublé par les tâches Vercel (vercel.json → /api/declencheur, mêmes horaires).
+    - cron: "4 7 6 1 *"
+    - cron: "48 7 6 1 *"
+    - cron: "36 8 6 1 *"
   # 06/12/2026 : aucun des 4 créneaux ci-dessus n'a été lancé par GitHub, alors que
   # l'audit programmé (toutes les 6 h) tourne normalement. Secours indépendant : le
   # catalogue démarre aussi à la fin de chaque audit programmé ; le job « garde »
@@ -65,6 +70,23 @@ jobs:
           fi
           TODAY=$(date -u +%d/%m/%Y)
           DAY=$(date -u +%F)
+          # Jour des soldes (6 janvier 2027) : le catalogue de la nuit ne compte pas. Il faut un
+          # catalogue dont les flux ont été téléchargés APRÈS 7 h UTC (8 h à Paris) : stats.json → « debut ».
+          if [ "$DAY" = "2027-01-06" ]; then
+            HEURE=$(date -u +%H)
+            if [ "$HEURE" -ge 7 ]; then
+              DEBUT=$(gh api "repos/${{ github.repository }}/contents/public/stats.json?ref=main" -H "Accept: application/vnd.github.raw" 2>/dev/null | jq -r '.debut // ""' || true)
+              if [ -n "$DEBUT" ] && [[ "$DEBUT" > "2027-01-06T07:00" ]]; then
+                echo "::notice::Catalogue des soldes déjà publié (flux du $DEBUT)."; echo "skip=true" >> "$GITHUB_OUTPUT"
+              else
+                echo "::notice::Jour des soldes : catalogue d'après l'ouverture à fabriquer (dernier : ${DEBUT:-inconnu})."; echo "skip=false" >> "$GITHUB_OUTPUT"
+              fi
+              exit 0
+            elif [ "$HEURE" -ge 5 ]; then
+              # Avant l'ouverture, les créneaux de secours tardifs gardent la machine libre pour 7 h.
+              echo "::notice::Jour des soldes : catalogue spécial à partir de 7 h UTC."; echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          fi
           # 1) Catalogue du jour déjà publié sur main ?
           MSG=$(gh api "repos/${{ github.repository }}/commits?path=public/deals.json&per_page=1" -q '.[0].commit.message' 2>/dev/null || true)
           # 2) Ou un lancement programmé du jour déjà allé au bout (catalogue « inchangé ») ?
@@ -87,6 +109,9 @@ jobs:
       AWIN_API_KEY: ${{ secrets.AWIN_API_KEY }}
     steps:
       - uses: actions/checkout@v4
+      - name: Heure de départ (fraîcheur du catalogue)
+        # Écrite dans stats.json (« debut ») : l'envoi de l'alerte soldes vérifie que les flux ont été lus après l'ouverture.
+        run: echo "CATALOGUE_DEBUT=$(date -u +%FT%H:%M:%SZ)" >> "$GITHUB_ENV"
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x

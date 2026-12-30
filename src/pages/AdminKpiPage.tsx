@@ -12,6 +12,7 @@ import PeriodSelector from "@/components/admin-kpi/PeriodSelector";
 import DealsExplorer, { type DonneesDeals, type Params } from "@/components/admin-kpi/DealsExplorer";
 import SocialSection, { type DonneesReseaux } from "@/components/admin-kpi/SocialSection";
 import TrafficSection, { type DonneesTrafic } from "@/components/admin-kpi/TrafficSection";
+import AlerteSoldesSection from "@/components/admin-kpi/AlerteSoldesSection";
 
 /* ------------------------------------------------------------------ */
 /* Types renvoyés par /api/admin-kpi                                   */
@@ -258,6 +259,13 @@ const AdminKpiPage = () => {
             onGranularite={(granularite) => setParams({ granularite }, { garderPage: true })}
             resolu={deals?.periode} historique={deals?.historique} />
         </div>
+
+        {/* Campagne des soldes : suivi de l'alerte (jusqu'à la fin des envois, le 7 janvier 2027) */}
+        {Date.now() < Date.parse("2027-01-08T00:00:00Z") && (
+          <Section id="alerte-soldes" titre="Alerte soldes" intro="Inscrits, e-mails du 6 janvier, échecs et catalogue des soldes. La simulation calcule tout sans rien envoyer.">
+            <AlerteSoldesSection motDePasse={mdp} />
+          </Section>
+        )}
 
         {/* 1. Trafic du site */}
         <Section id="trafic" titre={lang === "en" ? "Site traffic" : "Trafic du site"}

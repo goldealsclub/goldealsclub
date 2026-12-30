@@ -81,28 +81,80 @@
       "schedule": "0 17 * * *"
     },
     {
-      "path": "/api/alerte-soldes?envoi=1",
-      "schedule": "0 9 6 1 *"
-    },
-    {
-      "path": "/api/alerte-soldes?envoi=1",
-      "schedule": "0 10 6 1 *"
-    },
-    {
-      "path": "/api/alerte-soldes?envoi=1",
-      "schedule": "0 11 6 1 *"
-    },
-    {
-      "path": "/api/alerte-soldes?envoi=1",
-      "schedule": "30 12 6 1 *"
-    },
-    {
       "path": "/api/alerte-prix?envoi=1",
       "schedule": "30 7 * * *"
     },
     {
       "path": "/api/alerte-prix?envoi=1",
       "schedule": "30 11 * * *"
+    },
+    {
+      "path": "/api/declencheur?quoi=catalogue",
+      "schedule": "1 7 6 1 *"
+    },
+    {
+      "path": "/api/declencheur?quoi=catalogue",
+      "schedule": "40 7 6 1 *"
+    },
+    {
+      "path": "/api/declencheur?quoi=catalogue",
+      "schedule": "30 8 6 1 *"
+    },
+    {
+      "path": "/api/declencheur?quoi=catalogue",
+      "schedule": "20 9 6 1 *"
+    },
+    {
+      "path": "/api/alerte-soldes?envoi=1",
+      "schedule": "50 7 6 1 *"
+    },
+    {
+      "path": "/api/alerte-soldes?envoi=1",
+      "schedule": "20 8 6 1 *"
+    },
+    {
+      "path": "/api/alerte-soldes?envoi=1",
+      "schedule": "45 8 6 1 *"
+    },
+    {
+      "path": "/api/alerte-soldes?envoi=1",
+      "schedule": "15 9 6 1 *"
+    },
+    {
+      "path": "/api/alerte-soldes?envoi=1",
+      "schedule": "45 9 6 1 *"
+    },
+    {
+      "path": "/api/alerte-soldes?envoi=1",
+      "schedule": "30 10 6 1 *"
+    },
+    {
+      "path": "/api/alerte-soldes?envoi=1",
+      "schedule": "5 11 6 1 *"
+    },
+    {
+      "path": "/api/alerte-soldes?envoi=1",
+      "schedule": "40 11 6 1 *"
+    },
+    {
+      "path": "/api/alerte-soldes?envoi=1",
+      "schedule": "30 12 6 1 *"
+    },
+    {
+      "path": "/api/alerte-soldes?envoi=1",
+      "schedule": "0 14 6 1 *"
+    },
+    {
+      "path": "/api/alerte-soldes?envoi=1",
+      "schedule": "30 16 6 1 *"
+    },
+    {
+      "path": "/api/alerte-soldes?envoi=1",
+      "schedule": "30 7 7 1 *"
+    },
+    {
+      "path": "/api/alerte-soldes?envoi=1",
+      "schedule": "0 12 7 1 *"
     }
   ]
 }
