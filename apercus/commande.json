@@ -1,9 +1,1 @@
-{
- "action": "controle_voix",
- "fichiers": [
-  "apercus/mix-episode-1-finale.mp3"
- ],
- "question": "Tu es directeur artistique son. Voici la bande-son complète (voix off, musique, bruitages) d'une publicité française de 32 s. 1) La voix est-elle homogène du début à la fin (même timbre, personnalité, proximité, niveau ; aucune impression de collage ; rien de robotique) ? Cite toute phrase qui détonne avec son moment. 2) La musique couvre-t-elle la voix à un moment ? 3) Les bruitages gênent-ils la compréhension ? Termine par « NOTE HOMOGÉNÉITÉ : x/10 » et « PROBLÈMES : … » (ou « aucun »).",
- "ecoute": true,
- "lance": "2026-12-30 10:42"
-}
+{"action":"mixage","lance":"2026-12-30 10:50"}

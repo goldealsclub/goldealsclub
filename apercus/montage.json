@@ -34,11 +34,16 @@
       ],
       [
        8.126999999999999,
-       5200,
-       -8
+       4000,
+       -11
       ],
       [
-       8.927,
+       8.966999999999999,
+       4200,
+       -11
+      ],
+      [
+       9.566999999999998,
        7000,
        -5
       ],
@@ -300,84 +305,84 @@
     {
      "k": "interrupteur",
      "t": 7.9,
-     "db": -18,
+     "db": -22,
      "url": "https://cdn.pixabay.com/download/audio/2025/07/30/audio_4858a65b3c.mp3?filename=dragon-studio-light-switch-on-382714.mp3",
      "dur": 0.25
     },
     {
      "k": "interrupteur",
      "t": 7.967,
-     "db": -19,
+     "db": -23,
      "url": "https://cdn.pixabay.com/download/audio/2025/07/30/audio_4858a65b3c.mp3?filename=dragon-studio-light-switch-on-382714.mp3",
      "dur": 0.25
     },
     {
      "k": "interrupteur",
      "t": 8.033,
-     "db": -20,
+     "db": -24,
      "url": "https://cdn.pixabay.com/download/audio/2025/07/30/audio_4858a65b3c.mp3?filename=dragon-studio-light-switch-on-382714.mp3",
      "dur": 0.25
     },
     {
      "k": "interrupteur",
      "t": 8.1,
-     "db": -18,
+     "db": -22,
      "url": "https://cdn.pixabay.com/download/audio/2025/07/30/audio_4858a65b3c.mp3?filename=dragon-studio-light-switch-on-382714.mp3",
      "dur": 0.25
     },
     {
      "k": "interrupteur",
      "t": 8.167,
-     "db": -19,
+     "db": -23,
      "url": "https://cdn.pixabay.com/download/audio/2025/07/30/audio_4858a65b3c.mp3?filename=dragon-studio-light-switch-on-382714.mp3",
      "dur": 0.25
     },
     {
      "k": "interrupteur",
      "t": 8.233,
-     "db": -20,
+     "db": -24,
      "url": "https://cdn.pixabay.com/download/audio/2025/07/30/audio_4858a65b3c.mp3?filename=dragon-studio-light-switch-on-382714.mp3",
      "dur": 0.25
     },
     {
      "k": "interrupteur",
      "t": 8.333,
-     "db": -18,
+     "db": -22,
      "url": "https://cdn.pixabay.com/download/audio/2025/07/30/audio_4858a65b3c.mp3?filename=dragon-studio-light-switch-on-382714.mp3",
      "dur": 0.25
     },
     {
      "k": "interrupteur",
      "t": 8.4,
-     "db": -19,
+     "db": -23,
      "url": "https://cdn.pixabay.com/download/audio/2025/07/30/audio_4858a65b3c.mp3?filename=dragon-studio-light-switch-on-382714.mp3",
      "dur": 0.25
     },
     {
      "k": "interrupteur",
      "t": 8.467,
-     "db": -20,
+     "db": -24,
      "url": "https://cdn.pixabay.com/download/audio/2025/07/30/audio_4858a65b3c.mp3?filename=dragon-studio-light-switch-on-382714.mp3",
      "dur": 0.25
     },
     {
      "k": "interrupteur",
      "t": 8.533,
-     "db": -18,
+     "db": -22,
      "url": "https://cdn.pixabay.com/download/audio/2025/07/30/audio_4858a65b3c.mp3?filename=dragon-studio-light-switch-on-382714.mp3",
      "dur": 0.25
     },
     {
      "k": "interrupteur",
      "t": 8.6,
-     "db": -19,
+     "db": -23,
      "url": "https://cdn.pixabay.com/download/audio/2025/07/30/audio_4858a65b3c.mp3?filename=dragon-studio-light-switch-on-382714.mp3",
      "dur": 0.25
     },
     {
      "k": "interrupteur",
      "t": 8.667,
-     "db": -20,
+     "db": -24,
      "url": "https://cdn.pixabay.com/download/audio/2025/07/30/audio_4858a65b3c.mp3?filename=dragon-studio-light-switch-on-382714.mp3",
      "dur": 0.25
     },
