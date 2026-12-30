@@ -42,11 +42,16 @@ export function periodeSoldes(annee, saison) {
 const PROLONGATIONS = { "2027-hiver": 7 };
 
 /** Soldes en cours ce jour-là (heure de Paris), sinon null. */
+const fmtHeure = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", hourCycle: "h23" });
+const heureParis = (date) => Number(fmtHeure.formatToParts(date).find((x) => x.type === "hour").value);
+
 export function soldesEnCours(date = new Date()) {
   const jour = jourParis(date);
   const annee = Number(jour.slice(0, 4));
   for (const saison of ["hiver", "ete"]) {
     const p = periodeSoldes(annee, saison);
+    // ouverture légale à 8 h le premier jour (rien d'annoncé comme « commencé » avant)
+    if (jour === p.debut && heureParis(date) < 8) continue;
     if (jour >= p.debut && jour <= p.fin) return p;
   }
   return null;
