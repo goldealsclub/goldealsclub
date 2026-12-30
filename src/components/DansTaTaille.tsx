@@ -50,13 +50,13 @@ const DansTaTaille = () => {
   return (
     <section className="container mx-auto px-4 pt-14">
       <div className="flex items-end justify-between mb-2 gap-4">
-        <h2 className="font-display text-2xl md:text-3xl tracking-wider">Dans ta taille</h2>
-        <Link to="/soldes" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1 shrink-0">
+        <h2 className="font-display text-2xl md:text-3xl tracking-wider">Dans votre taille</h2>
+        <Link to={`/category/all?taille=${encodeURIComponent(tailles.join("~"))}&remise=30`} className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1 shrink-0">
           Tout voir <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
         </Link>
       </div>
       <p className="font-body text-xs text-foreground/50 mb-8">
-        Les meilleures promos disponibles en {tailles.map((t) => libelleTaille(t)).join(", ")}, d'après les tailles proposées par les boutiques.
+        Les meilleures promos disponibles en {tailles.map((t) => libelleTaille(t)).join(", ")} (taille exacte), d'après les tailles indiquées par les boutiques lors du dernier relevé.
       </p>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
         {offres.map((d) => <DealCard key={d.id} deal={d} />)}

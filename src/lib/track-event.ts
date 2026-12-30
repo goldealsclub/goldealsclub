@@ -13,6 +13,9 @@ export type EventType =
   | "promo_code_copy"
   | "compare_add"
   | "search_query"
+  | "search_no_result"
+  | "filter_use"
+  | "alert_signup"
   | "social_follow";
 
 function getSessionId(): string {

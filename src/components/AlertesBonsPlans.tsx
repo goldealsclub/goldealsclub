@@ -27,8 +27,8 @@ const AlertesBonsPlans = ({ variant }: { variant: "page" | "fiche" }) => {
           <p className="font-display text-xs uppercase tracking-widest mb-1">Alertes bons plans</p>
           <p className="text-xs font-body text-foreground/60 leading-snug mb-3">
             {variant === "page"
-              ? "Les prix bougent tous les jours. Reçois les meilleures promos sur ton téléphone dès qu'on les repère, gratuitement."
-              : "Pas pour toi ? Reçois les prochains bons plans sur ton téléphone dès qu'on les repère, gratuitement."}
+              ? "Les prix bougent tous les jours. Recevez les meilleures promos sur votre téléphone dès que nous les repérons, gratuitement."
+              : "Pas tout à fait ce qu'il vous faut ? Recevez les prochains bons plans sur votre téléphone dès que nous les repérons, gratuitement."}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <a

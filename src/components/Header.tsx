@@ -5,6 +5,8 @@ import { useAuth } from "@/lib/auth-context";
 import { useI18n, Lang } from "@/lib/i18n";
 import { useFavorites } from "@/lib/favorites";
 import { useGender, matchesMerchant } from "@/lib/gender-context";
+import { lienBoutique, slugBoutique } from "@/lib/boutiques";
+import { ouvrirPersonnalisation } from "@/lib/preferences";
 import type { Gender } from "@/lib/data";
 import { getLastUpdatedDate } from "@/lib/data";
 import logo from "@/assets/logo.png";
@@ -213,11 +215,11 @@ const Header = () => {
         <BarreAnnonceSoldes />
         {/* Update date bar */}
         {getLastUpdatedDate() && (
-          <div className="bg-primary/5 border-b border-foreground/6">
-            <div className="container mx-auto px-4 flex items-center justify-center gap-1.5 h-7">
+          <div className="hidden md:block bg-primary/5 border-b border-foreground/6">
+            <div className="container mx-auto px-4 flex items-center justify-center gap-1.5 h-6">
               <RefreshCw className="w-3 h-3 text-foreground/40" />
               <span className="text-[10px] font-body text-foreground/50">
-                Deals actualisés le {format(new Date(getLastUpdatedDate()), "dd MMM yyyy 'à' HH:mm", { locale: fr })}
+                Offres actualisées le {format(new Date(getLastUpdatedDate()), "d MMM yyyy 'à' HH'h'mm", { locale: fr })}
               </span>
               <span className="text-foreground/20 text-[10px] mx-1">·</span>
               <TelegramJoin variant="bar" />
@@ -227,19 +229,20 @@ const Header = () => {
         {/* Partner bar — clickable merchant filters */}
         <div className="border-b border-foreground/6 bg-background">
           {/* Deux rangées de logos (17/12/2026) : deux fois plus de boutiques visibles sans faire défiler. */}
-          <div className="container mx-auto px-4 py-1.5 flex items-center gap-3">
-            <span className="text-[9px] md:text-[10px] font-display uppercase tracking-[0.18em] md:tracking-[0.2em] text-foreground/40 shrink-0 leading-tight [writing-mode:vertical-rl] rotate-180 md:[writing-mode:horizontal-tb] md:rotate-0 md:w-24">
+          <div className="container mx-auto px-4 py-1 flex items-center gap-3">
+            <span className="hidden md:inline text-[10px] font-display uppercase tracking-[0.2em] text-foreground/50 shrink-0 leading-tight md:w-24">
               <span className="md:hidden">Partenaires</span>
               <span className="hidden md:inline">En partenariat avec</span>
             </span>
-            <div className="grid grid-rows-2 grid-flow-col auto-cols-max gap-x-1.5 md:gap-x-1.5 gap-y-1 overflow-x-auto brand-scroll w-full justify-start md:[justify-content:safe_center] items-center">
+            {/* Téléphone : une seule rangée défilante (moins de hauteur avant les offres) ; ordinateur : deux rangées. */}
+            <div className="grid grid-rows-1 md:grid-rows-2 grid-flow-col auto-cols-max gap-x-1.5 md:gap-x-1.5 gap-y-0.5 overflow-x-auto brand-scroll w-full justify-start md:[justify-content:safe_center] items-center">
               {(() => {
                 // Logos partenaires : tous dans une tuile blanche de même taille, en couleurs
                 // d'origine (pas d'atténuation ni d'inversion en mode sombre). Filtre actif : bordure.
                 // Cases de même taille, sans fond (couleurs d'origine sur le fond du site) ; en mode
                 // sombre seulement, fond blanc pour que les logos noirs restent visibles.
                 const tuile = (actif: boolean) =>
-                  `h-7 w-[72px] md:h-8 md:w-[86px] px-1.5 py-0.5 dark:bg-white rounded-sm border flex items-center justify-center shrink-0 transition-colors ${
+                  `h-7 w-[72px] md:h-[30px] md:w-[84px] px-1.5 py-0.5 dark:bg-white rounded-sm border flex items-center justify-center shrink-0 transition-colors ${
                     actif ? "border-foreground" : "border-transparent hover:border-foreground/20"
                   }`;
                 const logo = (src: string, alt: string) => (a: boolean) => (
@@ -316,46 +319,33 @@ const Header = () => {
                     {texte(m.nom)(location.pathname === `/brand/${m.slug}`)}
                   </Link>
                 ));
+                // Chaque logo ouvre la page de la boutique (tout ce qu'elle vend, toutes marques),
+                // avec une adresse partageable — et non plus un filtre invisible du catalogue.
+                const boutiqueDe = (key: string) => {
+                  for (const name of counts.keys()) if (matchesMerchant({ source: "", merchant: name }, key)) return name;
+                  return null;
+                };
                 return [...premium, ...visibles.map((p) => {
-                  const active = merchant === p.key;
+                  const nomB = boutiqueDe(p.key);
+                  const lien = nomB ? lienBoutique(nomB) : `/boutique/${slugBoutique(p.key)}`;
+                  const active = location.pathname === lien;
                   return (
-                    <React.Fragment key={p.key}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMerchant(active ? null : p.key);
-                          if (active) return;
-                          // Depuis l'accueil, les offres sont sous la grande image : on ouvre la liste des
-                          // offres de la boutique. Ailleurs, on remonte en haut de la liste filtrée.
-                          if (location.pathname === "/") navigate("/category/all");
-                          else window.scrollTo({ top: 0, behavior: "smooth" });
-                        }}
-                        aria-pressed={active}
-                        title={active ? "Retirer le filtre" : `Filtrer par ${p.key}`}
-                        className="shrink-0 flex items-center"
-                      >
-                        {p.render(active)}
-                      </button>
-                    </React.Fragment>
+                    <Link key={p.key} to={lien} aria-current={active ? "page" : undefined}
+                      title={`Les offres de ${nomB || p.key}`} aria-label={`Les offres de ${nomB || p.key}`}
+                      className="shrink-0 flex items-center">
+                      {p.render(active)}
+                    </Link>
                   );
                 })];
               })()}
             </div>
-            {merchant && (
-              <button
-                onClick={() => setMerchant(null)}
-                className="text-[10px] font-body uppercase tracking-wider text-foreground/50 hover:text-foreground underline underline-offset-2 whitespace-nowrap shrink-0"
-              >
-                Effacer
-              </button>
-            )}
           </div>
         </div>
       </div>
 
       {/* Gender bar - always visible */}
       <div className="border-b border-foreground/6 bg-muted/30">
-        <div className="container mx-auto px-4 flex items-center justify-center gap-6 h-9">
+        <div className="container mx-auto px-4 flex items-center justify-center gap-6 h-8">
           {genderTabs.map((tab) => (
             <button
               key={tab.key}
@@ -375,19 +365,19 @@ const Header = () => {
       {/* Main nav */}
       <div className="container mx-auto px-4">
         <div className={`flex items-center justify-between transition-all duration-300 ${
-          scrolled ? "h-12 md:h-16" : "h-14 md:h-24"
+          scrolled ? "h-12 md:h-14" : "h-14 md:h-16"
         }`}>
           <button className="lg:hidden p-2 -ml-2" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">
             {menuOpen ? <X className="w-5 h-5" strokeWidth={1.5} /> : <Menu className="w-5 h-5" strokeWidth={1.5} />}
           </button>
 
           {/* La zone cliquable du logo s'arrête à la rangée : le visuel déborde sans capter les clics voisins. */}
-          <Link to="/" className={`flex-shrink-0 flex items-center transition-all duration-300 ${scrolled ? "h-12 md:h-16" : "h-14 md:h-24"}`} aria-label="GOLDEALS CLUB, accueil">
+          <Link to="/" className={`flex-shrink-0 flex items-center transition-all duration-300 ${scrolled ? "h-12 md:h-14" : "h-14 md:h-16"}`} aria-label="GOLDEALS CLUB, accueil">
             <img
               src={logo}
               alt="GOLDEALS CLUB"
               className={`pointer-events-none transition-all duration-300 w-auto logo-invert ${
-                scrolled ? "h-12 md:h-28" : "h-16 md:h-44"
+                scrolled ? "h-12 md:h-24" : "h-16 md:h-32"
               }`}
             />
           </Link>
@@ -405,8 +395,16 @@ const Header = () => {
           </nav>
 
           <div className="flex items-center gap-1 md:gap-3 flex-shrink-0">
+            {/* Ordinateur : champ de recherche visible en permanence ; téléphone : loupe (+ champ sous le logo) */}
+            <button type="button" onClick={() => setSearchOpen(true)}
+              className="hidden md:flex items-center gap-2 h-9 w-56 xl:w-80 px-3 border border-foreground/15 rounded-full bg-foreground/[0.03] hover:border-foreground/35 text-left font-body text-[12px] text-foreground/55 transition-colors"
+              aria-label="Rechercher une marque, un modèle, une boutique">
+              <Search className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+              <span className="truncate flex-1">Rechercher une marque, un modèle, une boutique…</span>
+              <kbd className="hidden 2xl:inline text-[9px] border border-foreground/15 px-1 py-px rounded-sm text-foreground/40">Ctrl K</kbd>
+            </button>
             <ThemeToggle />
-            <button onClick={() => setSearchOpen(true)} className="p-2 md:p-2" aria-label="Rechercher">
+            <button onClick={() => setSearchOpen(true)} className="md:hidden p-2" aria-label="Rechercher">
               <Search className="w-4 h-4 text-foreground/60 hover:text-foreground transition-colors" strokeWidth={1.5} />
             </button>
 
@@ -463,7 +461,7 @@ const Header = () => {
             tabIndex={scrolled ? -1 : 0}
           >
             <Search className="w-4 h-4 shrink-0 text-foreground/60" strokeWidth={1.75} />
-            <span className="truncate">Rechercher une marque, un modèle…</span>
+            <span className="truncate">Rechercher une marque, un modèle, une boutique…</span>
           </button>
         </div>
 
@@ -484,6 +482,10 @@ const Header = () => {
                 {link.label}
               </Link>
             ))}
+            <button type="button" onClick={() => { setMenuOpen(false); ouvrirPersonnalisation(); }}
+              className="flex items-center gap-2 text-xs font-display uppercase tracking-[0.15em] text-foreground/70 hover:text-foreground py-2.5 border-b border-foreground/5 text-left">
+              Personnaliser mes bons plans
+            </button>
             {/* Install app button - always visible */}
             {!isStandalone && (
               canInstall ? (

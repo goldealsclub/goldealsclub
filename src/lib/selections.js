@@ -31,7 +31,7 @@ export const SELECTIONS = [
   { chemin: "/cadeaux/femme", groupe: "cadeaux", court: "Femme", nom: "Idées cadeaux pour femme", filtre: (d) => CADEAU(d) && pourGenre("femme")(d) },
   { chemin: "/cadeaux/enfant", groupe: "cadeaux", court: "Enfant", nom: "Idées cadeaux pour enfant", filtre: (d) => CADEAU(d) && d.gender === "enfant" },
   { chemin: "/cadeaux/sneakers", groupe: "cadeaux", court: "Sneakers", nom: "Idées cadeaux sneakers", filtre: (d) => CADEAU(d) && d.category === "sneakers" },
-  { chemin: "/soldes", groupe: "soldes", court: "Toutes les soldes", nom: "Soldes sneakers et streetwear", filtre: SOLDE },
+  { chemin: "/soldes", groupe: "soldes", court: "Tous les soldes", nom: "Soldes sneakers et streetwear", filtre: SOLDE },
   { chemin: "/soldes/sneakers", groupe: "soldes", court: "Sneakers", nom: "Soldes sneakers", filtre: (d) => SOLDE(d) && d.category === "sneakers" },
   { chemin: "/soldes/homme", groupe: "soldes", court: "Homme", nom: "Soldes homme", filtre: (d) => SOLDE(d) && pourGenre("homme")(d) },
   { chemin: "/soldes/femme", groupe: "soldes", court: "Femme", nom: "Soldes femme", filtre: (d) => SOLDE(d) && pourGenre("femme")(d) },
@@ -124,9 +124,9 @@ export function introSelection(selection, deals, date = new Date()) {
   const where = shops.length ? ` chez ${shops.join(", ")}` : "";
   if (selection.groupe === "cadeaux") {
     const noel = saisonNoel(date)
-      ? " Pense à vérifier le délai de livraison de la boutique pour recevoir ton cadeau avant Noël."
+      ? " Pensez à vérifier le délai de livraison de la boutique pour recevoir votre cadeau avant Noël."
       : "";
-    return `${count} idées en promo aujourd'hui${upTo}${where} : sneakers, sweats, vestes et accessoires de grandes marques. La sélection est mise à jour chaque nuit et tu commandes directement chez le vendeur.${noel}`;
+    return `${count} idées en promo aujourd'hui${upTo}${where} : sneakers, sweats, vestes et accessoires de grandes marques. La sélection est mise à jour chaque nuit et vous commandez directement chez la boutique.${noel}`;
   }
   const enCours = soldesEnCours(date);
   if (enCours) {

@@ -2,6 +2,7 @@
 // les meilleures promos dans la taille, le genre et les marques de chaque inscrit.
 // Partagé par le formulaire (src/components/AlerteSoldes.tsx) et l'envoi (api/alerte-soldes.js).
 import { marquePhare, scoreOffre } from "./selections.js";
+import { valeurPointure, POINTURES_FORMULAIRE } from "./pointures.js";
 
 /** Les inscriptions ferment quand l'e-mail est parti (6 janvier 2027, fin de matinée). */
 export const FIN_INSCRIPTION_SOLDES = Date.parse("2027-01-06T11:00:00Z");
@@ -12,8 +13,9 @@ export const GENRES = [
   { id: "femme", libelle: "Femme" },
   { id: "tous", libelle: "Les deux" },
 ];
-export const POINTURES = Array.from({ length: 13 }, (_, i) => String(35 + i)); // 35 → 47
-export const TAILLES = ["XS", "S", "M", "L", "XL", "XXL"];
+// 35 → 50, demi-pointures comprises (le catalogue va au-delà de 47 : 47½, 48, 49⅓…).
+export const POINTURES = POINTURES_FORMULAIRE;
+export const TAILLES = ["XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL"];
 export const MARQUES_ALERTE = [
   "Nike", "Jordan", "adidas", "New Balance", "Puma", "ASICS", "Vans", "Converse", "Salomon",
   "Carhartt WIP", "The North Face", "Lacoste", "Ralph Lauren", "Timberland", "UGG", "New Era",
@@ -35,12 +37,13 @@ export function profilPropre(p = {}) {
 /** Pointures et tailles de vêtement d'une offre (même logique que src/lib/sizes.ts). */
 export function taillesOffre(d) {
   const out = new Set();
-  for (const brut of d.sizes || []) {
+  const brutes = (d.sizes || []).flatMap((x) => (String(x).includes(",") && !/^(EU |FR )?\d{2},\d+$/i.test(String(x).trim()) ? String(x).split(",") : [x]));
+  for (const brut of brutes) {
     const s = String(brut || "").trim().toUpperCase().replace(/\s+/g, " ");
-    const morceaux = s.split(/\s*[/-]\s*/).map((m) => ({ "2XL": "XXL", XXXL: "3XL" }[m] || m));
-    if (morceaux.every((m) => TAILLES.includes(m) || m === "XXS" || m === "3XL")) { morceaux.forEach((m) => out.add(`t:${m}`)); continue; }
-    const num = s.replace(/^(EU|FR)\s*/, "").match(/^(\d{2})(?:[.,]\d+|\s+\d\/\d|½|⅓|⅔)?$/);
-    if (num && d.category === "sneakers") out.add(`p:${Number(num[1])}`);
+    const morceaux = s.split(/\s*[/-]\s*/).map((m) => ({ "2XL": "XXL", XXXL: "3XL", XXXXL: "4XL" }[m] || m));
+    if (morceaux.every((m) => TAILLES.includes(m) || m === "XXS")) { morceaux.forEach((m) => out.add(`t:${m}`)); continue; }
+    const v = d.category === "sneakers" ? valeurPointure(s) : null;
+    if (v !== null) out.add(`p:${v}`);
   }
   return out;
 }
@@ -122,8 +125,8 @@ export function htmlAlerte(offres, profil, { site = "https://www.goldealsclub.co
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;padding:24px">
   <tr><td style="font-family:Helvetica,Arial,sans-serif;text-align:center;padding-bottom:16px">
     <a href="${site}/?${utm}" style="font-size:20px;letter-spacing:4px;color:#111;text-decoration:none;font-weight:bold">GOLDEALS CLUB</a>
-    <div style="font-size:22px;color:#111;margin-top:18px">Les soldes sont ouvertes : ta sélection</div>
-    <div style="font-size:13px;color:#666;margin-top:6px">Les meilleures promos du jour${resume ? ` pour toi (${esc(resume)})` : ""}, vérifiées ce matin chez nos boutiques partenaires. Les tailles partent vite : vérifie la tienne sur le site de la boutique.</div>
+    <div style="font-size:22px;color:#111;margin-top:18px">Les soldes sont ouverts : votre sélection</div>
+    <div style="font-size:13px;color:#666;margin-top:6px">Les meilleures promos du jour${resume ? ` pour vous (${esc(resume)})` : ""}, vérifiées ce matin chez nos boutiques partenaires. Les tailles partent vite : vérifiez la vôtre sur le site de la boutique.</div>
   </td></tr>
   ${cartes}
   <tr><td style="font-family:Helvetica,Arial,sans-serif;text-align:center;padding:22px 0 6px">
@@ -131,8 +134,8 @@ export function htmlAlerte(offres, profil, { site = "https://www.goldealsclub.co
     <div style="font-size:12px;color:#666;margin-top:16px">Les bons plans en direct chaque jour : <a href="https://t.me/goldealsclub" style="color:#111">Telegram</a> · <a href="https://www.instagram.com/goldeals.club/" style="color:#111">Instagram</a> · <a href="https://www.tiktok.com/@goldealsclub" style="color:#111">TikTok</a></div>
   </td></tr>
   <tr><td style="font-family:Helvetica,Arial,sans-serif;font-size:10px;color:#999;text-align:center;padding-top:18px;line-height:1.5">
-    Tu reçois cet e-mail car tu as demandé l'alerte soldes sur goldealsclub.com. C'est le seul e-mail de cette alerte.<br>
-    Liens affiliés : nous touchons une petite commission si tu achètes, sans surcoût pour toi.<br>
+    Vous recevez cet e-mail car vous avez demandé l'alerte soldes sur goldealsclub.com. C'est le seul e-mail de cette alerte.<br>
+    Liens affiliés : nous touchons une petite commission si vous achetez, sans surcoût pour vous.<br>
     GOLDY CONSULTING SAS · 25 rue de la Gaîté, 94170 Le Perreux-sur-Marne · <a href="${site}/mentions-legales" style="color:#999">Mentions légales</a><br>
     <a href="${esc(desinscription)}" style="color:#999">Se désinscrire</a>
   </td></tr>

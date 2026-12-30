@@ -245,7 +245,7 @@ const ProfilePage = () => {
             </Field>
 
             <Field label="Bio" icon={<User className="w-3 h-3" />}>
-              <textarea className={cn(inputClass, "resize-none h-20")} value={profile.bio} onChange={(e) => setProfile({ ...profile, bio: e.target.value })} placeholder="Quelques mots sur toi..." />
+              <textarea className={cn(inputClass, "resize-none h-20")} value={profile.bio} onChange={(e) => setProfile({ ...profile, bio: e.target.value })} placeholder="Quelques mots sur vous…" />
             </Field>
 
             <Button onClick={saveProfile} disabled={saving} className="w-full">

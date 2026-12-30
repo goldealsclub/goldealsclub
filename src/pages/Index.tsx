@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
-import { categoryList, sellersWithCounts, Deal } from "@/lib/data";
+import { categoryList, Deal } from "@/lib/data";
+import { listeBoutiques, lienBoutique, slugBoutique } from "@/lib/boutiques";
 import { useGender } from "@/lib/gender-context";
 import { useLoadVotes } from "@/hooks/use-deal-votes";
 import DealCard from "@/components/DealCard";
@@ -15,11 +16,14 @@ import AlerteSoldes from "@/components/AlerteSoldes";
 import DansTaTaille from "@/components/DansTaTaille";
 import BrandBanner from "@/components/BrandBanner";
 import OffrePartenaireBanner from "@/components/OffrePartenaireBanner";
+import Reassurance from "@/components/Reassurance";
+import PourVous from "@/components/PourVous";
+import { EVT_PREFERENCES, lirePreferences, preferencesActives } from "@/lib/preferences";
 import hero1 from "@/assets/hero-1.jpg";
 import hero2 from "@/assets/hero-2.jpg";
 import hero3 from "@/assets/hero-3.jpg";
 import hero4 from "@/assets/hero-4.jpg";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import AnimatedSection from "@/components/AnimatedSection";
 import AnimatedDealCard from "@/components/AnimatedDealCard";
 import SEOHead from "@/components/SEOHead";
@@ -73,6 +77,14 @@ function sortPartnersFirst(a: Deal, b: Deal): number {
 const PREVIEW_LIMIT = 4;
 
 const Index = () => {
+  // Anciens liens de recherche (« /?q=… », jusqu'au 30/12/2026) : page de résultats.
+  const [spAccueil] = useSearchParams();
+  const qAncien = spAccueil.get("q");
+  if (qAncien) return <Navigate to={`/recherche?q=${encodeURIComponent(qAncien)}`} replace />;
+  return <Accueil />;
+};
+
+const Accueil = () => {
   const { t, lang } = useI18n();
   const { filteredDeals: deals, loading } = useGender();
   // Campagne soldes : bannière et vitrine ; leurs offres ne sont pas répétées plus bas.
@@ -82,6 +94,13 @@ const Index = () => {
     setExclusCampagne((p) => (p.size === ids.size && [...ids].every((x) => p.has(x)) ? p : ids));
   }, []);
   const mesurePopulaires = usePopulaires();
+  const nbBoutiques = useMemo(() => listeBoutiques(deals).length, [deals]);
+  const [prefs, setPrefs] = useState(() => lirePreferences());
+  useEffect(() => {
+    const maj = () => setPrefs(lirePreferences());
+    window.addEventListener(EVT_PREFERENCES, maj);
+    return () => window.removeEventListener(EVT_PREFERENCES, maj);
+  }, []);
   // Lien publicitaire de la campagne soldes (…/#alerte-soldes) : on amène le visiteur au formulaire d'alerte une fois la page chargée.
   useEffect(() => {
     if (loading || window.location.hash !== "#alerte-soldes") return;
@@ -91,11 +110,13 @@ const Index = () => {
 
   // Vitrine : articles tendance (modèles et marques recherchés), partenaires mélangés
   // (Snipes ≈ 2 sur 5), sans répéter un article d'une section à l'autre.
+  // Compteurs calculés sur les mêmes offres et les mêmes critères que la page ouverte par « Tout voir ».
   const counts = useMemo(() => ({
     hot: deals.filter((d) => d.deal_level === "hot-deal").length,
     bon: deals.filter((d) => d.deal_level === "bon-deal").length,
     promo: deals.filter((d) => d.deal_level === "promo-normale").length,
   }), [deals]);
+  const nb = (n: number) => n.toLocaleString("fr-FR");
   const { hotDeals, bonDeals, promoNormales, popularDeals, newDeals, fortesRemises } = useMemo(() => {
     const vus = new Set<string>(campagne ? exclusCampagne : []);
     const famillesVues = new Set<string>();
@@ -128,8 +149,10 @@ const Index = () => {
   }, [deals, campagne, exclusCampagne, mesurePopulaires]);
 
   // Batch-load votes for all visible deals
-  const nikeDeals = useMemo(() => deals.filter(d => d.brand.toLowerCase() === "nike" || d.source?.toLowerCase() === "nike").sort(sortByDate), [deals]);
-  const snipesDeals = useMemo(() => deals.filter(d => d.source?.toLowerCase() === "snipes" || d.merchant?.toLowerCase().includes("snipes")).sort(sortByDate), [deals]);
+  // Nike la marque (chez tous les partenaires) et Snipes la boutique (toutes marques) : mêmes critères
+  // que les pages ouvertes par « Tout voir » (/brand/Nike et /boutique/snipes).
+  const nikeDeals = useMemo(() => deals.filter(d => d.brand.toLowerCase() === "nike").sort(sortByDate), [deals]);
+  const snipesDeals = useMemo(() => deals.filter(d => slugBoutique(d.merchant) === "snipes").sort(sortByDate), [deals]);
   // Aperçus Nike et Snipes : sans les offres déjà montrées plus haut (repli si trop peu).
   const { nikeVue, snipesVue } = useMemo(() => {
     const vus = new Set<string>(campagne ? exclusCampagne : []);
@@ -168,7 +191,7 @@ const Index = () => {
           description: "Les meilleures promos mode, streetwear et sneakers",
           potentialAction: {
             "@type": "SearchAction",
-            target: "https://www.goldealsclub.com/category/all?q={search_term_string}",
+            target: "https://www.goldealsclub.com/recherche?q={search_term_string}",
             "query-input": "required name=search_term_string",
           },
         }}
@@ -177,6 +200,9 @@ const Index = () => {
 
       {/* Campagne soldes (bannière + vitrine) ou, le reste de l'année, le diaporama habituel */}
       {campagne ? <SoldesAccueil etat={campagne} onExclus={surExclus} /> : <HeroSlideshow t={t} />}
+
+      {/* Signature, fonctionnement et réassurance : tôt dans la page, sans repousser les offres */}
+      <Reassurance nbOffres={deals.length} nbBoutiques={nbBoutiques} />
 
       {/* Brand Banner - only on homepage, below hero */}
       <BrandBanner deals={deals} />
@@ -204,8 +230,8 @@ const Index = () => {
         </AnimatedSection>
       )}
 
-      {/* Dans ta taille (si le visiteur a enregistré ses tailles) : en tête, avant les Hot Deals */}
-      {!loading && <DansTaTaille />}
+      {/* Pour vous (préférences enregistrées) ; sinon « Dans votre taille » si seules des tailles sont connues */}
+      {!loading && (preferencesActives(prefs) && (prefs.brands.length || prefs.merchants.length || prefs.categories.length || prefs.budgetMax || prefs.remiseMin) ? <PourVous /> : !loading && <DansTaTaille />)}
 
       {/* Skeleton state — premium shimmer while deals load */}
       {loading && (
@@ -224,8 +250,8 @@ const Index = () => {
               <h2 className="font-display text-2xl md:text-3xl tracking-wider">{t.hotDeals} 🔥</h2>
               <p className="font-body text-xs text-foreground/50 mt-2">{t.premiumSub}</p>
             </div>
-            <Link to="/trends" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
-              {t.allDeals} ({counts.hot}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
+            <Link to="/category/all?niveau=hot-deal" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
+              {t.allDeals} ({nb(counts.hot)}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
             </Link>
           </div>
           <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
@@ -243,10 +269,10 @@ const Index = () => {
               <div className="flex items-end justify-between mb-6 md:mb-12">
                 <div>
                   <h2 className="font-display text-2xl md:text-3xl tracking-wider">Nike</h2>
-                  <p className="font-body text-xs text-background/50 mt-2">{nikeDeals.length} offres exclusives</p>
+                  <p className="font-body text-xs text-background/60 mt-2">{nb(nikeDeals.length)} offres Nike chez nos boutiques partenaires</p>
                 </div>
                 <Link to="/brand/Nike" className="text-[10px] font-display uppercase tracking-[0.15em] text-background/40 hover:text-background transition-colors flex items-center gap-1">
-                  Tout voir <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
+                  Tout voir ({nb(nikeDeals.length)}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
                 </Link>
               </div>
               <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-background/10">
@@ -264,10 +290,10 @@ const Index = () => {
             <div className="flex items-end justify-between mb-6 md:mb-12">
               <div>
                 <h2 className="font-display text-2xl md:text-3xl tracking-wider">Snipes</h2>
-                <p className="font-body text-xs text-foreground/50 mt-2">{snipesDeals.length} offres sélectionnées</p>
+                <p className="font-body text-xs text-foreground/50 mt-2">{nb(snipesDeals.length)} offres chez Snipes, toutes marques confondues</p>
               </div>
-              <Link to="/brand/Snipes" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
-                Tout voir <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
+              <Link to="/boutique/snipes" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
+                Tout voir ({nb(snipesDeals.length)}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
               </Link>
             </div>
             <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
@@ -307,8 +333,8 @@ const Index = () => {
         <AnimatedSection className="container mx-auto px-4 py-10 md:py-20">
           <div className="flex items-end justify-between mb-6 md:mb-12">
             <h2 className="font-display text-2xl md:text-3xl tracking-wider">{t.goodDeals}</h2>
-            <Link to="/trends" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
-              {t.allDeals} ({counts.bon}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
+            <Link to="/category/all?niveau=bon-deal" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
+              {t.allDeals} ({nb(counts.bon)}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
             </Link>
           </div>
           <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
@@ -323,8 +349,8 @@ const Index = () => {
       <AnimatedSection className="container mx-auto px-4 py-10 md:py-20">
         <div className="flex items-end justify-between mb-6 md:mb-12">
           <h2 className="font-display text-2xl md:text-3xl tracking-wider">{t.popular}</h2>
-          <Link to="/trends" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
-            {t.allDeals} ({deals.length}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
+          <Link to="/category/all?tri=popularity" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
+            {t.allDeals} ({nb(deals.length)}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
           </Link>
         </div>
         <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
@@ -340,8 +366,8 @@ const Index = () => {
           <div className="container mx-auto px-4 py-10 md:py-20">
             <div className="flex items-end justify-between mb-8">
               <h2 className="font-display text-2xl md:text-3xl tracking-wider">{t.normalPromos}</h2>
-              <Link to="/trends" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
-                {t.allDeals} ({counts.promo}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
+              <Link to="/category/all?niveau=promo-normale" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
+                {t.allDeals} ({nb(counts.promo)}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
               </Link>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-foreground/8">
@@ -362,8 +388,8 @@ const Index = () => {
       <AnimatedSection className="container mx-auto px-4 py-10 md:py-20">
         <div className="flex items-end justify-between mb-6 md:mb-12">
           <h2 className="font-display text-2xl md:text-3xl tracking-wider">{t.newDeals}</h2>
-          <Link to="/trends" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
-            {t.allDeals} ({deals.length}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
+          <Link to="/category/all?tri=newest" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
+            {t.allDeals} ({nb(deals.length)}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
           </Link>
         </div>
         <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
@@ -373,17 +399,16 @@ const Index = () => {
         </div>
       </AnimatedSection>
 
-      {/* Trusted Sellers */}
-      <section className="container mx-auto px-4 py-10 md:py-20">
+      {/* Boutiques partenaires : chacune ouvre sa page (toutes ses offres, toutes marques) */}
+      <section className="container mx-auto px-4 py-10 md:py-16">
         <h2 className="font-display text-2xl md:text-3xl tracking-wider mb-3">{t.trustedSellers}</h2>
-        <p className="font-body text-xs text-foreground/50 mb-12">{t.trustedSellersSub}</p>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {sellersWithCounts(deals).map((seller) => (
-            <div key={seller.name} className="border border-foreground/8 p-6 flex flex-col items-center gap-3 hover:border-foreground/20 transition-colors">
-              <ShieldCheck className="w-6 h-6 text-foreground/30" strokeWidth={1.5} />
-              <span className="font-display text-xs uppercase tracking-wider">{seller.name}</span>
-              <span className="font-body text-[10px] text-foreground/40">{seller.dealCount} deals</span>
-            </div>
+        <p className="font-body text-xs text-foreground/55 mb-8 max-w-2xl">{t.trustedSellersSub}</p>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
+          {listeBoutiques(deals).map((b) => (
+            <Link key={b.slug} to={lienBoutique(b.nom)} className="border border-foreground/10 px-3 py-4 flex flex-col items-center gap-1 hover:border-foreground/40 transition-colors text-center">
+              <span className="font-display text-xs uppercase tracking-wider">{b.nom}</span>
+              <span className="font-body text-[10px] text-foreground/50">{nb(b.n)} offres</span>
+            </Link>
           ))}
         </div>
       </section>

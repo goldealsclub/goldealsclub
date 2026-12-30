@@ -39,7 +39,7 @@ const AlertePrix = ({ deal }: { deal: Deal }) => {
     return (
       <p className="flex items-center gap-2 text-xs font-body text-foreground/70 mt-4">
         <BellRing className="w-4 h-4" strokeWidth={1.5} />
-        Alerte activée : on t'écrit si le prix baisse d'au moins 5 %.
+        Alerte activée : nous vous écrirons si le prix baisse d'au moins 5 %.
       </p>
     );
   }
@@ -80,7 +80,7 @@ const AlertePrix = ({ deal }: { deal: Deal }) => {
         <Bell className="w-4 h-4" strokeWidth={1.5} /> Alerte baisse de prix
       </p>
       <p className="text-xs font-body text-foreground/60 mb-3">
-        On vérifie le prix chez {deal.merchant} chaque nuit et on t'écrit s'il baisse d'au moins 5 %. Sans compte, gratuit.
+        On vérifie le prix chez {deal.merchant} chaque nuit et vous écrivons s'il baisse d'au moins 5 %. Sans compte, gratuit.
       </p>
       <div className="flex gap-2 max-w-md">
         <input

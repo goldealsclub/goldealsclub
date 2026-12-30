@@ -20,6 +20,8 @@ import FavoritesPage from "./pages/FavoritesPage";
 import TrendsPage from "./pages/TrendsPage";
 import SellersPage from "./pages/SellersPage";
 import BrandPage from "./pages/BrandPage";
+import SearchPage from "./pages/SearchPage";
+import BoutiquePage from "./pages/BoutiquePage";
 import ScrollToTop from "./components/ScrollToTop";
 import NewDealNotifier from "./components/NewDealNotifier";
 import NotFound from "./pages/NotFound";
@@ -104,6 +106,8 @@ const App = () => (
                 <Route path="/trends" element={<TrendsPage />} />
                 <Route path="/sellers" element={<SellersPage />} />
                 <Route path="/brand/:brand" element={<BrandPage />} />
+                <Route path="/recherche" element={<SearchPage />} />
+                <Route path="/boutique/:slug" element={<BoutiquePage />} />
                 <Route path="/auth" element={<AuthPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />

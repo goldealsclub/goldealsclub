@@ -8,7 +8,7 @@ import { useI18n } from "@/lib/i18n";
 import { useGender } from "@/lib/gender-context";
 import FlameIndicator from "./FlameIndicator";
 import { sortBrandsByPopularity } from "@/lib/brand-popularity";
-import { taillesDe, familleDe, ordreTaille, libelleTaille, type FamilleTaille } from "@/lib/sizes";
+import { taillesDe, familleDe, ordreTaille, libelleTaille, correspondance, type FamilleTaille } from "@/lib/sizes";
 
 export type SortKey = "relevance" | "discount" | "popularity" | "newest" | "priceAsc" | "priceDesc";
 
@@ -23,6 +23,8 @@ interface Filters {
   brands: string[];
   merchants: string[];
   sizes: string[];
+  /** Inclure les pointures proches (±½ pointure) : indiqué comme tel sur chaque carte. */
+  proches: boolean;
   minPrice: number | null;
   maxPrice: number | null;
   minDiscount: number | null;
@@ -30,7 +32,7 @@ interface Filters {
 }
 
 const defaultFilters: Filters = {
-  dealLevel: "all", categories: [], brands: [], merchants: [], sizes: [],
+  dealLevel: "all", categories: [], brands: [], merchants: [], sizes: [], proches: false,
   minPrice: null, maxPrice: null, minDiscount: null, verified: false,
 };
 
@@ -46,6 +48,7 @@ function lireUrl(sp: URLSearchParams, defaultSort: SortKey) {
     brands: liste(sp.get("marque")),
     merchants: liste(sp.get("vendeur")),
     sizes: liste(sp.get("taille")),
+    proches: sp.get("proches") === "1",
     minPrice: nombre(sp.get("prixmin")),
     maxPrice: nombre(sp.get("prixmax")),
     minDiscount: nombre(sp.get("remise")),
@@ -63,6 +66,7 @@ function ecrireUrl(sp: URLSearchParams, f: Filters, sort: SortKey, page: number,
   set("marque", f.brands.join("~") || null);
   set("vendeur", f.merchants.join("~") || null);
   set("taille", f.sizes.join("~") || null);
+  set("proches", f.proches && f.sizes.length ? "1" : null);
   set("prixmin", f.minPrice !== null ? String(f.minPrice) : null);
   set("prixmax", f.maxPrice !== null ? String(f.maxPrice) : null);
   set("remise", f.minDiscount !== null ? String(f.minDiscount) : null);
@@ -79,7 +83,10 @@ function passe(d: Deal, f: Filters, tailles: string[], sauf?: Famille): boolean 
   if (sauf !== "cat" && f.categories.length && !f.categories.includes(d.category)) return false;
   if (sauf !== "marque" && f.brands.length && !f.brands.includes(d.brand)) return false;
   if (sauf !== "vendeur" && f.merchants.length && !f.merchants.includes(d.merchant)) return false;
-  if (sauf !== "taille" && f.sizes.length && !tailles.some((t) => f.sizes.includes(t))) return false;
+  if (sauf !== "taille" && f.sizes.length) {
+    const c = correspondance(tailles, f.sizes, f.proches);
+    if (!c.exactes.length && !c.proches.length) return false;
+  }
   if (sauf !== "prix" && f.minPrice !== null && (d.sale_price ?? 0) < f.minPrice) return false;
   if (sauf !== "prix" && f.maxPrice !== null && (d.sale_price ?? 0) > f.maxPrice) return false;
   if (sauf !== "remise" && f.minDiscount !== null && (d.discount_percent ?? 0) < f.minDiscount) return false;
@@ -93,11 +100,12 @@ const TXT = {
   fr: {
     gender: "Genre", all: "Tout", homme: "Homme", femme: "Femme", enfant: "Enfant",
     size: "Taille", pointure: "Pointure", vetement: "Vêtements", enfantT: "Enfant", unique: "Autre",
-    sizeNote: "Seuls Snipes, JD Sports et Atmosfera Sport indiquent leurs tailles : le filtre ne montre que leurs offres disponibles dans la taille choisie.",
-    halfSizes: "42½ et 42⅔ comptent comme 42.",
+    sizeNote: (sans: string) => `Le filtre ne montre que les offres dont la boutique indique les tailles disponibles. ${sans ? `Ne les indiquent pas : ${sans}.` : ""}`,
+    proches: "Inclure les pointures proches (±½)", prochesHint: "Ex. 47 : aussi 46⅔, 47⅓ et 47½, signalés sur chaque offre.",
     big: "−50 % et +", verified: "Remises vérifiées", verifiedHint: "Même prix de référence chez un autre partenaire",
     searchBrand: "Rechercher une marque", moreBrands: (n: number) => `Voir toutes les marques (${n})`, lessBrands: "Moins de marques",
-    noBrand: "Aucune marque trouvée", see: (n: number) => `Voir ${n} offre${n > 1 ? "s" : ""}`, results: (n: number) => `${n} offre${n > 1 ? "s" : ""}`,
+    noBrand: "Aucune marque trouvée", see: (n: number) => `Voir ${n.toLocaleString("fr-FR")} offre${n > 1 ? "s" : ""}`, results: (n: number) => `${n.toLocaleString("fr-FR")} offre${n > 1 ? "s" : ""}`,
+    resultsOf: (n: number, total: number) => `${n.toLocaleString("fr-FR")} offre${n > 1 ? "s" : ""} correspondant à vos critères sur ${total.toLocaleString("fr-FR")}`,
     page: (a: number, b: number) => `page ${a}/${b}`, reset: "Effacer les filtres", under: (n: number) => `moins de ${n} €`, over: (n: number) => `${n} € et +`,
     from: (n: number) => `−${n} % et +`, sortMobile: "Trier", empty: "Aucune offre ne correspond à ces filtres.", emptyHint: "Essayez d'en retirer un :",
     active: "Filtres actifs", clear: "Effacer", mySizes: "Mes tailles", discountShort: "Remise", level: "Niveau",
@@ -105,11 +113,12 @@ const TXT = {
   en: {
     gender: "Gender", all: "All", homme: "Men", femme: "Women", enfant: "Kids",
     size: "Size", pointure: "Shoe size", vetement: "Clothing", enfantT: "Kids", unique: "Other",
-    sizeNote: "Only Snipes, JD Sports and Atmosfera Sport list their sizes: the filter only shows their offers available in the chosen size.",
-    halfSizes: "42½ and 42⅔ count as 42.",
+    sizeNote: (sans: string) => `The filter only shows offers whose shop lists available sizes. ${sans ? `Not listed by: ${sans}.` : ""}`,
+    proches: "Include nearby sizes (±½)", prochesHint: "E.g. 47: also 46⅔, 47⅓ and 47½, flagged on each offer.",
     big: "−50% and more", verified: "Verified discounts", verifiedHint: "Same reference price at another partner",
     searchBrand: "Search a brand", moreBrands: (n: number) => `See all brands (${n})`, lessBrands: "Fewer brands",
     noBrand: "No brand found", see: (n: number) => `See ${n} offer${n > 1 ? "s" : ""}`, results: (n: number) => `${n} offer${n > 1 ? "s" : ""}`,
+    resultsOf: (n: number, total: number) => `${n} offer${n > 1 ? "s" : ""} matching your criteria out of ${total}`,
     page: (a: number, b: number) => `page ${a}/${b}`, reset: "Clear filters", under: (n: number) => `under €${n}`, over: (n: number) => `€${n} and up`,
     from: (n: number) => `−${n}% and more`, sortMobile: "Sort", empty: "No offer matches these filters.", emptyHint: "Try removing one:",
     active: "Active filters", clear: "Clear", mySizes: "My sizes", discountShort: "Discount", level: "Level",
@@ -117,11 +126,12 @@ const TXT = {
   es: {
     gender: "Género", all: "Todo", homme: "Hombre", femme: "Mujer", enfant: "Niños",
     size: "Talla", pointure: "Número", vetement: "Ropa", enfantT: "Niños", unique: "Otro",
-    sizeNote: "Solo Snipes, JD Sports y Atmosfera Sport indican sus tallas: el filtro solo muestra sus ofertas disponibles en la talla elegida.",
-    halfSizes: "42½ y 42⅔ cuentan como 42.",
+    sizeNote: (sans: string) => `El filtro solo muestra las ofertas cuya tienda indica las tallas disponibles. ${sans ? `No las indican: ${sans}.` : ""}`,
+    proches: "Incluir números cercanos (±½)", prochesHint: "Ej. 47: también 46⅔, 47⅓ y 47½, indicados en cada oferta.",
     big: "−50 % o más", verified: "Descuentos verificados", verifiedHint: "Mismo precio de referencia en otro socio",
     searchBrand: "Buscar una marca", moreBrands: (n: number) => `Ver todas las marcas (${n})`, lessBrands: "Menos marcas",
     noBrand: "Ninguna marca encontrada", see: (n: number) => `Ver ${n} oferta${n > 1 ? "s" : ""}`, results: (n: number) => `${n} oferta${n > 1 ? "s" : ""}`,
+    resultsOf: (n: number, total: number) => `${n} oferta${n > 1 ? "s" : ""} según sus criterios de ${total}`,
     page: (a: number, b: number) => `página ${a}/${b}`, reset: "Borrar filtros", under: (n: number) => `menos de ${n} €`, over: (n: number) => `${n} € o más`,
     from: (n: number) => `−${n} % o más`, sortMobile: "Ordenar", empty: "Ninguna oferta coincide con estos filtros.", emptyHint: "Prueba a quitar uno:",
     active: "Filtros activos", clear: "Borrar", mySizes: "Mis tallas", discountShort: "Descuento", level: "Nivel",
@@ -195,9 +205,11 @@ interface DealFiltersProps {
   defaultSort?: SortKey;
   /** Familles de filtres à ne pas proposer (ex. « cat » sur une page catégorie : doublon des onglets). */
   masquer?: string[];
+  /** Tri « pertinence » = ordre reçu (résultats de recherche déjà classés). */
+  garderOrdre?: boolean;
 }
 
-const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer = [] }: DealFiltersProps) => {
+const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer = [], garderOrdre = false }: DealFiltersProps) => {
   const { t, lang } = useI18n();
   const L = TXT[(lang as keyof typeof TXT) in TXT ? (lang as keyof typeof TXT) : "fr"];
   const { gender, setGender } = useGender();
@@ -253,6 +265,17 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
     return m;
   }, [sourceDeals]);
   const tl = (d: Deal) => taillesParId.get(d.id) || [];
+  // Boutiques de cette liste qui n'indiquent pas les tailles (texte d'aide du filtre « Taille »).
+  const sansTailles = useMemo(() => {
+    const avec = new Set<string>();
+    const toutes = new Set<string>();
+    for (const d of sourceDeals) {
+      const m = (d.merchant || "").replace(/\s+(FR|EU)$/i, "");
+      toutes.add(m);
+      if (d.sizes?.length) avec.add(m);
+    }
+    return [...toutes].filter((m) => !avec.has(m)).sort();
+  }, [sourceDeals]);
 
   // Compteurs à facettes : chaque option compte les offres qui passent TOUS les autres filtres.
   const facettes = useMemo(() => {
@@ -317,7 +340,7 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
   ];
 
   const sortOptions: { key: SortKey; label: string }[] = [
-    { key: "relevance", label: "Top deals" },
+    { key: "relevance", label: garderOrdre ? ({ fr: "Pertinence", en: "Relevance", es: "Relevancia" } as Record<string, string>)[lang] || "Pertinence" : ({ fr: "Meilleures offres", en: "Top deals", es: "Mejores ofertas" } as Record<string, string>)[lang] || "Meilleures offres" },
     { key: "newest", label: t.newest },
     { key: "discount", label: t.discount },
     { key: "popularity", label: t.popularity },
@@ -328,6 +351,7 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
   /* Résultats */
   const filtered = useMemo(() => {
     let result = sourceDeals.filter((d) => passe(d, filters, tl(d)));
+    if (sort === "relevance" && garderOrdre) return result;
 
     const HYPE_BRANDS: Record<string, number> = {
       nike: 15, jordan: 15, adidas: 12, "new balance": 10, puma: 8,
@@ -370,7 +394,7 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
       result = [...top, ...result.filter((d) => !ids.has(d.id))];
     }
     return result;
-  }, [sourceDeals, filters, sort, taillesParId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sourceDeals, filters, sort, taillesParId, garderOrdre]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
   const currentPage = Math.min(page, totalPages || 1);
@@ -388,6 +412,7 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
     ...(filters.dealLevel !== "all" ? [{ key: "niveau", label: levelTabs.find((l) => l.key === filters.dealLevel)?.label || "", remove: () => setFilters((f) => ({ ...f, dealLevel: "all" })) }] : []),
     ...filters.categories.map((c) => ({ key: `cat-${c}`, label: categoryLabels[c] || c, remove: () => setFilters((f) => ({ ...f, categories: f.categories.filter((x) => x !== c) })) })),
     ...filters.sizes.map((s) => ({ key: `taille-${s}`, label: `${L.size} ${libelleTaille(s, lang as "fr")}`, remove: () => setFilters((f) => ({ ...f, sizes: f.sizes.filter((x) => x !== s) })) })),
+    ...(filters.proches && filters.sizes.some((k) => k.startsWith("p:")) ? [{ key: "proches", label: L.proches, remove: () => setFilters((f) => ({ ...f, proches: false })) }] : []),
     ...filters.brands.map((b) => ({ key: `marque-${b}`, label: b, remove: () => setFilters((f) => ({ ...f, brands: f.brands.filter((x) => x !== b) })) })),
     ...filters.merchants.map((m) => ({ key: `vendeur-${m}`, label: m, remove: () => setFilters((f) => ({ ...f, merchants: f.merchants.filter((x) => x !== m) })) })),
     ...(filters.minPrice !== null || filters.maxPrice !== null ? [{ key: "prix", label: prixLabel(filters.minPrice, filters.maxPrice), remove: () => setFilters((f) => ({ ...f, minPrice: null, maxPrice: null })) }] : []),
@@ -395,6 +420,8 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
     ...(filters.verified ? [{ key: "verifie", label: L.verified, remove: () => setFilters((f) => ({ ...f, verified: false })) }] : []),
   ];
   const activeCount = actifs.length;
+  // Un seul compteur : « 177 offres correspondant à vos critères sur 5 514 » dès qu'un filtre est actif.
+  const compteur = filtered.length !== sourceDeals.length ? L.resultsOf(filtered.length, sourceDeals.length) : L.results(filtered.length);
   const toutEffacer = () => setFilters(() => defaultFilters);
 
   const genres: { key: "all" | "homme" | "femme" | "enfant"; label: string }[] = [
@@ -444,8 +471,14 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
             </div>
           </div>
         ))}
+        {tailles.pointure.length > 0 && (
+          <label className="mt-3 flex items-start gap-2 text-[11px] font-body cursor-pointer">
+            <input type="checkbox" checked={filters.proches} onChange={(e) => setFilters((f) => ({ ...f, proches: e.target.checked }))} className="mt-0.5 accent-current" />
+            <span>{L.proches}<span className="block text-[10px] text-foreground/45">{L.prochesHint}</span></span>
+          </label>
+        )}
         <p className="text-[10px] font-body text-foreground/45 mt-2 leading-snug">
-          {L.sizeNote} {tailles.pointure.length > 0 && L.halfSizes}
+          {L.sizeNote(sansTailles.join(", "))}
         </p>
       </div>
     ),
@@ -594,7 +627,7 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
                 </PopoverContent>
               </Popover>
             ))}
-            <span className="ml-auto text-[11px] font-body text-foreground/50 tabular-nums">{L.results(filtered.length)}</span>
+            <span className="ml-auto text-[11px] font-body text-foreground/50 tabular-nums" aria-live="polite" data-compteur>{compteur}</span>
           </div>
         ) : (
           <div className="flex items-center gap-2">
@@ -652,7 +685,7 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
         </div>
       )}
 
-      {mobile && <p className="font-body text-xs text-foreground/50 mb-4">{L.results(filtered.length)}</p>}
+      {mobile && <p className="font-body text-xs text-foreground/50 mb-4" aria-live="polite" data-compteur>{compteur}</p>}
 
       {filtered.length === 0 ? (
         <div className="text-center py-16">

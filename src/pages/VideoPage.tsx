@@ -35,7 +35,7 @@ const SectionVideo = ({ v, catalogue, chargement }: { v: VideoDuJour; catalogue:
         {v.theme === "pepite" ? `La pépite ${v.date ? `du ${dateCourte(v.date)}` : "du jour"}` : `Sélection ${v.label} ${v.date ? `du ${dateCourte(v.date)}` : "du jour"}`}
       </h2>
       <p className="text-xs font-body text-foreground/50 mb-5">
-        Prix et remises vérifiés cette nuit chez nos boutiques partenaires. Touche un article pour le voir et choisir ta taille.
+        Prix et remises vérifiés cette nuit chez nos boutiques partenaires. Touchez un article pour le voir et choisir votre taille.
       </p>
       <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-6 items-start">
         <div className="order-2 lg:order-1 max-w-[220px] mx-auto lg:mx-0 w-full">
@@ -90,7 +90,7 @@ const VideoPage = () => {
     <div className="min-h-screen bg-background">
       <SEOHead
         title="Vu dans nos vidéos – les articles du jour | Goldeals Club"
-        description="Retrouve les articles de nos vidéos du jour (sneakers, vêtements, accessoires, enfants), au prix vérifié chaque nuit chez nos boutiques partenaires."
+        description="Retrouvez les articles de nos vidéos du jour (sneakers, vêtements, accessoires, enfants), au prix vérifié chaque nuit chez nos boutiques partenaires."
         canonical={`${SITE}/video`}
         noindex
       />

@@ -66,22 +66,22 @@ const Footer = () => {
         <AvisInvitation />
 
         <div className="border-t border-background/10 mt-12 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-[10px] font-body text-background/30">© 2026 GOLDEALS CLUB. All rights reserved.</p>
+          <p className="text-[11px] font-display uppercase tracking-[0.2em] text-background/70">On déniche. Vous cliquez.</p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-            <Link to="/about" className="text-[10px] font-body text-background/30 hover:text-background/60 transition-colors">{t.footerAbout}</Link>
-            <Link to="/contact" className="text-[10px] font-body text-background/30 hover:text-background/60 transition-colors">{t.footerContact}</Link>
-            <Link to="/privacy" className="text-[10px] font-body text-background/30 hover:text-background/60 transition-colors">{t.footerPrivacy}</Link>
-            <Link to="/privacy#cookies" className="text-[10px] font-body text-background/30 hover:text-background/60 transition-colors">Cookies</Link>
-            <Link to="/terms" className="text-[10px] font-body text-background/30 hover:text-background/60 transition-colors">{t.footerTerms}</Link>
-            <Link to="/mentions-legales" className="text-[10px] font-body text-background/30 hover:text-background/60 transition-colors">Mentions légales</Link>
+            <Link to="/about" className="text-[11px] font-body text-background/60 hover:text-background transition-colors">{t.footerAbout}</Link>
+            <Link to="/contact" className="text-[11px] font-body text-background/60 hover:text-background transition-colors">{t.footerContact}</Link>
+            <Link to="/privacy" className="text-[11px] font-body text-background/60 hover:text-background transition-colors">{t.footerPrivacy}</Link>
+            <Link to="/privacy#cookies" className="text-[11px] font-body text-background/60 hover:text-background transition-colors">Cookies</Link>
+            <Link to="/terms" className="text-[11px] font-body text-background/60 hover:text-background transition-colors">{t.footerTerms}</Link>
+            <Link to="/mentions-legales" className="text-[11px] font-body text-background/60 hover:text-background transition-colors">Mentions légales</Link>
           </div>
         </div>
         <div className="mt-12 pt-6 border-t border-background/10 text-center">
-          <p className="text-[9px] font-body text-background/20">© {new Date().getFullYear()} GOLDEALS CLUB. Tous droits réservés.</p>
-          <p className="text-[9px] font-body text-background/30 mt-2">
+          <p className="text-[10px] font-body text-background/55">© {new Date().getFullYear()} GOLDEALS CLUB. Tous droits réservés.</p>
+          <p className="text-[10px] font-body text-background/55 mt-2">
             Édité par {EDITEUR.raisonSociale}, SAS au capital de {EDITEUR.capital} — SIREN {EDITEUR.siren} ({EDITEUR.rcs}) — TVA {EDITEUR.tva} — {EDITEUR.adresse}
           </p>
-          <p className="text-[9px] font-body text-background/30 mt-1">
+          <p className="text-[10px] font-body text-background/55 mt-1">
             Liens affiliés : nous pouvons toucher une commission sur vos achats, sans surcoût pour vous.
           </p>
         </div>

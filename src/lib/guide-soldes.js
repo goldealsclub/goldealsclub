@@ -16,7 +16,7 @@ export function faqSoldes(date = new Date()) {
       q: `Quand commencent les ${nom(p)} ?`,
       r: enCours
         ? `Les ${nom(p)} ont commencé le ${dateLongue(p.debut)} à 8 h et se terminent le ${dateLongue(p.fin)} (dates de la France métropolitaine). Les plus grosses démarques partent souvent dès les premiers jours.`
-        : `Les ${nom(p)} commencent le ${dateLongue(p.debut)} à 8 h et se terminent le ${dateLongue(p.fin)} (dates de la France métropolitaine). Avant cette date, les boutiques proposent déjà des promotions et des ventes privées, que tu retrouves sur cette page.`,
+        : `Les ${nom(p)} commencent le ${dateLongue(p.debut)} à 8 h et se terminent le ${dateLongue(p.fin)} (dates de la France métropolitaine). Avant cette date, les boutiques proposent déjà des promotions et des ventes privées, que vous retrouvez sur cette page.`,
     },
     {
       q: "Comment savoir si une remise est vraie ?",
@@ -28,15 +28,15 @@ export function faqSoldes(date = new Date()) {
     },
     {
       q: "Comment trouver les promos dans ma taille ?",
-      r: "Utilise le filtre « Taille » et enregistre tes tailles : les offres disponibles dans ta pointure ou ta taille passent en tête et sont signalées par « Dispo en ». Tu peux aussi activer l'alerte soldes pour recevoir le matin des soldes une sélection dans ta taille et tes marques.",
+      r: "Utilisez le filtre « Taille » et enregistrez vos tailles : les offres disponibles dans votre pointure ou votre taille exacte passent en tête et sont signalées par « Dispo en ». Vous pouvez aussi activer l'alerte soldes pour recevoir le matin des soldes une sélection dans votre taille et vos marques.",
     },
     {
       q: "Où se fait l'achat, et comment retourner un article ?",
-      r: "L'achat se fait directement sur le site de la boutique partenaire (Snipes, JD Sports, Citadium, Blue Tomato…), aux conditions de livraison et de retour de cette boutique. Pour un achat en ligne, tu disposes en principe d'un délai de rétractation de 14 jours, soldes comprises : vérifie les conditions de la boutique avant de commander.",
+      r: "L'achat se fait directement sur le site de la boutique partenaire (Snipes, JD Sports, Citadium, Blue Tomato…), aux conditions de livraison et de retour de cette boutique. Pour un achat en ligne, vous disposez en principe d'un délai de rétractation de 14 jours, soldes compris : vérifiez les conditions de la boutique avant de commander.",
     },
     {
       q: "Comment être prévenu d'une baisse de prix ?",
-      r: "Sur la fiche d'un article, touche « Prévenir si le prix baisse » et laisse ton e-mail : nous vérifions le prix chaque nuit et t'écrivons s'il baisse d'au moins 5 %. Les meilleurs bons plans du jour sont aussi publiés en direct sur notre canal Telegram.",
+      r: "Sur la fiche d'un article, touchez « Prévenir si le prix baisse » et laissez votre e-mail : nous vérifions le prix chaque nuit et vous écrivons s'il baisse d'au moins 5 %. Les meilleurs bons plans du jour sont aussi publiés en direct sur notre canal Telegram.",
     },
   ];
 }

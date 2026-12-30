@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { normaliserTaille, afficherTaille } from "@/lib/sizes";
-import { Heart, ExternalLink, Star, Clock, GitCompareArrows, BadgeCheck, TrendingDown } from "lucide-react";
-import { Deal, isTrustedMerchant } from "@/lib/data";
+import { taillesDe, libelleTaille, correspondance } from "@/lib/sizes";
+import { Heart, ArrowUpRight, Star, Clock, GitCompareArrows, BadgeCheck, TrendingDown } from "lucide-react";
+import { nomBoutique } from "@/lib/boutiques";
+import { Deal } from "@/lib/data";
 import { useI18n } from "@/lib/i18n";
 import { useFavorites } from "@/lib/favorites";
 import { useCompare } from "./CompareDrawer";
@@ -70,7 +71,14 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
   const { score, userVote, vote } = useDealVotes(deal.id);
   const saved = isFav(deal.id);
   const comparing = isComparing(deal.id);
-  const trusted = isTrustedMerchant(deal.merchant);
+  const boutique = nomBoutique(deal.merchant);
+  // Titre sans la marque répétée au début (« Nike Air Max 90 » → « Air Max 90 », la marque est juste au-dessus).
+  const titreSansMarque = (() => {
+    const b = (deal.brand || "").trim();
+    if (!b) return deal.title;
+    const r = deal.title.replace(new RegExp(`^${b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+`, "i"), "");
+    return r.length >= 3 ? r : deal.title;
+  })();
   const promoCodes = getPromoCodesForMerchant(deal.merchant);
   const bestPromo = getBestPromoForMerchant(deal.merchant);
   const promoPrice = applyPromoToPrice(deal.sale_price, bestPromo);
@@ -83,12 +91,13 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
   // image_url is already normalized in src/lib/data.ts (HD upgrades, productserve→sportspar fix)
   const enhancedImageUrl = deal.image_url;
 
-  // Filtre par taille actif : « Dispo en 42 » (tailles de l'offre qui correspondent au filtre)
+  // Filtre par taille actif : « Dispo en 42 » seulement si la taille exacte est proposée ;
+  // une pointure proche (option du filtre) est annoncée comme telle (« Pointure proche : 47⅓ »).
   const [sp] = useSearchParams();
   const tailleFiltre = (sp.get("taille") || "").split("~").filter(Boolean);
-  const dispoEn = tailleFiltre.length && deal.sizes?.length
-    ? [...new Set(deal.sizes.filter((b) => normaliserTaille(b, deal.category).some((k) => tailleFiltre.includes(k))).map(afficherTaille))]
-    : [];
+  const corresp = tailleFiltre.length && deal.sizes?.length ? correspondance(taillesDe(deal), tailleFiltre, sp.get("proches") === "1") : null;
+  const dispoEn = corresp ? corresp.exactes.map((k) => libelleTaille(k)) : [];
+  const procheEn = corresp && !corresp.exactes.length ? corresp.proches.map((k) => libelleTaille(k)) : [];
 
   // Detect broken / low-res images. We hide the entire card instead of
   // rendering an ugly placeholder so users never see "deals without photos".
@@ -191,6 +200,11 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
             {t.dispoEn} {dispoEn.slice(0, 3).join(", ")}
           </div>
         )}
+        {procheEn.length > 0 && (
+          <div className="absolute bottom-3 left-3 bg-amber-50 text-amber-900 px-2 py-1 text-[9px] font-display uppercase tracking-wider border border-amber-300">
+            {t.pointureProche} {procheEn.slice(0, 3).join(", ")}
+          </div>
+        )}
         <div className="carte-pastilles absolute bottom-3 right-3 flex items-center gap-1.5">
           {deal.category && (
             <div className="bg-primary/80 backdrop-blur-sm text-primary-foreground px-2 py-0.5 text-[9px] font-body uppercase tracking-wider">
@@ -211,18 +225,15 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
 
       {/* Info */}
       <div className="carte-info p-4">
-        <div className="carte-marchand flex items-center gap-2 mb-2">
-          <span className="text-[10px] font-body text-foreground/50 uppercase tracking-wider">{deal.merchant}</span>
-          {trusted && (
-            <span className="text-[9px] font-body text-foreground/40 border border-foreground/15 px-1.5 py-0.5 uppercase tracking-wider">
-              {t.trustedBadge}
-            </span>
-          )}
-        </div>
+        {/* Marque et boutique sur une ligne : « NIKE · chez Snipes » */}
+        <p className="carte-marchand text-[10px] font-body uppercase tracking-wider mb-1.5 truncate">
+          <span className="text-foreground/80 font-semibold">{deal.brand}</span>
+          <span className="text-foreground/45"> · chez {boutique}</span>
+        </p>
 
         <Link to={`/deal/${deal.id}`}>
           <h3 title={deal.title} className="carte-titre font-display text-sm uppercase tracking-wide leading-tight mb-3 line-clamp-2 min-h-[2.5em] group-hover:text-foreground/70 transition-colors">
-            {deal.title}
+            {titreSansMarque}
           </h3>
         </Link>
 
@@ -291,17 +302,22 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
               </button>
             </div>
           </div>
-          <a
-            href={buildAwinUrl(deal.affiliate_url || deal.product_url, deal.id)}
-            target="_blank"
-            rel="sponsored noopener noreferrer"
-            onClick={() => { trackOutboundClick(deal.id, deal.affiliate_url || deal.product_url); trackEvent("merchant_redirect", { dealId: deal.id, metadata: { merchant: deal.merchant, source: "card" } }); }}
-            className="carte-cta inline-flex items-center gap-1.5 text-[10px] font-display uppercase tracking-wider text-foreground/50 hover:text-foreground transition-colors"
-          >
-            {t.seeOffer}
-            <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
-          </a>
+          <Link to={`/deal/${deal.id}`} className="carte-details text-[10px] font-display uppercase tracking-wider text-foreground/55 hover:text-foreground underline-offset-4 hover:underline transition-colors">
+            {t.voirDetails}
+          </Link>
         </div>
+        {/* Action principale : l'offre chez la boutique (nouvel onglet) */}
+        <a
+          href={buildAwinUrl(deal.affiliate_url || deal.product_url, deal.id)}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          onClick={() => { trackOutboundClick(deal.id, deal.affiliate_url || deal.product_url); trackEvent("merchant_redirect", { dealId: deal.id, metadata: { merchant: deal.merchant, source: "card" } }); }}
+          className="carte-cta mt-3 flex w-full items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 bg-primary text-primary-foreground text-[10px] font-display uppercase tracking-wider hover:bg-foreground/80 transition-colors text-center"
+          aria-label={`${t.seeOfferAt} ${boutique} (nouvel onglet)`}
+        >
+          <span className="truncate">{t.seeOfferAt} {boutique}</span>
+          <ArrowUpRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        </a>
       </div>
     </div>
   );

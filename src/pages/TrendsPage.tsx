@@ -34,7 +34,7 @@ const TrendsPage = () => {
         ) : (
           <DealFilters sourceDeals={deals}>
             {(filtered) => (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+              <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
                 {filtered.map((deal) => (
                   <DealCard key={deal.id} deal={deal} />
                 ))}

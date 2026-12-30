@@ -33,7 +33,7 @@ const FavoritesPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <SEOHead title={'Mes favoris | GOLDEALS CLUB'} description={'Les offres que tu as mises de côté sur Goldeals Club.'} canonical="https://www.goldealsclub.com/favorites" noindex />
+      <SEOHead title={'Mes favoris | GOLDEALS CLUB'} description={'Les offres que vous avez mises de côté sur Goldeals Club.'} canonical="https://www.goldealsclub.com/favorites" noindex />
       <div className="container mx-auto px-4 py-12">
         <div className="flex items-start justify-between gap-4 mb-8">
           <div>

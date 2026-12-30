@@ -23,7 +23,7 @@ const PrivacyPage = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <SEOHead title={'Politique de confidentialité et cookies | GOLDEALS CLUB'} description={'Comment Goldeals Club traite tes données et utilise les cookies, et comment modifier tes choix.'} canonical="https://www.goldealsclub.com/privacy" />
+      <SEOHead title={'Politique de confidentialité et cookies | GOLDEALS CLUB'} description={'Comment Goldeals Club traite vos données et utilise les cookies, et comment modifier vos choix.'} canonical="https://www.goldealsclub.com/privacy" />
       <div className="container mx-auto px-4 py-16 max-w-2xl">
         <h1 className="font-display text-3xl md:text-4xl tracking-wider mb-8">Politique de Confidentialité</h1>
 

@@ -19,7 +19,8 @@ describe("Alerte soldes", () => {
   });
 
   it("lit pointures et tailles des offres", () => {
-    expect([...taillesOffre({ category: "sneakers", sizes: ["EU 42 2/3", "43.5", "44"] })]).toEqual(["p:42", "p:43", "p:44"]);
+    // La fraction est gardée (30/12/2026) : 42⅔ n'est pas 42.
+    expect([...taillesOffre({ category: "sneakers", sizes: ["EU 42 2/3", "43.5", "44"] })]).toEqual(["p:42.67", "p:43.5", "p:44"]);
     expect([...taillesOffre({ category: "hoodies", sizes: ["S/M", "2XL"] })]).toEqual(["t:S", "t:M", "t:XXL"]);
   });
 

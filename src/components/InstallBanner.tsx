@@ -20,6 +20,18 @@ const InstallBanner = () => {
       const pub = new URLSearchParams(window.location.search).get("utm_campaign") === "soldes_hiver_2027";
       if (window.location.hash === "#alerte-soldes" || pub) sessionStorage.setItem("arrivee-alerte-soldes", "1");
       if (sessionStorage.getItem("arrivee-alerte-soldes")) setDismissed(true);
+      // Pas de panneau par-dessus la page (30/12/2026) :
+      //  - pour une première visite (le visiteur découvre le site) ;
+      //  - pour un visiteur arrivé d'une publicité ou d'un lien suivi (utm, fbclid, ttclid) ;
+      //  - dans le navigateur intégré d'Instagram, Facebook ou TikTok (installation impossible).
+      const params = new URLSearchParams(window.location.search);
+      if ([...params.keys()].some((k) => k.startsWith("utm_") || k === "fbclid" || k === "ttclid" || k === "gclid")) sessionStorage.setItem("arrivee-pub", "1");
+      if (!sessionStorage.getItem("gdc:visite-comptee")) {
+        sessionStorage.setItem("gdc:visite-comptee", "1");
+        localStorage.setItem("gdc:visites", String(Number(localStorage.getItem("gdc:visites") || "0") + 1));
+      }
+      const integre = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Snapchat/i.test(navigator.userAgent);
+      if (integre || sessionStorage.getItem("arrivee-pub") || Number(localStorage.getItem("gdc:visites") || "0") < 2) setDismissed(true);
     } catch {
       if (window.location.hash === "#alerte-soldes") setDismissed(true);
     }

@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, Navigate, useSearchParams } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { Category, categoryList } from "@/lib/data";
 import { useGender } from "@/lib/gender-context";
@@ -14,8 +14,15 @@ import SEOHead from "@/components/SEOHead";
 import { SITE, CATEGORY_LABELS, categorySeoTitle, categorySeoDescription } from "@/lib/seo-text.js";
 
 const CategoryPage = () => {
+  const [sp] = useSearchParams();
+  const q = sp.get("q");
+  if (q) return <Navigate to={`/recherche?q=${encodeURIComponent(q)}`} replace />;
+  return <CategoryListe />;
+};
+
+const CategoryListe = () => {
   const { slug } = useParams<{ slug: string }>();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { filteredDeals, loading } = useGender();
 
   const categoryLabels: Record<string, string> = {
@@ -26,7 +33,14 @@ const CategoryPage = () => {
   };
 
   const isAll = slug === "all";
-  const categoryName = isAll ? t.allDeals : (categoryLabels[slug || ""] || slug);
+  // Titre selon la sélection ouverte depuis l'accueil (« Tout voir » des Hot Deals, Nouveaux deals…).
+  const [params] = useSearchParams();
+  const niveau = params.get("niveau");
+  const tri = params.get("tri");
+  const titreSelection = niveau === "hot-deal" ? t.hotDeals : niveau === "bon-deal" ? t.goodDeals : niveau === "promo-normale" ? t.normalPromos
+    : tri === "newest" ? t.newDeals : tri === "popularity" ? t.popular : tri === "discount" ? "Plus fortes réductions" : null;
+  const toutes = ({ fr: "Toutes les offres", en: "All offers", es: "Todas las ofertas" } as Record<string, string>)[lang] || "Toutes les offres";
+  const categoryName = isAll ? (titreSelection || toutes) : (categoryLabels[slug || ""] || slug);
 
   const categoryDeals = useMemo(
     () => isAll
@@ -56,7 +70,7 @@ const CategoryPage = () => {
       <Header />
       <div className="container mx-auto px-4 py-12">
         <h1 className="font-display text-3xl md:text-4xl tracking-wider mb-2">{categoryName}</h1>
-        <p className="font-body text-xs text-foreground/50 mb-6">{loading ? "" : `${categoryDeals.length} deals`}</p>
+        <div className="mb-6" />
 
         {/* Category navigation */}
         <div className="flex flex-wrap gap-2 mb-8">
@@ -101,7 +115,7 @@ const CategoryPage = () => {
         ) : (
           <DealFilters sourceDeals={categoryDeals} masquer={isAll ? [] : ["cat"]}>
             {(filtered) => (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-foreground/8">
+              <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-px bg-foreground/8">
                 {filtered.map((deal, i) => (
                   <DealCard key={deal.id} deal={deal} featured={i === 0} />
                 ))}

@@ -34,7 +34,7 @@ const SuivezNous = ({ variant }: { variant: "bandeau" | "footer" }) => {
     return (
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 border border-foreground/10 px-4 py-3 mb-8">
         <p className="text-xs font-body text-foreground/60 leading-snug sm:flex-1">
-          Chaque jour, une nouvelle sélection de promos en vidéo : abonne-toi pour ne rien rater.
+          Chaque jour, une nouvelle sélection de promos en vidéo : abonnez-vous pour ne rien manquer.
         </p>
         <div className="flex flex-wrap gap-2">
           {RESEAUX_SOCIAUX.map((r) => (

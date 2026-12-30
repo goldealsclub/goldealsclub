@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { BellRing } from "lucide-react";
 import { trackEvent } from "@/lib/track-event";
 import { mesTaillesEnregistrees } from "@/lib/sizes";
+import { libellePointure } from "@/lib/pointures.js";
 import { FIN_INSCRIPTION_SOLDES, GENRES, MARQUES_ALERTE, POINTURES, TAILLES } from "@/lib/alerte-soldes.js";
 
 let etatCache: Promise<boolean> | null = null;
@@ -74,7 +75,7 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
         <div className="flex-1 min-w-0">
           <p className="font-display text-xs uppercase tracking-widest mb-1">Alerte soldes · 6 janvier</p>
           <p className="text-xs font-body text-foreground/60 leading-snug mb-3">
-            Pas pour toi ? Reçois le matin des soldes les meilleures promos dans ta taille et tes marques. Gratuit, un seul e-mail.
+            Pas tout à fait ce qu'il vous faut ? Recevez le matin des soldes les meilleures promos dans votre taille et vos marques. Gratuit, un seul e-mail.
           </p>
           <button type="button" onClick={() => setOuvert(true)}
             className="px-4 py-2.5 text-[10px] font-display uppercase tracking-widest bg-primary text-primary-foreground hover:bg-foreground/80 transition-colors">
@@ -91,7 +92,7 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
         <BellRing className="w-5 h-5 shrink-0 mt-0.5" strokeWidth={1.5} />
         <div>
           <p className="font-display text-xs uppercase tracking-widest mb-1">Alerte soldes activée</p>
-          <p className="text-xs font-body text-foreground/70">C'est noté : rendez-vous le 6 janvier au matin dans ta boîte mail, avec ta sélection.</p>
+          <p className="text-xs font-body text-foreground/70">C'est noté : rendez-vous le 6 janvier au matin dans votre boîte mail, avec votre sélection.</p>
         </div>
       </div>
     );
@@ -104,8 +105,8 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
         <div>
           <p className="font-display text-xs uppercase tracking-widest mb-1">Alerte soldes · 6 janvier</p>
           <p className="text-xs font-body text-foreground/60 leading-snug max-w-xl">
-            Les soldes d'hiver ouvrent le 6 janvier à 8 h. Reçois ce matin-là, par e-mail, les meilleures promos dans ta taille
-            et tes marques, vérifiées chez nos boutiques partenaires. Gratuit, un seul e-mail.
+            Les soldes d'hiver ouvrent le 6 janvier à 8 h. Recevez ce matin-là, par e-mail, les meilleures promos dans votre taille
+            et vos marques, vérifiées chez nos boutiques partenaires. Gratuit, un seul e-mail.
           </p>
         </div>
       </div>
@@ -121,7 +122,7 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
         <div className="grid grid-cols-2 gap-2 max-w-sm">
           <select value={pointure} onChange={(e) => setPointure(e.target.value)} className={champ} aria-label="Pointure">
             <option value="">Pointure</option>
-            {POINTURES.map((p) => <option key={p} value={p}>{p}</option>)}
+            {POINTURES.map((p) => <option key={p} value={p}>{libellePointure(Number(p))}</option>)}
           </select>
           <select value={taille} onChange={(e) => setTaille(e.target.value)} className={champ} aria-label="Taille de vêtements">
             <option value="">Taille vêtements</option>

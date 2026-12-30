@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Heart, ArrowLeft, Eye, ExternalLink, Star, Clock, TrendingDown } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import { taillesTriees, afficherTaille, normaliserTaille, mesTaillesEnregistrees } from "@/lib/sizes";
+import { taillesTriees, taillesDe, libelleTaille, correspondance, mesTaillesEnregistrees } from "@/lib/sizes";
 import { deals, dealsHorsListe, isTrustedMerchant } from "@/lib/data";
 import { useFavorites } from "@/lib/favorites";
 import { useGender } from "@/lib/gender-context";
@@ -29,6 +29,7 @@ import Footer from "@/components/Footer";
 import PromoCodeBadge from "@/components/PromoCodeBadge";
 import { getPromoCodesForMerchant, getBestPromoForMerchant, applyPromoToPrice, getOffrePourMarchand } from "@/lib/promo-codes";
 import { OffrePartenaireCard } from "@/components/OffrePartenaireBanner";
+import { nomBoutique } from "@/lib/boutiques";
 
 function formatCurrency(price: number | null, currency: string): string {
   if (price === null) return "";
@@ -121,13 +122,12 @@ const DealPage = () => {
   // Tailles proposées par le marchand (dernier relevé) et celles du visiteur (« Mes tailles »)
   const tailles = taillesTriees(deal);
   const mesCles = mesTaillesEnregistrees();
-  const maTaille = deal.sizes?.length
-    ? [...new Set((deal.sizes || []).filter((b) => normaliserTaille(b, deal.category).some((k) => mesCles.includes(k))).map(afficherTaille))]
-    : [];
+  // « Disponible dans votre taille » : seulement la taille exacte (47⅓ n'est pas 47).
+  const maTaille = deal.sizes?.length ? correspondance(taillesDe(deal), mesCles).exactes.map((k) => libelleTaille(k)) : [];
   const T = {
     fr: { tailles: "Tailles disponibles chez", dispo: (t: string) => `Disponible dans votre taille (${t})`, releve: "Disponibilité indiquée par le marchand lors de notre dernier relevé : à confirmer sur son site." },
     en: { tailles: "Sizes available at", dispo: (t: string) => `Available in your size (${t})`, releve: "Availability given by the merchant at our last check: confirm on their site." },
-    es: { tailles: "Tallas disponibles en", dispo: (t: string) => `Disponible en tu talla (${t})`, releve: "Disponibilidad indicada por el comercio en nuestra última revisión: confírmala en su web." },
+    es: { tailles: "Tallas disponibles en", dispo: (t: string) => `Disponible en su talla (${t})`, releve: "Disponibilidad indicada por la tienda en nuestra última revisión: confírmela en su web." },
   }[(lang as "fr") in { fr: 1, en: 1, es: 1 } ? (lang as "fr") : "fr"];
   const promoCodes = getPromoCodesForMerchant(deal.merchant);
   const bestPromo = getBestPromoForMerchant(deal.merchant);
@@ -296,9 +296,10 @@ const DealPage = () => {
               onClick={() => { setOuverture(true); window.setTimeout(() => setOuverture(false), 4000); trackOutboundClick(deal.id, deal.affiliate_url || deal.product_url); trackEvent("merchant_redirect", { dealId: deal.id, metadata: { merchant: deal.merchant, source: "deal_page" } }); }}
               className="flex sm:inline-flex w-full sm:w-auto items-center justify-center gap-3 bg-primary text-primary-foreground px-8 py-4 text-[11px] font-display uppercase tracking-[0.2em] hover:bg-foreground/80 transition-colors mb-6"
             >
-              {ouverture ? `Ouverture de ${deal.merchant}…` : `${t.seeOfferAt} ${deal.merchant}`}
+              {ouverture ? `Ouverture de ${nomBoutique(deal.merchant)}…` : `${t.seeOfferAt} ${nomBoutique(deal.merchant)}`}
               <ExternalLink className="w-4 h-4" strokeWidth={1.5} />
             </a>
+            <p className="text-[11px] font-body text-foreground/50 -mt-3 mb-6 leading-snug">{t.achatChezPartenaire.replace("{boutique}", nomBoutique(deal.merchant))}</p>
 
             {libelleInteret(populaires.get(deal.id)) && (
               <p className="flex items-center gap-1.5 text-[11px] font-body text-foreground/60 -mt-3 mb-6">
