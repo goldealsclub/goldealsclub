@@ -10,7 +10,7 @@
 import fs from "fs";
 import path from "path";
 
-export async function controleSite({ site, liens, sortie, ouverte, titre }) {
+export async function controleSite({ site, liens, sortie, ouverte, titre, simule }) {
   let chromium;
   try { ({ chromium } = await import("playwright")); } catch { return [{ niveau: "🟠", sujet: "site sur téléphone et ordinateur", detail: "navigateur de contrôle indisponible : non vérifié" }]; }
   const res = [];
@@ -36,6 +36,7 @@ export async function controleSite({ site, liens, sortie, ouverte, titre }) {
           return h === hote || h.endsWith(`.${hote}`) ? r.continue() : r.abort();
         });
         const page = await ctx.newPage();
+        if (simule) await page.clock.setFixedTime(simule);
         const erreurs = [];
         page.on("pageerror", (e) => erreurs.push(e.message));
         try {
