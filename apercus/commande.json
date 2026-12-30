@@ -1,64 +1,10 @@
 {
- "action": "voix_b",
- "voix": "Algieba",
- "essais": 3,
- "consigne": "Tu es un comédien français, voix masculine chaleureuse, rassurante, complice et souriante, professionnelle et naturelle, légèrement grave mais bien timbrée : le narrateur d'une réclame vintage américaine des années 50-60, adaptée avec élégance au français d'aujourd'hui, pour Goldeals Club, un site qui réunit les promotions des boutiques de mode et de sneakers. Une seule prise, même micro, même niveau. Prononciation française irréprochable, respirations naturelles, vrais silences. Jamais robotique, jamais monotone, jamais théâtral. L'énergie évolue nettement au fil du texte : mystérieuse au début, puis de plus en plus enthousiaste et chaleureuse.",
- "tons": {
-  "retouche2": "Même comédien, même micro, même niveau et même énergie que les prises précédentes de cette publicité : voix masculine chaleureuse, complice, souriante, naturelle et professionnelle. « Vous choisissez votre offre. » : simple, complice, comme on montre du doigt. « Et vous achetez directement chez nos partenaires, sans surcoût. » : rassurant et chaleureux, « sans surcoût » bien posé, avec un sourire. « Recevez les meilleures offres de vos marques préférées, dans votre taille, directement par e-mail. » : souriant, enthousiaste, engageant, fluide, sans traîner. « Activez gratuitement votre alerte dès maintenant. » : invitation enjouée et convaincante, « gratuitement » bien mis en valeur."
- },
- "repliques": [
-  {
-   "id": "e1-retouche3",
-   "ton": "retouche2",
-   "texte": "Vous choisissez votre offre.\n\nEt vous achetez directement chez nos partenaires, sans surcoût.\n\nRecevez les meilleures offres de vos marques préférées, dans votre taille, directement par e-mail.\n\nActivez gratuitement votre alerte dès maintenant.",
-   "mots": [
-    "choisissez",
-    "partenaires",
-    "surcout",
-    "marques",
-    "taille",
-    "gratuitement",
-    "maintenant"
-   ],
-   "note": "Prononciations : « surcoût » (sur-kou) ; « e-mail » (i-mèl). Marque une courte pause nette (environ une demi-seconde) entre chaque phrase."
-  }
+ "action": "controle_voix",
+ "fichiers": [
+  "apercus/comparaison/reference.mp3",
+  "apercus/comparaison/prise-A.mp3",
+  "apercus/comparaison/prise-B.mp3"
  ],
- "modele": "gemini-2.5-flash-preview-tts,gemini-2.5-pro-preview-tts",
- "decoupe": [
-  {
-   "prise": "e1-retouche3",
-   "indice": "Vous choisissez votre offre. Et vous achetez directement chez nos partenaires, sans surcoût. Recevez les meilleures offres de vos marques préférées, dans votre taille, directement par e-mail. Activez gratuitement votre alerte dès maintenant.",
-   "repliques": [
-    {
-     "id": "p4-choisissez",
-     "texte": "Vous choisissez votre offre.",
-     "repere": [
-      "choisissez"
-     ]
-    },
-    {
-     "id": "p4-achetez",
-     "texte": "Et vous achetez directement chez nos partenaires, sans surcoût.",
-     "repere": [
-      "partenaires"
-     ]
-    },
-    {
-     "id": "p4-recevez",
-     "texte": "Recevez les meilleures offres de vos marques préférées, dans votre taille, directement par e-mail.",
-     "repere": [
-      "taille"
-     ]
-    },
-    {
-     "id": "p4-activez",
-     "texte": "Activez gratuitement votre alerte dès maintenant.",
-     "repere": [
-      "gratuitement"
-     ]
-    }
-   ]
-  }
- ],
- "lance": "2026-12-30 09:31"
+ "question": "Tu es directeur de casting voix pour une publicité française. « reference.mp3 » est la voix déjà validée de la publicité. « prise-A.mp3 » et « prise-B.mp3 » sont deux enregistrements des mêmes quatre phrases : « Vous choisissez votre offre. Et vous achetez directement chez nos partenaires, sans surcoût. Recevez les meilleures offres de vos marques préférées, dans votre taille, directement par e-mail. Activez gratuitement votre alerte dès maintenant. » Pour CHAQUE phrase, dis quelle prise (A ou B) est la plus naturelle, souriante et chaleureuse, la plus proche du timbre et de l'énergie de la référence, et signale toute intonation étrange ou prononciation fautive (notamment « sans surcoût » et « e-mail »). Termine par une ligne « CHOIX : phrase1=A|B, phrase2=A|B, phrase3=A|B, phrase4=A|B ».",
+ "lance": "2026-12-30 09:40"
 }
