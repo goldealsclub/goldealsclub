@@ -31,8 +31,15 @@ export function periodeSoldes(annee, saison) {
     if (dernier > 28) dernier -= 7;
     debut = iso(annee, 6, dernier);
   }
-  return { saison, annee, debut, fin: ajouterJours(debut, 27) };
+  return { saison, annee, debut, fin: ajouterJours(debut, 27 + (PROLONGATIONS[`${annee}-${saison}`] || 0)) };
 }
+
+/**
+ * Prolongations exceptionnelles fixées par arrêté (jours ajoutés à la période de quatre semaines).
+ * Hiver 2027 : arrêté du 22 décembre 2026 portant prolongation de la durée de la période de soldes d'hiver 2027,
+ * cinq semaines au lieu de quatre, du mercredi 6 janvier 8 h au mardi 9 février inclus.
+ */
+const PROLONGATIONS = { "2027-hiver": 7 };
 
 /** Soldes en cours ce jour-là (heure de Paris), sinon null. */
 export function soldesEnCours(date = new Date()) {
