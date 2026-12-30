@@ -1,5 +1,5 @@
 {
- "_note": "Configuration commune de la publicité des soldes (épisode 2 « C'est parti pour les soldes ! ») : la vidéo, la rubrique « Vus dans notre pub » de /soldes et le contrôle des offres lisent ce fichier. Les prix servent de référence (ceux annoncés dans la pub) : le site affiche toujours le prix réel du catalogue du jour. Mise à jour : 30/12/2026.",
+ "_note": "Configuration commune de la publicité des soldes (épisode 2 « C'est parti pour les soldes ! ») : la vidéo, la rubrique « Vus dans notre pub » de /soldes et le contrôle des offres lisent ce fichier. Les prix servent de référence (ceux annoncés dans la pub) : le site affiche toujours le prix réel du catalogue du jour. Mise à jour : 30/12/2026 (après-midi) : offre vedette New Balance 2010 (Snipes), veste adidas Tech Apparel et doudoune Napapijri A-Molveno (Direct Running), validées par Goldy.",
  "campagne": "soldes_hiver_2027",
  "titre": "Vus dans notre pub",
  "debut": "2027-01-06T08:00:00+01:00",
@@ -13,25 +13,25 @@
  },
  "offres": [
   {
-   "id": "awin-D20602-150478586",
+   "id": "awin-122628-44425509448",
    "role": "vedette",
-   "image": "/campagne/pub/new-balance-530.webp",
+   "image": "/campagne/pub/new-balance-2010.webp",
    "marque": "New Balance",
-   "nom": "530",
-   "boutique": "DressInn",
-   "prix": 79.99,
-   "ancien": 130,
+   "nom": "2010",
+   "boutique": "Snipes",
+   "prix": 70,
+   "ancien": 159.99,
    "video": {
-    "photo": "concept/offre-5.png",
-    "logo": "concept/partner-dressinn.svg",
+    "photo": "concept/offre-nb-2010.png",
+    "logo": "concept/partner-snipes.svg",
     "logoCarre": false,
     "categorie": "sneakers",
-    "ratio": 0.47389033942558745,
+    "ratio": 0.4676354029062087,
     "attache": {
-     "x": 0.3922976501305483,
-     "y": 0.05203856749311295
+     "x": 0.570673712021136,
+     "y": 0.05259887005649717
     },
-    "talon": "gauche",
+    "talon": "droite",
     "vue": "profil",
     "voix": "Les New Balance à moins de 80 euros !"
    },
@@ -68,30 +68,29 @@
    }
   },
   {
-   "id": "awin-65154-45396722731",
+   "id": "awin-65156-44783098003",
    "role": "offre",
-   "image": "/campagne/pub/adidas-harden-nxt.webp",
+   "image": "/campagne/pub/adidas-veste-tech-apparel.webp",
    "marque": "adidas",
-   "nom": "Veste Harden NXT",
-   "boutique": "Basket Center",
-   "prix": 58.5,
-   "ancien": 130,
+   "nom": "Veste Tech Apparel",
+   "boutique": "Direct Running",
+   "prix": 29.43,
+   "ancien": 75,
    "video": {
-    "photo": "concept/offre-2.png",
-    "logo": "concept/partner-basketcenter.svg",
-    "logoCarre": true,
+    "photo": "concept/offre-adidas-tech-apparel.png",
+    "logo": "concept/partner-directrunning.svg",
+    "logoCarre": false,
     "categorie": "vestes",
-    "ratio": 1.4493850520340588,
+    "ratio": 1.4317757009345795,
     "attache": {
-     "x": 0.3973509933774834,
+     "x": 0.42710280373831777,
      "y": 0.040443864229765016
     },
     "talon": "gauche",
-    "vue": null,
-    "voix": "La veste adidas… à moins de 60 euros !"
+    "voix": "La veste adidas… à moins de 30 euros !"
    },
    "promesse": {
-    "prixMax": 60
+    "prixMax": 30
    }
   },
   {
@@ -122,30 +121,29 @@
    }
   },
   {
-   "id": "awin-65156-42283583238",
+   "id": "awin-65156-42964797285",
    "role": "offre",
-   "image": "/campagne/pub/napapijri-b-badge-c.webp",
+   "image": "/campagne/pub/napapijri-doudoune-a-molveno.webp",
    "marque": "Napapijri",
-   "nom": "Sweat B-Badge C",
+   "nom": "Doudoune A-Molveno",
    "boutique": "Direct Running",
-   "prix": 37.53,
-   "ancien": 96,
+   "prix": 91.53,
+   "ancien": 240,
    "video": {
-    "photo": "concept/offre-napapijri-b-badge-retouche.png",
+    "photo": "concept/offre-napapijri-a-molveno.png",
     "logo": "concept/partner-directrunning.svg",
     "logoCarre": false,
-    "categorie": "hoodies",
-    "ratio": 0.9406005221932114,
+    "categorie": "vestes",
+    "ratio": 0.9171018276762402,
     "attache": {
-     "x": 0.5985639686684073,
-     "y": 0.042491325468424705
+     "x": 0.5483028720626631,
+     "y": 0.04281138790035587
     },
     "talon": "droite",
-    "vue": null,
-    "voix": "Et ce sweat Napapijri… à moins 61 % !"
+    "voix": "Et cette doudoune Napapijri… à moins 62 % !"
    },
    "promesse": {
-    "remiseMin": 61
+    "remiseMin": 62
    }
   }
  ]

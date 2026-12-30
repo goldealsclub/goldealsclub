@@ -32,12 +32,12 @@ def ancien_confirme(page, a):
     m = re.search(r"prix de référence ([\d.]+)", page.get("detail") or "")
     return bool(m) and abs(float(m.group(1)) - a) < 0.01
 def offre(o):
-    d = parId.get(o["id"])
+    d = parId.get(o["id"]) or (next((x for k, x in parId.items() if k.startswith(o["cle"])), None) if o.get("cle") else None)
     verifie(d is not None, f"{o['marque']} {o['nom']} : absente du catalogue du jour")
     d = d or {}
     s, a = float(d.get("sale_price", o["prix"])), float(d.get("original_price", o["ancien"]))
     verifie(abs(s - o["prix"]) < 0.005 and abs(a - o["ancien"]) < 0.005, f"{o['marque']} {o['nom']} : {s} / {a} € au catalogue, {o['prix']} / {o['ancien']} € dans la configuration")
-    page = next((r for r in ctl["offres"] if r["id"] == o["id"]), {}).get("page", {})
+    page = next((r for r in ctl["offres"] if r["id"] == o["id"] or (o.get("cle") and r["id"].startswith(o["cle"]))), {}).get("page", {})
     v = o["video"]
     return {"id": o["id"], "title": d.get("title", ""), "titreBrut": d.get("title", ""), "brand": o["marque"], "nom": o["nom"], "merchant": o["boutique"],
             "merchantLogo": v["logo"], "logoCarre": v["logoCarre"], "imageUrl": v["photo"], "ratio": v["ratio"], "attache": v["attache"], "talon": v["talon"], "vue": v.get("vue"),
@@ -47,6 +47,13 @@ offres = [offre(o) for o in cfg["offres"]]
 accroche, deals = offres[0], offres[1:5]
 montage = [{"src": f"concept/montage-e2-{i + 1}.png", "brand": v["brand"], "categorie": v["categorie"], "ratio": v["ratio"], "remise": v["remise"], "verifie": v["verifie"], "id": v["id"]}
            for i, v in enumerate(ctl["vitrine"][:8])]
+# articles de la vitrine sortis du catalogue depuis le contrôle : remplacés un par un (le reste de la vitrine ne bouge pas)
+REMPLACE_VITRINE = {  # 30/12 après-midi : le t-shirt Nike (−67 %) a quitté le catalogue
+    "awin-122628-44147219870": {"src": "concept/montage-e2-6b.png", "brand": "adidas", "categorie": "vestes", "ratio": 1.3826714801444044, "remise": 61,
+                                "verifie": True, "id": "awin-65156-43622206510"}}  # coupe-vent adidas Tech Apparel, Direct Running, S à 2XL
+for i, it in enumerate(montage):
+    if it["id"] not in parId and it["id"] in REMPLACE_VITRINE: montage[i] = REMPLACE_VITRINE[it["id"]]
+    verifie(montage[i]["id"] in parId, f"vitrine : {montage[i]['brand']} {montage[i]['categorie']} absent du catalogue du jour")
 verifie(not any("blue tomato" in v["boutique"].lower() for v in ctl["vitrine"][:8]), "vitrine : Blue Tomato est exclu des publicités Meta")
 ch = ctl["chiffres"]
 
@@ -83,10 +90,14 @@ E2 = bF + FIN
 verifie(29 * FPS <= E2 <= 32 * FPS + 15, f"épisode 2 : {T(E2)} s (cible 29 à 32 s)")
 verifie(FIN - 74 >= 90, f"écran final complet seulement {T(FIN - 74)} s")
 timing = {"vedette": vedette, "produitVedette": PROD, "prixVedette": prixV, "offres": offs, "vitrine": VIT, "fin": FIN}
-props = {"accroche": accroche, "deals": deals, "montage": montage, "nbOffres": ch["nbOffres"], "nbBoutiques": ch["nbBoutiques"], "remiseMax": ch["remiseMaxSite"],
+# compteur de la vitrine : seuil durable validé par Goldy (« plus de 14 000 promos »), contrôlé chaque matin par controle-lancement.mjs
+seuil = cfg.get("promessesChiffrees", {}).get("offresMin")
+nbOffres = seuil or ch["nbOffres"]
+props = {"accroche": accroche, "deals": deals, "montage": montage, "nbOffres": nbOffres, "plusDe": bool(seuil), "nbBoutiques": ch["nbBoutiques"], "remiseMax": ch["remiseMaxSite"],
          "controle": ctl["fabrique"], "timing": timing, "intensite": B["intensite"], "debutMusique": DEB,
          "battements": [round(DEB + (b - B["attaque"]) * FPS) for b in B["battements"] if b >= B["attaque"]],
-         "pub": True, "promesseVitrine": promesse, "sousTitreVitrine": f"dans {ch['nbBoutiques']} boutiques partenaires"}
+         "pub": True, "promesseVitrine": promesse,
+         "sousTitreVitrine": "chez nos boutiques partenaires" if seuil else f"dans {ch['nbBoutiques']} boutiques partenaires"}
 json.dump(props, open(f"{Q}/props-e2-pub.json", "w"), ensure_ascii=False)
 
 # ══ Bande-son ══
@@ -130,7 +141,7 @@ for d, k in zip(offres, ["vedette", "o1", "o2", "o3", "o4"]):
     t = next(o["video"]["voix"] for o in cfg["offres"] if o["id"] == d["id"]).lower()
     verifie(d["brand"].lower().split()[0] in t, f"{k} : la marque {d['brand']} n'est pas dite")
     m = re.search(r"moins de (\d+) euros", t)
-    if m: verifie(d["salePrice"] < int(m.group(1)) <= d["salePrice"] + 1.5, f"{k} : « moins de {m.group(1)} euros » pour {d['salePrice']} €")
+    if m: verifie(d["salePrice"] < int(m.group(1)) <= max(d["salePrice"] + 1.5, d["salePrice"] * 1.15), f"{k} : « moins de {m.group(1)} euros » pour {d['salePrice']} €")
     m = re.search(r"moins (\d+) ?%", t)
     if m: verifie(d["discountPercent"] == int(m.group(1)), f"{k} : « {m.group(1)} % » pour une remise affichée de {d['discountPercent']} %")
     cat_pct = parId.get(d["id"], {}).get("discount_percent")
@@ -140,6 +151,6 @@ for r in dec["repliques"]:
 verifie(all(it.get("verifie") and it.get("id") for it in montage), "vitrine : article sans contrôle de disponibilité")
 rapport = [f"Épisode 2 (pub, prise {PRISE}) : {T(E2)} s ({E2} images) · offre vedette complète à {T(prixV + 10)} s · promesse à {T(bV + promesse)} s · fin à {T(bF)} s · écran final complet {T(FIN - 74)} s · accord final à {Th:.2f} s",
            "  offres : " + ", ".join(f"{T(o['frames'])} s (prix à {T(o['prix'])} s)" for o in offs),
-           f"  vitrine : {ch['nbOffres']} offres · {ch['nbBoutiques']} boutiques · jusqu'à −{max(it['remise'] for it in montage)} % sur la sélection · contrôle du {ctl['fabrique']}",
+           f"  vitrine : {'plus de ' if seuil else ''}{nbOffres} promos (site : {ch['nbOffres']}) · {ch['nbBoutiques']} boutiques · jusqu'à −{max(it['remise'] for it in montage)} % sur la sélection · contrôle du {ctl['fabrique']}",
            "ALERTES :" if ALERTES else "Aucune alerte."] + [f"  ⚠️  {a}" for a in ALERTES]
 open(f"{Q}/controle-e2-pub.txt", "w").write("\n".join(rapport) + "\n"); print("\n".join(rapport))

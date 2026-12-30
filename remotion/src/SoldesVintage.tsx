@@ -798,7 +798,7 @@ const Promesse: React.FC<{ debut: number }> = ({ debut }) => {
 
 /** promesse (version publicitaire de l'épisode 2) : image où la promesse « Vos boutiques préférées. Une seule adresse. » prend la place du compteur ;
  *  sousTitre : la ligne sous « promos » (par défaut « dans N boutiques · actualisées chaque nuit »). */
-const Vitrine: React.FC<{ mode: SoldesVintageProps["mode"]; items: SoldesVintageProps["montage"]; nbOffres: number; nbBoutiques: number; remiseMax?: number; duree: number; promesse?: number; sousTitre?: string }> = ({ mode, items, nbOffres, nbBoutiques, remiseMax, duree, promesse, sousTitre }) => {
+const Vitrine: React.FC<{ mode: SoldesVintageProps["mode"]; items: SoldesVintageProps["montage"]; nbOffres: number; nbBoutiques: number; remiseMax?: number; duree: number; promesse?: number; sousTitre?: string; plusDe?: boolean }> = ({ mode, items, nbOffres, nbBoutiques, remiseMax, duree, promesse, sousTitre, plusDe }) => {
   const f = useCurrentFrame();
   // trois étagères dans la partie gauche de la vitrine (le mannequin se tient devant la partie droite)
   // dernière étiquette au-dessus du bord intérieur du cadre (y 1554)
@@ -816,7 +816,7 @@ const Vitrine: React.FC<{ mode: SoldesVintageProps["mode"]; items: SoldesVintage
     <AbsoluteFill>
       <Plan duree={duree} profondeur={0.012}>
         <div style={{ position: "absolute", inset: 0, opacity: 1 - sortie, transform: `translateY(${(-26 * sortie).toFixed(1)}px)` }}>
-          <Surtitre x={0} y={250} largeur={1080} align="center" texte="Et ce n'est pas tout" opacite={k(f, 6, 10)} />
+          <Surtitre x={0} y={250} largeur={1080} align="center" texte={plusDe ? "Et ce n'est pas tout : plus de" : "Et ce n'est pas tout"} opacite={k(f, 6, 10)} />
           <div style={{ position: "absolute", left: 0, right: 0, top: 300 }}><Compteur valeur={nbOffres} debut={6} duree={30} /></div>
           <div style={{ position: "absolute", left: 0, right: 0, top: 452, textAlign: "center", fontFamily: SCRIPT, fontSize: 124, lineHeight: 1.1, color: ROUGE,
             textShadow: `6px 5px 0 ${NOIR}`, clipPath: `inset(-20% ${((1 - promos) * 100).toFixed(1)}% -20% 0)` }}>promos</div>

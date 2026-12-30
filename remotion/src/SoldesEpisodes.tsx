@@ -831,6 +831,8 @@ export type Episode2Props = {
   intensite?: number[]; debutMusique?: number; battements?: number[];
   /** version publicitaire (brief du 30/12) : ouverture « Les soldes sont ouverts ! », promesse dans la vitrine, fin sans « lien en bio » */
   pub?: boolean; promesseVitrine?: number; sousTitreVitrine?: string;
+  /** compteur arrondi à un seuil durable (« plus de 14 000 promos ») au lieu du nombre exact du jour */
+  plusDe?: boolean;
 };
 export const E2 = { ouverture: 40, vedette: 135, offre: 96, vitrine: 120, fin: 140 };
 /** Offre vedette + 4 offres (choix de Goldy du 27/12 : l'épisode 2 reste sous 30 s avec la voix). */
@@ -857,7 +859,7 @@ const VARIANTES: Array<{ entree: EntreeProduit; pose: Pose | null; sacs?: Pose; 
   { entree: "colle", pose: null, sacs: { x: 760, y: 1000, s: 1.05 }, reaction: "penche" },
 ];
 
-export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nbOffres, nbBoutiques, remiseMax, timing = TIMING_E2, intensite, debutMusique = 16, battements = [], pub, promesseVitrine, sousTitreVitrine }) => {
+export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nbOffres, nbBoutiques, remiseMax, timing = TIMING_E2, intensite, debutMusique = 16, battements = [], pub, promesseVitrine, sousTitreVitrine, plusDe }) => {
   const f = useCurrentFrame();
   const total = dureeE2(timing);
   const angles = useMemo(() => anglesE2(total + 2, intensite, debutMusique), [total, intensite, debutMusique]);
@@ -906,7 +908,7 @@ export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nb
             battements={VARIANTES[i].suitMusique ? temps(debutOffre(i), debutOffre(i) + timing.offres[i].frames) : []} {...VARIANTES[i]} pub={pub} />
         </Sequence>
       ))}
-      <Sequence from={bVitrine} durationInFrames={timing.vitrine ?? E2.vitrine}><Vitrine mode="pendant" items={montage} nbOffres={nbOffres} nbBoutiques={nbBoutiques} remiseMax={remiseMax} duree={timing.vitrine ?? E2.vitrine} promesse={promesseVitrine} sousTitre={sousTitreVitrine} /></Sequence>
+      <Sequence from={bVitrine} durationInFrames={timing.vitrine ?? E2.vitrine}><Vitrine mode="pendant" items={montage} nbOffres={nbOffres} nbBoutiques={nbBoutiques} remiseMax={remiseMax} duree={timing.vitrine ?? E2.vitrine} promesse={promesseVitrine} sousTitre={sousTitreVitrine} plusDe={plusDe} /></Sequence>
       <Sequence from={bFin} durationInFrames={timing.fin ?? E2.fin}><Fin mode="pendant" duree={timing.fin ?? E2.fin} pub={pub} /></Sequence>
       {f < P.fin ? <AbsoluteFill style={{ transform: `translateY(${(f >= P.zoom[0] && f < P.zoom[1] ? 5 * Math.sin((Math.PI * (f - P.zoom[0])) / 8) : 0).toFixed(2)}px)` }}><Devanture e={ouverture} /></AbsoluteFill> : null}
       {transitions}

@@ -5,18 +5,12 @@
  ],
  "vitrine": false,
  "accroche": {
-  "id": "awin-D20602-150478586",
+  "id": "awin-122628-44425509448",
   "brand": "New Balance",
-  "nom": "530",
-  "merchant": "DressInn",
-  "salePrice": 79.99,
-  "originalPrice": 130,
-  "photo": true,
-  "tousCandidats": true,
-  "candidats": [
-   "awin-122628-44425509448",
-   "awin-122628-44474132991"
-  ]
+  "nom": "2010",
+  "merchant": "Snipes",
+  "salePrice": 70,
+  "originalPrice": 159.99
  },
  "deals": [
   {
@@ -28,18 +22,12 @@
    "originalPrice": 53
   },
   {
-   "id": "awin-65154-45396722731",
+   "id": "awin-65156-44783098003",
    "brand": "adidas",
-   "nom": "Veste Harden NXT",
-   "merchant": "Basket Center",
-   "salePrice": 58.5,
-   "originalPrice": 130,
-   "photo": true,
-   "tousCandidats": true,
-   "candidats": [
-    "awin-65156-43622206510",
-    "awin-65156-44783098003"
-   ]
+   "nom": "Veste Tech Apparel",
+   "merchant": "Direct Running",
+   "salePrice": 29.43,
+   "originalPrice": 75
   },
   {
    "id": "awin-D14965-1040607500838D8B003",
@@ -50,18 +38,12 @@
    "originalPrice": 99.99
   },
   {
-   "id": "awin-65156-42283583238",
+   "id": "awin-65156-42964797285",
    "brand": "Napapijri",
-   "nom": "Sweatshirt B-Badge C",
+   "nom": "Doudoune A-Molveno",
    "merchant": "Direct Running",
-   "salePrice": 37.53,
-   "originalPrice": 96,
-   "photo": true,
-   "tousCandidats": true,
-   "candidats": [
-    "awin-65156-42283583242",
-    "awin-65156-42964797285"
-   ]
+   "salePrice": 91.53,
+   "originalPrice": 240
   }
  ]
 }
