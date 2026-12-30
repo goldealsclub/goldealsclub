@@ -14,12 +14,10 @@
   "photo": true,
   "tousCandidats": true,
   "candidats": [
-   "awin-D17002-404486_09_4070032660578",
-   "awin-K77073-5086410",
-   "awin-7322-45215233421",
-   "awin-122628-45223566799",
-   "awin-122628-45722211970",
-   "awin-7322-46234156137"
+   "awin-122628-44474132991",
+   "awin-122628-44474132999",
+   "awin-122628-44425509448",
+   "awin-122628-44720074594"
   ]
  },
  "deals": [
@@ -37,7 +35,17 @@
    "nom": "Veste Harden NXT",
    "merchant": "Basket Center",
    "salePrice": 58.5,
-   "originalPrice": 130
+   "originalPrice": 130,
+   "photo": true,
+   "tousCandidats": true,
+   "candidats": [
+    "awin-7322-47278227733",
+    "awin-7322-45948677438",
+    "awin-122628-44024433930",
+    "awin-122628-44147219190",
+    "awin-122628-44511408883",
+    "awin-7322-46600843659"
+   ]
   },
   {
    "id": "awin-D14965-1040607500838D8B003",
@@ -53,7 +61,15 @@
    "nom": "Sweatshirt B-Badge C",
    "merchant": "Direct Running",
    "salePrice": 37.53,
-   "originalPrice": 96
+   "originalPrice": 96,
+   "photo": true,
+   "tousCandidats": true,
+   "candidats": [
+    "awin-65156-42964797285",
+    "awin-65156-40324936551",
+    "awin-122628-43962212605",
+    "awin-D20602-145726402"
+   ]
   }
  ]
 }
