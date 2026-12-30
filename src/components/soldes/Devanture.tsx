@@ -34,7 +34,9 @@ export function useAnimationOuverture(etat: EtatCampagne | null): [boolean, () =
     precedente.current = etat?.phase;
   }, [etat?.phase]); // eslint-disable-line react-hooks/exhaustive-deps
   const finir = useCallback(() => setAnim(false), []);
-  return [anim, finir];
+  // dès le rendu de 8 h 00 (sans attendre l'effet) : pas une image des offres avant l'animation
+  const bascule = precedente.current === "avant" && !!etat && etat.phase !== "avant";
+  return [anim || bascule, finir];
 }
 
 export const TEXTES_DEVANTURE = {
