@@ -641,7 +641,7 @@ type Pose = { x: number; y: number; s: number };
  *  surprise = double regard vers le prix puis la casquette saute (la meilleure remise). */
 export type Reaction = "saut" | "penche" | "hoche" | "surprise";
 const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; index: number; total: number; prix: number; duree: number;
-  entree?: EntreeProduit; pose?: Pose | null; sacs?: Pose; tete?: number; battements?: number[]; reaction?: Reaction }> = ({ mode, deal, index, total, prix, duree, entree = "colle", pose = MANNEQUIN, sacs, tete = -5, battements = [], reaction }) => {
+  entree?: EntreeProduit; pose?: Pose | null; sacs?: Pose; tete?: number; battements?: number[]; reaction?: Reaction; pub?: boolean }> = ({ mode, deal, index, total, prix, duree, entree = "colle", pose = MANNEQUIN, sacs, tete = -5, battements = [], reaction, pub }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   // Rythme resserré (27/12) : l'ancien prix reste seul à peine un demi-seconde ; prix soldé, tampon et « ding » ensemble.
@@ -661,9 +661,11 @@ const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; inde
   const ratio = deal.ratio ?? 0.5;
   // Photo très haute (vêtement porté) : colonne de droite, de la plaque jusqu'au-dessus du mannequin,
   // à côté de la fiche ; plus haute que large : un peu plus grande et décalée vers la droite ; sinon (chaussures) : en largeur.
+  // version publicitaire : fiche et adresse remontées de 110 px, au-dessus des boutons et légendes des plateformes (bas de l'écran)
   const cadre = ratio >= 1.5 ? { x: 650, y: 418, w: 360, h: 650, rot: 3 }
-    : ratio >= 0.9 ? { x: 330, y: 416, w: 600, h: 524, rot: 4 } : { x: 70, y: 436, w: 880, h: 470, rot: 5 };
-  const FX = 64, FY = 944;
+    : ratio >= 0.9 ? (pub ? { x: 340, y: 408, w: 580, h: 430, rot: 4 } : { x: 330, y: 416, w: 600, h: 524, rot: 4 })
+    : (pub ? { x: 80, y: 426, w: 860, h: 400, rot: 5 } : { x: 70, y: 436, w: 880, h: 470, rot: 5 });
+  const FX = 64, FY = pub ? 834 : 944;
   const ficheT = `translate(${(FX - 90 * (1 - fiche)).toFixed(1)}px, ${(FY + 160 * (1 - fiche) + secousse).toFixed(1)}px) rotate(${(-3 - 5 * (1 - fiche)).toFixed(2)}deg)`;
   return (
     <AbsoluteFill>
@@ -730,7 +732,7 @@ const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; inde
             </svg>
           ) : null}
         </div>
-        <Invitation x={40} y={1428} ligne="Découvrez l'offre sur" debut={18} />
+        <Invitation x={40} y={pub ? 1306 : 1428} ligne="Découvrez l'offre sur" debut={18} />
       </Plan>
       <Plan duree={duree} profondeur={0.02}>
         <svg width="1080" height="1920" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
@@ -809,7 +811,7 @@ const Vitrine: React.FC<{ mode: SoldesVintageProps["mode"]; items: SoldesVintage
   const promos = k(f, 10, 16, Easing.bezier(0.45, 0.05, 0.35, 1));
   const carte = k(f, 22, 10);
   const balance = amorti((f - 36) / 30, 7, 1.1, 0.8) + 0.8 * Math.sin((TAU * f) / 90);
-  const sortie = promesse !== undefined ? k(f, promesse - 6, 8, Easing.in(Easing.cubic)) : 0;
+  const sortie = promesse !== undefined ? k(f, promesse - 12, 10, Easing.inOut(Easing.quad)) : 0; // le compteur a disparu quand la promesse arrive
   return (
     <AbsoluteFill>
       <Plan duree={duree} profondeur={0.012}>

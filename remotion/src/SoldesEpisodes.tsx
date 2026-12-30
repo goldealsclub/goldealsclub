@@ -903,7 +903,7 @@ export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nb
       {deals.slice(0, timing.offres.length).map((d, i) => (
         <Sequence key={i} from={debutOffre(i)} durationInFrames={timing.offres[i].frames}>
           <Offre mode="pendant" deal={d} index={i} total={Math.min(timing.offres.length, deals.length)} prix={timing.offres[i].prix} duree={timing.offres[i].frames}
-            battements={VARIANTES[i].suitMusique ? temps(debutOffre(i), debutOffre(i) + timing.offres[i].frames) : []} {...VARIANTES[i]} />
+            battements={VARIANTES[i].suitMusique ? temps(debutOffre(i), debutOffre(i) + timing.offres[i].frames) : []} {...VARIANTES[i]} pub={pub} />
         </Sequence>
       ))}
       <Sequence from={bVitrine} durationInFrames={timing.vitrine ?? E2.vitrine}><Vitrine mode="pendant" items={montage} nbOffres={nbOffres} nbBoutiques={nbBoutiques} remiseMax={remiseMax} duree={timing.vitrine ?? E2.vitrine} promesse={promesseVitrine} sousTitre={sousTitreVitrine} /></Sequence>
