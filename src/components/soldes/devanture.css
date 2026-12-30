@@ -82,13 +82,11 @@
 /* ───── Logos des partenaires ───── */
 .sd-logos { position: relative; z-index: 1; padding: 18px 0 26px; }
 .sd-logos-titre { margin: 0 0 12px; text-align: center; font: 700 12px/1 "SD Jost", sans-serif; letter-spacing: .2em; text-transform: uppercase; color: rgba(243, 235, 216, .85); transition: color 1.2s ease .5s; }
-.sd-logos-piste { display: flex; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-.sd-logos-rang { display: flex; flex-shrink: 0; gap: 12px; padding: 0 6px; margin: 0; list-style: none; animation: sd-defile 70s linear infinite; }
-.sd-logos-piste:hover .sd-logos-rang { animation-play-state: paused; }
-.sd-logos-rang li { width: 118px; height: 50px; padding: 8px 12px; display: flex; align-items: center; justify-content: center;
+.sd-logos-piste { column-gap: 12px; padding: 4px 0 6px; -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.sd-logos-rang { display: flex; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.sd-logos-rang > span { width: 118px; height: 50px; padding: 8px 12px; display: flex; align-items: center; justify-content: center;
   background: var(--carton); border: 2px solid #0e0c0a; border-radius: 4px; box-shadow: 2px 2px 0 rgba(0, 0, 0, .35); }
 .sd-logos-rang img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
-@keyframes sd-defile { to { transform: translateX(-100%); } }
 
 /* ───── Ouverture (6 janvier, 8 h) ───── */
 .sd-dev[data-etat="ouvre"] .sd-dev-nuit { opacity: 0; }
@@ -124,7 +122,7 @@
   .sd-dev-auvent { height: 40px; margin: 0 -20px 12px; }
   .sd-dev-baies { height: clamp(230px, 62vw, 300px); gap: 10px; }
   .sd-dev-trottoir { margin: 0 -15px; }
-  .sd-logos-rang li { width: 96px; height: 42px; padding: 6px 9px; }
+  .sd-logos-rang > span { width: 96px; height: 42px; padding: 6px 9px; }
 }
 @media (max-width: 359px) {
   .sd-dev-cta { font-size: 14px; padding: 12px 14px; }
@@ -132,9 +130,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sd-logos-rang { animation: none; flex-wrap: wrap; justify-content: center; }
-  .sd-logos-rang[aria-hidden="true"] { display: none; }
-  .sd-logos-piste { -webkit-mask: none; mask: none; justify-content: center; }
   .sd-dev-pancarte, .sd-dev[data-etat="ouvre"] .sd-dev-rayons-accel { animation: none; }
   .sd-dev *, .sd-dev-nuit { transition: none !important; }
 }

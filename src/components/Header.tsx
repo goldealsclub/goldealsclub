@@ -46,6 +46,7 @@ import partnerDeeluxe from "@/assets/partner-deeluxe.svg";
 import partnerFootStore from "@/assets/partner-foot-store.svg";
 import partnerBlueTomato from "@/assets/partner-bluetomato.png";
 import BrandBanner from "@/components/BrandBanner";
+import Defilant from "@/components/Defilant";
 import SearchOverlay from "@/components/SearchOverlay";
 import { BarreAnnonceSoldes } from "@/components/soldes/SoldesAccueil";
 import AlertPreferences from "@/components/AlertPreferences";
@@ -235,9 +236,11 @@ const Header = () => {
               <span className="md:hidden">Partenaires</span>
               <span className="hidden md:inline">En partenariat avec</span>
             </span>
-            {/* Téléphone : une seule rangée défilante (moins de hauteur avant les offres) ; ordinateur : deux rangées. */}
-            <div className="grid grid-rows-1 md:grid-rows-2 grid-flow-col auto-cols-max gap-x-1.5 md:gap-x-1.5 gap-y-0.5 overflow-x-auto brand-scroll w-full justify-start md:[justify-content:safe_center] items-center">
-              {(() => {
+            {/* Les logos défilent tout seuls (ordinateur et téléphone) et s'arrêtent au survol ou au toucher pour choisir.
+                Téléphone : une rangée ; ordinateur : deux rangées. */}
+            <Defilant label="Nos boutiques partenaires" className="w-full min-w-0 gap-x-1.5"
+              classeRang="grid grid-rows-1 md:grid-rows-2 grid-flow-col auto-cols-max gap-x-1.5 gap-y-0.5 items-center"
+              items={(() => {
                 // Logos partenaires : tous dans une tuile blanche de même taille, en couleurs
                 // d'origine (pas d'atténuation ni d'inversion en mode sombre). Filtre actif : bordure.
                 // Cases de même taille, sans fond (couleurs d'origine sur le fond du site) ; en mode
@@ -338,8 +341,7 @@ const Header = () => {
                     </Link>
                   );
                 })];
-              })()}
-            </div>
+              })()} />
           </div>
         </div>
       </div>

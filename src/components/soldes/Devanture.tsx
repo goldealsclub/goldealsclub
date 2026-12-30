@@ -21,6 +21,7 @@ import { DefsSoldes, dateLongue, textesSoldes } from "./elements";
 import { useGender } from "@/lib/gender-context";
 import { LOGOS_PARTENAIRES } from "@/lib/logos-partenaires";
 import { nomBoutique } from "@/lib/boutiques";
+import Defilant from "@/components/Defilant";
 
 /**
  * Animation d'ouverture à jouer ? Oui quand la page passe d'« avant » à « pendant » sous les yeux du
@@ -82,16 +83,10 @@ export function LogosDefilants({ titre }: { titre?: string }) {
     return l.length ? l : LOGOS_PARTENAIRES;
   }, [allDeals]);
   return (
-    <div className="sd-logos" aria-label={titre || "Nos boutiques partenaires"} role="group">
+    <div className="sd-logos">
       {titre && <p className="sd-logos-titre">{titre}</p>}
-      <div className="sd-logos-piste">
-        <ul className="sd-logos-rang">
-          {logos.map((l) => <li key={l.nom}><img src={l.src} alt={l.nom} loading="lazy" decoding="async" /></li>)}
-        </ul>
-        <ul className="sd-logos-rang" aria-hidden="true">
-          {logos.map((l) => <li key={l.nom}><img src={l.src} alt="" loading="lazy" decoding="async" /></li>)}
-        </ul>
-      </div>
+      <Defilant label={titre || "Nos boutiques partenaires"} className="sd-logos-piste" classeRang="sd-logos-rang" vitesse={34}
+        items={logos.map((l) => <span key={l.nom}><img src={l.src} alt={l.nom} loading="lazy" decoding="async" /></span>)} />
     </div>
   );
 }
