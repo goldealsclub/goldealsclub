@@ -1,9 +1,4 @@
 {
- "action": "controle_voix",
- "fichiers": [
-  "apercus/voix-b/e2p-1.mp3",
-  "apercus/voix-b/e2p-2.mp3",
-  "apercus/voix-b/e2p-3.mp3"
- ],
- "question": "Tu es directeur artistique voix. Voici une prise de voix off complète (sans musique) pour une publicité française. Écoute attentivement le timbre, la hauteur, la proximité du micro et la personnalité de la voix sur toute la durée. 1) La voix est-elle exactement la même personne, au même endroit, du début à la fin ? Indique précisément (avec le temps) chaque moment où le timbre, la distance ou la personnalité changent. 2) Le débit est-il naturel (ni précipité ni traînant) ? 3) Y a-t-il des bruits parasites (souffle, frottement, clic) ? Termine par « NOTE HOMOGÉNÉITÉ : x/10 », « NOTE NATUREL : x/10 » et « PROBLÈMES : … »"
+ "action": "controle",
+ "note": "offre vedette : comparaison de 6 sneakers bien stockées (photos détourées, pages vérifiées)"
 }

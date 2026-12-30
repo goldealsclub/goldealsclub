@@ -512,12 +512,14 @@ async function controleCampagne() {
           if (/sneakers/.test(d.category)) { forme.vue = typeDeVue(propre); if (forme.vue === "dessus") continue; }
           const photo = `choisie-${i}-${j}.png`;
           fs.writeFileSync(path.join(OUT, "produits", photo), propre);
-          rapport.offres[i].choisie = { ...fiche(d), verif: d.verif || null, tailles: (d.sizes || []).length, page: live.detail, photo: { fichier: photo, forme } };
+          const trouve = { ...fiche(d), verif: d.verif || null, tailles: (d.sizes || []).length, listeTailles: d.sizes || [], page: live.detail, photo: { fichier: photo, forme } };
           console.log(`   📷 ${role} : ${d.title} — ${d.sale_price} € (${live.detail}), photo ${photo}`);
+          if (o.tousCandidats) { (rapport.offres[i].candidats ||= []).push(trouve); continue; }   // comparaison : on les garde tous
+          rapport.offres[i].choisie = trouve;
           break;
         } catch (e) { console.log(`   ⏭️  ${role} : ${d.title} — photo refusée (${e.message.slice(0, 120)})`); }
       }
-      if (!rapport.offres[i].choisie) rapport.alertes.push(`${role} : aucun candidat valable`);
+      if (!rapport.offres[i].choisie && !rapport.offres[i].candidats?.length) rapport.alertes.push(`${role} : aucun candidat valable`);
       continue;
     }
     const d = parId.get(o.id);

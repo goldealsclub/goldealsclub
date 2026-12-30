@@ -10,11 +10,21 @@
   "nom": "530",
   "merchant": "DressInn",
   "salePrice": 79.99,
-  "originalPrice": 130
+  "originalPrice": 130,
+  "photo": true,
+  "tousCandidats": true,
+  "candidats": [
+   "awin-D17002-404486_09_4070032660578",
+   "awin-K77073-5086410",
+   "awin-7322-45215233421",
+   "awin-122628-45223566799",
+   "awin-122628-45722211970",
+   "awin-7322-46234156137"
+  ]
  },
  "deals": [
   {
-   "id": "awin-D17002-404486_09_4070032660509",
+   "id": "awin-D17002-404486_09_4070032660578",
    "brand": "Puma",
    "nom": "Caven III",
    "merchant": "Puma",
