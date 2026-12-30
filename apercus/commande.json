@@ -1,10 +1,1 @@
-{
- "action": "controle_voix",
- "fichiers": [
-  "apercus/comparaison/reference.mp3",
-  "apercus/comparaison/prise-A.mp3",
-  "apercus/comparaison/prise-B.mp3"
- ],
- "question": "Tu es directeur de casting voix pour une publicité française. « reference.mp3 » est la voix déjà validée de la publicité. « prise-A.mp3 » et « prise-B.mp3 » sont deux enregistrements des mêmes quatre phrases : « Vous choisissez votre offre. Et vous achetez directement chez nos partenaires, sans surcoût. Recevez les meilleures offres de vos marques préférées, dans votre taille, directement par e-mail. Activez gratuitement votre alerte dès maintenant. » Pour CHAQUE phrase, dis quelle prise (A ou B) est la plus naturelle, souriante et chaleureuse, la plus proche du timbre et de l'énergie de la référence, et signale toute intonation étrange ou prononciation fautive (notamment « sans surcoût » et « e-mail »). Termine par une ligne « CHOIX : phrase1=A|B, phrase2=A|B, phrase3=A|B, phrase4=A|B ».",
- "lance": "2026-12-30 09:40"
-}
+{"action":"mixage","lance":"2026-12-30 09:48"}

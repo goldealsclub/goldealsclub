@@ -2,14 +2,14 @@
  "montages": [
   {
    "nom": "episode-1-final-son",
-   "duree": 32.43,
+   "duree": 32.85,
    "duck_db": -10,
    "musiques": [
     {
      "id": "A",
      "src_debut": 0.531,
      "t": 0,
-     "fin": 30.028,
+     "fin": 30.448,
      "fondu_fin": 0.05,
      "points": [
       [
@@ -78,57 +78,57 @@
        -10
       ],
       [
-       21.1,
+       21.366666666666667,
        9000,
        -6
       ],
       [
-       21.6,
+       21.866666666666667,
        9000,
        -10
       ],
       [
-       26.162,
+       26.863999999999997,
        9000,
        -10
       ],
       [
-       26.262,
+       26.964,
        12000,
        -9
       ],
       [
-       28.762,
+       29.002,
        12000,
        -7
       ],
       [
-       29.1,
+       29.333333333333336,
        1300,
        -10
       ],
       [
-       28.881999999999998,
+       29.122,
        1300,
        -10
       ],
       [
-       29.032,
+       29.272000000000002,
        1300,
        -16
       ],
       [
-       29.782,
+       30.022000000000002,
        1300,
        -16
       ],
       [
-       29.982,
+       30.222,
        1300,
        -12
       ],
       [
-       30.028000000000002,
+       30.448,
        1300,
        -12
       ]
@@ -137,8 +137,8 @@
     {
      "id": "A",
      "src_debut": 113.46,
-     "t": 29.978,
-     "fin": 32.43,
+     "t": 30.398,
+     "fin": 32.85,
      "fondu_debut": 0.05,
      "points": [
       [
@@ -162,7 +162,7 @@
        -5
       ],
       [
-       2.451999999999998,
+       2.4520000000000017,
        9000,
        -26
       ]
@@ -460,52 +460,31 @@
     },
     {
      "k": "mecanique",
-     "t": 17.733,
+     "t": 17.867,
      "db": -8,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/09/audio_9de4de43f0.mp3?filename=freesound_community-mechanical-25592.mp3",
      "dur": 0.18
     },
     {
      "k": "tampon",
-     "t": 17.767,
+     "t": 17.9,
      "db": -14,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
      "dur": 0.25
     },
     {
      "k": "page",
-     "t": 18.167,
+     "t": 18.367,
      "db": -12,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_71e4fc8a6e.mp3?filename=freesound_community-page-flip-47177.mp3",
      "dur": 0.4
     },
     {
      "k": "ding",
-     "t": 18.7,
+     "t": 18.9,
      "db": -14,
      "fichier": "remotion/public/audio/gc-ding.mp3",
      "dur": 1.0
-    },
-    {
-     "k": "tampon",
-     "t": 20.067,
-     "db": -15,
-     "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
-     "dur": 0.3
-    },
-    {
-     "k": "tampon",
-     "t": 20.2,
-     "db": -15,
-     "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
-     "dur": 0.3
-    },
-    {
-     "k": "tampon",
-     "t": 20.333,
-     "db": -15,
-     "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
-     "dur": 0.3
     },
     {
      "k": "tampon",
@@ -515,32 +494,39 @@
      "dur": 0.3
     },
     {
+     "k": "tampon",
+     "t": 20.6,
+     "db": -15,
+     "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
+     "dur": 0.3
+    },
+    {
+     "k": "tampon",
+     "t": 20.733,
+     "db": -15,
+     "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
+     "dur": 0.3
+    },
+    {
+     "k": "tampon",
+     "t": 20.867,
+     "db": -15,
+     "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
+     "dur": 0.3
+    },
+    {
      "k": "whoosh",
-     "t": 21.3,
+     "t": 21.567,
      "db": -12,
      "fichier": "remotion/public/audio/gc-whoosh.mp3",
      "dur": 0.6
     },
     {
      "k": "page",
-     "t": 21.767,
+     "t": 22.033,
      "db": -10,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_71e4fc8a6e.mp3?filename=freesound_community-page-flip-47177.mp3",
      "dur": 0.5
-    },
-    {
-     "k": "whoosh",
-     "t": 22.1,
-     "db": -20,
-     "fichier": "remotion/public/audio/gc-whoosh.mp3",
-     "dur": 0.4
-    },
-    {
-     "k": "whoosh",
-     "t": 22.233,
-     "db": -20,
-     "fichier": "remotion/public/audio/gc-whoosh.mp3",
-     "dur": 0.4
     },
     {
      "k": "whoosh",
@@ -557,71 +543,85 @@
      "dur": 0.4
     },
     {
+     "k": "whoosh",
+     "t": 22.633,
+     "db": -20,
+     "fichier": "remotion/public/audio/gc-whoosh.mp3",
+     "dur": 0.4
+    },
+    {
+     "k": "whoosh",
+     "t": 22.767,
+     "db": -20,
+     "fichier": "remotion/public/audio/gc-whoosh.mp3",
+     "dur": 0.4
+    },
+    {
      "k": "tampon",
-     "t": 22.733,
+     "t": 23.3,
      "db": -20,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
      "dur": 0.2
     },
     {
      "k": "tampon",
-     "t": 22.833,
+     "t": 23.4,
      "db": -20,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
      "dur": 0.2
     },
     {
      "k": "tampon",
-     "t": 22.933,
+     "t": 23.5,
      "db": -20,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
      "dur": 0.2
     },
     {
      "k": "tampon",
-     "t": 23.033,
+     "t": 23.6,
      "db": -20,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
      "dur": 0.2
     },
     {
      "k": "tampon",
-     "t": 23.767,
+     "t": 24.433,
      "db": -17,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
      "dur": 0.25
     },
     {
      "k": "tampon",
-     "t": 23.9,
+     "t": 24.567,
      "db": -17,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
      "dur": 0.25
     },
     {
      "k": "tampon",
-     "t": 25.1,
+     "t": 25.833,
      "db": -10,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
      "dur": 0.4
     },
     {
      "k": "tampon",
-     "t": 26.333,
+     "t": 27.033,
      "db": -9,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
      "dur": 0.4
     },
     {
      "k": "ding",
-     "t": 26.467,
+     "t": 27.167,
      "db": -13,
      "fichier": "remotion/public/audio/gc-ding.mp3",
      "dur": 1.0
     },
     {
      "k": "store",
-     "t": 28.433,
+     "t": 28.667,
      "db": -9,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/21/audio_52e3f5e84b.mp3?filename=freesound_community-blinds-98529.mp3",
      "dur": 1.1,
@@ -629,35 +629,35 @@
     },
     {
      "k": "tampon",
-     "t": 28.833,
+     "t": 29.067,
      "db": -13,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
      "dur": 0.4
     },
     {
      "k": "page",
-     "t": 29.033,
+     "t": 29.267,
      "db": -11,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_71e4fc8a6e.mp3?filename=freesound_community-page-flip-47177.mp3",
      "dur": 0.4
     },
     {
      "k": "interrupteur",
-     "t": 30.167,
+     "t": 30.4,
      "db": -13,
      "url": "https://cdn.pixabay.com/download/audio/2025/07/30/audio_4858a65b3c.mp3?filename=dragon-studio-light-switch-on-382714.mp3",
      "dur": 0.3
     },
     {
      "k": "interrupteur",
-     "t": 30.3,
+     "t": 30.533,
      "db": -16,
      "url": "https://cdn.pixabay.com/download/audio/2025/07/30/audio_4858a65b3c.mp3?filename=dragon-studio-light-switch-on-382714.mp3",
      "dur": 0.3
     },
     {
      "k": "clochette",
-     "t": 31.833,
+     "t": 32.233,
      "db": -7,
      "url": "https://cdn.pixabay.com/download/audio/2021/08/04/audio_cbdaac3beb.mp3?filename=freesound_community-shop-door-bell-6405.mp3",
      "profondeur": true
@@ -694,21 +694,28 @@
      "t": 14.6
     },
     {
-     "fichier": "apercus/voix-b/pres-principe-b.mp3",
-     "t": 18.002
+     "fichier": "apercus/voix-b/p3-choisissez.mp3",
+     "t": 16.412,
+     "db": -5.6
     },
     {
-     "fichier": "apercus/voix-b/pres-alerte.mp3",
-     "t": 21.402
+     "fichier": "apercus/voix-b/p3-achetez.mp3",
+     "t": 18.145,
+     "db": -7.0
     },
     {
-     "fichier": "apercus/voix-b/p2-appel-court.mp3",
-     "t": 26.262,
-     "db": -6.3
+     "fichier": "apercus/voix-b/p3-recevez.mp3",
+     "t": 21.658,
+     "db": -4.9
+    },
+    {
+     "fichier": "apercus/voix-b/p3-activez.mp3",
+     "t": 26.964,
+     "db": -6.7
     },
     {
      "fichier": "apercus/voix-b/pres-fin.mp3",
-     "t": 28.982
+     "t": 29.222
     }
    ]
   }
