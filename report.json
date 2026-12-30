@@ -1,0 +1,907 @@
+{
+ "date": "2026-12-30T15:32:17.793Z",
+ "base": "http://localhost:8080",
+ "imagesLocales": false,
+ "resultats": [
+  {
+   "largeur": 320,
+   "controle": "mise en page (débordements, chevauchements, textes coupés, tailles)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 320,
+   "controle": "données affichées (prix, remises, liens, doublons)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 320,
+   "controle": "rotation de la bannière (états intermédiaires)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 320,
+   "controle": "balancement des étiquettes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 320,
+   "controle": "onglets : indice de défilement visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 320,
+   "controle": "onglets : onglet choisi ramené dans la zone visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 320,
+   "controle": "vitrine après changement d'onglet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 320,
+   "controle": "vitrine : défilement horizontal aimanté par page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 320,
+   "controle": "tactile : bouton « Voir l'offre » accessible sans survol",
+   "ok": true,
+   "detail": "opacité 1"
+  },
+  {
+   "largeur": 320,
+   "controle": "tactile : cibles d'au moins 40 px",
+   "ok": true,
+   "detail": "0 cible(s) trop petite(s)"
+  },
+  {
+   "largeur": 320,
+   "controle": "en-tête : champ de recherche directe visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 320,
+   "controle": "en-tête : la recherche s'ouvre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 360,
+   "controle": "mise en page (débordements, chevauchements, textes coupés, tailles)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 360,
+   "controle": "données affichées (prix, remises, liens, doublons)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 360,
+   "controle": "rotation de la bannière (états intermédiaires)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 360,
+   "controle": "balancement des étiquettes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 360,
+   "controle": "onglets : indice de défilement visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 360,
+   "controle": "onglets : onglet choisi ramené dans la zone visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 360,
+   "controle": "vitrine après changement d'onglet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 360,
+   "controle": "vitrine : défilement horizontal aimanté par page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 360,
+   "controle": "tactile : bouton « Voir l'offre » accessible sans survol",
+   "ok": true,
+   "detail": "opacité 1"
+  },
+  {
+   "largeur": 360,
+   "controle": "tactile : cibles d'au moins 40 px",
+   "ok": true,
+   "detail": "0 cible(s) trop petite(s)"
+  },
+  {
+   "largeur": 360,
+   "controle": "en-tête : champ de recherche directe visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 360,
+   "controle": "en-tête : la recherche s'ouvre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 375,
+   "controle": "mise en page (débordements, chevauchements, textes coupés, tailles)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 375,
+   "controle": "données affichées (prix, remises, liens, doublons)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 375,
+   "controle": "rotation de la bannière (états intermédiaires)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 375,
+   "controle": "balancement des étiquettes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 375,
+   "controle": "onglets : indice de défilement visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 375,
+   "controle": "onglets : onglet choisi ramené dans la zone visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 375,
+   "controle": "vitrine après changement d'onglet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 375,
+   "controle": "vitrine : défilement horizontal aimanté par page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 375,
+   "controle": "tactile : bouton « Voir l'offre » accessible sans survol",
+   "ok": true,
+   "detail": "opacité 1"
+  },
+  {
+   "largeur": 375,
+   "controle": "tactile : cibles d'au moins 40 px",
+   "ok": true,
+   "detail": "0 cible(s) trop petite(s)"
+  },
+  {
+   "largeur": 375,
+   "controle": "en-tête : champ de recherche directe visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 375,
+   "controle": "en-tête : la recherche s'ouvre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 390,
+   "controle": "mise en page (débordements, chevauchements, textes coupés, tailles)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 390,
+   "controle": "données affichées (prix, remises, liens, doublons)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 390,
+   "controle": "rotation de la bannière (états intermédiaires)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 390,
+   "controle": "balancement des étiquettes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 390,
+   "controle": "onglets : indice de défilement visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 390,
+   "controle": "onglets : onglet choisi ramené dans la zone visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 390,
+   "controle": "vitrine après changement d'onglet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 390,
+   "controle": "vitrine : défilement horizontal aimanté par page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 390,
+   "controle": "tactile : bouton « Voir l'offre » accessible sans survol",
+   "ok": true,
+   "detail": "opacité 1"
+  },
+  {
+   "largeur": 390,
+   "controle": "tactile : cibles d'au moins 40 px",
+   "ok": true,
+   "detail": "0 cible(s) trop petite(s)"
+  },
+  {
+   "largeur": 390,
+   "controle": "en-tête : champ de recherche directe visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 390,
+   "controle": "en-tête : la recherche s'ouvre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 412,
+   "controle": "mise en page (débordements, chevauchements, textes coupés, tailles)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 412,
+   "controle": "données affichées (prix, remises, liens, doublons)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 412,
+   "controle": "rotation de la bannière (états intermédiaires)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 412,
+   "controle": "balancement des étiquettes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 412,
+   "controle": "onglets : indice de défilement visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 412,
+   "controle": "onglets : onglet choisi ramené dans la zone visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 412,
+   "controle": "vitrine après changement d'onglet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 412,
+   "controle": "vitrine : défilement horizontal aimanté par page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 412,
+   "controle": "tactile : bouton « Voir l'offre » accessible sans survol",
+   "ok": true,
+   "detail": "opacité 1"
+  },
+  {
+   "largeur": 412,
+   "controle": "tactile : cibles d'au moins 40 px",
+   "ok": true,
+   "detail": "0 cible(s) trop petite(s)"
+  },
+  {
+   "largeur": 412,
+   "controle": "en-tête : champ de recherche directe visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 412,
+   "controle": "en-tête : la recherche s'ouvre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 430,
+   "controle": "mise en page (débordements, chevauchements, textes coupés, tailles)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 430,
+   "controle": "données affichées (prix, remises, liens, doublons)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 430,
+   "controle": "rotation de la bannière (états intermédiaires)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 430,
+   "controle": "balancement des étiquettes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 430,
+   "controle": "onglets : indice de défilement visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 430,
+   "controle": "onglets : onglet choisi ramené dans la zone visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 430,
+   "controle": "vitrine après changement d'onglet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 430,
+   "controle": "vitrine : défilement horizontal aimanté par page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 430,
+   "controle": "tactile : bouton « Voir l'offre » accessible sans survol",
+   "ok": true,
+   "detail": "opacité 1"
+  },
+  {
+   "largeur": 430,
+   "controle": "tactile : cibles d'au moins 40 px",
+   "ok": true,
+   "detail": "0 cible(s) trop petite(s)"
+  },
+  {
+   "largeur": 430,
+   "controle": "en-tête : champ de recherche directe visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 430,
+   "controle": "en-tête : la recherche s'ouvre",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 768,
+   "controle": "mise en page (débordements, chevauchements, textes coupés, tailles)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 768,
+   "controle": "données affichées (prix, remises, liens, doublons)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 768,
+   "controle": "rotation de la bannière (états intermédiaires)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 768,
+   "controle": "balancement des étiquettes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 768,
+   "controle": "onglets : onglet choisi ramené dans la zone visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 768,
+   "controle": "vitrine après changement d'onglet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 768,
+   "controle": "vitrine : défilement horizontal aimanté par page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 768,
+   "controle": "tactile : bouton « Voir l'offre » accessible sans survol",
+   "ok": true,
+   "detail": "opacité 1"
+  },
+  {
+   "largeur": 768,
+   "controle": "tactile : cibles d'au moins 40 px",
+   "ok": true,
+   "detail": "0 cible(s) trop petite(s)"
+  },
+  {
+   "largeur": 820,
+   "controle": "mise en page (débordements, chevauchements, textes coupés, tailles)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 820,
+   "controle": "données affichées (prix, remises, liens, doublons)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 820,
+   "controle": "rotation de la bannière (états intermédiaires)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 820,
+   "controle": "balancement des étiquettes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 820,
+   "controle": "onglets : onglet choisi ramené dans la zone visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 820,
+   "controle": "vitrine après changement d'onglet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 820,
+   "controle": "vitrine : défilement horizontal aimanté par page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 820,
+   "controle": "tactile : bouton « Voir l'offre » accessible sans survol",
+   "ok": true,
+   "detail": "opacité 1"
+  },
+  {
+   "largeur": 820,
+   "controle": "tactile : cibles d'au moins 40 px",
+   "ok": true,
+   "detail": "0 cible(s) trop petite(s)"
+  },
+  {
+   "largeur": 1024,
+   "controle": "mise en page (débordements, chevauchements, textes coupés, tailles)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1024,
+   "controle": "données affichées (prix, remises, liens, doublons)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1024,
+   "controle": "rotation de la bannière (états intermédiaires)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1024,
+   "controle": "balancement des étiquettes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1024,
+   "controle": "onglets : onglet choisi ramené dans la zone visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1024,
+   "controle": "vitrine après changement d'onglet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1024,
+   "controle": "vitrine : défilement horizontal aimanté par page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1024,
+   "controle": "survol : aucun déplacement des produits voisins",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1024,
+   "controle": "survol : bouton « Voir l'offre » mis en avant",
+   "ok": true,
+   "detail": "opacité 1, fond rgb(106, 32, 39)"
+  },
+  {
+   "largeur": 1280,
+   "controle": "mise en page (débordements, chevauchements, textes coupés, tailles)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1280,
+   "controle": "données affichées (prix, remises, liens, doublons)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1280,
+   "controle": "rotation de la bannière (états intermédiaires)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1280,
+   "controle": "balancement des étiquettes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1280,
+   "controle": "onglets : onglet choisi ramené dans la zone visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1280,
+   "controle": "vitrine après changement d'onglet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1280,
+   "controle": "vitrine : défilement horizontal aimanté par page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1280,
+   "controle": "survol : aucun déplacement des produits voisins",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1280,
+   "controle": "survol : bouton « Voir l'offre » mis en avant",
+   "ok": true,
+   "detail": "opacité 1, fond rgb(106, 32, 39)"
+  },
+  {
+   "largeur": 1366,
+   "controle": "mise en page (débordements, chevauchements, textes coupés, tailles)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1366,
+   "controle": "données affichées (prix, remises, liens, doublons)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1366,
+   "controle": "rotation de la bannière (états intermédiaires)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1366,
+   "controle": "balancement des étiquettes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1366,
+   "controle": "onglets : onglet choisi ramené dans la zone visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1366,
+   "controle": "vitrine après changement d'onglet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1366,
+   "controle": "vitrine : défilement horizontal aimanté par page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1366,
+   "controle": "survol : aucun déplacement des produits voisins",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1366,
+   "controle": "survol : bouton « Voir l'offre » mis en avant",
+   "ok": true,
+   "detail": "opacité 1, fond rgb(106, 32, 39)"
+  },
+  {
+   "largeur": 1440,
+   "controle": "mise en page (débordements, chevauchements, textes coupés, tailles)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1440,
+   "controle": "données affichées (prix, remises, liens, doublons)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1440,
+   "controle": "rotation de la bannière (états intermédiaires)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1440,
+   "controle": "balancement des étiquettes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1440,
+   "controle": "onglets : onglet choisi ramené dans la zone visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1440,
+   "controle": "vitrine après changement d'onglet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1440,
+   "controle": "vitrine : défilement horizontal aimanté par page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1440,
+   "controle": "survol : aucun déplacement des produits voisins",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1440,
+   "controle": "survol : bouton « Voir l'offre » mis en avant",
+   "ok": true,
+   "detail": "opacité 1, fond rgb(106, 32, 39)"
+  },
+  {
+   "largeur": 1920,
+   "controle": "mise en page (débordements, chevauchements, textes coupés, tailles)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1920,
+   "controle": "données affichées (prix, remises, liens, doublons)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1920,
+   "controle": "rotation de la bannière (états intermédiaires)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1920,
+   "controle": "balancement des étiquettes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1920,
+   "controle": "onglets : onglet choisi ramené dans la zone visible",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1920,
+   "controle": "vitrine après changement d'onglet",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1920,
+   "controle": "vitrine : défilement horizontal aimanté par page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1920,
+   "controle": "survol : aucun déplacement des produits voisins",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1920,
+   "controle": "survol : bouton « Voir l'offre » mis en avant",
+   "ok": true,
+   "detail": "opacité 1, fond rgb(106, 32, 39)"
+  },
+  {
+   "largeur": 390,
+   "controle": "phase « avant » : boutons, compte à rebours et messages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 390,
+   "controle": "phase « pendant » : boutons, compte à rebours et messages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 390,
+   "controle": "phase « fin » : boutons, compte à rebours et messages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 390,
+   "controle": "campagne désactivée : retour immédiat au thème habituel",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1440,
+   "controle": "phase « avant » : boutons, compte à rebours et messages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1440,
+   "controle": "phase « pendant » : boutons, compte à rebours et messages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1440,
+   "controle": "phase « fin » : boutons, compte à rebours et messages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 1440,
+   "controle": "campagne désactivée : retour immédiat au thème habituel",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 390,
+   "controle": "favoris : ajout depuis la vitrine, compteur et page Favoris cohérents",
+   "ok": true,
+   "detail": "pressé=true compteur=1 page=true"
+  },
+  {
+   "largeur": 390,
+   "controle": "favoris : état conservé après rechargement",
+   "ok": true,
+   "detail": "aria-pressed=true"
+  },
+  {
+   "largeur": 390,
+   "controle": "alerte soldes : le bouton mène au formulaire (e-mail)",
+   "ok": true,
+   "detail": "{\"vu\":true,\"email\":true}"
+  },
+  {
+   "largeur": 390,
+   "controle": "lien boutique : ouverture dans un nouvel onglet vers l'offre",
+   "ok": true,
+   "detail": "https://www.jdsports.fr/product/marron-adidas-originals-campus-00s-femme/19729052_jdsports"
+  },
+  {
+   "largeur": 1440,
+   "controle": "bannière : rotation automatique des produits (7 s)",
+   "ok": true,
+   "detail": "awin-7322-46344277614,awin-122628-44048763048 → awin-114822-43517885461,awin-D20602-152789825"
+  },
+  {
+   "largeur": 1440,
+   "controle": "bannière : pause au survol",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "largeur": 390,
+   "controle": "mouvement réduit : rayons immobiles, pas de rotation automatique",
+   "ok": true,
+   "detail": "animation=none"
+  }
+ ]
+}
