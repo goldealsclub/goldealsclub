@@ -91,7 +91,7 @@ const SelectionPage = () => {
         />
       )}
       <Header />
-      {suitePub && campagne && !loading ? <PubSoldes etat={campagne} deals={allDeals} /> : null}
+      {suitePub && campagne ? <PubSoldes etat={campagne} deals={loading ? [] : allDeals} /> : null}
       <div className="container mx-auto px-4 py-12">
         <h1 className="font-display text-3xl md:text-4xl tracking-wider mb-2">{nomSelection(selection)}</h1>
         {!loading && (

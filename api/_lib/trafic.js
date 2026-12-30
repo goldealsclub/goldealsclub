@@ -29,6 +29,8 @@ const SOURCES = [
 /** Source d'une visite : paramètre utm_source, sinon site d'où vient le visiteur, sinon accès direct. */
 export function source(utm, referrer, hoteSite = "goldealsclub.com") {
   const u = String(utm || "").toLowerCase().trim();
+  // publicités payantes (utm_source=pub_instagram, pub_facebook, pub_tiktok…) : comptées à part du trafic naturel du même réseau
+  if (/^pub_[a-z0-9]/.test(u)) return u.replace(/[^a-z0-9_]/g, "").slice(0, 30);
   if (u) { for (const [nom, re] of SOURCES) if (re.test(u)) return nom; return u.replace(/[^a-z0-9_.-]/g, "").slice(0, 30) || "autre"; }
   let hote = "";
   try { hote = new URL(referrer).hostname.replace(/^www\./, "").toLowerCase(); } catch { return "accès direct"; }

@@ -95,7 +95,7 @@ const TXT = {
   },
 };
 
-const NOMS_SOURCES: Record<string, string> = { instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook", youtube: "YouTube", telegram: "Telegram", google: "Google", bing: "Bing", awin: "Awin", "accès direct": "Accès direct", "autres moteurs": "Autres moteurs", mobile: "Mobile", ordinateur: "Ordinateur", tablette: "Tablette" };
+const NOMS_SOURCES: Record<string, string> = { pub_instagram: "Pub Instagram", pub_facebook: "Pub Facebook", pub_tiktok: "Pub TikTok", instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook", youtube: "YouTube", telegram: "Telegram", google: "Google", bing: "Bing", awin: "Awin", "accès direct": "Accès direct", "autres moteurs": "Autres moteurs", mobile: "Mobile", ordinateur: "Ordinateur", tablette: "Tablette" };
 
 /** Liste classée avec barre de proportion (la valeur est toujours écrite). */
 function Barres({ lignes, total, nb, couleur = "bg-foreground/70", majuscule = true, autres }: { lignes: Ligne[]; total: number; nb: (n: number) => string; couleur?: string; majuscule?: boolean; autres: (n: number) => string }) {

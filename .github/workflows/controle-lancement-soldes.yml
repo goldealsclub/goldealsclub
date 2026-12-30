@@ -1,0 +1,50 @@
+name: Contrôle de la campagne des soldes
+
+# Contrôle de lancement puis de suivi de la publicité « C'est parti pour les soldes ! » (soldes d'hiver 2027).
+# Lit seulement : catalogue du jour, configuration de la pub, pages produits des marchands (ouvertes directement),
+# site public. Ne publie rien, ne lance aucune publicité, ne dépense rien, ne suit aucun lien d'affiliation.
+# Rapport : résumé de la tâche GitHub et branche « controles-soldes » (controle-lancement/rapport.md).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 6 6 1 *"    # mercredi 6 janvier, 7 h 30 (Paris) : avant l'ouverture
+    - cron: "10 7 6 1 *"    # mercredi 6 janvier, 8 h 10 (Paris) : après l'ouverture
+    - cron: "40 5 7-31 1 *" # chaque matin à 6 h 40 (Paris) pendant les soldes…
+    - cron: "40 5 1-9 2 *"  # … jusqu'au mardi 9 février
+  push:
+    branches: [finition-soldes-vintage]
+    paths:
+      - "scripts/soldes/controle-lancement.mjs"
+      - ".github/workflows/controle-lancement-soldes.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: controle-lancement-soldes
+  cancel-in-progress: false
+
+jobs:
+  controle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Dépendances
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Catalogue du jour (branche main)
+        run: git fetch -q origin main && git show origin/main:public/deals.json > public/deals.json && git show origin/main:public/stats.json > public/stats.json
+      - name: Contrôle
+        run: node scripts/soldes/controle-lancement.mjs --sortie=controle-lancement
+      - name: Rapport sur la branche controles-soldes
+        if: always()
+        run: |
+          [ -f controle-lancement/rapport.md ] || exit 0
+          cd controle-lancement
+          git init -q && git checkout -q -b controles-soldes
+          git config user.name "goldeals-bot" && git config user.email "contact@goldealsclub.com"
+          git add -A && git commit -qm "Contrôle de la campagne des soldes : $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" controles-soldes

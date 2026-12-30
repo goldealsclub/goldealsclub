@@ -34,3 +34,13 @@ export function trackPageView(path: string) {
   const src = (() => { try { return new URLSearchParams(window.location.search).get("utm_source"); } catch { return null; } })();
   envoyerEvenement({ type: "pv", path, ref: nouvelle ? document.referrer || null : null, src: nouvelle ? src : null, nouvelle });
 }
+
+/**
+ * Accord donné sur la page d'arrivée (bandeau cookies) : la page en cours n'avait pas pu être comptée.
+ * On la compte une fois, avec sa source (utm_source), sans doublon si elle l'a déjà été.
+ */
+export function trackPageViewApresAccord(path: string) {
+  if (!hasAnalyticsConsent()) return;
+  try { if (sessionStorage.getItem(LAST_PATH_KEY) === path) return; } catch { /* rien */ }
+  trackPageView(path);
+}

@@ -6,6 +6,11 @@
  "exclureBoutiques": [
   "Blue Tomato"
  ],
+ "promessesChiffrees": {
+  "offresMin": 14000,
+  "remiseMax": 67,
+  "_note": "ce que montre la vitrine de la vidéo : « plus de 14 000 promos » (si validé) et « jusqu'à −67 % »"
+ },
  "offres": [
   {
    "id": "awin-D20602-150478586",
@@ -29,10 +34,13 @@
     "talon": "gauche",
     "vue": "profil",
     "voix": "Les New Balance à moins de 80 euros !"
+   },
+   "promesse": {
+    "prixMax": 80
    }
   },
   {
-   "id": "awin-D17002-404486_09_4070032660509",
+   "id": "awin-D17002-404486_09_4070032660578",
    "role": "offre",
    "image": "/campagne/pub/puma-caven-iii.webp",
    "marque": "Puma",
@@ -53,6 +61,10 @@
     "talon": "droite",
     "vue": "profil",
     "voix": "Et les Puma… à seulement 34 euros !"
+   },
+   "cle": "awin-D17002-404486_09_",
+   "promesse": {
+    "prixExact": 34
    }
   },
   {
@@ -77,6 +89,9 @@
     "talon": "gauche",
     "vue": null,
     "voix": "La veste adidas… à moins de 60 euros !"
+   },
+   "promesse": {
+    "prixMax": 60
    }
   },
   {
@@ -101,6 +116,9 @@
     "talon": "droite",
     "vue": null,
     "voix": "On a aussi déniché cette polaire Superdry… à moins de 70 euros !"
+   },
+   "promesse": {
+    "prixMax": 70
    }
   },
   {
@@ -125,6 +143,9 @@
     "talon": "droite",
     "vue": null,
     "voix": "Et ce sweat Napapijri… à moins 61 % !"
+   },
+   "promesse": {
+    "remiseMin": 61
    }
   }
  ]

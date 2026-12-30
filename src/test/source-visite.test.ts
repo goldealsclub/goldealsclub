@@ -40,3 +40,14 @@ describe("source de la visite dans les liens Awin", () => {
     expect(buildAwinUrl("https://www.snipes.fr/p/1", "deal-3")).toBe("https://www.snipes.fr/p/1");
   });
 });
+
+import { source as sourceTrafic } from "../../api/_lib/trafic.js";
+describe("sources de visite : publicités payantes à part", () => {
+  it("garde pub_instagram, pub_facebook et pub_tiktok séparés du trafic naturel", () => {
+    expect(sourceTrafic("pub_instagram", null)).toBe("pub_instagram");
+    expect(sourceTrafic("pub_facebook", null)).toBe("pub_facebook");
+    expect(sourceTrafic("pub_tiktok", null)).toBe("pub_tiktok");
+    expect(sourceTrafic("instagram", null)).toBe("instagram");
+    expect(sourceTrafic(null, "https://l.instagram.com/")).toBe("instagram");
+  });
+});

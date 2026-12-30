@@ -73,7 +73,8 @@ export function etatCampagne(maintenant = new Date()): EtatCampagne | null {
   const jour = 86400000;
   if (t < debut.getTime() - CAMPAGNE.avantJours * jour) return null;
   if (t < debut.getTime()) return { ...base, phase: "avant", apercu: false };
-  if (t > fin.getTime()) return null;
+  // dernier jour inclus jusqu'à minuit : retour au site habituel le lendemain à 0 h 00 pile (heure de Paris)
+  if (t >= fin.getTime() + 60000) return null;
   if (t > fin.getTime() - CAMPAGNE.finJours * jour) return { ...base, phase: "fin", apercu: false };
   return { ...base, phase: "pendant", apercu: false };
 }
@@ -85,7 +86,25 @@ export function useCampagne(): EtatCampagne | null {
     const id = window.setInterval(() => setEtat(etatCampagne()), 60000);
     return () => window.clearInterval(id);
   }, []);
+  // page restée ouverte : bascule à la seconde près (8 h 00 le jour du lancement, minuit après le dernier jour)
+  useEffect(() => {
+    const prochaine = prochaineBascule(etat);
+    if (prochaine === null) return;
+    const delai = prochaine - Date.now() + 250;
+    if (delai <= 0 || delai > 2147483000) return;
+    const id = window.setTimeout(() => setEtat(etatCampagne()), delai);
+    return () => window.clearTimeout(id);
+  }, [etat]);
   return etat;
+}
+
+/** Instant du prochain changement de phase (lancement, « dernière chance », fin), ou null. */
+export function prochaineBascule(etat: EtatCampagne | null, maintenant = new Date()): number | null {
+  if (!etat || etat.apercu) return null;
+  const t = maintenant.getTime();
+  const jour = 86400000;
+  const bornes = [etat.debut.getTime(), etat.fin.getTime() - CAMPAGNE.finJours * jour, etat.fin.getTime() + 60000];
+  return bornes.find((b) => b > t) ?? null;
 }
 
 const fmtJour = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" });

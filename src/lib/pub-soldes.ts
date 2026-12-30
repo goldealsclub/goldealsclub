@@ -15,6 +15,9 @@ import type { Deal } from "./data";
 
 export type OffrePub = {
   id: string;
+  /** début d'identifiant stable du produit, quand le flux change la fin de l'identifiant chaque nuit
+   *  (Puma : « awin-D17002-404486_09_ » + code EAN d'une pointure qui varie) */
+  cle?: string;
   role: "vedette" | "offre";
   /** photo détourée utilisée dans la vidéo */
   image: string;
@@ -89,9 +92,11 @@ export function alternatives(pub: OffrePub, perdu: Deal | null, deals: Deal[], e
 export function lignesPub(config: ConfigPub | null, deals: Deal[]): LignePub[] {
   if (!config) return [];
   const parId = new Map(deals.map((d) => [d.id, d]));
-  const ids = new Set(config.offres.map((o) => o.id));
-  return config.offres.map((pub) => {
-    const deal = parId.get(pub.id) || null;
+  const trouver = (pub: OffrePub) => parId.get(pub.id) || (pub.cle ? deals.find((d) => d.id.startsWith(pub.cle as string)) : undefined) || null;
+  const trouves = config.offres.map(trouver);
+  const ids = new Set([...config.offres.map((o) => o.id), ...trouves.filter(Boolean).map((d) => (d as Deal).id)]);
+  return config.offres.map((pub, i) => {
+    const deal = trouves[i];
     const etat = etatOffre(pub, deal);
     return { pub, deal, etat, alternatives: etat === "indisponible" ? alternatives(pub, null, deals, ids) : [] };
   });

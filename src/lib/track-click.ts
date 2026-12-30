@@ -80,5 +80,5 @@ export function envoyerEvenement(payload: Record<string, unknown>) {
 export function trackOutboundClick(dealId: string, _destinationUrl: string) {
   metaClicBoutique(dealId);
   if (!hasAnalyticsConsent()) return;
-  envoyerEvenement({ type: "click", deal_id: dealId });
+  envoyerEvenement({ type: "click", deal_id: dealId, src: sourceVisite() || null });
 }

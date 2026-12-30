@@ -4,7 +4,7 @@
  * ordre, avec les mêmes photos et les mêmes boutiques, au prix réel du jour (voir src/lib/pub-soldes.ts).
  * Puis la promesse de Goldeals Club, les éléments de réassurance et l'accès à toutes les soldes.
  */
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "./soldes.css";
 import type { Deal } from "@/lib/data";
 import type { EtatCampagne } from "@/lib/campagne";
@@ -73,6 +73,50 @@ function CartePub({ ligne, rang }: { ligne: LignePub; rang: number }) {
   );
 }
 
+/** Les quatre autres offres : carrousel au doigt sur téléphone (indication + points de progression), rangée de 4 sur ordinateur. */
+function AutresOffres({ lignes }: { lignes: LignePub[] }) {
+  const rail = useRef<HTMLDivElement>(null);
+  const [actif, setActif] = useState(0);
+  useEffect(() => {
+    const el = rail.current;
+    if (!el) return;
+    let image = 0;
+    const suivre = () => {
+      cancelAnimationFrame(image);
+      image = requestAnimationFrame(() => {
+        const cartes = [...el.children] as HTMLElement[];
+        if (!cartes.length) return;
+        const g = el.getBoundingClientRect().left;
+        let meilleur = 0, ecart = Infinity;
+        cartes.forEach((c, i) => { const e = Math.abs(c.getBoundingClientRect().left - g); if (e < ecart) { ecart = e; meilleur = i; } });
+        // tout au bout du rail, la dernière carte est entièrement visible : point final allumé
+        if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 4) meilleur = cartes.length - 1;
+        setActif(meilleur);
+      });
+    };
+    el.addEventListener("scroll", suivre, { passive: true });
+    return () => { el.removeEventListener("scroll", suivre); cancelAnimationFrame(image); };
+  }, []);
+  const aller = (i: number) => {
+    const el = rail.current, c = el?.children[i] as HTMLElement | undefined;
+    if (el && c) el.scrollTo({ left: c.offsetLeft - el.offsetLeft - 2, behavior: "smooth" });
+  };
+  return (
+    <div className="sd-pub-carrousel">
+      <p className="sd-pub-glisser" aria-hidden="true">Glissez pour découvrir les autres offres <span>→</span></p>
+      <div className="sd-pub-autres" role="list" aria-label="Les autres offres de la publicité" ref={rail}>
+        {lignes.map((l, i) => <div role="listitem" key={l.pub.id}><CartePub ligne={l} rang={i + 1} /></div>)}
+      </div>
+      <div className="sd-pub-points" role="group" aria-label="Choisir une offre">
+        {lignes.map((l, i) => (
+          <button key={l.pub.id} type="button" className={i === actif ? "actif" : undefined} aria-label={`Offre ${i + 1} sur ${lignes.length} : ${l.pub.marque}`}
+            aria-current={i === actif ? "true" : undefined} onClick={() => aller(i)} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function PubSoldes({ etat, deals }: { etat: EtatCampagne; deals: Deal[] }) {
   const config = useConfigPub();
   const lignes = useMemo(() => lignesPub(config, deals), [config, deals]);
@@ -117,6 +161,8 @@ export default function PubSoldes({ etat, deals }: { etat: EtatCampagne; deals: 
     return () => ids.forEach((i) => window.clearTimeout(i));
   }, [visible, config]);
 
+  // catalogue ou configuration encore en chargement : place réservée (la page ne saute pas quand la rubrique arrive)
+  if (!config || !deals.length) return <div className="sd-pub-reserve" aria-hidden="true" />;
   if (!visible) return null;
   const [vedette, ...autres] = lignes;
   return (
@@ -131,9 +177,7 @@ export default function PubSoldes({ etat, deals }: { etat: EtatCampagne; deals: 
         <h2 className="sd-pub-h2"><span>{config?.titre || "Vus dans notre pub"}</span></h2>
         <div className="sd-pub-grille">
           <CartePub ligne={vedette} rang={0} />
-          <div className="sd-pub-autres" role="list" aria-label="Les autres offres de la publicité">
-            {autres.map((l, i) => <div role="listitem" key={l.pub.id}><CartePub ligne={l} rang={i + 1} /></div>)}
-          </div>
+          <AutresOffres lignes={autres} />
         </div>
         <a className="sd-pub-tout" href="#toutes-les-soldes" onClick={(e) => {
           const cible = document.getElementById("toutes-les-soldes");

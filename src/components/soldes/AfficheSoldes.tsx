@@ -193,7 +193,8 @@ export default function AfficheSoldes({ etat, articles, deals, lang, t }: { etat
   const saison = etat.saison === "hiver" ? t.hiver : t.ete;
 
   const titreRebours = etat.phase === "avant" ? t.lancement : etat.phase === "fin" ? t.finDans : null;
-  const cible = etat.phase === "avant" ? etat.debut : etat.fin;
+  // fin : compte à rebours jusqu'à minuit (dernier jour inclus), pas 23 h 59
+  const cible = etat.phase === "avant" ? etat.debut : new Date(etat.fin.getTime() + 60000);
   const ruban = etat.phase === "avant"
     ? `${dateLongue(etat.debut, lang)}, 8 h`
     : etat.phase === "pendant" ? `${lang === "fr" ? "jusqu'au " : ""}${dateLongue(etat.fin, lang)}` : `${lang === "fr" ? "fin le " : ""}${dateLongue(etat.fin, lang)}`;

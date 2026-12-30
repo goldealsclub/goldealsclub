@@ -61,15 +61,21 @@ const CookieBanner = () => {
       aria-label="Consentement aux cookies"
       className="fixed bottom-0 left-0 right-0 z-[60] border-t border-foreground/15 bg-background shadow-[0_-12px_40px_rgba(0,0,0,0.18)]"
     >
-      <div className="container mx-auto px-4 py-3 md:py-6">
-        <div className="flex flex-col lg:flex-row gap-3 md:gap-5 lg:gap-8 lg:items-center">
+      <div className="container mx-auto px-3 py-2.5 md:px-4 md:py-6">
+        <div className="flex flex-col lg:flex-row gap-2.5 md:gap-5 lg:gap-8 lg:items-center">
           <div className="flex gap-3 flex-1">
-            <Cookie className="w-4 h-4 mt-1 shrink-0 text-foreground/50" strokeWidth={1.5} />
+            <Cookie className="hidden md:block w-4 h-4 mt-1 shrink-0 text-foreground/50" strokeWidth={1.5} />
             <div className="flex-1">
-              <p className="font-display text-[11px] uppercase tracking-[0.22em] text-foreground mb-1 md:mb-2">
+              <p className="font-display text-[10.5px] md:text-[11px] uppercase tracking-[0.18em] md:tracking-[0.22em] text-foreground mb-0.5 md:mb-2">
                 Cookies, mesure d'audience & publicité
               </p>
-              <p className="font-body text-xs md:text-[13px] text-foreground/60 leading-snug md:leading-relaxed max-w-2xl">
+              {/* Téléphone : texte court (la bannière ne doit pas cacher l'offre vedette, son prix ni son bouton). */}
+              <p className="md:hidden font-body text-[11.5px] text-foreground/65 leading-snug">
+                Avec votre accord, nous mesurons l'audience, les clics vers nos boutiques partenaires (Awin) et nos
+                pubs Facebook / Instagram (pixel Meta). Modifiable à tout moment.{" "}
+                <Link to="/privacy#cookies" className="underline underline-offset-2">En savoir plus</Link>
+              </p>
+              <p className="hidden md:block font-body text-[13px] text-foreground/60 leading-relaxed max-w-2xl">
                 Avec votre accord, nous mesurons la fréquentation et les clics vers nos boutiques
                 partenaires (Awin), et nous utilisons le pixel Meta pour mesurer nos publicités sur
                 Facebook et Instagram et vous y montrer des promos qui vous correspondent. Vous pouvez

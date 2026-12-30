@@ -46,4 +46,10 @@ describe("Vus dans notre pub", () => {
     expect(pubVisible(config, new Date("2027-01-06T07:00:00Z"))).toBe(true);
     expect(pubVisible(config, new Date("2026-12-30T10:00:00Z"), true)).toBe(true);
   });
+  it("retrouve une offre dont le flux change la fin de l'identifiant chaque nuit (clé produit)", () => {
+    const c: ConfigPub = { ...config, offres: [{ ...config.offres[1], id: "awin-D17002-404486_09_111", cle: "awin-D17002-404486_09_" }] };
+    const l = lignesPub(c, [deal({ id: "awin-D17002-404486_09_222", sale_price: 34.99 }), deal({ id: "awin-D17002-999_01_333" })]);
+    expect(l[0].deal?.id).toBe("awin-D17002-404486_09_222");
+    expect(l[0].etat).toBe("ok");
+  });
 });

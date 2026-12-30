@@ -39,9 +39,22 @@ export default async function handler(req, res) {
     incr("t", "clics");
     incr("h", `c:${hh}`);
     incr("c", b.deal_id);
+    // clics sortants par source de la visite (pub_instagram, instagram, google…), pour comparer pubs et trafic naturel
+    if (b.src) incr("e", `clic_source:${source(b.src, null)}`);
   } else if (TYPES.has(b.type)) {
     if (b.type === "favorite_add" && ID.test(String(b.deal_id || ""))) { incr("t", "favoris"); incr("f", b.deal_id); }
     else incr("e", b.type);
+    // rubrique « Vus dans notre pub » : vues et clics par emplacement (1 = offre vedette, 2 à 5 = les autres offres)
+    const m = b.metadata && typeof b.metadata === "object" ? b.metadata : {};
+    const emplacement = String(m.source || "");
+    if ((b.type === "deal_view" || b.type === "merchant_redirect") && /^vus_dans_notre_pub_\d(_alternative)?$/.test(emplacement)) {
+      incr("e", `${b.type}:${emplacement}`);
+    }
+    // clics par boutique partenaire
+    if (b.type === "merchant_redirect" && m.merchant) {
+      const boutique = String(m.merchant).toLowerCase().replace(/\s+(eu|fr|france|de|uk)$/, "").replace(/[^a-z0-9 .-]/g, "").trim().slice(0, 40);
+      if (boutique) incr("e", `clic_boutique:${boutique}`);
+    }
   } else return res.status(400).end();
 
   try {
