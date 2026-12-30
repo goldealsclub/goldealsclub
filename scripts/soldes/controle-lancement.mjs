@@ -205,6 +205,7 @@ async function main() {
   const quand = maintenant.toLocaleString("fr-FR", { timeZone: "Europe/Paris" });
   let md = `# Contrôle de la campagne ${config.campagne} — ${quand} (heure de Paris)\n\n`;
   md += `**Bilan : ${global} ${global === "🟢" ? "prêt" : global === "🟠" ? "points à surveiller" : "blocage"}** · aucune publicité lancée, aucune dépense, aucun clic d'affiliation.\n\n`;
+  md += `Offres contrôlées : ${config.offres.map((o) => `${o.marque} ${o.nom} (${o.boutique})`).join(" · ")}.\n\n`;
   md += `## Les 5 offres de la pub\n\n`;
   for (const o of offres) {
     md += `### ${o.niveau} ${o.nom}\n\n| | Contrôle | Résultat |\n|---|---|---|\n`;
