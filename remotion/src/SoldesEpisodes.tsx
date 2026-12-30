@@ -738,8 +738,9 @@ const CestParti: React.FC<{ deal: SoldesDeal; duree: number; produit?: number; p
   return (
     <AbsoluteFill>
       <Plan duree={duree} profondeur={0.015}>
-        <svg width="1080" height="1920" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}><Defs />{etoile(930, 300, 56, 48)}{etoile(150, 560, 34, 52)}</svg>
-        <div style={{ position: "absolute", left: 80, top: 214, transform: "rotate(-5deg)", transformOrigin: "0 0" }}>{titre}</div>
+        {/* 30/12 : titre descendu et un peu réduit pour rester sous les onglets de TikTok et l'en-tête des Reels (zone sûre à partir de y 230) */}
+        <svg width="1080" height="1920" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}><Defs />{etoile(930, 362, 52, 48)}{etoile(150, 618, 32, 52)}</svg>
+        <div style={{ position: "absolute", left: 80, top: 300, transform: "rotate(-5deg) scale(0.92)", transformOrigin: "0 0" }}>{titre}</div>
         {/* bloc prix aéré : le prix d'abord, puis l'offre, le produit, l'ancien prix et la boutique */}
         <div style={{ position: "absolute", left: 84, top: 1066, display: "flex", alignItems: "center", gap: 30, opacity: bloc, transform: `translateY(${((1 - bloc) * 14).toFixed(1)}px)` }}>
           <Prix valeur={deal.salePrice} taille={128} apparition={tombe} />
