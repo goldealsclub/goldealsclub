@@ -10,7 +10,7 @@
   {
    "id": "e2p-4",
    "ton": "grandjour",
-   "texte": "C'est parti pour les soldes !\n\nLes New Balance à moins de 80 euros !\n\nEt les Puma… à seulement 34 euros !\n\nLa veste adidas… à moins de 60 euros !\n\nOn a aussi déniché cette polaire Superdry… à moins de 70 euros !\n\nEt cette doudoune Napapijri… à moins 62 % !\n\nDes milliers de bonnes affaires chez vos boutiques préférées, réunies sur une seule adresse.\n\nGoldeals Club. On déniche, vous cliquez !\n\nCliquez pour découvrir toutes les offres dès maintenant !",
+   "texte": "C'est parti pour les soldes !\n\nLes New Balance à moins de 80 euros !\n\nEt les Puma… à seulement 34 euros !\n\nLa veste adidas… à moins de 30 euros !\n\nOn a aussi déniché cette polaire Superdry… à moins de 70 euros !\n\nEt cette doudoune Napapijri… à moins 62 % !\n\nDes milliers de bonnes affaires chez vos boutiques préférées, réunies sur une seule adresse.\n\nGoldeals Club. On déniche, vous cliquez !\n\nCliquez pour découvrir toutes les offres dès maintenant !",
    "mots": [
     "parti",
     "soldes",
@@ -26,7 +26,7 @@
   {
    "id": "e2p-5",
    "ton": "grandjour",
-   "texte": "C'est parti pour les soldes !\n\nLes New Balance à moins de 80 euros !\n\nEt les Puma… à seulement 34 euros !\n\nLa veste adidas… à moins de 60 euros !\n\nOn a aussi déniché cette polaire Superdry… à moins de 70 euros !\n\nEt cette doudoune Napapijri… à moins 62 % !\n\nDes milliers de bonnes affaires chez vos boutiques préférées, réunies sur une seule adresse.\n\nGoldeals Club. On déniche, vous cliquez !\n\nCliquez pour découvrir toutes les offres dès maintenant !",
+   "texte": "C'est parti pour les soldes !\n\nLes New Balance à moins de 80 euros !\n\nEt les Puma… à seulement 34 euros !\n\nLa veste adidas… à moins de 30 euros !\n\nOn a aussi déniché cette polaire Superdry… à moins de 70 euros !\n\nEt cette doudoune Napapijri… à moins 62 % !\n\nDes milliers de bonnes affaires chez vos boutiques préférées, réunies sur une seule adresse.\n\nGoldeals Club. On déniche, vous cliquez !\n\nCliquez pour découvrir toutes les offres dès maintenant !",
    "mots": [
     "parti",
     "soldes",
@@ -42,7 +42,7 @@
   {
    "id": "e2p-6",
    "ton": "grandjour",
-   "texte": "C'est parti pour les soldes !\n\nLes New Balance à moins de 80 euros !\n\nEt les Puma… à seulement 34 euros !\n\nLa veste adidas… à moins de 60 euros !\n\nOn a aussi déniché cette polaire Superdry… à moins de 70 euros !\n\nEt cette doudoune Napapijri… à moins 62 % !\n\nDes milliers de bonnes affaires chez vos boutiques préférées, réunies sur une seule adresse.\n\nGoldeals Club. On déniche, vous cliquez !\n\nCliquez pour découvrir toutes les offres dès maintenant !",
+   "texte": "C'est parti pour les soldes !\n\nLes New Balance à moins de 80 euros !\n\nEt les Puma… à seulement 34 euros !\n\nLa veste adidas… à moins de 30 euros !\n\nOn a aussi déniché cette polaire Superdry… à moins de 70 euros !\n\nEt cette doudoune Napapijri… à moins 62 % !\n\nDes milliers de bonnes affaires chez vos boutiques préférées, réunies sur une seule adresse.\n\nGoldeals Club. On déniche, vous cliquez !\n\nCliquez pour découvrir toutes les offres dès maintenant !",
    "mots": [
     "parti",
     "soldes",
@@ -87,10 +87,10 @@
     },
     {
      "id": "t4-o2",
-     "texte": "La veste adidas… à moins de 60 euros !",
+     "texte": "La veste adidas… à moins de 30 euros !",
      "repere": [
-      "60",
-      "soixante"
+      "30",
+      "trente"
      ]
     },
     {
@@ -161,10 +161,10 @@
     },
     {
      "id": "t5-o2",
-     "texte": "La veste adidas… à moins de 60 euros !",
+     "texte": "La veste adidas… à moins de 30 euros !",
      "repere": [
-      "60",
-      "soixante"
+      "30",
+      "trente"
      ]
     },
     {
@@ -235,10 +235,10 @@
     },
     {
      "id": "t6-o2",
-     "texte": "La veste adidas… à moins de 60 euros !",
+     "texte": "La veste adidas… à moins de 30 euros !",
      "repere": [
-      "60",
-      "soixante"
+      "30",
+      "trente"
      ]
     },
     {
@@ -282,5 +282,5 @@
   }
  ],
  "lance": "2026-12-30T16h",
- "note": "Remplacement validé le 30/12 : seule la phrase Napapijri change (« cette doudoune… à moins 62 % ») ; on garde la prise e2p-3 pour tout le reste."
+ "note": "Remplacements validés le 30/12 : seules les phrases adidas (« à moins de 30 euros ») et Napapijri (« cette doudoune… à moins 62 % ») changent ; on garde la prise e2p-3 pour tout le reste."
 }
