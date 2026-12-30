@@ -854,7 +854,7 @@ const anglesE2 = (n: number, intensite?: number[], debut = 16) => {
 const VARIANTES: Array<{ entree: EntreeProduit; pose: Pose | null; sacs?: Pose; tete?: number; reaction?: Reaction; suitMusique?: boolean }> = [
   { entree: "portant", pose: { x: 690, y: 1080, s: 0.9 }, reaction: "saut", suitMusique: true },
   { entree: "chute", pose: null, sacs: { x: 760, y: 1000, s: 1.05 } },
-  { entree: "bascule", pose: { x: 790, y: 1150, s: 0.8 }, tete: -4, reaction: "hoche" },
+  { entree: "bascule", pose: { x: 750, y: 1150, s: 0.8 }, tete: -4, reaction: "hoche" }, // 30/12 : 40 px plus à gauche, il n'est plus coupé au bord droit
   { entree: "zoom", pose: { x: 690, y: 1080, s: 0.9 }, tete: 3, reaction: "surprise", suitMusique: true },
   { entree: "colle", pose: null, sacs: { x: 760, y: 1000, s: 1.05 }, reaction: "penche" },
 ];

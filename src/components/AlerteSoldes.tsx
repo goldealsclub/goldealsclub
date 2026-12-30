@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { BellRing } from "lucide-react";
 import { trackEvent } from "@/lib/track-event";
+import { sourceVisite } from "@/lib/track-click";
 import { mesTaillesEnregistrees } from "@/lib/sizes";
 import { FIN_INSCRIPTION_SOLDES, GENRES, MARQUES_ALERTE, POINTURES, TAILLES } from "@/lib/alerte-soldes.js";
 
@@ -60,7 +61,8 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
       });
       if (!r.ok) throw new Error(String(r.status));
       setEtat("ok");
-      trackEvent("social_follow", { metadata: { reseau: "alerte_soldes", emplacement: source } });
+      // inscription à l'alerte : comptée à part, avec la source de la visite (pub_instagram, google…)
+      trackEvent("alerte_inscription", { metadata: { emplacement: source, src: sourceVisite() || null } });
     } catch {
       setEtat("erreur");
     }

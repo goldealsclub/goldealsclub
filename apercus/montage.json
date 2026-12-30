@@ -53,177 +53,202 @@
     {
      "k": "clochette",
      "t": 0.033,
-     "db": -3,
-     "url": "https://cdn.pixabay.com/download/audio/2021/08/04/audio_cbdaac3beb.mp3?filename=freesound_community-shop-door-bell-6405.mp3"
+     "db": -6,
+     "url": "https://cdn.pixabay.com/download/audio/2021/08/04/audio_cbdaac3beb.mp3?filename=freesound_community-shop-door-bell-6405.mp3",
+     "sous_voix": true
     },
     {
      "k": "store_haut",
      "t": 0.3,
-     "db": -5,
+     "db": -8,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_0dbee58c00.mp3?filename=freesound_community-roller-shade-up-39139.mp3",
      "dur": 0.9,
-     "profondeur": true
+     "profondeur": true,
+     "sous_voix": true
     },
     {
      "k": "whoosh",
      "t": 0.813,
-     "db": -11,
+     "db": -14,
      "fichier": "remotion/public/audio/gc-whoosh.mp3",
-     "dur": 0.6
+     "dur": 0.6,
+     "sous_voix": true
     },
     {
      "k": "ding",
      "t": 1.333,
-     "db": -9,
+     "db": -12,
      "fichier": "remotion/public/audio/gc-ding.mp3",
-     "dur": 0.8
+     "dur": 0.8,
+     "sous_voix": true
     },
     {
      "k": "tampon",
      "t": 1.433,
-     "db": -10,
+     "db": -13,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
-     "dur": 0.4
+     "dur": 0.4,
+     "sous_voix": true
     },
     {
      "k": "whoosh",
      "t": 4.883,
-     "db": -9,
+     "db": -12,
      "fichier": "remotion/public/audio/gc-whoosh.mp3",
-     "dur": 0.6
+     "dur": 0.6,
+     "sous_voix": true
     },
     {
      "k": "store",
      "t": 8.85,
-     "db": -9,
+     "db": -12,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/21/audio_52e3f5e84b.mp3?filename=freesound_community-blinds-98529.mp3",
-     "dur": 0.6
+     "dur": 0.6,
+     "sous_voix": true
     },
     {
      "k": "whoosh",
      "t": 12.683,
-     "db": -9,
+     "db": -12,
      "fichier": "remotion/public/audio/gc-whoosh.mp3",
-     "dur": 0.6
+     "dur": 0.6,
+     "sous_voix": true
     },
     {
      "k": "store",
      "t": 17.417,
-     "db": -9,
+     "db": -12,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/21/audio_52e3f5e84b.mp3?filename=freesound_community-blinds-98529.mp3",
-     "dur": 0.6
+     "dur": 0.6,
+     "sous_voix": true
     },
     {
      "k": "whoosh",
      "t": 5.2,
-     "db": -14,
+     "db": -17,
      "fichier": "remotion/public/audio/gc-whoosh.mp3",
-     "dur": 0.5
+     "dur": 0.5,
+     "sous_voix": true
     },
     {
      "k": "whoosh",
      "t": 9.167,
-     "db": -13,
+     "db": -16,
      "fichier": "remotion/public/audio/gc-whoosh.mp3",
-     "dur": 0.5
+     "dur": 0.5,
+     "sous_voix": true
     },
     {
      "k": "page",
      "t": 13.0,
-     "db": -13,
+     "db": -16,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_71e4fc8a6e.mp3?filename=freesound_community-page-flip-47177.mp3",
-     "dur": 0.5
+     "dur": 0.5,
+     "sous_voix": true
     },
     {
      "k": "whoosh",
      "t": 17.733,
-     "db": -11,
+     "db": -14,
      "fichier": "remotion/public/audio/gc-whoosh.mp3",
-     "dur": 0.5
+     "dur": 0.5,
+     "sous_voix": true
     },
     {
      "k": "mecanique",
      "t": 5.3,
-     "db": -15,
+     "db": -18,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/09/audio_9de4de43f0.mp3?filename=freesound_community-mechanical-25592.mp3",
-     "dur": 0.22
+     "dur": 0.22,
+     "sous_voix": true
     },
     {
      "k": "mecanique",
      "t": 9.267,
-     "db": -15,
+     "db": -18,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/09/audio_9de4de43f0.mp3?filename=freesound_community-mechanical-25592.mp3",
-     "dur": 0.22
+     "dur": 0.22,
+     "sous_voix": true
     },
     {
      "k": "mecanique",
      "t": 13.1,
-     "db": -15,
+     "db": -18,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/09/audio_9de4de43f0.mp3?filename=freesound_community-mechanical-25592.mp3",
-     "dur": 0.22
+     "dur": 0.22,
+     "sous_voix": true
     },
     {
      "k": "mecanique",
      "t": 17.833,
-     "db": -15,
+     "db": -18,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/09/audio_9de4de43f0.mp3?filename=freesound_community-mechanical-25592.mp3",
-     "dur": 0.22
+     "dur": 0.22,
+     "sous_voix": true
     },
     {
      "k": "ding",
      "t": 7.3,
-     "db": -9,
+     "db": -12,
      "fichier": "remotion/public/audio/gc-ding.mp3",
-     "dur": 0.8
+     "dur": 0.8,
+     "sous_voix": true
     },
     {
      "k": "ding",
      "t": 11.133,
-     "db": -10,
+     "db": -13,
      "fichier": "remotion/public/audio/gc-ding.mp3",
-     "dur": 0.8
+     "dur": 0.8,
+     "sous_voix": true
     },
     {
      "k": "ding",
      "t": 15.867,
-     "db": -9,
+     "db": -12,
      "fichier": "remotion/public/audio/gc-ding.mp3",
-     "dur": 0.8
+     "dur": 0.8,
+     "sous_voix": true
     },
     {
      "k": "ding",
      "t": 19.633,
-     "db": -10,
+     "db": -13,
      "fichier": "remotion/public/audio/gc-ding.mp3",
-     "dur": 0.8
+     "dur": 0.8,
+     "sous_voix": true
     },
     {
      "k": "tampon",
      "t": 7.4,
-     "db": -10,
+     "db": -13,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
-     "dur": 0.4
+     "dur": 0.4,
+     "sous_voix": true
     },
     {
      "k": "tampon",
      "t": 11.233,
-     "db": -9,
+     "db": -12,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
-     "dur": 0.4
+     "dur": 0.4,
+     "sous_voix": true
     },
     {
      "k": "tampon",
      "t": 15.967,
-     "db": -10,
+     "db": -13,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
-     "dur": 0.4
+     "dur": 0.4,
+     "sous_voix": true
     },
     {
      "k": "tampon",
      "t": 19.733,
-     "db": -9,
+     "db": -12,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
-     "dur": 0.4
+     "dur": 0.4,
+     "sous_voix": true
     },
     {
      "k": "store",
@@ -236,37 +261,42 @@
     {
      "k": "mecanique",
      "t": 22.333,
-     "db": -13,
+     "db": -16,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/09/audio_9de4de43f0.mp3?filename=freesound_community-mechanical-25592.mp3",
-     "dur": 0.25
+     "dur": 0.25,
+     "sous_voix": true
     },
     {
      "k": "mecanique",
      "t": 22.667,
-     "db": -13,
+     "db": -16,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/09/audio_9de4de43f0.mp3?filename=freesound_community-mechanical-25592.mp3",
-     "dur": 0.25
+     "dur": 0.25,
+     "sous_voix": true
     },
     {
      "k": "mecanique",
      "t": 23.0,
-     "db": -13,
+     "db": -16,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/09/audio_9de4de43f0.mp3?filename=freesound_community-mechanical-25592.mp3",
-     "dur": 0.25
+     "dur": 0.25,
+     "sous_voix": true
     },
     {
      "k": "tampon",
      "t": 23.9,
-     "db": -12,
+     "db": -15,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
-     "dur": 0.4
+     "dur": 0.4,
+     "sous_voix": true
     },
     {
      "k": "tampon",
      "t": 24.2,
-     "db": -10,
+     "db": -13,
      "url": "https://cdn.pixabay.com/download/audio/2022/03/10/audio_c082c74781.mp3?filename=freesound_community-traditional-stamp-44189.mp3",
-     "dur": 0.4
+     "dur": 0.4,
+     "sous_voix": true
     },
     {
      "k": "whoosh",
@@ -278,9 +308,10 @@
     {
      "k": "clochette",
      "t": 30.6,
-     "db": -6,
+     "db": -12,
      "url": "https://cdn.pixabay.com/download/audio/2021/08/04/audio_cbdaac3beb.mp3?filename=freesound_community-shop-door-bell-6405.mp3",
-     "profondeur": true
+     "profondeur": true,
+     "sous_voix": true
     }
    ],
    "voix": [

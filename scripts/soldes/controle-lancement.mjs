@@ -18,6 +18,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath, pathToFileURL } from "url";
 import { checkLiveOffer } from "../../remotion/scripts/lib/live-offer.mjs";
+import { controleSite } from "./controle-site.mjs";
 
 const ici = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(ici, "../..");
@@ -76,6 +77,9 @@ const normTaille = (t) => String(t).toUpperCase().replace(/^2XL$/, "XXL").replac
 async function main() {
   fs.mkdirSync(SORTIE, { recursive: true });
   const maintenant = new Date();
+  // 7 h 30 : avant l'ouverture (prix d'avant soldes possibles) ; 8 h 10 et après : prix soldés, vitrine et liens des pubs actifs
+  const ouverte = maintenant.getTime() >= Date.parse(config.debut);
+  const moment = ouverte ? "après l'ouverture des soldes" : "avant l'ouverture des soldes";
   const { normalizeDeals, SELECTIONS } = await catalogueSite();
   const site = normalizeDeals(brut);
   const parId = new Map(site.map((d) => [d.id, d]));
@@ -101,7 +105,7 @@ async function main() {
       else if (p.prixExact && Math.abs(prix - p.prixExact) > 0.005) c(prix < p.prixExact ? "🟠" : "🔴", "promesse de la vidéo", `${prix.toFixed(2)} € au lieu de ${p.prixExact} € annoncés${prix < p.prixExact ? " (moins cher : pas trompeur, vidéo à mettre à jour)" : ""}`);
       else if (p.remiseMin && remise < p.remiseMin) c("🔴", "promesse de la vidéo", `−${remise} % : la voix annonce −${p.remiseMin} %`);
       else c("🟢", "promesse de la vidéo", o.video?.voix ? `« ${o.video.voix} » reste vraie` : "aucune promesse chiffrée");
-      if (Math.abs(prix - o.prix) > 0.005) c(prix < o.prix ? "🟠" : "🔴", "prix affiché dans la vidéo", `${o.prix} € dans la vidéo, ${prix.toFixed(2)} € aujourd'hui${prix < o.prix ? " (baisse : le site affiche le nouveau prix)" : " (hausse : vidéo à corriger)"}`);
+      if (Math.abs(prix - o.prix) > 0.005) c(prix < o.prix || !ouverte ? "🟠" : "🔴", "prix affiché dans la vidéo", `${o.prix} € dans la vidéo, ${prix.toFixed(2)} € aujourd'hui${prix < o.prix ? " (baisse : le site affiche le nouveau prix)" : " (hausse : vidéo à corriger)"}`);
       else c("🟢", "prix affiché dans la vidéo", `${prix.toFixed(2)} € comme dans la vidéo`);
       if (!(ancien > prix)) c("🔴", "réduction", "plus de prix barré : ce n'est plus une promotion");
       else if (Math.abs(ancien - o.ancien) > 0.005) c("🟠", "ancien prix", `${o.ancien} € dans la vidéo, ${ancien.toFixed(2)} € aujourd'hui (−${remise} %)`);
@@ -156,6 +160,17 @@ async function main() {
   } else {
     ajouter("🟢", "chiffres du catalogue", `${chiffres.offresSite.toLocaleString("fr-FR")} offres sur le site · ${chiffres.pageSoldes.toLocaleString("fr-FR")} sur /soldes · ${chiffres.boutiques} boutiques`);
   }
+  const preuve = promesses.preuveRemise;
+  if (preuve) {
+    const d = parId.get(preuve.id);
+    if (!d) ajouter("🔴", `preuve du « jusqu'à −${promesses.remiseMax} % »`, `${preuve.nom} (${preuve.boutique}) absente du catalogue du jour`);
+    else {
+      const r = Math.round((1 - d.sale_price / d.original_price) * 100);
+      const page = HORS_LIGNE || !d.product_url ? null : await checkLiveOffer({ productUrl: d.product_url, salePrice: +d.sale_price });
+      const niv = r < promesses.remiseMax ? "🔴" : page && page.status === "ok" ? "🟢" : "🟠";
+      ajouter(niv, `preuve du « jusqu'à −${promesses.remiseMax} % »`, `${preuve.nom} chez ${preuve.boutique} : ${(+d.sale_price).toFixed(2)} € au lieu de ${(+d.original_price).toFixed(2)} € (−${r} %) · ${(d.sizes || []).length} taille(s) au flux · fiche : ${page ? page.detail : "non vérifiée"}`);
+    }
+  }
   if (promesses.remiseMax) {
     const preuve = site.filter((d) => coherente(d) && Math.floor(d.discount_percent) >= promesses.remiseMax).sort((a, b) => b.discount_percent - a.discount_percent);
     ajouter(preuve.length ? "🟢" : "🔴", `« jusqu'à −${promesses.remiseMax} % »`, preuve.length
@@ -189,6 +204,10 @@ async function main() {
       ajouter("🟠", `lien de la pub ${s.replace("pub_", "")}`, `site injoignable depuis le contrôle (${e.cause?.code || e.name}) : non vérifié`);
     }
   }
+  if (!HORS_LIGNE && !process.argv.includes("--sans-navigateur")) {
+    const liens = sources.map((s) => [s, `${SITE}/soldes?utm_source=${s}&utm_medium=paid_social&utm_campaign=${config.campagne}&utm_content=c_est_parti`]);
+    for (const l of await controleSite({ site: SITE, liens, sortie: SORTIE, ouverte, titre: config.titre })) ajouter(l.niveau, l.sujet, l.detail);
+  }
   if (!HORS_LIGNE) {
     try {
       const r = await fetch(`${SITE}/campagne/pub-soldes.json`, { signal: AbortSignal.timeout(20000) });
@@ -203,8 +222,8 @@ async function main() {
   // ---------- rapport ----------
   const global = pire(...offres.map((o) => o.niveau), ...lignes.map((l) => l.niveau));
   const quand = maintenant.toLocaleString("fr-FR", { timeZone: "Europe/Paris" });
-  let md = `# Contrôle de la campagne ${config.campagne} — ${quand} (heure de Paris)\n\n`;
-  md += `**Bilan : ${global} ${global === "🟢" ? "prêt" : global === "🟠" ? "points à surveiller" : "blocage"}** · aucune publicité lancée, aucune dépense, aucun clic d'affiliation.\n\n`;
+  let md = `# Contrôle de la campagne ${config.campagne} — ${quand} (heure de Paris), ${moment}\n\n`;
+  md += `**Bilan : ${global} ${global === "🟢" ? "VERT — tous les contrôles essentiels sont validés" : global === "🟠" ? "ORANGE — une anomalie nécessite une vérification" : "ROUGE — une anomalie importante compromet la diffusion publicitaire"}** · aucune publicité lancée, aucune dépense, aucun clic d'affiliation.\n\n`;
   md += `Offres contrôlées : ${config.offres.map((o) => `${o.marque} ${o.nom} (${o.boutique})`).join(" · ")}.\n\n`;
   md += `## Les 5 offres de la pub\n\n`;
   for (const o of offres) {

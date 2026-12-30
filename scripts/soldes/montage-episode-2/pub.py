@@ -134,6 +134,14 @@ e2 = {"nom": "episode-2-pub-son", "duree": T(E2), "duck_db": -9,
   "voix": [{"fichier": fichier("parti"), "t": T(vP)}, {"fichier": fichier("vedette"), "t": T(vV)}]
     + [{"fichier": fichier(f"o{i + 1}"), "t": T(S[i] + voixO[i])} for i in range(4)]
     + [{"fichier": fichier("vitrine"), "t": T(bV + vVit)}, {"fichier": fichier("fin"), "t": T(bF + vFin)}, {"fichier": fichier("appel"), "t": T(bF + vAppel)}]}
+# 30/12 (brief 16 h 12) : la voix ne doit jamais être couverte. Un bruitage qui tombe pendant une phrase est baissé de 3 dB,
+# la clochette finale (sur « Cliquez pour découvrir… ») de 6 dB ; musique et bruitages restent les mêmes.
+duree_voix = {"parti": V["parti"]["duree"], "vedette": V["vedette"]["duree"], "vitrine": V["vitrine"]["duree"], "fin": V["fin"]["duree"], "appel": V["appel"]["duree"],
+              **{f"o{i + 1}": V[f"o{i + 1}"]["duree"] for i in range(4)}}
+plages = [(v["t"], v["t"] + duree_voix[v["fichier"].rsplit("-", 1)[1][:-4]]) for v in e2["voix"]]
+for b in e2["bruitages"]:
+    if any(a - 0.1 <= b["t"] <= z for a, z in plages):
+        b["db"] = round(b["db"] - (6 if b["k"] == "clochette" and b["t"] > 20 else 3), 1); b["sous_voix"] = True
 json.dump({"montages": [e2]}, open(f"{REPO}/apercus/montage.json", "w"), ensure_ascii=False, indent=1)
 
 # ══ Contrôle de cohérence voix ↔ image ↔ données ══

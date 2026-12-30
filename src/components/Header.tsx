@@ -8,6 +8,7 @@ import { useGender, matchesMerchant } from "@/lib/gender-context";
 import type { Gender } from "@/lib/data";
 import { getLastUpdatedDate } from "@/lib/data";
 import logo from "@/assets/logo.png";
+import logoMobile from "@/assets/logo-mobile.png";
 import partnerSnipes from "@/assets/partner-snipes.svg";
 import partnerPuma from "@/assets/partner-puma.svg";
 import partnerSuperdry from "@/assets/partner-superdry.svg";
@@ -381,10 +382,19 @@ const Header = () => {
 
           {/* La zone cliquable du logo s'arrête à la rangée : le visuel déborde sans capter les clics voisins. */}
           <Link to="/" className={`flex-shrink-0 flex items-center transition-all duration-300 ${scrolled ? "h-12 md:h-16" : "h-14 md:h-24"}`} aria-label="GOLDEALS CLUB, accueil">
+            {/* téléphone (30/12) : logo recadré sur le texte, environ deux fois plus lisible qu'avant */}
+            <img
+              src={logoMobile}
+              alt="GOLDEALS CLUB"
+              width={553}
+              height={66}
+              className={`md:hidden pointer-events-none transition-all duration-300 w-auto logo-invert ${scrolled ? "h-[13px]" : "h-[15px]"}`}
+            />
             <img
               src={logo}
-              alt="GOLDEALS CLUB"
-              className={`pointer-events-none transition-all duration-300 w-auto logo-invert ${
+              alt=""
+              aria-hidden="true"
+              className={`hidden md:block pointer-events-none transition-all duration-300 w-auto logo-invert ${
                 scrolled ? "h-12 md:h-28" : "h-16 md:h-44"
               }`}
             />

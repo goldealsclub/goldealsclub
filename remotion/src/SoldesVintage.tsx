@@ -717,7 +717,7 @@ const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; inde
           <div style={{ position: "absolute", left: 40, top: 292 }}><Prix valeur={deal.salePrice} taille={150} apparition={tombe} /></div>
           {/* coup de tampon « soldé », posé dans le carton (aucun bord ne le traverse) */}
           {tampon > 0 ? (
-            <svg width="200" height="200" viewBox="-100 -100 200 200" style={{ position: "absolute", left: 386, top: 14, overflow: "visible", mixBlendMode: "multiply",
+            <svg width="200" height="200" viewBox="-100 -100 200 200" style={{ position: "absolute", left: 386, top: pub && ratio < 0.9 ? 54 : 14, overflow: "visible", mixBlendMode: "multiply",
               opacity: (0.95 - 0.07 * choc) * Math.min(1, tampon * 2), transform: `rotate(${(-12 + 6 * (1 - tampon)).toFixed(2)}deg) scale(${(1 + 0.35 * (1 - tampon) - 0.06 * Math.sin(Math.PI * choc)).toFixed(4)})` }}>
               <defs>
                 <path id="arc-haut" d="M-70 0 A70 70 0 0 1 70 0" />
@@ -919,6 +919,32 @@ const Cliquez: React.FC<{ debut: number }> = ({ debut }) => {
   );
 };
 
+/** Réassurance de l'écran final (brief du 30/12, 16 h 12) : « ✓ Service gratuit · ✓ Sans surcoût », deux coches tracées au crayon rouge.
+ *  Elle remplace « Cliquez pour en profiter » ; la flèche de l'adresse GOLDEALSCLUB.COM reste le seul guide vers l'action. */
+const Reassurance: React.FC<{ debut: number }> = ({ debut }) => {
+  const f = useCurrentFrame();
+  const lignes = ["Service gratuit", "Sans surcoût"];
+  return (
+    <div style={{ position: "absolute", left: 104, top: 1316 }}>
+      <svg width="0" height="0" style={{ position: "absolute" }}><Defs /></svg>
+      {lignes.map((t, i) => {
+        const v = k(f, debut + i * 7, 10);
+        const coche = k(f, debut + i * 7 + 4, 9, Easing.inOut(Easing.quad));
+        return (
+          <div key={t} style={{ display: "flex", alignItems: "center", gap: 18, height: 58, opacity: v, transform: `translateY(${((1 - v) * 10).toFixed(1)}px)` }}>
+            <svg width="46" height="46" viewBox="0 0 46 46" style={{ overflow: "visible", flex: "none" }}>
+              <rect x="3" y="5" width="38" height="38" rx="5" fill="none" stroke={NOIR} strokeWidth={3} filter="url(#trait)" style={{ mixBlendMode: "multiply" }} />
+              <path d="M9 24 L19 35 L42 4" pathLength={1} fill="none" stroke={ROUGE} strokeWidth={6.5} strokeLinecap="round" strokeLinejoin="round"
+                strokeDasharray="1" strokeDashoffset={(1 - coche).toFixed(3)} filter="url(#trait)" style={{ mixBlendMode: "multiply" }} />
+            </svg>
+            <span style={{ fontFamily: JOST, fontWeight: 700, fontSize: 38, letterSpacing: "0.1em", textTransform: "uppercase", color: NOIR, whiteSpace: "nowrap" }}>{t}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
 /** pub : version publicitaire (bouton des plateformes) — « Cliquez pour en profiter » et une flèche vers le bouton, sans « lien en bio ». */
 const Fin: React.FC<{ mode: SoldesVintageProps["mode"]; duree: number; pub?: boolean }> = ({ mode, duree, pub }) => {
   const f = useCurrentFrame();
@@ -995,7 +1021,7 @@ const Fin: React.FC<{ mode: SoldesVintageProps["mode"]; duree: number; pub?: boo
         </div>
         <Invitation x={0} y={1134} ligne="" debut={40} taille={78} espace="0.01em" />
         {/* « lien en bio » bien visible, dans la zone sûre des Reels et de TikTok */}
-        {pub ? <Cliquez debut={50} /> : null}
+        {pub ? <Reassurance debut={50} /> : null}
         <div style={{ position: "absolute", left: 120, top: 1324, width: 560, opacity: k(f, 52, 10), transform: `translateY(${((1 - k(f, 52, 10)) * 10).toFixed(1)}px)`, display: pub ? "none" : undefined }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 14, fontFamily: JOST, fontWeight: 700, fontSize: 40, letterSpacing: "0.14em", textTransform: "uppercase", color: NOIR,
             borderBottom: `5px solid ${ROUGE}`, paddingBottom: 6 }}>
