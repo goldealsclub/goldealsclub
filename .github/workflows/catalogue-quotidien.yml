@@ -205,8 +205,7 @@ jobs:
           TEST="${{ github.event.inputs.test_fids }}"
           K_FIDS=""
           python3 scripts/kwanko-vers-awin.py --test
-          KWANKO_FLUX="$KWANKO_FLUX
-$KWANKO_FLUX_2"
+          KWANKO_FLUX=$(printf '%s\n%s\n' "$KWANKO_FLUX" "$KWANKO_FLUX_2")
           [ -z "$KWANKO_FLUX" ] && echo "::notice::Kwanko : secret KWANKO_FLUX absent, flux ignorés"
           for E in $(echo "$KWANKO_PROGRAMMES" | tr ',' '\n' | tr ' ' '_'); do
             P="${E%%:*}"; NOM="${E#*:}"; NOM="${NOM//_/ }"
