@@ -1,0 +1,39 @@
+name: Partnerize - statut des candidatures (diagnostic)
+
+# Liste les campagnes Partnerize de Goldeals Club par statut (acceptées, en attente, refusées).
+# Seuls les noms et identifiants des campagnes sont affichés (aucune clé).
+on:
+  workflow_dispatch: {}
+
+jobs:
+  statuts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Statuts
+        env:
+          PZ_APP: ${{ secrets.PARTNERIZE_APPLICATION_KEY }}
+          PZ_KEY: ${{ secrets.PARTNERIZE_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, urllib.request
+          PUB = "1011l447538"
+          auth = "Basic " + base64.b64encode(f"{os.environ['PZ_APP']}:{os.environ['PZ_KEY']}".encode()).decode()
+          def api(chemin):
+              req = urllib.request.Request("https://api.partnerize.com" + chemin, headers={"Authorization": auth, "Accept": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      return r.status, json.loads(r.read().decode("utf-8", "replace") or "{}")
+              except urllib.error.HTTPError as e:
+                  return e.code, {}
+          for code, libelle in (("a", "ACCEPTEES"), ("p", "EN ATTENTE"), ("r", "REFUSEES")):
+              st, d = api(f"/user/publisher/{PUB}/campaign/{code}")
+              noms = []
+              for item in (d.get("campaigns") or []):
+                  c = item.get("campaign", item)
+                  noms.append(f"{c.get('title')} ({c.get('campaign_id')})")
+              noms.sort()
+              print(f"::notice::{libelle} (HTTP {st}) : {len(noms)}")
+              for i in range(0, len(noms), 10):
+                  print(f"::notice::{libelle} | " + " ; ".join(noms[i:i+10]))
+          PY
