@@ -95,6 +95,16 @@ async function lisibilite(page, nom, ou) {
   if (pbs.length) anomalie(`[${nom}] ${ou} : ${pbs.length} carte(s) mal lisible(s) — ${pbs.slice(0, 3).join(" ; ")}`);
 }
 
+// Nombre d'offres par boutique dans le catalogue en ligne : une petite boutique (Handball Store,
+// Direct Volley…) peut légitimement avoir moins de 8 offres ; on attend alors toutes ses offres.
+const PAR_BOUTIQUE = new Map();
+const attenduesPour = (alt) => {
+  const cle = alt.toLowerCase().replace(/[^a-z0-9]/g, "");
+  let n = 0;
+  for (const [m, c] of PAR_BOUTIQUE) if (m.toLowerCase().replace(/[^a-z0-9]/g, "").includes(cle)) n += c;
+  return n ? Math.min(8, n) : 8;
+};
+
 async function controlerCatalogue() {
   const r = await fetch(`${SITE}/deals.json`, { headers: { "Cache-Control": "no-cache" } });
   if (!r.ok) return anomalie(`catalogue /deals.json : HTTP ${r.status}`);
@@ -105,6 +115,7 @@ async function controlerCatalogue() {
   const heures = (Date.now() - recent) / 3.6e6;
   if (heures > 36) anomalie(`catalogue pas mis à jour depuis ${Math.round(heures)} h (dernière offre détectée le ${new Date(recent).toISOString().slice(0, 16)})`);
   const boutiques = new Set(deals.map((d) => d.merchant));
+  for (const d of deals) PAR_BOUTIQUE.set(d.merchant, (PAR_BOUTIQUE.get(d.merchant) || 0) + 1);
   note(`Catalogue en ligne : ${n} offres, ${boutiques.size} boutiques, mis à jour il y a ${Math.round(heures)} h`);
 }
 
@@ -145,8 +156,9 @@ async function controlerBoutiques(browser, appareil, nom, partenaires) {
     const r = await cartesVisibles(page);
     const autres = r.marchands.filter((m) => !m.toLowerCase().replace(/[^a-z0-9]/g, "").includes(alt.toLowerCase().replace(/[^a-z0-9]/g, "")));
     if (chemin !== "/category/all") anomalie(`[${nom}] ${alt} : le clic ne mène pas à la liste des offres (${chemin})`);
-    if (r.cartes < 8) { anomalie(`[${nom}] ${alt} : seulement ${r.cartes} offres affichées`); await capture(page, `${nom}-boutique-${alt}`); }
-    else if (r.chargees < Math.min(8, r.cartes) * 0.5) { anomalie(`[${nom}] ${alt} : images non affichées (${r.chargees}/${r.cartes})`); await capture(page, `${nom}-boutique-${alt}`); }
+    const attendues = attenduesPour(alt);
+    if (r.cartes < attendues) { anomalie(`[${nom}] ${alt} : seulement ${r.cartes} offres affichées (${attendues} attendues)`); await capture(page, `${nom}-boutique-${alt}`); }
+    else if (r.chargees < Math.min(attendues, r.cartes) * 0.5) { anomalie(`[${nom}] ${alt} : images non affichées (${r.chargees}/${r.cartes})`); await capture(page, `${nom}-boutique-${alt}`); }
     if (autres.length) anomalie(`[${nom}] ${alt} : offres d'autres boutiques dans le filtre (${autres.slice(0, 3).join(", ")})`);
     await lisibilite(page, nom, `boutique ${alt}`);
     lignes.push(`${alt} ${r.cartes}`);
