@@ -230,23 +230,23 @@ const Header = () => {
         )}
         {/* Partner bar — clickable merchant filters */}
         <div className="border-b border-foreground/6 bg-background">
-          {/* Deux rangées de logos (17/12/2026) : deux fois plus de boutiques visibles sans faire défiler. */}
-          <div className="container mx-auto px-4 py-1 flex items-center gap-3">
-            <span className="hidden md:inline text-[10px] font-display uppercase tracking-[0.2em] text-foreground/50 shrink-0 leading-tight md:w-24">
-              <span className="md:hidden">Partenaires</span>
-              <span className="hidden md:inline">En partenariat avec</span>
-            </span>
-            {/* Les logos défilent tout seuls (ordinateur et téléphone) et s'arrêtent au survol ou au toucher pour choisir.
-                Téléphone : une rangée ; ordinateur : deux rangées. */}
-            <Defilant label="Nos boutiques partenaires" className="w-full min-w-0 gap-x-1.5"
-              classeRang="grid grid-rows-1 md:grid-rows-2 grid-flow-col auto-cols-max gap-x-1.5 gap-y-0.5 items-center"
+          {/* Une seule rangée de logos qui défile en continu (ordinateur et téléphone), avec son titre et l'aide au filtre.
+              Elle s'arrête au survol, au toucher ou au clavier, le temps de choisir une boutique. */}
+          <div className="container mx-auto px-4 pt-1.5 pb-2 flex flex-col md:flex-row md:items-center gap-1 md:gap-4">
+            <p className="shrink-0 md:w-52 text-center md:text-left min-[360px]:whitespace-nowrap md:whitespace-normal leading-none md:leading-tight">
+              <span className="text-[9.5px] md:text-[10px] font-display uppercase tracking-[0.12em] md:tracking-[0.2em] text-foreground/70 md:block">Nos boutiques partenaires</span>
+              <span className="md:hidden text-[10px] font-body text-foreground/50"> · touchez un logo pour filtrer</span>
+              <span className="hidden md:block text-[10px] font-body text-foreground/50 mt-1">Cliquez sur un logo pour voir ses offres</span>
+            </p>
+            <Defilant label="Nos boutiques partenaires" className="w-full min-w-0 gap-x-2 [mask-image:linear-gradient(90deg,transparent,#000_4%,#000_96%,transparent)]"
+              classeRang="flex gap-x-2 items-center"
               items={(() => {
                 // Logos partenaires : tous dans une tuile blanche de même taille, en couleurs
                 // d'origine (pas d'atténuation ni d'inversion en mode sombre). Filtre actif : bordure.
                 // Cases de même taille, sans fond (couleurs d'origine sur le fond du site) ; en mode
                 // sombre seulement, fond blanc pour que les logos noirs restent visibles.
                 const tuile = (actif: boolean) =>
-                  `h-7 w-[72px] md:h-[30px] md:w-[84px] px-1.5 py-0.5 dark:bg-white rounded-sm border flex items-center justify-center shrink-0 transition-colors ${
+                  `h-8 w-[80px] md:h-9 md:w-[96px] px-1.5 py-0.5 dark:bg-white rounded-sm border flex items-center justify-center shrink-0 transition-colors ${
                     actif ? "border-foreground" : "border-transparent hover:border-foreground/20"
                   }`;
                 const logo = (src: string, alt: string) => (a: boolean) => (
