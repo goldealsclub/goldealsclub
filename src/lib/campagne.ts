@@ -8,7 +8,8 @@
  *   - « fin »     : dernière chance, compte à rebours jusqu'à la clôture ;
  *   - null        : campagne terminée ou désactivée → thème habituel, automatiquement.
  *
- * Aperçu : ?campagne=avant|pendant|fin|off dans l'adresse (gardé pour la visite en cours).
+ * Aperçu : ?campagne=avant|pendant|fin|off dans l'adresse (gardé pour la visite en cours) ;
+ * ?campagne=ouverture rejoue l'animation d'ouverture du 6 janvier 8 h puis affiche « pendant ».
  */
 import { useEffect, useState } from "react";
 import { prochainesSoldes } from "./calendrier-promos";
@@ -44,10 +45,19 @@ function heureParis(jour: string, h: number, m = 0): Date {
 
 const CLE = "gdc-campagne-apercu";
 
+/** Aperçu de l'animation d'ouverture (?campagne=ouverture), lu une seule fois par chargement. */
+let ouvertureDemandee = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("campagne") === "ouverture";
+export function prendreApercuOuverture(): boolean {
+  const v = ouvertureDemandee;
+  ouvertureDemandee = false;
+  return v;
+}
+
 function lireApercu(): PhaseCampagne | "off" | null {
   if (typeof window === "undefined") return null;
   try {
-    const q = new URLSearchParams(window.location.search).get("campagne");
+    let q = new URLSearchParams(window.location.search).get("campagne");
+    if (q === "ouverture") q = "pendant";
     if (q && ["avant", "pendant", "fin", "off"].includes(q)) {
       sessionStorage.setItem(CLE, q);
       return q as PhaseCampagne | "off";

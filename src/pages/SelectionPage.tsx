@@ -26,6 +26,8 @@ import type { Deal } from "@/lib/data";
 import { faqSoldes, faqJsonLd } from "@/lib/guide-soldes.js";
 import { useCampagne } from "@/lib/campagne";
 import PubSoldes from "@/components/soldes/PubSoldes";
+import AnnonceSoldes from "@/components/soldes/AnnonceSoldes";
+import { useAnimationOuverture } from "@/components/soldes/Devanture";
 
 // Données structurées FAQ de /soldes (calculées une fois au chargement : pas de nouvel objet à chaque rendu).
 const FAQ_SOLDES_LD = faqJsonLd(faqSoldes());
@@ -46,6 +48,9 @@ const SelectionPage = () => {
   // Pendant les soldes, /soldes commence par la suite de la publicité (« Vus dans notre pub »).
   const campagne = useCampagne();
   const suitePub = selection?.chemin === "/soldes" && campagne && campagne.phase !== "avant";
+  // Avant le 6 janvier 8 h, toute la rubrique Soldes devient une page d'annonce (aucune offre soldée avant l'heure).
+  const [ouverture, finOuverture] = useAnimationOuverture(campagne);
+  const annonce = selection?.groupe === "soldes" && campagne && (campagne.phase === "avant" || ouverture);
 
   const offres = useMemo<Deal[]>(
     () => (selection ? (offresSelection(selection, allDeals) as Deal[]) : []),
@@ -91,6 +96,13 @@ const SelectionPage = () => {
         />
       )}
       <Header />
+      {annonce && campagne ? (
+        <>
+          <AnnonceSoldes etat={campagne} ouverture={ouverture} onOuvert={finOuverture} guide={selection.chemin === "/soldes" ? <GuideSoldes /> : null} />
+          <Footer />
+        </>
+      ) : null}
+      {annonce ? null : <>
       {suitePub && campagne ? <PubSoldes etat={campagne} deals={loading ? [] : allDeals} /> : null}
       <div className="container mx-auto px-4 py-12">
         <h1 className="font-display text-3xl md:text-4xl tracking-wider mb-2">{nomSelection(selection)}</h1>
@@ -174,6 +186,7 @@ const SelectionPage = () => {
         {selection.chemin === "/soldes" && <GuideSoldes />}
       </div>
       <Footer />
+      </>}
     </div>
   );
 };

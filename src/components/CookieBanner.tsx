@@ -71,8 +71,7 @@ const CookieBanner = () => {
               </p>
               {/* Téléphone : texte court (la bannière ne doit pas cacher l'offre vedette, son prix ni son bouton). */}
               <p className="md:hidden font-body text-[11.5px] text-foreground/65 leading-snug">
-                Avec votre accord, nous mesurons l'audience, les clics vers nos boutiques partenaires (Awin) et nos
-                pubs Facebook / Instagram (pixel Meta). Modifiable à tout moment.{" "}
+                Avec votre accord : mesure d'audience, clics vers les boutiques (Awin) et pubs Meta. Modifiable à tout moment.{" "}
                 <Link to="/privacy#cookies" className="underline underline-offset-2">En savoir plus</Link>
               </p>
               <p className="hidden md:block font-body text-[12.5px] text-foreground/65 leading-snug max-w-3xl">

@@ -89,6 +89,7 @@ const Accueil = () => {
   const { filteredDeals: deals, loading } = useGender();
   // Campagne soldes : bannière et vitrine ; leurs offres ne sont pas répétées plus bas.
   const campagne = useCampagne();
+  const avantSoldes = campagne?.phase === "avant";
   const [exclusCampagne, setExclusCampagne] = useState<Set<string>>(() => new Set());
   const surExclus = useCallback((ids: Set<string>) => {
     setExclusCampagne((p) => (p.size === ids.size && [...ids].every((x) => p.has(x)) ? p : ids));
@@ -135,7 +136,7 @@ const Accueil = () => {
     };
     const prendre = (l: Deal[]) => { l.forEach((d) => { vus.add(d.id); famillesVues.add(familyOf(d)); }); return l; };
     // Pendant la campagne : les plus fortes réductions vérifiées, juste après la vitrine.
-    const fortes = campagne ? prendre(plusFortesRemises(deals, vus, PREVIEW_LIMIT)) : [];
+    const fortes = campagne && campagne.phase !== "avant" ? prendre(plusFortesRemises(deals, vus, PREVIEW_LIMIT)) : [];
     const hot = section(deals.filter((d) => d.deal_level === "hot-deal"));
     // Populaires : clics et favoris réels des 7 derniers jours quand la mesure est disponible.
     const pop = populaires(deals, mesurePopulaires, vus, PREVIEW_LIMIT);
@@ -202,7 +203,28 @@ const Accueil = () => {
       {campagne ? <SoldesAccueil etat={campagne} onExclus={surExclus} /> : <HeroSlideshow t={t} />}
 
       {/* Signature, fonctionnement et réassurance : tôt dans la page, sans repousser les offres */}
-      <Reassurance nbOffres={deals.length} nbBoutiques={nbBoutiques} />
+      {avantSoldes ? (
+        <>
+          {/* Avant l'ouverture : le formulaire d'alerte juste sous la devanture (bouton « Activer mon alerte soldes »). */}
+          <div className="sd-alerte-zone">
+            <div className="container mx-auto px-4 pt-8">
+              <div id="alerte-soldes" className="scroll-mt-28"><AlerteSoldes source="accueil" className="mb-0 bg-background" /></div>
+            </div>
+          </div>
+          {/* Séparation nette : les promotions habituelles ne sont pas les offres des soldes du 6 janvier. */}
+          <section id="bons-plans-du-moment" className="scroll-mt-24 border-t-4 border-foreground/80 mt-10">
+            <div className="container mx-auto px-4 pt-10 md:pt-14">
+              <p className="text-[10px] font-display uppercase tracking-[0.25em] text-foreground/50 mb-2">En attendant les soldes</p>
+              <h2 className="font-display text-3xl md:text-4xl tracking-wider">Les bons plans du moment</h2>
+              <p className="font-body text-sm text-foreground/60 mt-2 max-w-2xl">
+                Les promotions actuelles de nos boutiques partenaires, mises à jour chaque nuit. Ce ne sont pas les offres des soldes, qui ouvrent le mercredi 6 janvier à 8 h.
+              </p>
+            </div>
+          </section>
+        </>
+      ) : (
+        <Reassurance nbOffres={deals.length} nbBoutiques={nbBoutiques} />
+      )}
 
       {/* Brand Banner - only on homepage, below hero */}
       <BrandBanner deals={deals} />
@@ -214,7 +236,7 @@ const Accueil = () => {
       <div id="deals-section" />
 
       {/* Campagne : les plus fortes réductions vérifiées par les boutiques partenaires */}
-      {campagne && !loading && fortesRemises.length > 0 && (
+      {campagne && !avantSoldes && !loading && fortesRemises.length > 0 && (
         <AnimatedSection className="container mx-auto px-4 py-10 md:py-20">
           <div className="flex items-end justify-between gap-4 mb-6 md:mb-12">
             <div>
@@ -381,7 +403,7 @@ const Accueil = () => {
 
       {/* Alerte soldes (jusqu'au 6 janvier) */}
       <div className="container mx-auto px-4">
-        <div id="alerte-soldes" className="scroll-mt-24"><AlerteSoldes source="accueil" className="mt-12" /></div>
+        {!avantSoldes && <div id="alerte-soldes" className="scroll-mt-24"><AlerteSoldes source="accueil" className="mt-12" /></div>}
       </div>
 
       {/* New Deals — APERÇU */}

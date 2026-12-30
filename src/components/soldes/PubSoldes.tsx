@@ -10,6 +10,7 @@ import type { Deal } from "@/lib/data";
 import type { EtatCampagne } from "@/lib/campagne";
 import { lignesPub, pubVisible, remiseAffichee, useConfigPub, type LignePub } from "@/lib/pub-soldes";
 import { trackEvent } from "@/lib/track-event";
+import { CONSENT_EVENT, hasAnalyticsConsent } from "@/lib/cookie-consent";
 import { AncienPrix, DefsSoldes, LienBoutique, Prix, Tampon, dateLongue, nomBoutique } from "./elements";
 
 const ASSURANCES = [
@@ -51,7 +52,7 @@ function CartePub({ ligne, rang }: { ligne: LignePub; rang: number }) {
   const ancien = Number(deal.original_price);
   const remise = remiseAffichee(prix, ancien);
   return (
-    <article className={`sd-pub-carte${vedette ? " sd-pub-carte--vedette" : ""}`} data-etat={etat}>
+    <article className={`sd-pub-carte${vedette ? " sd-pub-carte--vedette" : ""}`} data-etat={etat} data-offre-pub={deal.id} data-rang={rang + 1}>
       {vedette ? <span className="sd-pub-badge-vedette">★ Offre vedette</span> : <span className="sd-pub-rang">Offre {rang}/4</span>}
       <LienBoutique deal={deal} source={source} className="sd-pub-photo">
         <img src={pub.image} alt={nom} loading={vedette ? "eager" : "lazy"} fetchPriority={vedette ? "high" : "auto"} width={600} height={600} />
@@ -124,19 +125,32 @@ export default function PubSoldes({ etat, deals }: { etat: EtatCampagne; deals: 
   const boutiques = useMemo(() => new Set(deals.map((d) => nomBoutique(d.merchant).toLowerCase())).size, [deals]);
   const zone = useRef<HTMLDivElement>(null);
 
-  // Vues de la rubrique (une fois par visite, avec l'accord de mesure) : base du taux de clic par produit.
+  // Vues de chaque offre (une fois par visite) : comptée seulement quand la carte est visible à 50 % au moins
+  // (le carrousel du téléphone compris) ET que le visiteur a accepté la mesure d'audience. Sans accord,
+  // rien n'est compté ni marqué comme vu : la vue sera comptée si l'accord arrive ensuite.
   useEffect(() => {
     if (!visible || !zone.current || typeof IntersectionObserver === "undefined") return;
-    const cle = `pub-soldes-vue-${config?.campagne}`;
-    try { if (sessionStorage.getItem(cle)) return; } catch { /* rien */ }
-    const obs = new IntersectionObserver((entrees) => {
-      if (!entrees.some((e) => e.isIntersecting)) return;
-      lignes.forEach((l, i) => l.deal && trackEvent("deal_view", { dealId: l.deal.id, metadata: { source: `vus_dans_notre_pub_${i + 1}`, campagne: config?.campagne } }));
-      try { sessionStorage.setItem(cle, "1"); } catch { /* rien */ }
-      obs.disconnect();
-    }, { threshold: 0.4 });
-    obs.observe(zone.current);
-    return () => obs.disconnect();
+    const racine = zone.current;
+    let obs: IntersectionObserver | null = null;
+    const demarrer = () => {
+      if (obs || !hasAnalyticsConsent()) return;
+      obs = new IntersectionObserver((entrees) => {
+        if (!hasAnalyticsConsent()) return;
+        for (const e of entrees) {
+          if (!e.isIntersecting || e.intersectionRatio < 0.5) continue;
+          const el = e.target as HTMLElement;
+          const id = el.dataset.offrePub, rang = el.dataset.rang;
+          const cle = `pub-soldes-vue-${config?.campagne}-${rang}`;
+          try { if (sessionStorage.getItem(cle)) { obs?.unobserve(el); continue; } sessionStorage.setItem(cle, "1"); } catch { /* rien */ }
+          if (id) trackEvent("deal_view", { dealId: id, metadata: { source: `vus_dans_notre_pub_${rang}`, campagne: config?.campagne } });
+          obs?.unobserve(el);
+        }
+      }, { threshold: [0.5] });
+      racine.querySelectorAll<HTMLElement>("[data-offre-pub]").forEach((el) => obs?.observe(el));
+    };
+    demarrer();
+    window.addEventListener(CONSENT_EVENT, demarrer);
+    return () => { obs?.disconnect(); window.removeEventListener(CONSENT_EVENT, demarrer); };
   }, [visible, lignes, config]);
 
   // Visiteurs de la publicité (liens de campagne) : on les amène directement à la rubrique, les offres de la vidéo à l'écran.
@@ -146,19 +160,22 @@ export default function PubSoldes({ etat, deals }: { etat: EtatCampagne; deals: 
     let pub = false;
     try { pub = new URLSearchParams(window.location.search).get("utm_campaign") === config.campagne; } catch { /* rien */ }
     if (!pub || window.scrollY > 40) return;
-    // la rubrique en haut de l'écran. L'en-tête (haut sur téléphone) se masque quand on descend : on descend jusqu'à la rubrique,
-    // un petit mouvement vers le bas le fait se masquer, puis on recale finement (moins de 40 px vers le haut : il reste masqué).
-    const versRubrique = () => { const el = haut.current; if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY); };
-    const recaler = () => {
-      const titre = haut.current?.querySelector(".sd-pub-h2"); const entete = document.querySelector("header");
+    // Le titre de la rubrique juste sous l'en-tête, qu'il soit affiché ou replié : jamais caché derrière.
+    const placer = () => {
+      const titre = haut.current?.querySelector(".sd-pub-h2");
       if (!titre) return;
-      const bas = entete ? Math.max(0, entete.getBoundingClientRect().bottom) : 0;   // en-tête affiché ou masqué
-      const ecart = titre.getBoundingClientRect().top - (bas + 8);
-      if (Math.abs(ecart) > 6) window.scrollTo(0, Math.max(122, window.scrollY + ecart)); // sous 120 px, l'en-tête se déplierait
+      const entete = document.querySelector("header");
+      const bas = entete ? Math.max(0, entete.getBoundingClientRect().bottom) : 0;
+      const ecart = titre.getBoundingClientRect().top - (bas + 10);
+      if (Math.abs(ecart) > 4) window.scrollTo(0, Math.max(0, window.scrollY + ecart));
     };
-    const ids = [window.setTimeout(versRubrique, 500), window.setTimeout(() => window.scrollBy(0, 24), 800),
-      ...[1400, 2000, 2600].map((t) => window.setTimeout(recaler, t))];
-    return () => ids.forEach((i) => window.clearTimeout(i));
+    const ids = [500, 1100, 1800, 2600].map((t) => window.setTimeout(placer, t));
+    // Le visiteur commence à faire défiler, touche l'écran ou le clavier : on ne le replace plus jamais.
+    const stop = () => { ids.forEach((i) => window.clearTimeout(i)); arret(); };
+    const evts = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+    const arret = () => evts.forEach((e) => window.removeEventListener(e, stop));
+    evts.forEach((e) => window.addEventListener(e, stop, { passive: true }));
+    return () => { ids.forEach((i) => window.clearTimeout(i)); arret(); };
   }, [visible, config]);
 
   // catalogue ou configuration encore en chargement : place réservée (la page ne saute pas quand la rubrique arrive)

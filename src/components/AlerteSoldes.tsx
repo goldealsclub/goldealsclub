@@ -94,7 +94,7 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
         <BellRing className="w-5 h-5 shrink-0 mt-0.5" strokeWidth={1.5} />
         <div>
           <p className="font-display text-xs uppercase tracking-widest mb-1">Alerte soldes activée</p>
-          <p className="text-xs font-body text-foreground/70">C'est noté : rendez-vous le 6 janvier au matin dans votre boîte mail, avec votre sélection.</p>
+          <p className="text-xs font-body text-foreground/70">C'est noté : le mercredi 6 janvier au matin, vous recevrez un seul e-mail avec les meilleures offres des soldes dans votre taille et vos marques. Pensez à vérifier vos courriers indésirables.</p>
         </div>
       </div>
     );
@@ -133,7 +133,7 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
         </div>
       </div>
 
-      <p className="text-[10px] font-display uppercase tracking-widest text-foreground/50 mt-5 mb-2">Tes marques (facultatif)</p>
+      <p className="text-[10px] font-display uppercase tracking-widest text-foreground/50 mt-5 mb-2">Vos marques (facultatif)</p>
       <div className="flex flex-wrap gap-1.5">
         {MARQUES_ALERTE.map((m) => (
           <button key={m} type="button" onClick={() => basculer(m)} className={puce(marques.includes(m))} aria-pressed={marques.includes(m)}>
@@ -148,7 +148,7 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
           required
           autoComplete="email"
           inputMode="email"
-          placeholder="ton@email.fr"
+          placeholder="votre@email.fr"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           aria-label="Adresse e-mail"
@@ -165,10 +165,10 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
       </div>
       <label className="flex items-center gap-2 mt-3 text-[11px] font-body text-foreground/60 cursor-pointer">
         <input type="checkbox" checked={hebdo} onChange={(e) => setHebdo(e.target.checked)} className="accent-current" />
-        Recevoir aussi les 10 meilleurs bons plans chaque vendredi
+        Recevoir aussi la newsletter du vendredi (les 10 meilleurs bons plans), facultatif
       </label>
       <p className="text-[10px] font-body text-foreground/40 mt-2">
-        {etat === "erreur" ? "Inscription impossible pour le moment, réessaie plus tard. " : ""}
+        {etat === "erreur" ? "Inscription impossible pour le moment, réessayez dans quelques minutes. " : ""}
         Désinscription en un clic.{" "}
         <Link to="/privacy" className="underline underline-offset-2">Confidentialité</Link>
       </p>

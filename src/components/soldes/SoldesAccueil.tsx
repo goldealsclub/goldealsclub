@@ -13,6 +13,7 @@ import { remiseCoherente, selectionBanniere, selectionVitrine, useDetours, type 
 import AfficheSoldes, { useAlerteOuverte } from "./AfficheSoldes";
 import VitrineSoldes from "./VitrineSoldes";
 import { DefsSoldes, dateLongue, imageProxy, textesSoldes } from "./elements";
+import Devanture, { useAnimationOuverture } from "./Devanture";
 
 export default function SoldesAccueil({ etat, onExclus }: { etat: EtatCampagne; onExclus: (ids: Set<string>) => void }) {
   const { allDeals, filteredDeals } = useGender();
@@ -35,6 +36,13 @@ export default function SoldesAccueil({ etat, onExclus }: { etat: EtatCampagne; 
   const [idsVitrine, setIdsVitrine] = useState<string[]>([]);
   const surSelection = useCallback((ids: string[]) => setIdsVitrine((p) => (p.join() === ids.join() ? p : ids)), []);
   useEffect(() => { onExclus(new Set([...exclusBanniere, ...idsVitrine])); }, [exclusBanniere, idsVitrine, onExclus]);
+
+  // Avant le 6 janvier 8 h : la boutique est fermée (aucun produit, aucun prix). À 8 h : ouverture animée.
+  const [ouverture, finOuverture] = useAnimationOuverture(etat);
+  useEffect(() => { if (etat.phase === "avant") onExclus(new Set()); }, [etat.phase, onExclus]);
+  if (etat.phase === "avant" || ouverture) {
+    return <Devanture etat={etat} variante="accueil" ouverture={ouverture} onOuvert={finOuverture} />;
+  }
 
   return (
     <div className="sd" data-phase={etat.phase}>

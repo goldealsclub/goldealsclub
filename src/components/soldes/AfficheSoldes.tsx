@@ -35,7 +35,7 @@ export function useMedia(q: string): boolean {
 }
 
 /* ───────── Compte à rebours mécanique ───────── */
-function CompteARebours({ cible, titre, t }: { cible: Date; titre: string; t: TexteSoldes }) {
+export function CompteARebours({ cible, titre, t }: { cible: Date; titre: string; t: TexteSoldes }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000);
@@ -130,7 +130,7 @@ function ArticleEtiquete({ a, t, zh, etat, actif, pos }: { a: ArticleBanniere; t
 }
 
 /* ───────── Enseigne lumineuse (vrai logo) ───────── */
-function Enseigne() {
+export function Enseigne() {
   const pts: [number, number][] = [];
   for (let i = 0; i < 7; i++) pts.push([(i / 6) * 100, 0]);
   for (let i = 1; i < 3; i++) pts.push([100, (i / 3) * 100]);
