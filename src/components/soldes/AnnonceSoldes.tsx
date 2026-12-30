@@ -20,12 +20,12 @@ const ASSURANCES = [
   { icone: Store, texte: "Boutique partenaire indiquée sur chaque offre" },
 ];
 
-export default function AnnonceSoldes({ etat, ouverture, onOuvert, guide }: { etat: EtatCampagne; ouverture: boolean; onOuvert: () => void; guide: React.ReactNode }) {
+export default function AnnonceSoldes({ etat, ouverture, onOuvert, guide, attente }: { etat: EtatCampagne; ouverture: boolean; onOuvert: () => void; guide: React.ReactNode; attente?: "attente" | "retard" }) {
   const { allDeals } = useGender();
   const nb = listeBoutiques(allDeals).length;
   return (
     <>
-      <Devanture etat={etat} variante="page" ouverture={ouverture} onOuvert={onOuvert} />
+      <Devanture etat={etat} variante="page" ouverture={ouverture} onOuvert={onOuvert} attente={attente} />
       <div className="container mx-auto px-4 py-12 md:py-16">
         <section aria-labelledby="comment" className="max-w-5xl mx-auto">
           <h2 id="comment" className="font-display text-2xl md:text-3xl tracking-wider mb-6">Comment ça marche</h2>

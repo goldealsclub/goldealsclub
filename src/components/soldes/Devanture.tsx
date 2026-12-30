@@ -9,7 +9,9 @@
  *
  * À 8 h pile (même page restée ouverte) : animation d'ouverture courte — clochette si le son est permis,
  * store qui se relève, enseigne qui s'illumine, la nuit qui laisse place au jour, rayons qui accélèrent,
- * compte à rebours qui disparaît, « C'est parti pour les soldes ! ». Puis les offres apparaissent.
+ * compte à rebours qui disparaît, « C'est parti pour les soldes ! ». Puis les offres apparaissent — seulement
+ * quand le catalogue d'après 8 h est publié et chargé (src/lib/catalogue-soldes.ts) ; en attendant, la
+ * boutique reste ouverte, de jour, avec « Les offres arrivent dans quelques instants… ».
  * Préférence « réduire les animations » : passage direct, sans animation.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -53,6 +55,11 @@ export const TEXTES_DEVANTURE = {
   decouvrir: "Découvrir les soldes",
   pancarte1: "Fermé",
   pancarte2: "Ouverture mercredi 8 h",
+  attente1: "Nous vérifions les dernières offres de nos boutiques partenaires pour vous dénicher les meilleures affaires.",
+  attente2: "Les offres arrivent dans quelques instants…",
+  retard1: "Nos boutiques partenaires mettent encore à jour leurs prix des soldes : la vérification prend un peu plus de temps que prévu.",
+  retard2: "Cette page s'actualisera toute seule dès que les offres seront prêtes.",
+  retardAlerte: "Recevoir la sélection par e-mail",
 };
 
 /** Petite clochette de boutique (synthétisée), seulement si le navigateur autorise le son (le visiteur a déjà interagi). */
@@ -75,19 +82,23 @@ function clochette() {
   } catch { /* pas de son : tant pis */ }
 }
 
-export default function Devanture({ etat, variante, ouverture = false, onOuvert }: {
+export default function Devanture({ etat, variante, ouverture = false, onOuvert, attente }: {
   etat: EtatCampagne;
   variante: "accueil" | "page";
   /** joue l'animation d'ouverture (8 h pile, ou aperçu ?campagne=ouverture) */
   ouverture?: boolean;
   onOuvert?: () => void;
+  /** soldes ouvertes, mais catalogue d'après 8 h pas encore prêt : boutique ouverte, offres en attente */
+  attente?: "attente" | "retard";
 }) {
   const etatAlerte = useEtatAlerte();
   const alerte = etatAlerte === true;
   const reduit = useMedia("(prefers-reduced-motion: reduce)");
   const { loading } = useGender();
-  const [ouvre, setOuvre] = useState(false);
+  const [ouvre, setOuvre] = useState(() => !!attente && !ouverture);
   const fini = useRef(false);
+  // Arrivée sur la page après 8 h alors que le catalogue n'est pas prêt : boutique directement ouverte (de jour).
+  useEffect(() => { if (attente && !ouverture) setOuvre(true); }, [attente, ouverture]);
 
   // L'animation attend que les offres soient chargées (elle ne se joue pas pendant un chargement qui saccade).
   useEffect(() => {
@@ -110,7 +121,7 @@ export default function Devanture({ etat, variante, ouverture = false, onOuvert 
   };
 
   return (
-    <section className="sd sd-dev" data-etat={ouvre ? "ouvre" : "ferme"} data-variante={variante} aria-labelledby="sd-dev-titre">
+    <section className="sd sd-dev" data-etat={ouvre ? "ouvre" : "ferme"} data-attente={ouvre && attente ? attente : undefined} data-variante={variante} aria-labelledby="sd-dev-titre">
       <DefsSoldes />
       <div className="sd-rayons-cadre" aria-hidden="true"><div className="sd-dev-rayons-accel"><div className="sd-rayons" /></div></div>
       <div className="sd-dev-nuit" aria-hidden="true" />
@@ -126,7 +137,16 @@ export default function Devanture({ etat, variante, ouverture = false, onOuvert 
             <CompteARebours cible={etat.debut} titre="Ouverture dans" t={textesSoldes("fr")} />
           </div>
           <div className="sd-dev-actions">
-            {ouvre ? (
+            {ouvre && attente ? (
+              <div className="sd-dev-attente" role="status" aria-live="polite">
+                <p className="sd-dev-attente-texte">{attente === "retard" ? T.retard1 : T.attente1}</p>
+                <p className="sd-dev-attente-arrivee">
+                  <span>{attente === "retard" ? T.retard2 : T.attente2}</span>
+                  <span className="sd-dev-points sd-dev-points--ligne" aria-hidden="true"><i /><i /><i /></span>
+                </p>
+                {attente === "retard" && alerte && <a href="#alerte-soldes" onClick={versAlerte} className="sd-plaque sd-dev-cta sd-dev-cta--secondaire"><span aria-hidden="true">🔔</span> {T.retardAlerte}</a>}
+              </div>
+            ) : ouvre ? (
               <Link to="/soldes" className="sd-plaque sd-dev-cta">{T.decouvrir}</Link>
             ) : alerte ? (
               <a href="#alerte-soldes" onClick={versAlerte} className="sd-plaque sd-dev-cta"><span aria-hidden="true">🔔</span> {T.cta}</a>

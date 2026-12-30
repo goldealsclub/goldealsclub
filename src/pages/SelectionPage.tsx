@@ -28,6 +28,7 @@ import { useCampagne } from "@/lib/campagne";
 import PubSoldes from "@/components/soldes/PubSoldes";
 import AnnonceSoldes from "@/components/soldes/AnnonceSoldes";
 import { useAnimationOuverture } from "@/components/soldes/Devanture";
+import { useCatalogueSoldes } from "@/lib/catalogue-soldes";
 
 // Données structurées FAQ de /soldes (calculées une fois au chargement : pas de nouvel objet à chaque rendu).
 const FAQ_SOLDES_LD = faqJsonLd(faqSoldes());
@@ -44,13 +45,19 @@ const SelectionPage = () => {
   const selection = selectionParChemin(pathname);
   // Toutes les offres, sans le filtre de genre de l'en-tête : « Idées cadeaux pour femme »
   // doit montrer les offres femme même si le visiteur a choisi « Homme » ailleurs.
-  const { allDeals, loading } = useGender();
+  const { allDeals, loading: chargementCatalogue } = useGender();
   // Pendant les soldes, /soldes commence par la suite de la publicité (« Vus dans notre pub »).
   const campagne = useCampagne();
   const suitePub = selection?.chemin === "/soldes" && campagne && campagne.phase !== "avant";
   // Avant le 6 janvier 8 h, toute la rubrique Soldes devient une page d'annonce (aucune offre soldée avant l'heure).
   const [ouverture, finOuverture] = useAnimationOuverture(campagne);
-  const annonce = selection?.groupe === "soldes" && campagne && (campagne.phase === "avant" || ouverture);
+  // Le 6 janvier dès 8 h : aucune offre soldée tant que le catalogue d'après l'ouverture n'est pas publié
+  // et chargé (même contrôle que l'alerte e-mail). En attendant, la boutique ouverte « Les offres arrivent… ».
+  const etatCatalogue = useCatalogueSoldes(!!(selection?.groupe === "soldes" && campagne && campagne.phase !== "avant"), chargementCatalogue);
+  const attenteCatalogue = etatCatalogue === "attente" || etatCatalogue === "retard" ? etatCatalogue : undefined;
+  const annonce = selection?.groupe === "soldes" && campagne && (campagne.phase === "avant" || ouverture || !!attenteCatalogue);
+  // Vérification en cours (quelques dixièmes de seconde) : comme un chargement, aucun prix affiché.
+  const loading = chargementCatalogue || etatCatalogue === "verification";
 
   const offres = useMemo<Deal[]>(
     () => (selection ? (offresSelection(selection, allDeals) as Deal[]) : []),
@@ -98,12 +105,12 @@ const SelectionPage = () => {
       <Header />
       {annonce && campagne ? (
         <>
-          <AnnonceSoldes etat={campagne} ouverture={ouverture} onOuvert={finOuverture} guide={selection.chemin === "/soldes" ? <GuideSoldes /> : null} />
+          <AnnonceSoldes etat={campagne} ouverture={ouverture} onOuvert={finOuverture} attente={attenteCatalogue} guide={selection.chemin === "/soldes" ? <GuideSoldes /> : null} />
           <Footer />
         </>
       ) : null}
       {annonce ? null : <>
-      {suitePub && campagne ? <PubSoldes etat={campagne} deals={loading ? [] : allDeals} /> : null}
+      {suitePub && campagne ? <div className="sd-apparition"><PubSoldes etat={campagne} deals={loading ? [] : allDeals} /></div> : null}
       <div className="container mx-auto px-4 py-12">
         <h1 className="font-display text-3xl md:text-4xl tracking-wider mb-2">{nomSelection(selection)}</h1>
         {!loading && (

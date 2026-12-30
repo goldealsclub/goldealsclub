@@ -35,6 +35,7 @@ import { toast } from "@/hooks/use-toast";
 import { vitrine, familyOf } from "@/lib/trending";
 import { useCampagne } from "@/lib/campagne";
 import SoldesAccueil from "@/components/soldes/SoldesAccueil";
+import { useCatalogueSoldes } from "@/lib/catalogue-soldes";
 import { nouveautes, plusFortesRemises, populaires } from "@/lib/selection-soldes";
 import { usePopulaires } from "@/hooks/use-populaires";
 import { textesSoldes } from "@/components/soldes/elements";
@@ -90,7 +91,11 @@ const Accueil = () => {
   const { filteredDeals: deals, loading } = useGender();
   // Campagne soldes : bannière et vitrine ; leurs offres ne sont pas répétées plus bas.
   const campagne = useCampagne();
-  const avantSoldes = campagne?.phase === "avant";
+  // Le 6 janvier dès 8 h, tant que le catalogue d'après l'ouverture n'est pas prêt : l'accueil reste
+  // comme avant l'ouverture (formulaire d'alerte, « Les bons plans du moment »), sans « fortes remises ».
+  const etatCatalogue = useCatalogueSoldes(!!campagne && campagne.phase !== "avant", loading);
+  const attenteSoldes = etatCatalogue === "attente" || etatCatalogue === "retard" || etatCatalogue === "verification";
+  const avantSoldes = campagne?.phase === "avant" || (!!campagne && attenteSoldes);
   const [exclusCampagne, setExclusCampagne] = useState<Set<string>>(() => new Set());
   const surExclus = useCallback((ids: Set<string>) => {
     setExclusCampagne((p) => (p.size === ids.size && [...ids].every((x) => p.has(x)) ? p : ids));
@@ -137,7 +142,7 @@ const Accueil = () => {
     };
     const prendre = (l: Deal[]) => { l.forEach((d) => { vus.add(d.id); famillesVues.add(familyOf(d)); }); return l; };
     // Pendant la campagne : les plus fortes réductions vérifiées, juste après la vitrine.
-    const fortes = campagne && campagne.phase !== "avant" ? prendre(plusFortesRemises(deals, vus, PREVIEW_LIMIT)) : [];
+    const fortes = campagne && !avantSoldes ? prendre(plusFortesRemises(deals, vus, PREVIEW_LIMIT)) : [];
     const hot = section(deals.filter((d) => d.deal_level === "hot-deal"));
     // Populaires : clics et favoris réels des 7 derniers jours quand la mesure est disponible.
     const pop = populaires(deals, mesurePopulaires, vus, PREVIEW_LIMIT);
@@ -148,7 +153,7 @@ const Accueil = () => {
     const nouv = nouveautes(deals, vus, PREVIEW_LIMIT);
     const recent = nouv.length >= PREVIEW_LIMIT ? prendre(nouv) : section(deals);
     return { hotDeals: hot, bonDeals: bon, promoNormales: promo, popularDeals: popular, newDeals: recent, fortesRemises: fortes };
-  }, [deals, campagne, exclusCampagne, mesurePopulaires]);
+  }, [deals, campagne, avantSoldes, exclusCampagne, mesurePopulaires]);
 
   // Batch-load votes for all visible deals
   // Nike la marque (chez tous les partenaires) et Snipes la boutique (toutes marques) : mêmes critères
@@ -215,10 +220,12 @@ const Accueil = () => {
           {/* Séparation nette : les promotions habituelles ne sont pas les offres des soldes du 6 janvier. */}
           <section id="bons-plans-du-moment" className="scroll-mt-24 border-t-4 border-foreground/80 mt-10">
             <div className="container mx-auto px-4 pt-10 md:pt-14">
-              <p className="text-[10px] font-display uppercase tracking-[0.25em] text-foreground/50 mb-2">En attendant les soldes</p>
+              <p className="text-[10px] font-display uppercase tracking-[0.25em] text-foreground/70 mb-2">{attenteSoldes ? "En attendant les offres des soldes" : "En attendant les soldes"}</p>
               <h2 className="font-display text-3xl md:text-4xl tracking-wider">Les bons plans du moment</h2>
-              <p className="font-body text-sm text-foreground/60 mt-2 max-w-2xl">
-                Les promotions actuelles de nos boutiques partenaires, mises à jour chaque nuit. Ce ne sont pas les offres des soldes, qui ouvrent le mercredi 6 janvier à 8 h.
+              <p className="font-body text-sm text-foreground/75 mt-2 max-w-2xl">
+                {attenteSoldes
+                  ? "Les promotions relevées cette nuit chez nos boutiques partenaires. Ce ne sont pas encore les offres des soldes : elles s'afficheront dès que leurs prix auront été vérifiés."
+                  : "Les promotions actuelles de nos boutiques partenaires, mises à jour chaque nuit. Ce ne sont pas les offres des soldes, qui ouvrent le mercredi 6 janvier à 8 h."}
               </p>
             </div>
           </section>

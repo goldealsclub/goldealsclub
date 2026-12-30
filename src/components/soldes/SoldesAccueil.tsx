@@ -14,10 +14,11 @@ import AfficheSoldes, { useAlerteOuverte } from "./AfficheSoldes";
 import VitrineSoldes from "./VitrineSoldes";
 import { DefsSoldes, dateLongue, imageProxy, textesSoldes } from "./elements";
 import Devanture, { useAnimationOuverture } from "./Devanture";
+import { useCatalogueSoldes } from "@/lib/catalogue-soldes";
 import { allerVers } from "@/lib/defilement";
 
 export default function SoldesAccueil({ etat, onExclus }: { etat: EtatCampagne; onExclus: (ids: Set<string>) => void }) {
-  const { allDeals, filteredDeals } = useGender();
+  const { allDeals, filteredDeals, loading: chargement } = useGender();
   const { lang } = useI18n();
   const t = textesSoldes(lang);
   const detours = useDetours();
@@ -40,10 +41,16 @@ export default function SoldesAccueil({ etat, onExclus }: { etat: EtatCampagne; 
 
   // Avant le 6 janvier 8 h : la boutique est fermée (aucun produit, aucun prix). À 8 h : ouverture animée.
   const [ouverture, finOuverture] = useAnimationOuverture(etat);
-  useEffect(() => { if (etat.phase === "avant") onExclus(new Set()); }, [etat.phase, onExclus]);
-  if (etat.phase === "avant" || ouverture) {
-    return <Devanture etat={etat} variante="accueil" ouverture={ouverture} onOuvert={finOuverture} />;
+  // Le 6 janvier dès 8 h : pas d'offres soldées tant que le catalogue d'après l'ouverture n'est pas prêt.
+  const etatCatalogue = useCatalogueSoldes(etat.phase !== "avant", chargement);
+  const attente = etatCatalogue === "attente" || etatCatalogue === "retard" ? etatCatalogue : undefined;
+  const fermee = etat.phase === "avant" || !!attente || etatCatalogue === "verification";
+  useEffect(() => { if (fermee) onExclus(new Set()); }, [fermee, onExclus]);
+  if (etat.phase === "avant" || ouverture || attente) {
+    return <Devanture etat={etat} variante="accueil" ouverture={ouverture} onOuvert={finOuverture} attente={attente} />;
   }
+  // Vérification (quelques dixièmes de seconde) : place réservée, aucun prix.
+  if (etatCatalogue === "verification") return <div className="sd" style={{ minHeight: "70vh" }} aria-busy="true" />;
 
   return (
     <div className="sd" data-phase={etat.phase}>

@@ -442,7 +442,11 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
-        run: python3 scripts/site-stats.py
+        run: |
+          python3 scripts/site-stats.py
+          # Nombre d'offres réellement servies par le site (catalogue compacté au déploiement) : la vitrine
+          # des soldes et l'alerte e-mail vérifient qu'elles ont bien ce catalogue-là (6 janvier 2027).
+          node -e 'import("./src/lib/catalogue-compact.js").then((m) => { const fs = require("fs"); const s = JSON.parse(fs.readFileSync("public/stats.json")); s.offres_servies = m.compactDeals(JSON.parse(fs.readFileSync("public/deals.json"))).length; fs.writeFileSync("public/stats.json", JSON.stringify(s, null, 1)); console.log("offres servies", s.offres_servies); })'
 
       - name: Publication sur le site
         if: ${{ github.event.inputs.test_fids == '' }}

@@ -6,6 +6,11 @@ name: Contrôle de la campagne des soldes
 # Rapport : résumé de la tâche GitHub et branche « controles-soldes » (controle-lancement/rapport.md).
 on:
   workflow_dispatch:
+  # Après chaque catalogue publié (dont celui des soldes, le 6 janvier vers 9 h 15) : les 5 offres de la pub
+  # sont recontrôlées avec les prix du nouveau catalogue (récapitulatif aussi dans /admin → Alerte soldes).
+  workflow_run:
+    workflows: ["Catalogue quotidien"]
+    types: [completed]
   schedule:
     - cron: "30 6 6 1 *"    # mercredi 6 janvier, 7 h 30 (Paris) : avant l'ouverture
     - cron: "10 7 6 1 *"    # mercredi 6 janvier, 8 h 10 (Paris) : après l'ouverture
@@ -29,6 +34,8 @@ concurrency:
 
 jobs:
   controle:
+    # Catalogue terminé avec succès, lancé par sa programmation ou le déclencheur Vercel (pas les secours sautés après l'audit).
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'workflow_run')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

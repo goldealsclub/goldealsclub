@@ -28,6 +28,8 @@ export type OffrePub = {
   /** prix montrés dans la pub (référence, pas affichés tels quels) */
   prix: number;
   ancien: number;
+  /** données de la vidéo (catégorie du produit montré) */
+  video?: { categorie?: string };
 };
 
 export type ConfigPub = {
@@ -77,11 +79,14 @@ export function etatOffre(pub: OffrePub, deal: Deal | null): EtatOffrePub {
 
 const norme = (t: string) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-/** Alternatives à une offre épuisée : même marque et même catégorie d'abord, puis même marque, les plus fortes remises. */
-export function alternatives(pub: OffrePub, perdu: Deal | null, deals: Deal[], exclus: Set<string>, n = 2): Deal[] {
+/**
+ * Alternatives à une offre épuisée ou devenue plus chère : même marque et même catégorie d'abord, puis
+ * même marque, les plus fortes remises. `prixMax` : seulement des offres pas plus chères que dans la pub.
+ */
+export function alternatives(pub: OffrePub, perdu: Deal | null, deals: Deal[], exclus: Set<string>, n = 2, prixMax = Infinity): Deal[] {
   const marque = norme(pub.marque);
-  const cat = perdu?.category || null;
-  const valables = deals.filter((d) => !exclus.has(d.id) && norme(d.brand) === marque && Number(d.sale_price) > 0 && Number(d.original_price) > Number(d.sale_price));
+  const cat = perdu?.category || pub.video?.categorie || null;
+  const valables = deals.filter((d) => !exclus.has(d.id) && norme(d.brand) === marque && Number(d.sale_price) > 0 && Number(d.sale_price) <= prixMax && Number(d.original_price) > Number(d.sale_price));
   const tri = (l: Deal[]) => [...l].sort((a, b) => Number(b.discount_percent || 0) - Number(a.discount_percent || 0));
   const memeCat = cat ? tri(valables.filter((d) => d.category === cat)) : [];
   const reste = tri(valables.filter((d) => !memeCat.includes(d)));
@@ -98,7 +103,9 @@ export function lignesPub(config: ConfigPub | null, deals: Deal[]): LignePub[] {
   return config.offres.map((pub, i) => {
     const deal = trouves[i];
     const etat = etatOffre(pub, deal);
-    return { pub, deal, etat, alternatives: etat === "indisponible" ? alternatives(pub, null, deals, ids) : [] };
+    // Épuisée : alternatives de la même marque. Plus chère que dans la pub : alternatives au prix de la pub au plus.
+    const alt = etat === "indisponible" ? alternatives(pub, null, deals, ids) : etat === "hausse" ? alternatives(pub, deal, deals, ids, 2, pub.prix) : [];
+    return { pub, deal, etat, alternatives: alt };
   });
 }
 

@@ -11,7 +11,8 @@ interface Suivi {
   catalogue: { ok: boolean; raison: string; debut: string | null; maj: string | null; offres: number };
   envois: { envoye: number; en_attente_ou_cours: number; echec_temporaire: number; echec_definitif: number; echecs: { email: string; etat: string; tentatives: number; date: string; detail: string }[] } | null;
   campagne: { statut?: string; dernier_passage?: string; dernier_bilan?: Record<string, unknown>; derniere_erreur?: string };
-  erreurBrevo?: string; erreurRedis?: string;
+  erreurBrevo?: string; erreurRedis?: string; erreurPub?: string;
+  pub?: { niveau: "ok" | "attention" | "bloquant"; pret: boolean; catalogue: string | null; lignes: { rang: number; role: string; nom: string; boutique: string; niveau: string; points: { sujet: string; niveau: string; detail: string }[] }[] };
   mesure?: { depuis: string; sources: { source: string; visites: number; alerte_cta: number; alerte_formulaire: number; alerte_inscription: number; alerte_erreur: number; clics_boutiques: number; taux: number | null }[]; offres: Record<string, { vues: number; clics: number }> };
 }
 
@@ -92,6 +93,27 @@ export default function AlerteSoldesSection({ motDePasse }: { motDePasse: string
         {confirmer("catalogue", occupe === "catalogue" ? "Lancement…" : "Relancer le catalogue")}
       </div>
       {resultat && <p className="text-sm border-l-2 border-foreground/40 pl-3">{resultat}</p>}
+      {s.pub && (
+        <div>
+          <p className="text-sm font-display uppercase tracking-wider mb-1">Les 5 offres de la vidéo « C'est parti pour les soldes ! »</p>
+          <p className={`text-sm mb-2 ${s.pub.niveau === "bloquant" ? "text-destructive" : ""}`}>
+            {s.pub.niveau === "ok" ? "✅ Les 5 offres sont valides : la pub payante peut être activée." : s.pub.niveau === "attention" ? "🟠 Offres valides, avec des points à surveiller (détail ci-dessous)." : "🔴 Au moins une offre ne correspond plus à la vidéo : ne pas activer la pub payante en l'état."}
+            {" "}<span className="text-foreground/70">Catalogue publié le {heure(s.pub.catalogue)}.</span>
+          </p>
+          <ul className="text-xs space-y-1">
+            {s.pub.lignes.map((l) => (
+              <li key={l.rang}>
+                <details>
+                  <summary className="cursor-pointer">{l.niveau === "ok" ? "✅" : l.niveau === "attention" ? "🟠" : "🔴"} {l.rang === 1 ? "Vedette" : `Offre ${l.rang}`} — {l.nom} chez {l.boutique}</summary>
+                  <ul className="mt-1 ml-5 space-y-0.5">{l.points.map((p) => <li key={p.sujet}>{p.niveau === "ok" ? "✅" : p.niveau === "attention" ? "🟠" : "🔴"} {p.sujet} : {p.detail}</li>)}</ul>
+                </details>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-foreground/70 mt-1">Contrôle approfondi (page produit de chaque boutique) : tâche GitHub « Contrôle de la campagne des soldes », après chaque catalogue.</p>
+        </div>
+      )}
+      {s.erreurPub && <p className="text-xs text-destructive">Contrôle des offres de la pub indisponible : {s.erreurPub}</p>}
       {s.mesure && (
         <div className="overflow-x-auto">
           <p className="text-sm font-display uppercase tracking-wider mb-2">Publicité : de la visite à l'inscription (depuis le {s.mesure.depuis.split("-").reverse().join("/")})</p>

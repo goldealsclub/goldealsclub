@@ -67,7 +67,18 @@ function CartePub({ ligne, rang }: { ligne: LignePub; rang: number }) {
           <Prix valeur={prix} />
         </div>
         {etat === "baisse" ? <p className="sd-pub-note">Encore moins cher que dans notre pub !</p> : null}
-        {etat === "hausse" ? <p className="sd-pub-note">Prix mis à jour par la boutique depuis notre pub.</p> : null}
+        {etat === "hausse" ? <p className="sd-pub-note">Prix relevé par la boutique depuis notre pub (il était de {pub.prix.toLocaleString("fr-FR", { minimumFractionDigits: pub.prix % 1 ? 2 : 0 })} €).</p> : null}
+        {etat === "hausse" && alternatives.length ? (
+          <div className="sd-pub-alternatives sd-pub-alternatives--hausse">
+            <p>Au prix de notre pub ou moins :</p>
+            {alternatives.map((d) => (
+              <LienBoutique key={d.id} deal={d} source={`${source}_alternative`} className="sd-pub-alt">
+                <span>{d.title}</span>
+                <span className="sd-pub-alt-prix">{Number(d.sale_price).toLocaleString("fr-FR", { minimumFractionDigits: 2 })} € · {nomBoutique(d.merchant)}</span>
+              </LienBoutique>
+            ))}
+          </div>
+        ) : null}
         <LienBoutique deal={deal} source={source} className="sd-pub-voir">Voir l'offre</LienBoutique>
       </div>
     </article>

@@ -24,6 +24,7 @@ import { redisDisponible, pipeline } from "./_lib/redis.js";
 import { autorise as adminAutorise } from "./_lib/auth.js";
 import { lancerWorkflow } from "./_lib/github.js";
 import { passageEnvoi, controleCatalogue, compterEtats, ETATS, ecrireEtat } from "./_lib/alerte-envoi.js";
+import { controlerOffresPub } from "./_lib/controle-pub.js";
 
 // Un passage d'envoi peut traiter plusieurs milliers d'inscrits : 5 minutes au plus.
 export const config = { maxDuration: 300 };
@@ -300,6 +301,18 @@ async function suivi(req, res) {
   }
   out.campagne.statut = out.campagne.statut || (Date.now() < OUVERTURE_SOLDES ? "en_attente_ouverture" : "en_attente");
   if (redisDisponible()) { try { out.mesure = await mesurePub(); } catch (e) { out.erreurMesure = e.message; } }
+  // Les 5 offres de la pub, contrôlées contre le catalogue publié (à regarder avant d'activer la pub payante).
+  try {
+    const [config, deals] = await Promise.all([
+      fetch(`${SITE}/campagne/pub-soldes.json?v=${Date.now()}`, { cache: "no-store", signal: AbortSignal.timeout(10000) }).then((r) => r.json()),
+      catalogue(),
+    ]);
+    const imagesPub = new Map(await Promise.all((config.offres || []).map(async (o) => {
+      const ok = await fetch(`${SITE}${o.image}`, { method: "HEAD", signal: AbortSignal.timeout(8000) }).then((r) => r.ok).catch(() => null);
+      return [o.image, ok];
+    })));
+    out.pub = { ...controlerOffresPub(config, deals, { imagesPub }), catalogue: out.catalogue.maj };
+  } catch (e) { out.erreurPub = e.message; }
   return res.status(200).json(out);
 }
 

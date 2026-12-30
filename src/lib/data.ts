@@ -450,10 +450,34 @@ async function fetchBundled(): Promise<any[] | null> {
   } catch { return null; }
 }
 
-function applyDeals(raw: any[]) {
+/** Catalogue en mémoire : nombre d'offres du fichier publié et heure de sa lecture sur le réseau. */
+let _brut = { offres: 0, lu: 0 };
+export const etatCatalogueCharge = () => ({ ..._brut });
+/** Événement émis quand un catalogue plus récent remplace celui de la page (sans la recharger). */
+export const EVT_CATALOGUE_MAJ = "gdc:catalogue-maj";
+
+function applyDeals(raw: any[], lu = Date.now()) {
   const normalized = normalizeDeals(raw, dealsHorsListe);
   deals.length = 0;
   deals.push(...normalized);
+  _brut = { offres: raw.length, lu };
+}
+
+/**
+ * Recharge le catalogue publié (contourne tous les caches : navigateur, CDN, copie locale) et
+ * prévient la page. Utilisé le 6 janvier quand le catalogue des soldes est publié pendant la visite.
+ * `version` : marqueur du catalogue attendu (stats.json → « maj »), pour une adresse unique.
+ */
+export async function rechargerCatalogue(version = String(Date.now())): Promise<number> {
+  const r = await fetch(`/deals.json?v=${encodeURIComponent(version)}`, { cache: "no-store" });
+  if (!r.ok) throw new Error(`catalogue ${r.status}`);
+  const raw = await r.json();
+  if (!Array.isArray(raw) || !raw.length) throw new Error("catalogue vide");
+  applyDeals(raw);
+  writeCache(raw);
+  _loaded = true;
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(EVT_CATALOGUE_MAJ));
+  return raw.length;
 }
 
 /**
@@ -480,7 +504,7 @@ export async function loadDeals(): Promise<Deal[]> {
     // Step 0 — try browser cache first.
     const cached = readCache();
     if (cached) {
-      applyDeals(cached.raw);
+      applyDeals(cached.raw, cached.ts);
       _loaded = true;
       _loading = false;
 

@@ -34,11 +34,6 @@ function fermerAlerte() {
   window.dispatchEvent(new CustomEvent(EVT_ALERTE_FERMEE));
 }
 
-/** Nombre réel de boutiques partenaires (stats.json, recalculé avec le catalogue chaque jour). */
-let partenairesCache: Promise<number | null> | null = null;
-export const nombrePartenaires = () =>
-  (partenairesCache ??= fetch("/stats.json").then((r) => (r.ok ? r.json() : null)).then((j) => (Number(j?.partenaires) > 0 ? Number(j.partenaires) : null)).catch(() => null));
-
 const ROUGE = "bg-[#B3302A] hover:bg-[#9E2822] text-white";
 const puce = (actif: boolean) =>
   `min-h-[40px] text-[11px] font-display uppercase tracking-wider px-3 py-2 border transition-colors ${
@@ -78,7 +73,6 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
   const [piege, setPiege] = useState("");
   const [etat, setEtat] = useState<Etat>("repos");
   const [erreur, setErreur] = useState<Erreur>(null);
-  const [partenaires, setPartenaires] = useState<number | null>(null);
   const [apresOuverture, setApresOuverture] = useState(false);
   const enVol = useRef(false);
   const vu = useRef(false);
@@ -89,7 +83,6 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
     if (Date.now() >= FIN_INSCRIPTION_SOLDES) return;
     let actif = true;
     alerteOuverte().then((v) => actif && setVisible(v));
-    nombrePartenaires().then((n) => actif && setPartenaires(n));
     // Tailles déjà choisies dans le filtre « Mes tailles » : pré-remplies.
     for (const t of mesTaillesEnregistrees()) {
       if (t.startsWith("p:") && POINTURES.includes(t.slice(2))) setPointure((v) => v || t.slice(2));
@@ -123,6 +116,8 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
   if (visible === null) return replie ? null : <div className={`border border-foreground/10 bg-foreground/[0.02] min-h-[330px] md:min-h-[300px] mb-10 animate-pulse ${className}`} aria-busy="true" />;
   if (!visible) return null;
 
+  // Inscription après 8 h le 6 janvier : textes adaptés (l'e-mail part le jour même, au prochain envoi).
+  const soldesOuvertes = Date.now() >= OUVERTURE_SOLDES;
   const basculer = (m: string) => setMarques((l) => (l.includes(m) ? l.filter((x) => x !== m) : [...l, m]));
   const recap = recapitulatif(genre, pointure, taille, marques);
 
@@ -164,7 +159,7 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
         <div className="flex-1 min-w-0">
           <p className="font-display text-xs uppercase tracking-widest mb-1">Alerte soldes · 6 janvier</p>
           <p className="text-sm font-body text-foreground/80 leading-snug mb-3">
-            Pas tout à fait ce qu'il vous faut ? Recevez le matin des soldes notre sélection des meilleures offres. Gratuit, un seul e-mail.
+            Pas tout à fait ce qu'il vous faut ? Recevez le 6 janvier notre sélection des meilleures offres des soldes, après vérification des prix. Gratuit, un seul e-mail.
           </p>
           <button type="button" onClick={() => { setOuvert(true); trackEvent("alerte_cta", { metadata: { emplacement: source, src: sourceVisite() || null } }); }}
             className={`min-h-[44px] px-4 py-2.5 text-[11px] font-display uppercase tracking-widest transition-colors ${ROUGE}`}>
@@ -186,8 +181,8 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
             <p className="font-display text-lg sm:text-xl uppercase tracking-wide leading-tight">Votre alerte est activée&nbsp;!</p>
             <p className="text-sm font-body mt-2 leading-relaxed">
               {apresOuverture
-                ? "Les soldes sont ouvertes : votre sélection des meilleures offres part dans les deux prochaines heures."
-                : "Rendez-vous mercredi 6 janvier. Nous vous enverrons notre sélection des meilleures offres dans la matinée."}
+                ? "Votre sélection des meilleures offres vous sera envoyée aujourd'hui, avec le prochain envoi, une fois les prix des soldes vérifiés."
+                : "Rendez-vous mercredi 6 janvier : nous vous enverrons notre sélection des meilleures offres dès que les prix des soldes auront été vérifiés, en principe dans la matinée."}
             </p>
           </div>
         </div>
@@ -212,12 +207,14 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
       <div className="flex items-start gap-3">
         <BellRing className="hidden sm:block w-5 h-5 shrink-0 mt-1 text-[#B3302A]" strokeWidth={1.75} aria-hidden="true" />
         <div className="min-w-0">
-          <h2 id={`alerte-titre-${source}`} className="font-display text-[15px] sm:text-lg uppercase tracking-wide leading-snug">Recevez les meilleures offres dès l'ouverture des soldes</h2>
+          <h2 id={`alerte-titre-${source}`} className="font-display text-[15px] sm:text-lg uppercase tracking-wide leading-snug">{soldesOuvertes ? "Recevez votre sélection des soldes par e-mail" : "Recevez les meilleures offres des soldes par e-mail"}</h2>
           <p className="font-display text-[11px] sm:text-xs uppercase tracking-[0.12em] sm:tracking-[0.16em] text-[#B3302A] dark:text-[#E0786F] mt-1">Vos boutiques préférées. Une seule adresse.</p>
         </div>
       </div>
       <p className="text-sm font-body text-foreground/85 leading-snug mt-2.5 max-w-xl">
-        Recevez le matin du 6 janvier notre sélection des meilleures offres de {partenaires ? `nos ${partenaires} boutiques partenaires` : "nos boutiques partenaires"}.
+        {soldesOuvertes
+          ? "Les soldes sont ouvertes : recevez aujourd'hui notre sélection des meilleures offres de nos boutiques partenaires, après vérification des prix. Inscriptions jusqu'à 12 h."
+          : "Le mercredi 6 janvier dans la matinée, recevez notre sélection des meilleures offres de nos boutiques partenaires, après vérification des prix."}
       </p>
       <p className="text-[11px] sm:text-xs font-display uppercase tracking-[0.06em] sm:tracking-wider text-foreground/80 mt-1.5">Gratuit • Un seul e-mail • Sans engagement</p>
 

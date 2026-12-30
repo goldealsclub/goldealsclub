@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useMemo, useEffect } from "react";
-import { Deal, Gender, loadDeals } from "@/lib/data";
+import { Deal, Gender, loadDeals, deals, EVT_CATALOGUE_MAJ } from "@/lib/data";
 
 type GenderFilter = Gender | "all";
 
@@ -56,6 +56,10 @@ export const GenderProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setAllDeals(d);
       setLoading(false);
     });
+    // Nouveau catalogue publié pendant la visite (6 janvier, ouverture des soldes) : la page suit sans rechargement.
+    const maj = () => setAllDeals([...deals]);
+    window.addEventListener(EVT_CATALOGUE_MAJ, maj);
+    return () => window.removeEventListener(EVT_CATALOGUE_MAJ, maj);
   }, []);
 
   const filteredDeals = useMemo(
