@@ -18,7 +18,7 @@ const jourSemaine = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).getUTCDay();
  * Soldes d'une année, selon la règle du Code de commerce (France métropolitaine) :
  * hiver = 2e mercredi de janvier, avancé au 1er quand le 2e tombe après le 12 ;
  * été = dernier mercredi de juin, avancé à l'avant-dernier quand il tombe après le 28.
- * Quatre semaines, du mercredi 8 h au mardi soir.
+ * Quatre semaines, du mercredi 8 h au mardi soir (sauf prolongation par arrêté, voir PROLONGATIONS).
  */
 export function periodeSoldes(annee, saison) {
   let debut;
