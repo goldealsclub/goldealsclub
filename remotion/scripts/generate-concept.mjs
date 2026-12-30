@@ -23,7 +23,7 @@ import { bundle } from "@remotion/bundler";
 import { openBrowser, renderMedia, renderStill, selectComposition } from "@remotion/renderer";
 import { loadDeals } from "./lib/load-deals.mjs";
 import { checkLiveOffer } from "./lib/live-offer.mjs";
-import { fetchStudioImage } from "./lib/studio-image.mjs";
+import { fetchStudioImage, fetchStudioRaw } from "./lib/studio-image.mjs";
 import { clearBorder, coupeEnHaut, pointAttache, recadrerPorte, trimToContent, typeDeVue } from "./lib/studio-cutout.mjs";
 import { geminiSpeak, ffDuration } from "../../scripts/promo/gemini-voix.mjs";
 
@@ -496,18 +496,31 @@ async function controleCampagne() {
     if (!o.photo) continue;
     const d = parId.get(o.id);
     if (!d) continue;
-    try {
-      const { buf } = await fetchStudioImage(d.image_url);
-      let propre = buf;
-      try { propre = trimToContent(clearBorder(buf)); } catch {}
-      const forme = (() => { try { return pointAttache(propre); } catch { return {}; } })();
-      if (/sneakers/.test(d.category)) forme.vue = typeDeVue(propre);
-      fs.mkdirSync(path.join(OUT, "produits"), { recursive: true });
-      const photo = `choisie-${i}.png`;
-      fs.writeFileSync(path.join(OUT, "produits", photo), propre);
-      rapport.offres[i].photo = { fichier: photo, forme, coupeEnHaut: coupeEnHaut(buf), image: d.image_url };
-      console.log(`   📷 ${role} : photo détourée (${photo})`);
-    } catch (e) { rapport.alertes.push(`${role} : photo refusée (${e.message})`); }
+    fs.mkdirSync(path.join(OUT, "produits"), { recursive: true });
+    let fait = false, motif = "";
+    for (let essai = 1; essai <= 3 && !fait; essai++) {   // le premier appel télécharge le modèle de détourage : on réessaie
+      try {
+        const { buf } = await fetchStudioImage(d.image_url);
+        let propre = buf;
+        try { propre = trimToContent(clearBorder(buf)); } catch {}
+        const forme = (() => { try { return pointAttache(propre); } catch { return {}; } })();
+        if (/sneakers/.test(d.category)) forme.vue = typeDeVue(propre);
+        const photo = `choisie-${i}.png`;
+        fs.writeFileSync(path.join(OUT, "produits", photo), propre);
+        rapport.offres[i].photo = { fichier: photo, forme, coupeEnHaut: coupeEnHaut(buf), image: d.image_url };
+        console.log(`   📷 ${role} : photo détourée (${photo})`);
+        fait = true;
+      } catch (e) { motif = e.message; }
+    }
+    if (!fait) {
+      rapport.alertes.push(`${role} : photo refusée (${motif})`);
+      try { fs.writeFileSync(path.join(OUT, "produits", `brute-${i}.png`), await fetchStudioRaw(d.image_url)); } catch {}
+    }
+  }
+  if (sel.vitrine === false) {   // contrôle des offres et photos seulement (vitrine déjà choisie)
+    fs.writeFileSync(path.join(OUT, "controle.json"), JSON.stringify(rapport, null, 2));
+    for (const a of rapport.alertes) console.log(`   ⚠️  ${a}`);
+    return;
   }
   // Vitrine du jour : mêmes règles qu'avant, offres disponibles sur la page, identifiants gardés pour les contrôles suivants
   const dejaVus = [...roles.map(([, o]) => o.id), ...rapport.remplacements.map((r) => r.id)];

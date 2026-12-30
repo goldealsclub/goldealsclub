@@ -52,5 +52,6 @@
  ],
  "exclureBoutiques": [
   "Blue Tomato"
- ]
+ ],
+ "vitrine": false
 }
