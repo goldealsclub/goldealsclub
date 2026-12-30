@@ -13,6 +13,14 @@ const InstallBanner = () => {
   useEffect(() => {
     const wasDismissed = sessionStorage.getItem("pwa-banner-dismissed");
     if (wasDismissed) setDismissed(true);
+    // Visiteurs arrivés par le lien de l'alerte soldes (publicité, …/#alerte-soldes) : pas de panneau
+    // d'installation par-dessus le formulaire, pendant toute leur visite.
+    try {
+      if (window.location.hash === "#alerte-soldes") sessionStorage.setItem("arrivee-alerte-soldes", "1");
+      if (sessionStorage.getItem("arrivee-alerte-soldes")) setDismissed(true);
+    } catch {
+      if (window.location.hash === "#alerte-soldes") setDismissed(true);
+    }
   }, []);
 
   // Delay popup appearance for better UX
