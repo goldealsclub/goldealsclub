@@ -55,6 +55,7 @@ const AdminStylesPage = lazy(() => import("./pages/AdminStylesPage"));
 const InstallPage = lazy(() => import("./pages/InstallPage"));
 const MediaKitPage = lazy(() => import("./pages/MediaKitPage"));
 const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
+const LuxePage = lazy(() => import("./pages/LuxePage"));
 const WorldCup2026Page = lazy(() => import("./pages/WorldCup2026Page"));
 
 import InstallBanner from "./components/InstallBanner";
@@ -104,6 +105,7 @@ const App = () => (
                 <Route path="/trends" element={<TrendsPage />} />
                 <Route path="/sellers" element={<SellersPage />} />
                 <Route path="/brand/:brand" element={<BrandPage />} />
+                <Route path="/luxe" element={<LuxePage />} />
                 <Route path="/recherche" element={<SearchPage />} />
                 <Route path="/boutique/:slug" element={<BoutiquePage />} />
                 <Route path="/auth" element={<AuthPage />} />

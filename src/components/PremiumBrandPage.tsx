@@ -13,7 +13,7 @@ import { useOffresPremium, type MarquePremium, type OffrePremium } from "@/lib/p
  * pourcentage de remise en gros, ni badges, ni compte à rebours, ni votes. Le lien mène
  * directement à la boutique officielle (lien affilié signalé).
  */
-const CarteOffre = ({ o, marque }: { o: OffrePremium; marque: MarquePremium }) => {
+export const CarteOffre = ({ o, marque }: { o: OffrePremium; marque: MarquePremium }) => {
   const [image, setImage] = useState(true);
   const lien = o.affiliate_url || o.product_url;
   const barre = o.original_price && o.sale_price && o.original_price > o.sale_price;
