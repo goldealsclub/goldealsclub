@@ -15,6 +15,7 @@ import VitrineSoldes from "./VitrineSoldes";
 import { DefsSoldes, dateLongue, imageProxy, textesSoldes } from "./elements";
 import Devanture, { useAnimationOuverture } from "./Devanture";
 import { useCatalogueSoldes } from "@/lib/catalogue-soldes";
+import { suivreOffresMoment } from "@/lib/offres-moment";
 import { allerVers } from "@/lib/defilement";
 
 export default function SoldesAccueil({ etat, onExclus }: { etat: EtatCampagne; onExclus: (ids: Set<string>) => void }) {
@@ -84,7 +85,10 @@ export function BarreAnnonceSoldes() {
             if (f) allerVers(f, window.matchMedia("(prefers-reduced-motion: reduce)").matches);
             else aller("/#alerte-soldes");
           }}>{t.alerte}</a>
-        : <Link to={etat.phase === "avant" ? "/trends" : "/soldes"}>{etat.phase === "avant" ? t.voirPromos : t.voirSoldes}</Link>}
+        : etat.phase === "avant"
+          // service d'alerte indisponible ou en cours de chargement : le catalogue complet, comme « Voir les offres du moment »
+          ? <Link to="/category/all" onClick={() => suivreOffresMoment("barre_annonce")}>{t.voirPromos}</Link>
+          : <Link to="/soldes">{t.voirSoldes}</Link>}
     </div>
   );
 }

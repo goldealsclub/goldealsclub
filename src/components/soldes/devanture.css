@@ -164,8 +164,9 @@
   .sd-dev .sd-volet { width: 24px; height: 38px; }
 }
 
-/* Téléphone à écran court (iPhone SE, navigateurs intégrés d'Instagram / Facebook / TikTok) */
-@media (max-width: 899px) and (max-height: 700px) {
+/* Téléphone à écran court (iPhone SE, navigateurs intégrés d'Instagram / Facebook / TikTok, barres affichées) :
+   les deux boutons restent au-dessus du bandeau cookies avec au moins 16 px de marge. */
+@media (max-width: 899px) and (max-height: 800px) {
   .sd-dev-grille { padding-top: 12px; }
   .sd-dev-presente { margin-bottom: 2px; }
   .sd-dev-titre:not(.sd-dev-titre--ouvert) { font-size: min(44px, 12vw); }
@@ -176,9 +177,21 @@
   .sd-dev-boutons { gap: 10px; }
   .sd-dev-boutons > .sd-dev-cta { min-height: 48px; }
 }
+/* Très faible hauteur (≤ 620 px : 360 × 580, 375 × 582, 320 × 568) : compte à rebours et marges un peu resserrés */
+@media (max-width: 899px) and (max-height: 620px) {
+  .sd-dev-grille { padding-top: 8px; }
+  .sd-dev-presente { margin-bottom: 0; }
+  .sd-dev-titre:not(.sd-dev-titre--ouvert) { font-size: min(40px, 11vw); }
+  .sd-dev-date { margin: 2px 0 6px; }
+  .sd-dev .sd-rebours-titre { margin-bottom: 4px; }
+  .sd-dev .sd-bloc { gap: 3px; }
+  .sd-dev .sd-volet { width: 24px; height: 36px; font-size: 30px; }
+  .sd-dev-rebours { margin-bottom: 8px; }
+}
 /* Ordinateur à écran bas (1366 × 768…) : le bouton d'alerte reste au-dessus du bandeau cookies */
 @media (min-width: 900px) and (max-height: 820px) {
-  .sd-dev-grille { padding-top: 18px; }
+  .sd-dev-grille { padding-top: 14px; }
+  .sd-dev-boutons { gap: 12px; }
   .sd-dev-presente { margin-bottom: 10px; }
   .sd-dev-titre:not(.sd-dev-titre--ouvert) { font-size: clamp(54px, 6vw, 88px); }
   .sd-dev-titre--ouvert { font-size: clamp(30px, 3vw, 44px); }

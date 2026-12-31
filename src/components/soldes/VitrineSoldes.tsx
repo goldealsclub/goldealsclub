@@ -3,6 +3,7 @@
  * horizontal par glissement (téléphone) ou flèches. Chaque produit est une case autonome :
  * photo posée sur sa planche, tampon de remise, favori, fiche de prix et bouton vers l'offre.
  */
+import { suivreOffresMoment } from "@/lib/offres-moment";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Heart } from "lucide-react";
@@ -187,7 +188,7 @@ export default function VitrineSoldes({ etat, deals, exclus, remiseMax, t, onSel
           </div>
         </div>
         <div className="sd-tout-voir">
-          <Link to={etat.phase === "avant" ? "/trends" : "/soldes"} className="sd-plaque sd-plaque--clair">{t.toutVoir}</Link>
+          <Link to={etat.phase === "avant" ? "/category/all" : "/soldes"} onClick={etat.phase === "avant" ? () => suivreOffresMoment("vitrine_soldes") : undefined} className="sd-plaque sd-plaque--clair">{t.toutVoir}</Link>
         </div>
       </div>
     </section>
