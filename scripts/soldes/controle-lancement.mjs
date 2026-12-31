@@ -19,6 +19,7 @@ import path from "path";
 import { fileURLToPath, pathToFileURL } from "url";
 import { checkLiveOffer } from "../../remotion/scripts/lib/live-offer.mjs";
 import { controleSite } from "./controle-site.mjs";
+import { trouverOffrePub } from "../../src/lib/pub-correspondance.js";
 
 const ici = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(ici, "../..");
@@ -85,7 +86,8 @@ async function main() {
   const { normalizeDeals, SELECTIONS } = await catalogueSite();
   const site = normalizeDeals(brut);
   const parId = new Map(site.map((d) => [d.id, d]));
-  const trouver = (o) => parId.get(o.id) || (o.cle ? site.find((d) => d.id.startsWith(o.cle)) : null) || null;
+  // Même correspondance que le site et le tableau de bord (src/lib/pub-correspondance.js).
+  const trouver = (o) => trouverOffrePub(o, site, parId);
 
   // ---------- 1. les 5 offres ----------
   const offres = [];

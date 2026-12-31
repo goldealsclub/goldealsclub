@@ -329,14 +329,16 @@ async function mesurePub() {
   const r = await pipeline(jours.flatMap((j) => [["HGETALL", `s:${j}`], ["HGETALL", `e:${j}`]]));
   const parSource = {};
   const offres = {};
-  const ligne = (src) => (parSource[src] ??= { visites: 0, alerte_cta: 0, alerte_formulaire: 0, alerte_inscription: 0, alerte_erreur: 0, clics_boutiques: 0 });
+  const emplacements = {};
+  const ligne = (src) => (parSource[src] ??= { visites: 0, offres_moment_cta: 0, deal_view: 0, favorite_add: 0, alerte_cta: 0, alerte_formulaire: 0, alerte_inscription: 0, alerte_erreur: 0, clics_boutiques: 0 });
   for (let i = 0; i < r.length; i += 2) {
     const s = r[i] || [], e = r[i + 1] || [];
     for (let k = 0; k < s.length; k += 2) ligne(s[k]).visites += Number(s[k + 1]) || 0;
     for (let k = 0; k < e.length; k += 2) {
       const [type, src] = String(e[k]).split(/:(.*)/s);
       const n = Number(e[k + 1]) || 0;
-      if (/^alerte_(cta|formulaire|inscription|erreur)$/.test(type) && src) ligne(src)[type] += n;
+      if (/^(alerte_(cta|formulaire|inscription|erreur)|offres_moment_cta|deal_view|favorite_add)$/.test(type) && src && !/^vus_dans_notre_pub_/.test(src)) ligne(src)[type] += n;
+      else if (String(e[k]).startsWith("offres_moment_cta@")) { const ou = String(e[k]).slice(18); emplacements[ou] = (emplacements[ou] || 0) + n; }
       else if (type === "clic_source" && src) ligne(src).clics_boutiques += n;
       else if (/^(deal_view|merchant_redirect)$/.test(type) && /^vus_dans_notre_pub_\d/.test(src || "")) {
         const rang = src.replace("vus_dans_notre_pub_", "");
@@ -345,11 +347,13 @@ async function mesurePub() {
     }
   }
   const sources = Object.entries(parSource)
-    .map(([source, v]) => ({ source, ...v, taux: v.visites ? Math.round((v.alerte_inscription / v.visites) * 1000) / 10 : null }))
-    .filter((x) => x.visites || x.alerte_inscription || x.alerte_cta)
+    .map(([source, v]) => ({ source, ...v,
+      taux: v.visites ? Math.round((v.alerte_inscription / v.visites) * 1000) / 10 : null,
+      tauxOffres: v.visites ? Math.round((v.offres_moment_cta / v.visites) * 1000) / 10 : null }))
+    .filter((x) => x.visites || x.alerte_inscription || x.alerte_cta || x.offres_moment_cta)
     .sort((a, b) => (b.source.startsWith("pub_") - a.source.startsWith("pub_")) || b.visites - a.visites)
     .slice(0, 15);
-  return { depuis: jours[0], sources, offres };
+  return { depuis: jours[0], sources, offres, emplacements };
 }
 
 async function action(req, res) {

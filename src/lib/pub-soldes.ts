@@ -10,6 +10,7 @@
  *   - « hausse »        : plus cher que dans la pub (prix réel affiché, la pub est à mettre à jour) ;
  *   - « indisponible »  : plus au catalogue (carte grisée, alternatives proposées, jamais l'ancien prix).
  */
+import { trouverOffrePub } from "@/lib/pub-correspondance.js";
 import { useEffect, useState } from "react";
 import type { Deal } from "./data";
 
@@ -97,7 +98,7 @@ export function alternatives(pub: OffrePub, perdu: Deal | null, deals: Deal[], e
 export function lignesPub(config: ConfigPub | null, deals: Deal[]): LignePub[] {
   if (!config) return [];
   const parId = new Map(deals.map((d) => [d.id, d]));
-  const trouver = (pub: OffrePub) => parId.get(pub.id) || (pub.cle ? deals.find((d) => d.id.startsWith(pub.cle as string)) : undefined) || null;
+  const trouver = (pub: OffrePub): Deal | null => trouverOffrePub(pub, deals, parId);
   const trouves = config.offres.map(trouver);
   const ids = new Set([...config.offres.map((o) => o.id), ...trouves.filter(Boolean).map((d) => (d as Deal).id)]);
   return config.offres.map((pub, i) => {

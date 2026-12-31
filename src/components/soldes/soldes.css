@@ -57,6 +57,13 @@
 .sd-plaque--clair { background: var(--carton); color: var(--noir) !important; }
 .sd-plaque--clair:hover { background: #fff7e6; }
 .sd-plaque--rouge { background: var(--rouge); }
+/* Crème à bordure dorée (même famille que le bouton de la devanture) */
+.sd-plaque--creme { background: var(--carton); color: var(--noir) !important; border-color: var(--or); box-shadow: 3px 3px 0 var(--noir); }
+.sd-plaque--creme:hover { background: #fbf4e4; }
+.sd-plaque--grand { min-height: 54px; font-size: 15px; }
+.sd-plaque-fleche { width: 17px; height: 17px; flex: none; transition: transform .2s ease; }
+.sd-plaque:hover .sd-plaque-fleche, .sd-plaque:focus-visible .sd-plaque-fleche { transform: translateX(4px); }
+.sd-plaque:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; }
 
 /* ───────── Ruban ───────── */
 .sd-ruban { display: inline-flex; align-items: center; gap: 8px; padding: 9px 26px; white-space: nowrap; max-width: 100%; background: var(--bordeaux); color: var(--carton);

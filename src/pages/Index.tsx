@@ -36,6 +36,7 @@ import { vitrine, familyOf } from "@/lib/trending";
 import { useCampagne } from "@/lib/campagne";
 import SoldesAccueil from "@/components/soldes/SoldesAccueil";
 import { useCatalogueSoldes } from "@/lib/catalogue-soldes";
+import { suivreOffresMoment } from "@/lib/offres-moment";
 import { nouveautes, plusFortesRemises, populaires } from "@/lib/selection-soldes";
 import { usePopulaires } from "@/hooks/use-populaires";
 import { textesSoldes } from "@/components/soldes/elements";
@@ -227,6 +228,11 @@ const Accueil = () => {
                   ? "Les promotions relevées cette nuit chez nos boutiques partenaires. Ce ne sont pas encore les offres des soldes : elles s'afficheront dès que leurs prix auront été vérifiés."
                   : "Les promotions actuelles de nos boutiques partenaires, mises à jour chaque nuit. Ce ne sont pas les offres des soldes, qui ouvrent le mercredi 6 janvier à 8 h."}
               </p>
+              {/* Pour qui a fait défiler la page : le catalogue complet en un clic */}
+              <Link to="/category/all" onClick={() => suivreOffresMoment("bons_plans")}
+                className="group inline-flex items-center gap-2 mt-4 min-h-[44px] px-4 border-2 border-foreground font-display text-[11px] uppercase tracking-[0.18em] hover:bg-foreground hover:text-background transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                Voir toutes les offres <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden="true" />
+              </Link>
             </div>
           </section>
         </>

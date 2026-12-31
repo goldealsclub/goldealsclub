@@ -34,7 +34,7 @@ const Footer = () => {
 
           {/* Nav */}
           <div>
-            <h4 className="font-display text-[11px] uppercase tracking-[0.2em] text-background/60 mb-4">{t.footerNav}</h4>
+            <h4 className="font-display text-[11px] uppercase tracking-[0.2em] text-background/75 mb-4">{t.footerNav}</h4>
             <div className="flex flex-col gap-2">
               <Link to="/" className="text-xs font-body text-background/80 hover:text-background transition-colors">{t.home}</Link>
               <Link to="/favorites" className="text-xs font-body text-background/80 hover:text-background transition-colors">{t.favorites}</Link>
@@ -48,7 +48,7 @@ const Footer = () => {
 
           {/* Categories */}
           <div>
-            <h4 className="font-display text-[11px] uppercase tracking-[0.2em] text-background/60 mb-4">{t.footerCategories}</h4>
+            <h4 className="font-display text-[11px] uppercase tracking-[0.2em] text-background/75 mb-4">{t.footerCategories}</h4>
             <div className="flex flex-col gap-2">
               {categoryList.map((cat) => (
                 <Link key={cat.key} to={`/category/${cat.key}`} className="text-xs font-body text-background/80 hover:text-background transition-colors">

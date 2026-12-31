@@ -6,6 +6,8 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import { suivreOffresMoment } from "@/lib/offres-moment";
 import type { Deal } from "@/lib/data";
 import type { EtatCampagne } from "@/lib/campagne";
 import type { ArticleBanniere, OffreDetouree } from "@/lib/selection-soldes";
@@ -228,17 +230,14 @@ export default function AfficheSoldes({ etat, articles, deals, lang, t }: { etat
         <div className="sd-actions-zone">
           <div className="sd-actions">
             {etat.phase === "avant" && (<>
-              <Link to="/trends" className="sd-plaque">{t.voirPromos}</Link>
+              <Link to="/category/all" onClick={() => suivreOffresMoment("affiche_accueil")} className="sd-plaque">{t.voirPromos}</Link>
               <a href="#vitrine" onClick={(e) => defiler(e, "vitrine")} className="sd-plaque sd-plaque--clair">{t.decouvrir}</a>
               {alerte && <a href="#alerte-soldes" onClick={(e) => defiler(e, "alerte-soldes")} className="sd-plaque sd-plaque--clair">🔔 {t.alerte}</a>}
             </>)}
-            {etat.phase === "pendant" && (<>
-              <Link to="/soldes" className="sd-plaque">{t.voirSoldes}</Link>
-              <a href="#vitrine" onClick={(e) => defiler(e, "vitrine")} className="sd-plaque sd-plaque--clair">{t.meilleures}</a>
-            </>)}
-            {etat.phase === "fin" && (<>
-              <Link to="/soldes" className="sd-plaque sd-plaque--rouge">{t.derniereChance}</Link>
-              <a href="#vitrine" onClick={(e) => defiler(e, "vitrine")} className="sd-plaque sd-plaque--clair">{t.meilleures}</a>
+            {/* Soldes ouverts : « Découvrir les soldes → » (rouge) et « Voir toutes les offres » (crème) */}
+            {(etat.phase === "pendant" || etat.phase === "fin") && (<>
+              <Link to="/soldes" className="sd-plaque sd-plaque--rouge sd-plaque--grand">{etat.phase === "fin" ? t.derniereChance : t.decouvrirSoldes} <ArrowRight className="sd-plaque-fleche" aria-hidden="true" strokeWidth={2.4} /></Link>
+              <Link to="/category/all" onClick={() => suivreOffresMoment("affiche_accueil")} className="sd-plaque sd-plaque--creme sd-plaque--grand">{t.toutes} <ArrowRight className="sd-plaque-fleche" aria-hidden="true" strokeWidth={2.4} /></Link>
             </>)}
           </div>
           <p className="sd-stats"><b>{deals.length.toLocaleString("fr-FR")}</b> {t.offres} · <b>{nbBoutiques}</b> {t.boutiques} · {t.actualisees}</p>

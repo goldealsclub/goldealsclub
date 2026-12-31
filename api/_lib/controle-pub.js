@@ -5,6 +5,8 @@
 //
 // Niveaux : "ok" conforme · "attention" à surveiller · "bloquant" ne pas diffuser la pub en l'état.
 
+import { trouverOffrePub } from "../../src/lib/pub-correspondance.js";
+
 const EDITEUR_AWIN = "2806680";
 const MEDIA_DAISYCON = "460459";
 const centimes = (n) => Math.round(Number(n) * 100);
@@ -13,7 +15,7 @@ const boutiqueDe = (m) => norme(m).replace(/\s+(fr|eu|france|de|uk)$/, "");
 export const remise = (prix, ancien) => (prix > 0 && ancien > prix ? Math.round((1 - prix / ancien) * 100) : null);
 
 /** Même recherche que le site (src/lib/pub-soldes.ts) : par identifiant, sinon par début d'identifiant stable. */
-export const trouverOffre = (pub, deals) => deals.find((d) => d.id === pub.id) || (pub.cle ? deals.find((d) => String(d.id).startsWith(pub.cle)) : null) || null;
+export const trouverOffre = (pub, deals) => trouverOffrePub(pub, deals);
 
 /** Le lien d'affiliation est-il bien le nôtre, pour cette boutique et ce produit ? (lu, jamais suivi) */
 export function controleLien(deal) {

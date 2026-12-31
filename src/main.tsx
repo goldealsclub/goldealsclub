@@ -7,9 +7,15 @@ import "@fontsource-variable/syne";
 import "@fontsource-variable/sora";
 import "./index.css";
 import { installerMasterTag } from "./lib/awin-mastertag";
+import { campagneVisite, sourceVisite } from "./lib/track-click";
 
 // Awin MasterTag : seulement après l'accord « mesure d'audience »
 installerMasterTag();
+
+// Source et campagne de la pub (utm_source, utm_campaign) gardées dès l'arrivée pour toute la session :
+// la navigation interne fait disparaître les paramètres de l'adresse, l'attribution doit rester.
+sourceVisite();
+campagneVisite();
 
 createRoot(document.getElementById("root")!).render(
   <FiletErreur>

@@ -6,7 +6,7 @@ import { redisDisponible, pipeline } from "./_lib/redis.js";
 import { source, appareil, robot, page, heureParis } from "./_lib/trafic.js";
 import { jourParis } from "./_lib/periodes.js";
 
-const TYPES = new Set(["deal_view", "favorite_add", "favorite_remove", "share_open", "share_action", "merchant_redirect", "promo_code_copy", "compare_add", "search_query", "search_no_result", "filter_use", "social_follow", "soldes_tout_voir", "alerte_inscription", "alerte_cta", "alerte_formulaire", "alerte_personnaliser", "alerte_erreur"]);
+const TYPES = new Set(["deal_view", "favorite_add", "favorite_remove", "share_open", "share_action", "merchant_redirect", "promo_code_copy", "compare_add", "search_query", "search_no_result", "filter_use", "social_follow", "soldes_tout_voir", "alerte_inscription", "alerte_cta", "alerte_formulaire", "alerte_personnaliser", "alerte_erreur", "offres_moment_cta"]);
 const ID = /^[\w.:-]{1,160}$/;
 
 export default async function handler(req, res) {
@@ -51,7 +51,13 @@ export default async function handler(req, res) {
       incr("e", `${b.type}:${emplacement}`);
     }
     // entonnoir de l'alerte soldes (clic sur le bouton → formulaire vu → inscription / erreur) par source de la visite
-    if (/^alerte_(inscription|cta|formulaire|erreur)$/.test(b.type) && m.src) incr("e", `${b.type}:${source(m.src, null)}`);
+    // + intentions par source : offres du moment, fiches produit, favoris
+    if (/^(alerte_(inscription|cta|formulaire|erreur)|offres_moment_cta|deal_view|favorite_add)$/.test(b.type) && m.src) incr("e", `${b.type}:${source(m.src, null)}`);
+    // « Voir les offres du moment » par emplacement (devanture, menu, confirmation…)
+    if (b.type === "offres_moment_cta") {
+      const ou = String(m.emplacement || "").toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 30);
+      if (ou) incr("e", `offres_moment_cta@${ou}`);
+    }
     // clics par boutique partenaire
     if (b.type === "merchant_redirect" && m.merchant) {
       const boutique = String(m.merchant).toLowerCase().replace(/\s+(eu|fr|france|de|uk)$/, "").replace(/[^a-z0-9 .-]/g, "").trim().slice(0, 40);

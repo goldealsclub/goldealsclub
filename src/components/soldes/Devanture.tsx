@@ -25,6 +25,10 @@ import { allerVers } from "@/lib/defilement";
 import { trackEvent } from "@/lib/track-event";
 import { sourceVisite } from "@/lib/track-click";
 import { useGender } from "@/lib/gender-context";
+import { ArrowRight, BellRing, Check } from "lucide-react";
+import { alerteDejaActivee, EVT_ALERTE_ACTIVEE } from "@/components/AlerteSoldes";
+import CompteurOffres from "@/components/CompteurOffres";
+import { suivreOffresMoment } from "@/lib/offres-moment";
 
 /**
  * Animation d'ouverture à jouer ? Oui quand la page passe d'« avant » à « pendant » sous les yeux du
@@ -47,14 +51,19 @@ export const TEXTES_DEVANTURE = {
   titre: "Les soldes arrivent…",
   date: "Mercredi 6 janvier dès 8 h",
   cta: "Activer mon alerte soldes",
-  rassure: "Gratuit · Un seul e-mail · Des offres dans votre taille",
+  offres: "Voir les offres du moment",
+  toutes: "Voir toutes les offres",
+  offresNote: "Les promotions habituelles de nos boutiques, hors sélection des soldes.",
+  rassure: "Gratuit, sans inscription · Achat directement chez la boutique partenaire",
   signature1: "Vos boutiques préférées.",
   signature2: "Une seule adresse.",
   concept: "Goldeals Club déniche pour vous les meilleures offres de sneakers, vêtements et accessoires auprès de ses boutiques partenaires.",
   ouvert: "C'est parti pour les soldes !",
   decouvrir: "Découvrir les soldes",
-  pancarte1: "Fermé",
-  pancarte2: "Ouverture mercredi 8 h",
+  // Pancarte de la porte : « Soldes · ouverture le 6 janvier dès 8 h » (et non « Fermé » : le site, lui, est ouvert)
+  pancarte1: "Soldes",
+  pancarte2: "Ouverture le 6 janvier",
+  pancarte3: "Dès 8 h",
   attente1: "Nous vérifions les dernières offres de nos boutiques partenaires pour vous dénicher les meilleures affaires.",
   attente2: "Les offres arrivent dans quelques instants…",
   retard1: "Nos boutiques partenaires mettent encore à jour leurs prix des soldes : la vérification prend un peu plus de temps que prévu.",
@@ -92,7 +101,10 @@ export default function Devanture({ etat, variante, ouverture = false, onOuvert,
   attente?: "attente" | "retard";
 }) {
   const etatAlerte = useEtatAlerte();
-  const alerte = etatAlerte === true;
+  // Alerte déjà activée dans ce navigateur : pas de second appel à s'inscrire, les offres passent en premier.
+  const [activee, setActivee] = useState(alerteDejaActivee);
+  useEffect(() => { const f = () => setActivee(true); window.addEventListener(EVT_ALERTE_ACTIVEE, f); return () => window.removeEventListener(EVT_ALERTE_ACTIVEE, f); }, []);
+  const alerte = etatAlerte === true && !activee;
   const reduit = useMedia("(prefers-reduced-motion: reduce)");
   const { loading } = useGender();
   const [ouvre, setOuvre] = useState(() => !!attente && !ouverture);
@@ -144,33 +156,42 @@ export default function Devanture({ etat, variante, ouverture = false, onOuvert,
                   <span>{attente === "retard" ? T.retard2 : T.attente2}</span>
                   <span className="sd-dev-points sd-dev-points--ligne" aria-hidden="true"><i /><i /><i /></span>
                 </p>
-                {attente === "retard" && alerte && <a href="#alerte-soldes" onClick={versAlerte} className="sd-plaque sd-dev-cta sd-dev-cta--secondaire"><span aria-hidden="true">🔔</span> {T.retardAlerte}</a>}
               </div>
-            ) : ouvre ? (
-              <Link to="/soldes" className="sd-plaque sd-dev-cta">{T.decouvrir}</Link>
-            ) : alerte ? (
-              <a href="#alerte-soldes" onClick={versAlerte} className="sd-plaque sd-dev-cta"><span aria-hidden="true">🔔</span> {T.cta}</a>
-            ) : etatAlerte === null ? (
-              // vérification en cours (premier chargement) : place réservée, aucun autre bouton qui s'affiche puis disparaît
-              <span className="sd-plaque sd-dev-cta sd-dev-cta--attente" aria-busy="true" aria-label="Chargement">
-                {/* même texte, invisible : exactement la taille du vrai bouton (aucun décalage à l'arrivée) */}
-                <span className="sd-dev-cta-fantome" aria-hidden="true"><span aria-hidden="true">🔔</span> {T.cta}</span>
-                <span className="sd-dev-points" aria-hidden="true"><i /><i /><i /></span>
-              </span>
-            ) : (
-              <Link to="/category/all" className="sd-plaque sd-dev-cta">Voir les bons plans du moment</Link>
-            )}
-            {!ouvre && etatAlerte !== false && <p className="sd-dev-rassure">{T.rassure}</p>}
+            ) : null}
+            {/* Deux choix, côte à côte sur ordinateur, l'un sous l'autre au téléphone :
+                l'alerte (ou les soldes) en rouge, les offres du moment (/category/all) en crème. */}
+            <div className="sd-dev-boutons">
+              {ouvre && attente ? (
+                attente === "retard" && alerte ? <a href="#alerte-soldes" onClick={versAlerte} className="sd-plaque sd-dev-cta"><BellRing className="sd-dev-icone" aria-hidden="true" strokeWidth={2.2} /> {T.retardAlerte}</a> : null
+              ) : ouvre ? (
+                variante === "accueil" ? <Link to="/soldes" className="sd-plaque sd-dev-cta">{T.decouvrir} <ArrowRight className="sd-dev-fleche" aria-hidden="true" strokeWidth={2.4} /></Link> : null
+              ) : alerte ? (
+                <a href="#alerte-soldes" onClick={versAlerte} className="sd-plaque sd-dev-cta"><BellRing className="sd-dev-icone" aria-hidden="true" strokeWidth={2.2} /> {T.cta}</a>
+              ) : activee && etatAlerte !== null ? (
+                <p className="sd-dev-activee" role="status"><Check className="sd-dev-icone" aria-hidden="true" strokeWidth={3} /> Votre alerte soldes est activée</p>
+              ) : etatAlerte === null ? (
+                // vérification du service d'alerte (premier chargement) : place réservée, aucun bouton qui apparaît puis disparaît
+                <span className="sd-plaque sd-dev-cta sd-dev-cta--attente" aria-busy="true" aria-label="Chargement">
+                  <span className="sd-dev-cta-fantome" aria-hidden="true"><BellRing className="sd-dev-icone" strokeWidth={2.2} /> {T.cta}</span>
+                  <span className="sd-dev-points" aria-hidden="true"><i /><i /><i /></span>
+                </span>
+              ) : null}
+              {/* Alerte indisponible, fermée ou déjà activée : les offres du moment deviennent le bouton principal (pas de doublon). */}
+              <Link
+                to="/category/all"
+                onClick={() => suivreOffresMoment(ouvre && attente ? "attente_catalogue" : `devanture_${variante}`)}
+                className={`sd-plaque sd-dev-cta ${!ouvre && (etatAlerte === false || activee) ? "" : "sd-dev-cta--creme"}`}
+              >
+                {ouvre && !attente ? T.toutes : T.offres} <ArrowRight className="sd-dev-fleche" aria-hidden="true" strokeWidth={2.4} />
+              </Link>
+            </div>
+            {ouvre && attente ? <p className="sd-dev-offres-note">{T.offresNote}</p> : null}
+            <CompteurOffres className="sd-dev-compteur" court />
+            {!ouvre && <p className="sd-dev-rassure">{T.rassure}</p>}
           </div>
           <div className="sd-dev-signature">
             <p className="sd-dev-sig1">{T.signature1} <span>{T.signature2}</span></p>
             <p className="sd-dev-concept">{T.concept}</p>
-            {variante === "accueil" && (
-              <a href="#bons-plans-du-moment" className="sd-dev-lien" onClick={(e) => {
-                const c = document.getElementById("bons-plans-du-moment");
-                if (c) { e.preventDefault(); c.scrollIntoView({ behavior: reduit ? "auto" : "smooth", block: "start" }); }
-              }}>Voir les bons plans du moment ↓</a>
-            )}
           </div>
         </div>
 
@@ -187,7 +208,7 @@ export default function Devanture({ etat, variante, ouverture = false, onOuvert,
               <div className="sd-dev-porte">
                 <div className="sd-dev-porte-vitre"><span className="sd-dev-poignee" /></div>
                 <div className="sd-dev-rideau"><span className="sd-dev-rideau-barre" /></div>
-                <div className="sd-dev-pancarte"><b>{T.pancarte1}</b><span>{T.pancarte2}</span></div>
+                <div className="sd-dev-pancarte"><b>{T.pancarte1}</b><span>{T.pancarte2}</span><span className="sd-dev-pancarte-heure">{T.pancarte3}</span></div>
               </div>
             </div>
             <div className="sd-dev-trottoir" />

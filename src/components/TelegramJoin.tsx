@@ -38,8 +38,8 @@ const TelegramJoin = ({ variant }: { variant: Variant }) => {
 
   return (
     <div>
-      <h4 className="font-display text-[11px] uppercase tracking-[0.2em] text-background/40 mb-4">Bons plans en direct</h4>
-      <p className="text-xs font-body text-background/50 mb-4">
+      <h4 className="font-display text-[11px] uppercase tracking-[0.2em] text-background/75 mb-4">Bons plans en direct</h4>
+      <p className="text-xs font-body text-background/75 mb-4">
         Chaque jour, les meilleures promos du site arrivent sur notre canal Telegram, avec les liens directs vers les boutiques.
       </p>
       <a {...link} className="inline-flex items-center gap-2 bg-background text-foreground px-4 py-2 text-[10px] font-display uppercase tracking-widest hover:bg-background/90 transition-colors">

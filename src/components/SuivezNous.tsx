@@ -57,7 +57,7 @@ const SuivezNous = ({ variant }: { variant: "bandeau" | "footer" }) => {
 
   return (
     <div className="mt-6">
-      <h4 className="font-display text-[11px] uppercase tracking-[0.2em] text-background/40 mb-3">Suivez-nous</h4>
+      <h4 className="font-display text-[11px] uppercase tracking-[0.2em] text-background/75 mb-3">Suivez-nous</h4>
       <div className="flex gap-3">
         {RESEAUX_SOCIAUX.map((r) => (
           <a

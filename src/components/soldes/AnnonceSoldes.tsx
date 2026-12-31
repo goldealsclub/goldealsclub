@@ -36,7 +36,7 @@ export default function AnnonceSoldes({ etat, ouverture, onOuvert, guide, attent
               ["Vous achetez chez le partenaire", "Le bouton de l'offre vous emmène sur le site de la boutique, où vous commandez et payez directement."],
             ].map(([t, d], i) => (
               <li key={t} className="border border-foreground/15 p-5">
-                <span className="font-display text-xs tracking-[0.2em] text-foreground/70">0{i + 1}</span>
+                <span className="font-display text-xs tracking-[0.2em] text-foreground/80">0{i + 1}</span>
                 <p className="font-display text-lg tracking-wider mt-1 mb-2">{t}</p>
                 <p className="font-body text-sm text-foreground/80 leading-relaxed">{d}</p>
               </li>

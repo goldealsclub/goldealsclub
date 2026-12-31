@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { BellRing, Check, ChevronDown, Loader2 } from "lucide-react";
+import { ArrowRight, BellRing, Check, ChevronDown, Loader2 } from "lucide-react";
+import { suivreOffresMoment } from "@/lib/offres-moment";
 import { trackEvent } from "@/lib/track-event";
 import { sourceVisite } from "@/lib/track-click";
 import { metaLead } from "@/lib/meta-pixel";
@@ -26,6 +27,17 @@ export const alerteOuverte = () =>
     .then((j: { actif?: boolean; ouvert?: boolean }) => !!(j.actif && j.ouvert))
     .catch(() => false))
     .then((ok) => { try { sessionStorage.setItem(CLE_ETAT, ok ? "1" : "0"); } catch { /* rien */ } return ok; }));
+/** Ce navigateur a déjà activé l'alerte : la devanture met alors les offres du moment en avant. */
+const CLE_ACTIVEE = "gdc:alerte-activee";
+export const EVT_ALERTE_ACTIVEE = "gdc:alerte-activee";
+export function alerteDejaActivee(): boolean {
+  try { return localStorage.getItem(CLE_ACTIVEE) === "1"; } catch { return false; }
+}
+function marquerAlerteActivee() {
+  try { localStorage.setItem(CLE_ACTIVEE, "1"); } catch { /* rien */ }
+  window.dispatchEvent(new CustomEvent(EVT_ALERTE_ACTIVEE));
+}
+
 /** Inscriptions closes pendant la visite (réponse 410) : tous les formulaires de la page se ferment. */
 export const EVT_ALERTE_FERMEE = "gdc:alerte-fermee";
 function fermerAlerte() {
@@ -139,6 +151,7 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
       if (!r.ok || j?.ok !== true) throw new Error(String(r.status));
       setApresOuverture(!!j.apresOuverture || Date.now() >= OUVERTURE_SOLDES);
       setEtat("ok");
+      marquerAlerteActivee();
       // inscription à l'alerte : comptée à part, avec la source de la visite (pub_instagram, google…)
       trackEvent("alerte_inscription", { metadata: { emplacement: source, src: sourceVisite() || null, perso: !!recap } });
       // Pixel Meta (seulement avec l'accord « publicité ») : conversion « Lead », sans adresse e-mail.
@@ -189,8 +202,8 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
         <p className="text-sm font-body mt-4"><strong>Votre sélection :</strong> {recap || "les meilleures offres de nos boutiques partenaires, toutes tailles"}.</p>
         {hebdo && <p className="text-sm font-body mt-1">Vous recevrez aussi la newsletter du vendredi.</p>}
         <p className="text-sm font-body mt-1 text-[#1E1A16]/80">Pensez à vérifier vos courriers indésirables (spam) le jour J.</p>
-        <Link to="/category/all" className="inline-flex items-center justify-center min-h-[44px] mt-5 px-5 border-2 border-[#1E1A16] font-display text-[11px] uppercase tracking-widest hover:bg-[#1E1A16] hover:text-[#F3EBD8] transition-colors">
-          Continuer ma visite
+        <Link to="/category/all" onClick={() => suivreOffresMoment("confirmation_alerte")} className="group inline-flex items-center justify-center gap-2 min-h-[48px] mt-5 px-5 bg-[#F3EBD8] border-2 border-[#D9A53F] shadow-[3px_3px_0_#1E1A16] font-display text-[11px] uppercase tracking-widest hover:bg-[#fbf4e4] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B3302A]">
+          Découvrir les offres du moment <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden="true" />
         </Link>
       </div>
     );
@@ -248,7 +261,7 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
             className="w-full min-h-[44px] flex items-center justify-between gap-3 py-1.5 text-left">
             <span>
               <span className="block font-display text-xs uppercase tracking-wider">Personnaliser ma sélection</span>
-              <span className="block text-xs font-body text-foreground/75 mt-0.5">{recap && !perso ? recap : "Tailles, pointures et marques préférées — facultatif"}</span>
+              <span className="block text-xs font-body text-foreground/80 mt-0.5">{recap && !perso ? recap : "Tailles, pointures et marques préférées — facultatif"}</span>
             </span>
             <ChevronDown className={`w-4 h-4 shrink-0 transition-transform motion-reduce:transition-none ${perso ? "rotate-180" : ""}`} aria-hidden="true" />
           </button>
@@ -302,7 +315,7 @@ const AlerteSoldes = ({ source, className = "", replie = false }: { source: stri
           <input type="checkbox" checked={hebdo} onChange={(e) => setHebdo(e.target.checked)} className="mt-1 w-4 h-4 shrink-0 accent-[#B3302A]" />
           <span>Recevoir aussi la newsletter du vendredi (les 10 meilleurs bons plans de la semaine) — facultatif</span>
         </label>
-        <p className="[@media(max-height:600px)]:order-2 text-xs font-body text-foreground/75 mt-1">
+        <p className="[@media(max-height:600px)]:order-2 text-xs font-body text-foreground/80 mt-1">
           Achat directement chez la boutique partenaire, sans surcoût · désinscription en un clic ·{" "}
           <Link to="/privacy" className="underline underline-offset-2">Confidentialité</Link>
         </p>

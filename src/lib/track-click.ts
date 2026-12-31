@@ -36,6 +36,19 @@ export function sourceVisite(): string {
   }
 }
 
+const CAMPAGNE_KEY = "gdc-utm-campaign";
+/** Campagne de la visite (utm_campaign, ex. soldes_hiver_2027), gardée le temps de la session. */
+export function campagneVisite(): string {
+  try {
+    const brut = new URLSearchParams(window.location.search).get("utm_campaign");
+    const c = (brut || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40);
+    if (c) { sessionStorage.setItem(CAMPAGNE_KEY, c); return c; }
+    return sessionStorage.getItem(CAMPAGNE_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
 export function buildAwinUrl(url: string, dealId: string): string {
   if (!url) return url;
 

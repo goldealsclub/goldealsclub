@@ -228,7 +228,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
         {/* Marque et boutique sur une ligne : « NIKE · chez Snipes » */}
         <p className="carte-marchand text-[10px] font-body uppercase tracking-wider mb-1.5 truncate">
           <span className="text-foreground/80 font-semibold">{deal.brand}</span>
-          <span className="text-foreground/70"> · chez {boutique}</span>
+          <span className="text-foreground/80"> · chez {boutique}</span>
         </p>
 
         <Link to={`/deal/${deal.id}`}>
@@ -238,7 +238,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
         </Link>
 
         <div className="flex items-baseline gap-2 mb-3 flex-wrap">
-          <span className={`font-display text-lg ${promoPrice ? "text-foreground/60 line-through" : ""}`}>
+          <span className={`font-display text-lg ${promoPrice ? "text-foreground/75 line-through" : ""}`}>
             {formatCurrency(deal.sale_price, deal.currency)}
           </span>
           {promoPrice && bestPromo && (
@@ -247,7 +247,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
             </span>
           )}
           {deal.original_price && !promoPrice && (
-            <span className="font-body text-sm text-foreground/65 line-through">{formatCurrency(deal.original_price, deal.currency)}</span>
+            <span className="font-body text-sm text-foreground/75 line-through">{formatCurrency(deal.original_price, deal.currency)}</span>
           )}
         </div>
 

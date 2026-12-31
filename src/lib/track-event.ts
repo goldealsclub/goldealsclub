@@ -1,3 +1,4 @@
+import { sourceVisite } from "@/lib/track-click";
 import { envoyerEvenement } from "@/lib/track-click";
 import { hasAnalyticsConsent } from "@/lib/cookie-consent";
 
@@ -21,7 +22,8 @@ export type EventType =
   | "alerte_cta"
   | "alerte_formulaire"
   | "alerte_personnaliser"
-  | "alerte_erreur";
+  | "alerte_erreur"
+  | "offres_moment_cta";
 
 function getSessionId(): string {
   try {
@@ -48,7 +50,8 @@ export function trackEvent(
   envoyerEvenement({
     type: eventType,
     deal_id: options.dealId ?? null,
-    metadata: options.metadata ?? {},
+    // source de la pub (utm_source gardé pour la session) : performances par source dans le tableau de bord
+    metadata: { src: sourceVisite() || null, ...(options.metadata ?? {}) },
     session_id: getSessionId(),
     path: typeof window !== "undefined" ? window.location.pathname : null,
   });

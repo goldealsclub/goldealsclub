@@ -32,8 +32,28 @@
 .sd-dev-cta { min-height: 60px; padding: 14px 30px; font-size: 16px; letter-spacing: .08em; background: var(--rouge);
   border-color: #0e0c0a; box-shadow: 4px 4px 0 #0e0c0a, 0 0 0 4px rgba(217, 165, 63, .18); }
 .sd-dev-cta:hover { background: #9e2822; box-shadow: 5px 5px 0 #0e0c0a, 0 0 0 4px rgba(217, 165, 63, .28); }
+/* Deux boutons : côte à côte (hauteur identique, largeurs équilibrées), à la ligne si la place manque */
+.sd-dev-boutons { display: flex; flex-wrap: wrap; gap: 14px; width: 100%; max-width: 640px; }
+.sd-dev-boutons > .sd-dev-cta { flex: 1 1 250px; min-height: 56px; padding: 12px 20px; font-size: 15px; white-space: nowrap; }
+.sd-dev-icone { width: 19px; height: 19px; flex: none; }
+.sd-dev-fleche { width: 18px; height: 18px; flex: none; transition: transform .2s ease; }
+.sd-dev-cta:hover .sd-dev-fleche, .sd-dev-cta:focus-visible .sd-dev-fleche { transform: translateX(4px); }
+/* Bouton crème : fond crème, texte brun très foncé, bordure dorée, même ombre décalée que le rouge */
+.sd-dev-cta--creme { background: var(--carton); color: var(--noir) !important; border: 2px solid var(--or); box-shadow: 4px 4px 0 #0e0c0a; }
+.sd-dev-cta--creme:hover { background: #fbf4e4; box-shadow: 5px 5px 0 #0e0c0a; }
+.sd-dev-cta:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; }
+.sd-dev-cta--creme:focus-visible { outline-color: var(--rouge); }
+.sd-dev-offres-note { margin: -2px 0 0; font: 500 13px/1.4 "SD Jost", sans-serif; color: rgba(30, 26, 22, .75); }
+/* Compteur réel du catalogue : « 16 412 offres · 30 boutiques partenaires » */
+.compteur-offres { margin: 0; min-height: 1.45em; font: 500 14px/1.45 "SD Jost", sans-serif; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.compteur-offres-n { font-weight: 700; }
+.compteur-offres-sep { opacity: .6; padding: 0 2px; }
+.sd-dev-compteur { color: rgba(243, 235, 216, .92); margin-top: 4px; }
+.sd-dev-compteur .compteur-offres-n { color: var(--or); }
+.sd-dev[data-etat="ouvre"] .sd-dev-compteur { color: var(--noir); }
+.sd-dev[data-etat="ouvre"] .sd-dev-compteur .compteur-offres-n { color: #8a5a10; }
 .sd-dev-cta--attente { position: relative; cursor: default; opacity: .85; }
-.sd-dev-cta-fantome { visibility: hidden; }
+.sd-dev-cta-fantome { visibility: hidden; display: inline-flex; align-items: center; gap: 8px; }
 .sd-dev-points { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 7px; }
 .sd-dev-points i { width: 7px; height: 7px; border-radius: 50%; background: var(--carton); opacity: .35; animation: sd-point 1s ease-in-out infinite; }
 .sd-dev-points i:nth-child(2) { animation-delay: .15s; } .sd-dev-points i:nth-child(3) { animation-delay: .3s; }
@@ -90,6 +110,7 @@
   border: 2px solid #0e0c0a; border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
 .sd-dev-pancarte b { display: block; font: 400 clamp(20px, 2vw, 26px)/1 "SD Ultra", Georgia, serif; color: var(--rouge); text-transform: uppercase; }
 .sd-dev-pancarte span { display: block; margin-top: 4px; font: 700 10.5px/1.2 "SD Jost", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.sd-dev-pancarte .sd-dev-pancarte-heure { margin-top: 2px; font-size: 12px; color: var(--rouge); letter-spacing: .1em; }
 .sd-dev-trottoir { height: 18px; margin: 0 -21px; background: linear-gradient(180deg, #0e0c0a 0 5px, #3a332c 5px 100%); }
 
 /* ───── Ouverture (6 janvier, 8 h) ───── */
@@ -119,7 +140,9 @@
   .sd-dev-rebours { margin-bottom: 16px; }
   .sd-dev-actions { align-items: stretch; }
   .sd-dev-cta { width: 100%; min-height: 62px; font-size: 16px; }
-  .sd-dev-rassure { text-align: center; }
+  .sd-dev-boutons { flex-direction: column; gap: 12px; max-width: none; }
+  .sd-dev-boutons > .sd-dev-cta { flex: none; min-height: 54px; font-size: 15px; }
+  .sd-dev-rassure, .sd-dev-compteur, .sd-dev-offres-note { text-align: center; }
   .sd-dev-signature { margin-top: 20px; }
   .sd-dev-boutique { margin-top: 6px; }
   .sd-dev-facade { width: min(100%, 420px); padding: 0 10px; }
@@ -135,6 +158,9 @@
   .sd-dev-date { margin: 6px 0 10px; }
   .sd-dev-rebours { margin-bottom: 12px; }
   .sd-dev-cta { font-size: 14px; padding: 12px 14px; min-height: 54px; }
+  .sd-dev-boutons { gap: 10px; }
+  .sd-dev-boutons > .sd-dev-cta { min-height: 48px; font-size: 13.5px; padding: 10px 12px; letter-spacing: .05em; }
+  .compteur-offres { font-size: 13px; }
   .sd-dev .sd-volet { width: 24px; height: 38px; }
 }
 
@@ -147,6 +173,8 @@
   .sd-dev-date { margin: 4px 0 8px; }
   .sd-dev-rebours { margin-bottom: 10px; }
   .sd-dev-cta { min-height: 54px; }
+  .sd-dev-boutons { gap: 10px; }
+  .sd-dev-boutons > .sd-dev-cta { min-height: 48px; }
 }
 /* Ordinateur à écran bas (1366 × 768…) : le bouton d'alerte reste au-dessus du bandeau cookies */
 @media (min-width: 900px) and (max-height: 820px) {
@@ -169,3 +197,16 @@
    (pendant l'animation, il est superposé au titre de nuit qui disparaît). */
 .sd-dev[data-attente] .sd-dev-titre--ferme { display: none; }
 .sd-dev[data-attente] .sd-dev-titre--ouvert { position: relative; inset: auto; opacity: 1; transform: rotate(-3deg); margin: 8px 0 6px; transition: none; }
+
+/* Ordinateur : les deux boutons côte à côte (même hauteur, largeurs équilibrées, 12 px d'écart).
+   La colonne du texte s'élargit légèrement pour les accueillir sans retour à la ligne. */
+@media (min-width: 1200px) {
+  .sd-dev-grille { grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); }
+  .sd-dev-boutons { gap: 12px; max-width: 660px; }
+  .sd-dev-boutons > .sd-dev-cta { flex: 1 1 0; min-width: max-content; min-height: 56px; padding: 12px 18px; font-size: 14.5px; letter-spacing: .06em; }
+}
+
+/* Alerte déjà activée dans ce navigateur */
+.sd-dev-activee { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; margin: 0; font: 700 14px/1.3 "SD Jost", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--or); }
+.sd-dev[data-etat="ouvre"] .sd-dev-activee { color: #8a5a10; }
+@media (max-width: 899px) { .sd-dev-activee { justify-content: center; } }

@@ -677,7 +677,7 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
               <X className="w-3 h-3" strokeWidth={1.5} />
             </button>
           ))}
-          <button type="button" onClick={toutEffacer} className="text-[10px] font-body text-foreground/45 hover:text-foreground underline ml-1">{t.clearAll}</button>
+          <button type="button" onClick={toutEffacer} className="text-[10px] font-body text-foreground/75 hover:text-foreground underline ml-1">{t.clearAll}</button>
         </div>
       )}
 
@@ -704,7 +704,7 @@ const DealFilters = ({ sourceDeals, children, defaultSort = "relevance", masquer
         </div>
       )}
 
-      {mobile && <p className="font-body text-xs text-foreground/50 mb-4" aria-live="polite" data-compteur>{compteur}</p>}
+      {mobile && <p className="font-body text-xs text-foreground/75 mb-4" aria-live="polite" data-compteur>{compteur}</p>}
 
       {filtered.length === 0 ? (
         <div className="text-center py-16">

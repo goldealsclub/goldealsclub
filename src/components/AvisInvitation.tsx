@@ -11,8 +11,8 @@ const LIEN_REDDIT =
 const AvisInvitation = () => (
   <div className="mt-12 border border-background/10 p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
     <div>
-      <p className="font-display text-[11px] uppercase tracking-[0.2em] text-background/60">Votre avis compte</p>
-      <p className="text-xs font-body text-background/50 mt-1">
+      <p className="font-display text-[11px] uppercase tracking-[0.2em] text-background/75">Votre avis compte</p>
+      <p className="text-xs font-body text-background/75 mt-1">
         Un bon plan vous a servi, ou quelque chose ne va pas ? Dites-le franchement, en public ou en privé.
       </p>
     </div>

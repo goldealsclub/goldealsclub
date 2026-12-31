@@ -12,6 +12,7 @@ import DealCardSkeleton from "@/components/DealCardSkeleton";
 import DealFiltersSkeleton from "@/components/DealFiltersSkeleton";
 import SEOHead from "@/components/SEOHead";
 import { SITE, CATEGORY_LABELS, categorySeoTitle, categorySeoDescription } from "@/lib/seo-text.js";
+import { compter, nombreFr, useCompteurCatalogue } from "@/lib/compteur-catalogue";
 
 const CategoryPage = () => {
   const [sp] = useSearchParams();
@@ -49,6 +50,9 @@ const CategoryListe = () => {
     [slug, filteredDeals, isAll]
   );
 
+  const compteurTous = useCompteurCatalogue();
+  const compteurListe = useMemo(() => compter(categoryDeals) ?? (categoryDeals.length ? { offres: categoryDeals.length, boutiques: new Set(categoryDeals.map((d) => d.merchant)).size } : null), [categoryDeals]);
+
   // Get all unique categories from the full deal set for nav
   const allCategories = useMemo(() => {
     const cats = new Set(filteredDeals.map(d => d.category));
@@ -67,10 +71,26 @@ const CategoryListe = () => {
           canonical={`${SITE}/category/${slug}`}
         />
       )}
+      {/* « Toutes les offres » a son propre titre d'onglet (avant : celui de la page précédente, ex. Soldes) */}
+      {isAll && (
+        <SEOHead
+          title={`${t.allOffersTitle} | Goldeals Club`}
+          description={compteurTous
+            ? `${nombreFr(compteurTous.offres, lang)} offres de mode, sneakers et streetwear chez ${compteurTous.boutiques} boutiques partenaires, mises à jour chaque jour. Achat directement chez la boutique.`
+            : "Toutes les offres de mode, sneakers et streetwear de nos boutiques partenaires, mises à jour chaque jour."}
+          canonical={`${SITE}/category/all`}
+        />
+      )}
       <Header />
-      <div className="container mx-auto px-4 py-12">
-        <h1 className="font-display text-3xl md:text-4xl tracking-wider mb-2">{categoryName}</h1>
-        <div className="mb-6" />
+      <div className="container mx-auto px-4 pt-4 pb-12 md:pt-10">
+        <h1 className="font-display text-2xl sm:text-3xl md:text-4xl tracking-wider mb-1">{categoryName}</h1>
+        {/* Nombre réel d'offres affichées (rayon choisi, Tout / Homme / Femme / Enfant compris) */}
+        {isAll && (
+          <p className="font-body text-sm text-foreground/75 mb-4 min-h-[1.25rem] tabular-nums">
+            {!loading && compteurListe ? <><strong className="text-foreground">{nombreFr(compteurListe.offres, lang)}</strong> offres · <strong className="text-foreground">{compteurListe.boutiques}</strong> boutiques partenaires<span className="hidden sm:inline"> · achat directement chez la boutique</span></> : "\u00a0"}
+          </p>
+        )}
+        {!isAll && <div className="mb-6" />}
 
         {/* Category navigation */}
         {/* Téléphone : une rangée défilante (au lieu de 4 lignes avant les offres) */}

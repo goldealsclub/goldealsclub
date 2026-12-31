@@ -50,6 +50,16 @@ import Defilant from "@/components/Defilant";
 import { EVT_PREPARER_DEFILEMENT } from "@/lib/defilement";
 import SearchOverlay from "@/components/SearchOverlay";
 import { BarreAnnonceSoldes } from "@/components/soldes/SoldesAccueil";
+import { suivreOffresMoment } from "@/lib/offres-moment";
+import { nombreFr, useCompteurCatalogue } from "@/lib/compteur-catalogue";
+
+/** Menu téléphone : nombre réel d'offres à côté de « Toutes les offres » (rien tant que le catalogue charge). */
+function CompteurMenu() {
+  const c = useCompteurCatalogue();
+  const { lang } = useI18n();
+  if (!c) return null;
+  return <span className="font-body font-normal normal-case tracking-normal text-[12px] text-foreground/70 tabular-nums">{nombreFr(c.offres, lang)}</span>;
+}
 import { useCampagne } from "@/lib/campagne";
 import AlertPreferences from "@/components/AlertPreferences";
 import { ALERTES_EMAIL_ACTIVES } from "@/lib/fonctionnalites";
@@ -208,6 +218,8 @@ const Header = () => {
 
   const navLinks = [
     { to: "/", label: t.home },
+    // Accès permanent au catalogue complet (/category/all), juste après l'accueil, un peu plus affirmé.
+    { to: "/category/all", label: t.allOffers, principal: true },
     { to: "/category/sneakers", label: t.sneakers },
     { to: "/category/vestes", label: t.jackets },
     { to: "/category/hoodies", label: t.hoodies },
@@ -386,7 +398,7 @@ const Header = () => {
         <div className={`flex items-center justify-between transition-all duration-300 ${
           scrolled ? "h-12 md:h-14" : "h-14 md:h-16"
         }`}>
-          <button className="lg:hidden p-2 -ml-2" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">
+          <button className="xl:hidden p-2 -ml-2" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">
             {menuOpen ? <X className="w-5 h-5" strokeWidth={1.5} /> : <Menu className="w-5 h-5" strokeWidth={1.5} />}
           </button>
 
@@ -410,12 +422,15 @@ const Header = () => {
             />
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
+          <nav className="hidden xl:flex items-center gap-4 2xl:gap-6">
             {navLinks.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
-                className="text-[11px] font-display uppercase tracking-[0.08em] xl:tracking-[0.15em] text-foreground/60 hover:text-foreground transition-colors"
+                onClick={"principal" in link ? () => suivreOffresMoment("menu") : undefined}
+                className={"principal" in link
+                  ? "whitespace-nowrap text-[11px] font-display font-semibold uppercase tracking-[0.08em] xl:tracking-[0.15em] text-foreground underline decoration-[#D9A53F] decoration-2 underline-offset-[6px] hover:decoration-foreground transition-colors"
+                  : "whitespace-nowrap text-[11px] font-display uppercase tracking-[0.08em] xl:tracking-[0.15em] text-foreground/70 hover:text-foreground transition-colors"}
               >
                 {link.label}
               </Link>
@@ -425,7 +440,7 @@ const Header = () => {
           <div className="flex items-center gap-1 md:gap-3 flex-shrink-0">
             {/* Ordinateur : champ de recherche visible en permanence ; téléphone : loupe (+ champ sous le logo) */}
             <button type="button" onClick={() => setSearchOpen(true)}
-              className="hidden md:flex items-center gap-2 h-9 w-56 xl:w-80 px-3 border border-foreground/15 rounded-full bg-foreground/[0.03] hover:border-foreground/35 text-left font-body text-[12px] text-foreground/55 transition-colors"
+              className="hidden md:flex items-center gap-2 h-9 w-56 xl:w-44 2xl:w-80 px-3 border border-foreground/15 rounded-full bg-foreground/[0.03] hover:border-foreground/35 text-left font-body text-[12px] text-foreground/55 transition-colors"
               aria-label="Rechercher une marque, un modèle, une boutique">
               <Search className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
               <span className="truncate flex-1">Rechercher une marque, un modèle, une boutique…</span>
@@ -480,7 +495,8 @@ const Header = () => {
           </div>
         </div>
         {/* Téléphone : accès direct à la recherche (le champ ouvre la recherche complète) */}
-        <div className={`md:hidden overflow-hidden transition-all duration-300 ${scrolled || pageSoldes ? "max-h-0 opacity-0" : "max-h-20 opacity-100 pt-1.5 pb-2.5"}`}>
+        {/* Grand champ de recherche du téléphone : masqué sur un écran court (la loupe de l'en-tête reste) */}
+        <div className={`md:hidden overflow-hidden transition-all duration-300 [@media(max-height:760px)]:hidden ${scrolled || pageSoldes ? "max-h-0 opacity-0" : "max-h-20 opacity-100 pt-1.5 pb-2.5"}`}>
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
@@ -498,14 +514,24 @@ const Header = () => {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <div className="lg:hidden border-t border-foreground/8 bg-background animate-fade-in">
+        <div className="xl:hidden border-t border-foreground/8 bg-background animate-fade-in">
           <nav className="container mx-auto px-4 py-3 flex flex-col gap-1">
-            {navLinks.map((link) => (
+            {navLinks.map((link) => "principal" in link ? (
+              <Link
+                key={link.to}
+                to={link.to}
+                onClick={() => { setMenuOpen(false); suivreOffresMoment("menu_mobile"); }}
+                className="flex items-center justify-between gap-3 text-xs font-display font-semibold uppercase tracking-[0.15em] text-foreground py-3 border-b border-foreground/5"
+              >
+                <span className="underline decoration-[#D9A53F] decoration-2 underline-offset-[5px]">{link.label}</span>
+                <CompteurMenu />
+              </Link>
+            ) : (
               <Link
                 key={link.to}
                 to={link.to}
                 onClick={() => setMenuOpen(false)}
-                className="text-xs font-display uppercase tracking-[0.15em] text-foreground/60 hover:text-foreground py-2.5 border-b border-foreground/5 last:border-0"
+                className="text-xs font-display uppercase tracking-[0.15em] text-foreground/75 hover:text-foreground py-2.5 border-b border-foreground/5 last:border-0"
               >
                 {link.label}
               </Link>
@@ -557,7 +583,8 @@ const Header = () => {
       )}
       {!isHomePage && !pageSoldes && (
         // La rangée des marques se replie au défilement pour laisser la place aux offres.
-        <div className={`transition-all duration-300 overflow-hidden ${scrolled ? "max-h-0 opacity-0" : "max-h-24 opacity-100"}`}>
+        // « Toutes les offres » au téléphone : rangées masquées, les premières offres montent d'autant (filtre « Marque » disponible).
+        <div className={`transition-all duration-300 overflow-hidden ${location.pathname === "/category/all" ? "hidden md:block" : ""} ${scrolled ? "max-h-0 opacity-0" : "max-h-24 opacity-100"}`}>
           <BrandBanner deals={filteredDeals} />
         </div>
       )}
