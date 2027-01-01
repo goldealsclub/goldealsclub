@@ -6,9 +6,8 @@
 // Niveaux : "ok" conforme · "attention" à surveiller · "bloquant" ne pas diffuser la pub en l'état.
 
 import { trouverOffrePub } from "../../src/lib/pub-correspondance.js";
+import { analyserLien, nomReseau, STATUTS } from "../../src/lib/affiliation.js";
 
-const EDITEUR_AWIN = "2806680";
-const MEDIA_DAISYCON = "460459";
 const centimes = (n) => Math.round(Number(n) * 100);
 const norme = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
 const boutiqueDe = (m) => norme(m).replace(/\s+(fr|eu|france|de|uk)$/, "");
@@ -17,21 +16,16 @@ export const remise = (prix, ancien) => (prix > 0 && ancien > prix ? Math.round(
 /** Même recherche que le site (src/lib/pub-soldes.ts) : par identifiant, sinon par début d'identifiant stable. */
 export const trouverOffre = (pub, deals) => trouverOffrePub(pub, deals);
 
-/** Le lien d'affiliation est-il bien le nôtre, pour cette boutique et ce produit ? (lu, jamais suivi) */
+/**
+ * Le lien d'affiliation est-il bien le nôtre, pour cette boutique et ce produit ? (lu, jamais suivi)
+ * Même contrôle que le site et le contrôle quotidien (src/lib/affiliation.js), tous réseaux.
+ */
 export function controleLien(deal) {
-  const brut = String(deal?.affiliate_url || deal?.url || "");
-  let u;
-  try { u = new URL(brut); } catch { return { niveau: "bloquant", detail: "lien d'affiliation absent ou illisible" }; }
-  const [, reseau, ident] = String(deal.id).match(/^awin-(D?)([^-]+)-/) || [];
-  if (/(^|\.)awin1\.com$/.test(u.hostname)) {
-    const ok = u.searchParams.get("a") === EDITEUR_AWIN && u.searchParams.get("m") === ident && !reseau;
-    return ok ? { niveau: "ok", detail: "lien Awin Goldeals Club, bonne boutique" } : { niveau: "bloquant", detail: `lien Awin incohérent (éditeur ${u.searchParams.get("a")}, boutique ${u.searchParams.get("m")})` };
-  }
-  if (reseau === "D") {
-    const ok = u.searchParams.get("si") === ident && u.searchParams.get("wi") === MEDIA_DAISYCON;
-    return ok ? { niveau: "ok", detail: `lien Daisycon Goldeals Club (${u.hostname}), bonne campagne` } : { niveau: "bloquant", detail: `lien Daisycon incohérent (campagne ${u.searchParams.get("si")}, média ${u.searchParams.get("wi")})` };
-  }
-  return { niveau: "attention", detail: `lien ${u.hostname} : format non vérifiable automatiquement` };
+  const a = analyserLien({ ...deal, affiliate_url: deal?.affiliate_url || deal?.url || "" });
+  const nom = nomReseau(a.reseau);
+  if (a.statut === "valide") return { niveau: "ok", detail: `lien ${nom} Goldeals Club, bonne boutique` };
+  if (a.statut === "a_verifier") return { niveau: "attention", detail: `lien ${nom} : ${a.raison}` };
+  return { niveau: "bloquant", detail: `${STATUTS[a.statut] || a.statut} : ${a.raison}` };
 }
 
 /**

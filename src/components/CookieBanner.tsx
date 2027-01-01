@@ -72,12 +72,12 @@ const CookieBanner = () => {
               {/* Téléphone : texte court (la bannière ne doit pas cacher l'offre vedette, son prix ni son bouton). */}
               <p className="md:hidden font-body text-[12px] text-foreground/85 leading-snug">
                 <span className="font-display uppercase tracking-[0.12em] text-foreground text-[10.5px]">Cookies</span> ·{" "}
-                <span className="max-[359px]:hidden">Avec votre accord : mesure d'audience, clics vers les boutiques (Awin) et pubs Meta. Refuser ne bloque rien, modifiable à tout moment.</span>
-                <span className="min-[360px]:hidden">Mesure d'audience, clics Awin et pubs Meta, avec votre accord. Refuser ne bloque rien.</span>{" "}
+                <span className="max-[359px]:hidden">Avec votre accord : mesure d'audience, clics vers les boutiques (affiliation) et pubs Meta. Refuser ne bloque rien, modifiable à tout moment.</span>
+                <span className="min-[360px]:hidden">Mesure d'audience, clics affiliés et pubs Meta, avec votre accord. Refuser ne bloque rien.</span>{" "}
                 <Link to="/privacy#cookies" className="underline underline-offset-2">En savoir plus</Link>
               </p>
               <p className="hidden md:block font-body text-[12.5px] text-foreground/65 leading-snug max-w-3xl">
-                Avec votre accord, nous mesurons la fréquentation et les clics vers nos boutiques partenaires (Awin),
+                Avec votre accord, nous mesurons la fréquentation et les clics vers nos boutiques partenaires (Awin, Daisycon, Kwanko),
                 et utilisons le pixel Meta pour mesurer nos publicités Facebook / Instagram. Refuser n'empêche pas
                 d'utiliser le site ; vous pouvez changer d'avis à tout moment (lien « Cookies » en bas de page).{" "}
                 <Link to="/privacy#cookies" className="underline underline-offset-2 hover:text-foreground transition-colors">

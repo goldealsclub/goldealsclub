@@ -2,7 +2,8 @@
 import { useId } from "react";
 import type { Deal } from "@/lib/data";
 import type { Lang } from "@/lib/i18n";
-import { trackOutboundClick, buildAwinUrl } from "@/lib/track-click";
+import LienOffre from "@/components/LienOffre";
+import type { ZoneClic } from "@/lib/ouvrir-offre";
 import { trackEvent } from "@/lib/track-event";
 
 /** Filtres SVG partagés (encre d'imprimerie). À placer une fois dans la zone de campagne. */
@@ -81,22 +82,12 @@ export function Etiquette({ remise }: { remise: number }) {
   );
 }
 
-/** Lien vers la boutique : URL d'affiliation et suivi des clics identiques aux fiches du site. */
-export function LienBoutique({ deal, source, className, children }: { deal: Deal; source: string; className?: string; children: React.ReactNode }) {
-  const url = deal.affiliate_url || deal.product_url;
+/** Lien vers la boutique : lien affilié vérifié et suivi des clics identiques aux fiches du site. */
+export function LienBoutique({ deal, source, className, children, zone = "bouton" }: { deal: Deal; source: string; className?: string; children: React.ReactNode; zone?: ZoneClic }) {
   return (
-    <a
-      href={buildAwinUrl(url, deal.id)}
-      target="_blank"
-      rel="sponsored noopener noreferrer"
-      className={className}
-      onClick={() => {
-        trackOutboundClick(deal.id, url);
-        trackEvent("merchant_redirect", { dealId: deal.id, metadata: { merchant: deal.merchant, source } });
-      }}
-    >
+    <LienOffre offre={deal} emplacement={source} zone={zone} className={className}>
       {children}
-    </a>
+    </LienOffre>
   );
 }
 

@@ -20,7 +20,7 @@ import AlerteSoldes from "@/components/AlerteSoldes";
 import { FIN_INSCRIPTION_SOLDES } from "@/lib/alerte-soldes.js";
 import { usePopulaires, libelleInteret } from "@/hooks/use-populaires";
 import DealCard from "@/components/DealCard";
-import { trackOutboundClick, buildAwinUrl } from "@/lib/track-click";
+import { lienOffre, clicOffre } from "@/lib/ouvrir-offre";
 import { metaViewContent } from "@/lib/meta-pixel";
 import { trackEvent } from "@/lib/track-event";
 import RecentlyViewed from "@/components/RecentlyViewed";
@@ -118,6 +118,7 @@ const DealPage = () => {
   }
 
   const saved = isFav(deal.id);
+  const lienAffilie = lienOffre(deal, "deal_page");
   const trusted = isTrustedMerchant(deal.merchant);
   // Tailles proposées par le marchand (dernier relevé) et celles du visiteur (« Mes tailles »)
   const tailles = taillesTriees(deal);
@@ -288,17 +289,21 @@ const DealPage = () => {
               </div>
             )}
 
-            {/* CTA */}
-            <a
-              href={buildAwinUrl(deal.affiliate_url || deal.product_url, deal.id)}
-              target="_blank"
-              rel="sponsored noopener noreferrer"
-              onClick={() => { setOuverture(true); window.setTimeout(() => setOuverture(false), 4000); trackOutboundClick(deal.id, deal.affiliate_url || deal.product_url); trackEvent("merchant_redirect", { dealId: deal.id, metadata: { merchant: deal.merchant, source: "deal_page" } }); }}
-              className="flex sm:inline-flex w-full sm:w-auto items-center justify-center gap-3 bg-primary text-primary-foreground px-8 py-4 text-[11px] font-display uppercase tracking-[0.2em] hover:bg-foreground/80 transition-colors mb-6"
-            >
-              {ouverture ? `Ouverture de ${nomBoutique(deal.merchant)}…` : `${t.seeOfferAt} ${nomBoutique(deal.merchant)}`}
-              <ExternalLink className="w-4 h-4" strokeWidth={1.5} />
-            </a>
+            {/* CTA : lien affilié vérifié seulement (jamais de lien marchand non affilié). */}
+            {lienAffilie ? (
+              <a
+                href={lienAffilie}
+                target="_blank"
+                rel="sponsored noopener noreferrer"
+                onClick={(e) => { setOuverture(true); window.setTimeout(() => setOuverture(false), 4000); clicOffre(deal, "deal_page", "bouton", e.currentTarget); }}
+                className="flex sm:inline-flex w-full sm:w-auto items-center justify-center gap-3 bg-primary text-primary-foreground px-8 py-4 text-[11px] font-display uppercase tracking-[0.2em] hover:bg-foreground/80 transition-colors mb-6"
+              >
+                {ouverture ? `Ouverture de ${nomBoutique(deal.merchant)}…` : `${t.seeOfferAt} ${nomBoutique(deal.merchant)}`}
+                <ExternalLink className="w-4 h-4" strokeWidth={1.5} />
+              </a>
+            ) : (
+              <p className="font-body text-sm text-foreground/60 mb-6">Cette offre n'est plus proposée pour le moment chez {nomBoutique(deal.merchant)}.</p>
+            )}
             <p className="text-[11px] font-body text-foreground/50 -mt-3 mb-6 leading-snug">{t.achatChezPartenaire.replace("{boutique}", nomBoutique(deal.merchant))}</p>
 
             {libelleInteret(populaires.get(deal.id)) && (

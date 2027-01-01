@@ -71,7 +71,25 @@ export function calculer(donnees, P, granularite, debut, offres = new Map()) {
   const parMarchand = {};
   for (const [id, n] of Object.entries(clicsParOffre)) { const m = offres.get(id)?.marchand || "autre / inconnu"; parMarchand[m] = (parMarchand[m] || 0) + n; }
 
+  // Clics vers les boutiques par réseau d'affiliation, zone de la carte, emplacement, appareil et
+  // campagne (événements « merchant_redirect » enrichis le 02/01/2027, avec consentement).
+  const ev = cumul(jours, donnees, "e");
+  const sous = (prefixe) => {
+    const o = {};
+    for (const [k, n] of Object.entries(ev)) if (k.startsWith(prefixe)) o[k.slice(prefixe.length)] = n;
+    return o;
+  };
+  const clicsDetail = {
+    reseaux: classement(sous("clic_reseau:"), 8),
+    zones: classement(sous("clic_zone:"), 8),
+    emplacements: classement(sous("clic_emplacement:"), 10),
+    appareils: classement(sous("clic_appareil:"), 5),
+    campagnes: classement(sous("clic_campagne:"), 8),
+    sources: classement(sous("clic_source:"), 10),
+  };
+
   return {
+    clicsDetail,
     periode: { debut: P.debut, fin: P.fin, precedente: P.precedente, granularite: serieHoraire ? "heure" : gran, jours: duree(P.debut, P.fin) },
     mesure: { debut, mesureDepuis },
     kpi: cur,

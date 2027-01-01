@@ -3,7 +3,7 @@
  *
  * Trois catégories :
  *  - « nécessaires » : toujours actifs (connexion, préférences). Jamais soumis au choix.
- *  - « analytics »  : mesure d'audience interne (pages vues, clics vers les marchands, attribution Awin).
+ *  - « analytics »  : mesure d'audience interne (pages vues, clics vers les marchands, attribution par les réseaux d'affiliation : Awin, Daisycon, Kwanko).
  *  - « marketing »  : pixel Meta (mesure et ciblage des publicités Facebook / Instagram).
  *
  * Chaque catégorie est refusée tant que le visiteur n'a pas choisi. Le choix est gardé

@@ -6,6 +6,7 @@
 import { suivreOffresMoment } from "@/lib/offres-moment";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import LienOffre from "@/components/LienOffre";
 import { ChevronLeft, ChevronRight, Heart } from "lucide-react";
 import type { Deal } from "@/lib/data";
 import type { EtatCampagne } from "@/lib/campagne";
@@ -25,7 +26,7 @@ function CaseVitrine({ deal, t, onCasse, prioritaire, court, rang }: { deal: Dea
   return (
     <article className="sd-case" data-offre={deal.id} aria-label={`${deal.brand} ${titre}`} style={{ ["--i" as string]: rang }}>
       <div className="sd-case-produit">
-        <Link to={`/deal/${deal.id}`} className="sd-case-photo" aria-label={`${deal.brand} ${titre}`}>
+        <LienOffre offre={deal} emplacement="vitrine-soldes" zone="photo" className="sd-case-photo" ariaLabel={`${deal.brand} ${titre} : ${t.voirChez} ${boutique}`}>
           <img
             src={direct ? deal.image_url : imageProxy(deal.image_url, 420)}
             srcSet={direct ? undefined : `${imageProxy(deal.image_url, 280)} 280w, ${imageProxy(deal.image_url, 420)} 420w, ${imageProxy(deal.image_url, 640)} 640w`}
@@ -42,7 +43,7 @@ function CaseVitrine({ deal, t, onCasse, prioritaire, court, rang }: { deal: Dea
               if (!direct) setEclat(eclatFond(i));
             }}
           />
-        </Link>
+        </LienOffre>
         <span className="sd-contact" />
         <Tampon remise={remise} verifie={deal.verif === "partenaire"} />
         <button type="button" className="sd-favori" aria-pressed={fav} aria-label={fav ? t.retirerFavori : t.ajouterFavori} onClick={() => toggle(deal.id)}>
@@ -52,7 +53,7 @@ function CaseVitrine({ deal, t, onCasse, prioritaire, court, rang }: { deal: Dea
       <div className="sd-planche" aria-hidden="true" />
       <div className="sd-ticket">
         <span className="sd-chez">{t.chez} <b>{boutique}</b></span>
-        <Link to={`/deal/${deal.id}`} className="sd-nom-court" tabIndex={-1}><b>{deal.brand}</b> {titre}</Link>
+        <LienOffre offre={deal} emplacement="vitrine-soldes" zone="titre" className="sd-nom-court" tabIndex={-1}><b>{deal.brand}</b> {titre}</LienOffre>
         <div className="sd-prix-ligne">
           <Prix valeur={Number(deal.sale_price)} />
           {deal.original_price ? <AncienPrix valeur={Number(deal.original_price)} /> : null}

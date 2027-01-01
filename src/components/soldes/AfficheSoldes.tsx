@@ -11,6 +11,7 @@ import { suivreOffresMoment } from "@/lib/offres-moment";
 import type { Deal } from "@/lib/data";
 import type { EtatCampagne } from "@/lib/campagne";
 import type { ArticleBanniere, OffreDetouree } from "@/lib/selection-soldes";
+import LienOffre from "@/components/LienOffre";
 import { AncienPrix, Etiquette, LienBoutique, Prix, Tampon, dateLongue, nomBoutique, type TexteSoldes } from "./elements";
 import type { Lang } from "@/lib/i18n";
 import { alerteOuverte, etatAlerteConnu } from "@/components/AlerteSoldes";
@@ -105,9 +106,9 @@ function ArticleEtiquete({ a, t, zh, etat, actif, pos }: { a: ArticleBanniere; t
     <article className="sd-article" data-etat={etat} data-actif={actif ? "1" : "0"} data-offre={deal.id} aria-label={`${deal.brand} ${deal.title}, ${deal.sale_price} €, −${remise} %, ${t.chez} ${boutique}`}>
       <div className="sd-zone" style={{ height: `${g.zh}cqw` }}>
         <span className="sd-contact" style={{ left: `${g.p.x + g.p.w * 0.08}cqw`, width: `${g.p.w * 0.84}cqw`, top: `${g.p.y + g.p.h - 2.4}cqw` }} />
-        <Link to={`/deal/${deal.id}`} style={{ left: `${g.p.x}cqw`, top: `${g.p.y}cqw`, width: `${g.p.w}cqw`, height: `${g.p.h}cqw` }} tabIndex={-1} aria-hidden="true">
+        <LienOffre offre={deal} emplacement="banniere-soldes" zone="photo" style={{ left: `${g.p.x}cqw`, top: `${g.p.y}cqw`, width: `${g.p.w}cqw`, height: `${g.p.h}cqw` }} tabIndex={-1} ariaHidden>
           <img className="sd-photo" style={detour.brut ? { filter: "none", mixBlendMode: "multiply" } : undefined} src={detour.image} alt="" width={900} height={Math.round(900 * detour.ratio)} loading={pos < 2 ? "eager" : "lazy"} decoding="async" draggable={false} />
-        </Link>
+        </LienOffre>
         <svg className="sd-cordon" viewBox={`0 0 100 ${g.zh}`} preserveAspectRatio="none" aria-hidden="true">
           <path d={g.corde} fill="none" stroke="rgba(42,34,26,.22)" strokeWidth="3" transform="translate(.6 1.2)" vectorEffect="non-scaling-stroke" />
           <path d={g.corde} fill="none" stroke="#2A221A" strokeWidth="2.2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
@@ -121,9 +122,9 @@ function ArticleEtiquete({ a, t, zh, etat, actif, pos }: { a: ArticleBanniere; t
       <div className="sd-fiche">
         <Tampon verifie={!!detour.prixVerifie} rotation={-10} style={{ position: "absolute", right: 8, top: 8, width: 66 }} />
         <span className="sd-chez" style={{ paddingRight: 70 }}>{t.chez} <b>{boutique}</b></span>
-        <Link to={`/deal/${deal.id}`} className="sd-nom" style={{ paddingRight: 64 }}>
+        <LienOffre offre={deal} emplacement="banniere-soldes" zone="titre" className="sd-nom" style={{ paddingRight: 64 }}>
           <span style={{ fontStyle: "normal", fontFamily: "'SD Jost', sans-serif", fontWeight: 700 }}>{deal.brand}</span> {deal.title.replace(new RegExp(`^${deal.brand}\\s+`, "i"), "")}
-        </Link>
+        </LienOffre>
         <div className="sd-prix-ligne">
           <Prix valeur={Number(deal.sale_price)} />
           {deal.original_price ? <AncienPrix valeur={Number(deal.original_price)} /> : null}

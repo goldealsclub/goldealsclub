@@ -13,6 +13,7 @@ import DealsExplorer, { type DonneesDeals, type Params } from "@/components/admi
 import SocialSection, { type DonneesReseaux } from "@/components/admin-kpi/SocialSection";
 import TrafficSection, { type DonneesTrafic } from "@/components/admin-kpi/TrafficSection";
 import AlerteSoldesSection from "@/components/admin-kpi/AlerteSoldesSection";
+import SanteAffiliationsSection from "@/components/admin-kpi/SanteAffiliationsSection";
 
 /* ------------------------------------------------------------------ */
 /* Types renvoyés par /api/admin-kpi                                   */
@@ -259,6 +260,11 @@ const AdminKpiPage = () => {
             onGranularite={(granularite) => setParams({ granularite }, { garderPage: true })}
             resolu={deals?.periode} historique={deals?.historique} />
         </div>
+
+        {/* Protection des revenus : chaque offre publiée a-t-elle un lien affilié valide ? (02/01/2027) */}
+        <Section id="sante-affiliations" titre="Santé des affiliations" intro="Chaque matin, en quelques secondes : les offres proposées aux visiteurs ont-elles toutes un lien d'affiliation Goldeals Club valide ? Contrôle quotidien avant publication + vérification en direct des offres en ligne.">
+          <SanteAffiliationsSection motDePasse={mdp} />
+        </Section>
 
         {/* Campagne des soldes : suivi de l'alerte (jusqu'à la fin des envois, le 7 janvier 2027) */}
         {Date.now() < Date.parse("2027-01-08T00:00:00Z") && (

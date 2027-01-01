@@ -47,7 +47,8 @@ const PrivacyPage = () => {
             </p>
             <p className="mb-3">
               <strong className="text-foreground">Mesure d'audience</strong> (avec votre accord) : pages vues et clics
-              vers nos boutiques partenaires, comptés sans identifiant, et référence de clic transmise à Awin pour
+              vers nos boutiques partenaires, comptés sans identifiant, et référence de clic (offre, source de la visite, emplacement, sans
+              donnée personnelle) transmise au réseau d'affiliation de la boutique (Awin, Daisycon ou Kwanko) pour
               attribuer les ventes. Sert à améliorer la sélection.
             </p>
             <p className="mb-3">

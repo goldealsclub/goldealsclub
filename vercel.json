@@ -155,6 +155,18 @@
     {
       "path": "/api/alerte-soldes?envoi=1",
       "schedule": "0 12 7 1 *"
+    },
+    {
+      "path": "/api/affiliations?envoi=1",
+      "schedule": "12 7 * * *"
+    },
+    {
+      "path": "/api/affiliations?envoi=1",
+      "schedule": "12 13 * * *"
+    },
+    {
+      "path": "/api/affiliations?envoi=1",
+      "schedule": "12 19 * * *"
     }
   ]
 }

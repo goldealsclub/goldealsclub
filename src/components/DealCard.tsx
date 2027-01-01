@@ -9,8 +9,8 @@ import { useFavorites } from "@/lib/favorites";
 import { useCompare } from "./CompareDrawer";
 import FlameIndicator from "./FlameIndicator";
 import ShareMenu from "./ShareMenu";
-import { trackOutboundClick, buildAwinUrl } from "@/lib/track-click";
-import { trackEvent } from "@/lib/track-event";
+import LienOffre from "./LienOffre";
+import { lienOffre, clicOffre } from "@/lib/ouvrir-offre";
 import { motion } from "framer-motion";
 import { ThumbsUp, ThumbsDown } from "lucide-react";
 import { useDealVotes } from "@/hooks/use-deal-votes";
@@ -20,6 +20,8 @@ import PromoCodeBadge from "./PromoCodeBadge";
 interface DealCardProps {
   deal: Deal;
   featured?: boolean;
+  /** Emplacement de la carte (accueil, categorie, recherche, favoris…) pour la mesure des clics. */
+  emplacement?: string;
 }
 
 function formatCurrency(price: number | null, currency: string): string {
@@ -64,7 +66,7 @@ function eclatPourFondBlanc(img: HTMLImageElement): number | null {
   }
 }
 
-const DealCard = ({ deal, featured = false }: DealCardProps) => {
+const DealCard = ({ deal, featured = false, emplacement = "carte" }: DealCardProps) => {
   const { t } = useI18n();
   const { toggle, isFav } = useFavorites();
   const { add, isComparing } = useCompare();
@@ -72,6 +74,8 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
   const saved = isFav(deal.id);
   const comparing = isComparing(deal.id);
   const boutique = nomBoutique(deal.merchant);
+  // Lien affilié vérifié vers la boutique (null : la carte renvoie vers la fiche, jamais vers un lien non affilié).
+  const directe = lienOffre(deal, emplacement);
   // Titre sans la marque répétée au début (« Nike Air Max 90 » → « Air Max 90 », la marque est juste au-dessus).
   const titreSansMarque = (() => {
     const b = (deal.brand || "").trim();
@@ -141,7 +145,9 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
       data-categorie={deal.category} data-genre={deal.gender || ""} data-verif={deal.verif || ""}>
       {/* Image */}
       {/* Grande carte : la photo remplit toute la hauteur libre (plus d'espace vide sous la fiche). */}
-      <Link to={`/deal/${deal.id}`} className={`block relative overflow-hidden bg-photo ${featured ? "aspect-square sm:aspect-auto sm:flex-1 sm:min-h-[320px]" : "aspect-square"}`}>
+      {/* Photo, badges et remise : directement le produit chez la boutique (nouvel onglet). */}
+      <LienOffre offre={deal} emplacement={emplacement} zone="photo" ariaLabel={`${deal.title} : ${t.seeOfferAt} ${boutique} (nouvel onglet)`}
+        className={`block relative overflow-hidden bg-photo ${featured ? "aspect-square sm:aspect-auto sm:flex-1 sm:min-h-[320px]" : "aspect-square"}`}>
         {/* Skeleton shimmer */}
         {!imageLoaded && (
           <div className="absolute inset-0 bg-photo animate-pulse">
@@ -176,7 +182,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
         {/* Hover overlay */}
         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-foreground/10">
           <span className="bg-primary text-primary-foreground px-6 py-3 text-[10px] font-display uppercase tracking-[0.2em]">
-            {t.voirDetails}
+            {directe ? `${t.seeOfferAt} ${boutique} ↗` : t.voirDetails}
           </span>
         </div>
         {/* Discount badge */}
@@ -221,7 +227,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
         <div className="absolute top-3 right-3">
           <FlameIndicator count={deal.flame_count} />
         </div>
-      </Link>
+      </LienOffre>
 
       {/* Info */}
       <div className="carte-info p-4">
@@ -231,13 +237,13 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
           <span className="text-foreground/80"> · chez {boutique}</span>
         </p>
 
-        <Link to={`/deal/${deal.id}`}>
+        <LienOffre offre={deal} emplacement={emplacement} zone="titre" ariaLabel={`${deal.title} : ${t.seeOfferAt} ${boutique} (nouvel onglet)`}>
           <h3 title={deal.title} className="carte-titre font-display text-sm uppercase tracking-wide leading-tight mb-3 line-clamp-2 min-h-[2.5em] group-hover:text-foreground/70 transition-colors">
             {titreSansMarque}
           </h3>
-        </Link>
+        </LienOffre>
 
-        <div className="flex items-baseline gap-2 mb-3 flex-wrap">
+        <LienOffre offre={deal} emplacement={emplacement} zone="prix" tabIndex={-1} ariaHidden className="flex items-baseline gap-2 mb-3 flex-wrap">
           <span className={`font-display text-lg ${promoPrice ? "text-foreground/75 line-through" : ""}`}>
             {formatCurrency(deal.sale_price, deal.currency)}
           </span>
@@ -249,7 +255,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
           {deal.original_price && !promoPrice && (
             <span className="font-body text-sm text-foreground/75 line-through">{formatCurrency(deal.original_price, deal.currency)}</span>
           )}
-        </div>
+        </LienOffre>
 
         {deal.bas ? (
           <p className="inline-flex w-fit items-center gap-1 -mt-1 mb-3 px-2 py-0.5 bg-emerald-600/10 text-emerald-800 dark:text-emerald-300 text-[10px] font-display uppercase tracking-wider"
@@ -283,7 +289,7 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
                 />
               </motion.div>
             </button>
-            <ShareMenu url={`/deal/${deal.id}`} title={deal.title} dealId={deal.id} />
+            <ShareMenu url={`/deal/${deal.id}`} image={deal.image_url} title={deal.title} dealId={deal.id} />
             <button
               onClick={() => add(deal)}
               className={`p-2 hover:bg-accent/50 rounded-sm transition-colors ${comparing ? "text-foreground" : "text-foreground/40"}`}
@@ -307,17 +313,17 @@ const DealCard = ({ deal, featured = false }: DealCardProps) => {
           </Link>
         </div>
         {/* Action principale : l'offre chez la boutique (nouvel onglet) */}
-        <a
-          href={buildAwinUrl(deal.affiliate_url || deal.product_url, deal.id)}
+        {directe && <a
+          href={directe}
           target="_blank"
           rel="sponsored noopener noreferrer"
-          onClick={() => { trackOutboundClick(deal.id, deal.affiliate_url || deal.product_url); trackEvent("merchant_redirect", { dealId: deal.id, metadata: { merchant: deal.merchant, source: "card" } }); }}
+          onClick={(e) => clicOffre(deal, emplacement, "bouton", e.currentTarget)}
           className="carte-cta mt-3 flex w-full items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 bg-primary text-primary-foreground text-[10px] font-display uppercase tracking-wider hover:bg-foreground/80 transition-colors text-center"
           aria-label={`${t.seeOfferAt} ${boutique} (nouvel onglet)`}
         >
           <span className="truncate">{t.seeOfferAt} {boutique}</span>
           <ArrowUpRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        </a>
+        </a>}
       </div>
     </div>
   );

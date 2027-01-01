@@ -433,6 +433,13 @@ jobs:
           git fetch -q --shallow-since="$(date -u -d '32 days ago' +%F)" origin main || echo "::warning::historique du catalogue incomplet"
           python3 scripts/prix-bas.py --test
           python3 scripts/prix-bas.py /tmp/deals.json || echo "::warning::badge prix le plus bas non calculé"
+          # Affiliations (02/01/2027) : 100 % des offres (catalogue + premium), tous réseaux, avant
+          # publication. Les offres sans lien affilié Goldeals Club valide sont écartées (elles
+          # reviennent dès que leur lien redevient valide) ; si elles sont trop nombreuses (flux cassé),
+          # l'étape échoue et le catalogue précédent reste en ligne. Rapport : public/affiliations.json
+          # (/admin → Santé des affiliations, alertes e-mail par api/affiliations.js).
+          node scripts/controle-affiliations.mjs --test
+          node scripts/controle-affiliations.mjs --catalogue /tmp/deals.json --premium public/premium.json --precedent public/affiliations.json --sortie public/affiliations.json --appliquer
           cp /tmp/deals.json public/deals.json
           cp /tmp/retraits.json public/catalogue-retraits.json
 
@@ -453,7 +460,7 @@ jobs:
         run: |
           git config user.name "goldeals-bot"
           git config user.email "bot@goldealsclub.com"
-          git add public/deals.json public/premium.json public/stats.json public/catalogue-retraits.json
+          git add public/deals.json public/premium.json public/stats.json public/catalogue-retraits.json public/affiliations.json
           git diff --cached --quiet && { echo "Catalogue inchangé"; exit 0; }
           git commit -m "Catalogue du $(date -u +%d/%m/%Y) : $(jq length public/deals.json) offres"
           for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && exit 0; sleep 10; done

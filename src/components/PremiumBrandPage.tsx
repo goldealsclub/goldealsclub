@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
-import { buildAwinUrl, trackOutboundClick } from "@/lib/track-click";
-import { trackEvent } from "@/lib/track-event";
+import LienOffre from "@/components/LienOffre";
+import { lienPubliable } from "@/lib/affiliation.js";
 import { formatPrice, SITE } from "@/lib/seo-text.js";
 import { useOffresPremium, type MarquePremium, type OffrePremium } from "@/lib/premium";
 
@@ -15,19 +15,11 @@ import { useOffresPremium, type MarquePremium, type OffrePremium } from "@/lib/p
  */
 const CarteOffre = ({ o, marque }: { o: OffrePremium; marque: MarquePremium }) => {
   const [image, setImage] = useState(true);
-  const lien = o.affiliate_url || o.product_url;
   const barre = o.original_price && o.sale_price && o.original_price > o.sale_price;
+  // Lien affilié vérifié seulement : sans lui, la pièce n'est pas proposée.
+  if (!lienPubliable(o)) return null;
   return (
-    <a
-      href={buildAwinUrl(lien, o.id)}
-      target="_blank"
-      rel="sponsored noopener noreferrer"
-      onClick={() => {
-        trackOutboundClick(o.id, lien);
-        trackEvent("merchant_redirect", { dealId: o.id, metadata: { merchant: o.merchant, source: "premium" } });
-      }}
-      className="group block bg-background"
-    >
+    <LienOffre offre={o} emplacement="premium" zone="carte" className="group block bg-background" repliInterne={false}>
       <div className="aspect-[3/4] bg-[#f5f5f3] flex items-center justify-center overflow-hidden">
         {image && o.image_url ? (
           <img
@@ -54,7 +46,7 @@ const CarteOffre = ({ o, marque }: { o: OffrePremium; marque: MarquePremium }) =
           Voir sur {marque.site}
         </p>
       </div>
-    </a>
+    </LienOffre>
   );
 };
 

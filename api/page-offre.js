@@ -5,6 +5,7 @@
 // l'image et le contenu de l'offre (comme les pages pré-générées). Le site React prend
 // ensuite la main normalement. Les fiches pré-générées restent servies en fichiers statiques.
 // Appelée via les réécritures de vercel.json (après les fichiers statiques).
+import { lienSortant } from "../src/lib/affiliation.js";
 import {
   SITE, dealName, dealSeoTitle, dealSeoDescription, dealJsonLd, formatPrice, merchantName,
 } from "../src/lib/seo-text.js";
@@ -55,7 +56,8 @@ export function pageOffre(modele, d) {
     ? ` <span class="line-through">${esc(formatPrice(d.original_price, d.currency))}</span>` : "";
   const pct = Number(d.discount_percent) > 0 ? ` <strong>-${Math.round(d.discount_percent)} %</strong>` : "";
   const boutique = merchantName(d.merchant);
-  const lien = d.affiliate_url || d.product_url;
+  // Lien affilié vérifié seulement (jamais de lien marchand non affilié en secours).
+  const lien = lienSortant(d, { emplacement: "fiche_serveur" });
   const corps = `<main class="container mx-auto px-4 py-12"><h1 class="font-display text-3xl tracking-wider mb-2">${esc(dealName(d))}</h1>`
     + `<p class="font-body text-lg mb-4">${esc(formatPrice(d.sale_price, d.currency))}${orig}${pct}</p>`
     + `<p class="font-body text-sm mb-6">${esc(description)}</p>`

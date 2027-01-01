@@ -57,7 +57,7 @@ function CartePub({ ligne, rang }: { ligne: LignePub; rang: number }) {
   return (
     <article className={`sd-pub-carte${vedette ? " sd-pub-carte--vedette" : ""}`} data-etat={etat} data-offre-pub={deal.id} data-rang={rang + 1}>
       {vedette ? <span className="sd-pub-badge-vedette">★ Offre vedette</span> : <span className="sd-pub-rang">Offre {rang}/4</span>}
-      <LienBoutique deal={deal} source={source} className="sd-pub-photo">
+      <LienBoutique deal={deal} source={source} zone="photo" className="sd-pub-photo">
         <img src={pub.image} alt={nom} loading={vedette ? "eager" : "lazy"} fetchPriority={vedette ? "high" : "auto"} width={600} height={600} />
         {remise ? <Tampon remise={remise} verifie={deal.verif === "partenaire"} className="sd-pub-tampon" /> : null}
       </LienBoutique>

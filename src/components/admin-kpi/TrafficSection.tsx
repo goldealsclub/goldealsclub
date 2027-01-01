@@ -23,6 +23,7 @@ export type DonneesTrafic =
       offresCliquees: { id: string; clics: number; favoris: number; titre?: string; marque?: string; marchand?: string; lien?: string }[];
       offresCliqueesTotal: number;
       marchands: Ligne[];
+      clicsDetail?: { reseaux: Ligne[]; zones: Ligne[]; emplacements: Ligne[]; appareils: Ligne[]; campagnes: Ligne[]; sources: Ligne[] };
     };
 
 // Palette catégorielle validée (même ordre que la section Réseaux sociaux).
@@ -118,6 +119,7 @@ function Barres({ lignes, total, nb, couleur = "bg-foreground/70", majuscule = t
 export default function TrafficSection({ donnees, chargement, erreur }: { donnees: DonneesTrafic | null; chargement: boolean; erreur: string | null }) {
   const { lang, nb, jour } = useAdminT();
   const t = TXT[lang === "en" ? "en" : "fr"];
+  const en = lang === "en";
   if (erreur && !donnees) return <Indisponible raison={t.indispo.defaut} />;
   if (!donnees) return <div className="h-40 bg-foreground/[0.03] animate-pulse" />;
   if (!donnees.disponible) { const r = (donnees as { raison: string }).raison; return <Indisponible raison={t.indispo[r] || t.indispo.defaut} />; }
@@ -227,6 +229,23 @@ export default function TrafficSection({ donnees, chargement, erreur }: { donnee
           <Cadre titre={t.marchands.titre} description={t.marchands.description}>
             {d.marchands.length ? <Barres lignes={d.marchands} total={totalClics} nb={nb} autres={t.autres} couleur="bg-[var(--tr-3)]" /> : <p className="text-xs text-foreground/50">{t.aucune}</p>}
           </Cadre>
+          {d.clicsDetail && (
+            <Cadre titre={en ? "Outbound clicks in detail" : "Clics vers les boutiques en détail"}
+              description={en ? "By affiliate network, card area, page placement, device, campaign and traffic source (since 2 January 2027, visitors who accepted analytics)." : "Par réseau d'affiliation, zone de la carte (photo, titre, prix, bouton), emplacement, appareil, campagne et source de la visite (depuis le 2 janvier 2027, visiteurs ayant accepté la mesure d'audience)."}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                {([["reseaux", en ? "Network" : "Réseau"], ["zones", en ? "Card area" : "Zone cliquée"], ["emplacements", en ? "Placement" : "Emplacement"], ["appareils", en ? "Device" : "Appareil"], ["campagnes", en ? "Campaign" : "Campagne"], ["sources", en ? "Traffic source" : "Source"]] as const).map(([cle, titre]) => {
+                  const lignes = d.clicsDetail![cle];
+                  const total = lignes.reduce((a, l) => a + l.n, 0);
+                  return (
+                    <div key={cle}>
+                      <h4 className="font-display text-[9px] uppercase tracking-wider text-foreground/45 mb-2">{titre}</h4>
+                      {lignes.length ? <Barres lignes={lignes} total={total} nb={nb} autres={t.autres} couleur="bg-[var(--tr-3)]" majuscule={false} /> : <p className="text-xs text-foreground/50">{en ? "No data yet" : "Pas encore de données"}</p>}
+                    </div>
+                  );
+                })}
+              </div>
+            </Cadre>
+          )}
           <Cadre titre={t.pages.titre} description={t.pages.description}>
             {d.pages.length ? <Barres lignes={d.pages} total={totalPages} nb={nb} autres={t.autres} couleur="bg-[var(--tr-2)]" majuscule={false} /> : <p className="text-xs text-foreground/50">{t.aucune}</p>}
           </Cadre>

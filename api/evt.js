@@ -63,6 +63,22 @@ export default async function handler(req, res) {
       const boutique = String(m.merchant).toLowerCase().replace(/\s+(eu|fr|france|de|uk)$/, "").replace(/[^a-z0-9 .-]/g, "").trim().slice(0, 40);
       if (boutique) incr("e", `clic_boutique:${boutique}`);
     }
+    // clics vers les boutiques (02/01/2027) : par réseau d'affiliation, zone de la carte (photo, titre,
+    // prix, bouton), emplacement dans le site, appareil et campagne. Valeurs réduites à une liste
+    // courte de caractères : aucune donnée personnelle, nombre de clés borné.
+    if (b.type === "merchant_redirect") {
+      const court = (v, n = 30) => String(v || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, n);
+      const reseau = court(m.reseau, 20);
+      const zone = court(m.zone, 12);
+      const ou = court(m.source, 40);
+      const app = court(m.appareil, 12) || appareil(ua);
+      const campagne = court(m.campagne, 40);
+      if (reseau) incr("e", `clic_reseau:${reseau}`);
+      if (zone) incr("e", `clic_zone:${zone}`);
+      if (ou) incr("e", `clic_emplacement:${ou}`);
+      if (app) incr("e", `clic_appareil:${app}`);
+      if (campagne) incr("e", `clic_campagne:${campagne}`);
+    }
   } else return res.status(400).end();
 
   try {

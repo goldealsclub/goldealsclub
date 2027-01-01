@@ -1,5 +1,6 @@
 import { inferBrand } from "@/lib/brand-normalization";
 import { expandDeal, upgradeImageUrl } from "@/lib/catalogue-compact.js";
+import { lienPubliable } from "@/lib/affiliation.js";
 
 export type DealLevel = "hot-deal" | "bon-deal" | "promo-normale";
 export type Category = "sneakers" | "jackets" | "hoodies" | "tshirts" | "t-shirts" | "pants" | "pantalons" | "accessories" | "accessoires" | "vestes" | "autres";
@@ -294,6 +295,9 @@ export function normalizeDeals(raw: any[], horsListe?: Map<string, Deal>): Deal[
   const listee = (d: any) =>
     // Site de promos : un article sans prix barré (aucune remise) n'est pas affiché.
     d.original_price !== null &&
+    // Jamais de lien marchand non affilié : sans lien affilié vérifié, l'offre n'est pas listée
+    // (sa fiche reste ouverte, sans bouton vers la boutique). Voir src/lib/affiliation.js.
+    lienPubliable(d) &&
     !isNonFashion(d.title || "", inferCategory(d.category || "autres", d.title || ""));
   const gardees: any[] = [];
   for (const d of uniqueDeals.values()) {

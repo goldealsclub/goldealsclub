@@ -3,7 +3,7 @@ import { Deal } from "@/lib/data";
 import { useI18n } from "@/lib/i18n";
 import { X, GitCompareArrows, ExternalLink } from "lucide-react";
 import FlameIndicator from "./FlameIndicator";
-import { trackOutboundClick, buildAwinUrl } from "@/lib/track-click";
+import LienOffre from "./LienOffre";
 import { trackEvent } from "@/lib/track-event";
 
 interface CompareContextType {
@@ -147,16 +147,15 @@ const CompareBar = () => {
                     <div className="flex justify-between"><span>{t.seller}</span><span className="text-foreground">{deal.merchant}</span></div>
                   </div>
 
-                  <a
-                    href={buildAwinUrl(deal.affiliate_url || deal.product_url, deal.id)}
-                    target="_blank"
-                    rel="sponsored noopener noreferrer"
-                    onClick={() => { trackOutboundClick(deal.id, deal.affiliate_url || deal.product_url); trackEvent("merchant_redirect", { dealId: deal.id, metadata: { merchant: deal.merchant, source: "compare" } }); }}
+                  <LienOffre
+                    offre={deal}
+                    emplacement="compare"
+                    zone="bouton"
                     className="mt-4 inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground px-4 py-2.5 text-[10px] font-display uppercase tracking-wider hover:bg-foreground/80 transition-colors"
                   >
                     {t.seeOffer}
                     <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
-                  </a>
+                  </LienOffre>
                 </div>
               ))}
             </div>

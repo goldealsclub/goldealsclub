@@ -1,5 +1,7 @@
 import { useState, useMemo, useRef, useEffect, useCallback, useDeferredValue } from "react";
 import { createPortal } from "react-dom";
+import LienOffre from "@/components/LienOffre";
+import { lienOffre, clicOffre } from "@/lib/ouvrir-offre";
 import { Link, useNavigate } from "react-router-dom";
 import { Search, X, Clock, TrendingUp, ArrowRight, CornerDownLeft, Store, Tag } from "lucide-react";
 import { useGender } from "@/lib/gender-context";
@@ -155,7 +157,12 @@ const SearchOverlay = ({ open, onClose }: SearchOverlayProps) => {
     onClose();
     if (item.kind === "brand") navigate(`/brand/${encodeURIComponent(item.value)}`);
     else if (item.kind === "shop") navigate(lienBoutique(item.value));
-    else if (item.deal) navigate(`/deal/${item.deal.id}`);
+    else if (item.deal) {
+      // Produit : directement chez la boutique (lien affilié vérifié), sinon sa fiche.
+      const lien = lienOffre(item.deal, "recherche");
+      if (lien) { clicOffre(item.deal, "recherche", "titre"); window.open(lien, "_blank", "noopener"); }
+      else navigate(`/deal/${item.deal.id}`);
+    }
   }, [lignes, query, navigate, onClose, submitQuery]);
 
   useEffect(() => {
@@ -326,8 +333,10 @@ const SearchOverlay = ({ open, onClose }: SearchOverlayProps) => {
                   {similairesSeuls ? "Aucun résultat exact · offres proches" : `Produits (${total.toLocaleString("fr-FR")})`}
                 </p>
                 {produits.map((deal) => { const i = idx++; return (
-                  <Link key={deal.id} to={`/deal/${deal.id}`} data-idx={i} onMouseEnter={() => setActiveIdx(i)} onClick={() => { pushRecent(query); onClose(); }}
-                    className={`flex items-center gap-4 p-2.5 transition-colors ${activeIdx === i ? "bg-accent/40" : "hover:bg-accent/20"}`}>
+                  <div key={deal.id} className={`flex items-center gap-2 pr-2 transition-colors ${activeIdx === i ? "bg-accent/40" : "hover:bg-accent/20"}`}>
+                  <LienOffre offre={deal} emplacement="recherche" zone="titre" dataIdx={i} onMouseEnter={() => setActiveIdx(i)} onOuvert={() => { pushRecent(query); onClose(); }}
+                    ariaLabel={`${deal.title} : voir l'offre chez ${deal.merchant.replace(/\s+(FR|EU)$/i, "")} (nouvel onglet)`}
+                    className="flex flex-1 min-w-0 items-center gap-4 p-2.5">
                     <img src={deal.image_url} alt="" loading="lazy" className="w-14 h-14 object-contain flex-shrink-0 bg-photo" onError={(e) => { (e.target as HTMLImageElement).style.visibility = "hidden"; }} />
                     <div className="flex-1 min-w-0">
                       <p className="text-[10px] font-body text-foreground/50 uppercase tracking-wider truncate">{deal.brand} · chez {deal.merchant.replace(/\s+(FR|EU)$/i, "")}</p>
@@ -339,7 +348,9 @@ const SearchOverlay = ({ open, onClose }: SearchOverlayProps) => {
                       </div>
                     </div>
                     {activeIdx === i && <CornerDownLeft className="w-3.5 h-3.5 text-foreground/40 flex-shrink-0" strokeWidth={1.5} />}
-                  </Link>
+                  </LienOffre>
+                  <Link to={`/deal/${deal.id}`} onClick={() => { pushRecent(query); onClose(); }} className="shrink-0 text-[10px] font-display uppercase tracking-wider text-foreground/55 hover:text-foreground underline-offset-4 hover:underline py-2">Détails</Link>
+                  </div>
                 ); })}
               </div>
             )}

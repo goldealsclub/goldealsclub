@@ -1,0 +1,520 @@
+{
+ "version": 1,
+ "date": "2027-01-01T15:20:23.310Z",
+ "catalogueMaj": "2027-01-01T02:22+00:00",
+ "niveau": "orange",
+ "motifs": [
+  {
+   "niveau": "orange",
+   "texte": "offre(s) de la publicité absente(s) du catalogue : Superdry Veste Polaire Borg Vintage (Superdry), Napapijri Doudoune A-Molveno (Direct Running)"
+  }
+ ],
+ "resume": {
+  "couverture": 100,
+  "couvertureAvantExclusion": 100,
+  "importees": 16987,
+  "publiees": 16987,
+  "valides": 16987,
+  "manquants": 0,
+  "nonAffilies": 0,
+  "invalides": 0,
+  "nonVerifiables": 0,
+  "ecartees": 0,
+  "reparees": 0,
+  "marchandsEnAnomalie": 0,
+  "reseauxActifs": 3,
+  "serviesInvalides": 0
+ },
+ "lignes": [
+  {
+   "reseau": "awin",
+   "marchand": "Atmosfera Sport FR",
+   "espace": "catalogue",
+   "importees": 1391,
+   "valides": 1391,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 1391,
+   "couverture": 100
+  },
+  {
+   "reseau": "awin",
+   "marchand": "Basket Center FR",
+   "espace": "catalogue",
+   "importees": 482,
+   "valides": 482,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 482,
+   "couverture": 100
+  },
+  {
+   "reseau": "awin",
+   "marchand": "Blue Tomato FR",
+   "espace": "catalogue",
+   "importees": 628,
+   "valides": 628,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 628,
+   "couverture": 100
+  },
+  {
+   "reseau": "awin",
+   "marchand": "Direct Running FR",
+   "espace": "catalogue",
+   "importees": 705,
+   "valides": 705,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 705,
+   "couverture": 100
+  },
+  {
+   "reseau": "awin",
+   "marchand": "Direct Volley FR",
+   "espace": "catalogue",
+   "importees": 6,
+   "valides": 6,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 6,
+   "couverture": 100
+  },
+  {
+   "reseau": "awin",
+   "marchand": "Foot Store FR",
+   "espace": "catalogue",
+   "importees": 663,
+   "valides": 663,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 663,
+   "couverture": 100
+  },
+  {
+   "reseau": "awin",
+   "marchand": "Handball Store FR",
+   "espace": "catalogue",
+   "importees": 9,
+   "valides": 9,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 9,
+   "couverture": 100
+  },
+  {
+   "reseau": "awin",
+   "marchand": "JD Sports FR",
+   "espace": "catalogue",
+   "importees": 668,
+   "valides": 668,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 668,
+   "couverture": 100
+  },
+  {
+   "reseau": "awin",
+   "marchand": "PlanetFoot",
+   "espace": "catalogue",
+   "importees": 690,
+   "valides": 690,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 690,
+   "couverture": 100
+  },
+  {
+   "reseau": "awin",
+   "marchand": "Sneakids FR",
+   "espace": "catalogue",
+   "importees": 440,
+   "valides": 440,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 440,
+   "couverture": 100
+  },
+  {
+   "reseau": "awin",
+   "marchand": "Sneakin FR",
+   "espace": "catalogue",
+   "importees": 718,
+   "valides": 718,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 718,
+   "couverture": 100
+  },
+  {
+   "reseau": "awin",
+   "marchand": "Snipes EU",
+   "espace": "catalogue",
+   "importees": 1393,
+   "valides": 1393,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 1393,
+   "couverture": 100
+  },
+  {
+   "reseau": "awin",
+   "marchand": "Sport Is Good FR",
+   "espace": "catalogue",
+   "importees": 1434,
+   "valides": 1434,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 1434,
+   "couverture": 100
+  },
+  {
+   "reseau": "awin",
+   "marchand": "Sport Outlet FR",
+   "espace": "catalogue",
+   "importees": 127,
+   "valides": 127,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 127,
+   "couverture": 100
+  },
+  {
+   "reseau": "awin",
+   "marchand": "Training Fit FR",
+   "espace": "catalogue",
+   "importees": 178,
+   "valides": 178,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 178,
+   "couverture": 100
+  },
+  {
+   "reseau": "daisycon",
+   "marchand": "Dr. Martens FR",
+   "espace": "catalogue",
+   "importees": 145,
+   "valides": 145,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 145,
+   "couverture": 100
+  },
+  {
+   "reseau": "daisycon",
+   "marchand": "DressInn FR",
+   "espace": "catalogue",
+   "importees": 2000,
+   "valides": 2000,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 2000,
+   "couverture": 100
+  },
+  {
+   "reseau": "daisycon",
+   "marchand": "Giglio FR",
+   "espace": "premium",
+   "importees": 97,
+   "valides": 97,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 97,
+   "couverture": 100
+  },
+  {
+   "reseau": "daisycon",
+   "marchand": "GoalInn FR",
+   "espace": "catalogue",
+   "importees": 642,
+   "valides": 642,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 642,
+   "couverture": 100
+  },
+  {
+   "reseau": "daisycon",
+   "marchand": "KidInn FR",
+   "espace": "catalogue",
+   "importees": 79,
+   "valides": 79,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 79,
+   "couverture": 100
+  },
+  {
+   "reseau": "daisycon",
+   "marchand": "Puma FR",
+   "espace": "catalogue",
+   "importees": 252,
+   "valides": 252,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 252,
+   "couverture": 100
+  },
+  {
+   "reseau": "daisycon",
+   "marchand": "RunnerInn FR",
+   "espace": "catalogue",
+   "importees": 1222,
+   "valides": 1222,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 1222,
+   "couverture": 100
+  },
+  {
+   "reseau": "daisycon",
+   "marchand": "SnowInn FR",
+   "espace": "catalogue",
+   "importees": 88,
+   "valides": 88,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 88,
+   "couverture": 100
+  },
+  {
+   "reseau": "daisycon",
+   "marchand": "Superdry FR",
+   "espace": "catalogue",
+   "importees": 754,
+   "valides": 754,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 754,
+   "couverture": 100
+  },
+  {
+   "reseau": "daisycon",
+   "marchand": "TrainInn FR",
+   "espace": "catalogue",
+   "importees": 493,
+   "valides": 493,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 493,
+   "couverture": 100
+  },
+  {
+   "reseau": "daisycon",
+   "marchand": "TrekkInn FR",
+   "espace": "catalogue",
+   "importees": 733,
+   "valides": 733,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 733,
+   "couverture": 100
+  },
+  {
+   "reseau": "daisycon",
+   "marchand": "Wilson FR",
+   "espace": "catalogue",
+   "importees": 299,
+   "valides": 299,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 299,
+   "couverture": 100
+  },
+  {
+   "reseau": "daisycon",
+   "marchand": "XtremeInn FR",
+   "espace": "catalogue",
+   "importees": 33,
+   "valides": 33,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 33,
+   "couverture": 100
+  },
+  {
+   "reseau": "kwanko",
+   "marchand": "Deeluxe FR",
+   "espace": "catalogue",
+   "importees": 346,
+   "valides": 346,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 346,
+   "couverture": 100
+  },
+  {
+   "reseau": "kwanko",
+   "marchand": "Geographical Norway FR",
+   "espace": "catalogue",
+   "importees": 56,
+   "valides": 56,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 56,
+   "couverture": 100
+  },
+  {
+   "reseau": "kwanko",
+   "marchand": "Sarenza FR",
+   "espace": "catalogue",
+   "importees": 216,
+   "valides": 216,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 216,
+   "couverture": 100
+  }
+ ],
+ "reseaux": {
+  "presents": [
+   "awin",
+   "daisycon",
+   "kwanko"
+  ],
+  "configures": {
+   "awin": {
+    "nom": "Awin",
+    "etat": "actif",
+    "editeur": "2806680"
+   },
+   "daisycon": {
+    "nom": "Daisycon",
+    "etat": "actif",
+    "editeur": "460459"
+   },
+   "kwanko": {
+    "nom": "Kwanko",
+    "etat": "actif",
+    "editeur": "F0C917, F0C91D"
+   },
+   "partnerize": {
+    "nom": "Partnerize",
+    "etat": "preparation",
+    "editeur": "1011l447538"
+   },
+   "tradedoubler": {
+    "nom": "Tradedoubler",
+    "etat": "inactif",
+    "editeur": null
+   },
+   "rakuten": {
+    "nom": "Rakuten Advertising",
+    "etat": "inactif",
+    "editeur": null
+   },
+   "cj": {
+    "nom": "CJ Affiliate",
+    "etat": "inactif",
+    "editeur": null
+   },
+   "impact": {
+    "nom": "Impact",
+    "etat": "inactif",
+    "editeur": null
+   },
+   "affilae": {
+    "nom": "Affilae",
+    "etat": "inactif",
+    "editeur": null
+   }
+  }
+ },
+ "variations": [],
+ "pub": {
+  "ids": [
+   "awin-122628-44425509448",
+   "awin-D17002-404486_09_4070032660509",
+   "awin-65156-44783098003"
+  ],
+  "anomalies": 0,
+  "absentes": [
+   "Superdry Veste Polaire Borg Vintage (Superdry)",
+   "Napapijri Doudoune A-Molveno (Direct Running)"
+  ]
+ },
+ "anomalies": [],
+ "historique": [
+  {
+   "date": "2027-01-01T15:20:23.310Z",
+   "couverture": 100,
+   "couvertureAvantExclusion": 100,
+   "publiees": 16987,
+   "ecartees": 0,
+   "niveau": "orange"
+  }
+ ],
+ "seuils": {
+  "exclusionMaxPart": 0.08,
+  "exclusionMaxNombre": 800,
+  "baisseBoutiquePart": 0.5,
+  "baisseBoutiqueMin": 40,
+  "baisseCataloguePart": 0.2,
+  "delaiControleHeures": 30
+ },
+ "publication": "contrôle seul"
+}
