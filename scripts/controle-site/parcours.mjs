@@ -334,7 +334,8 @@ async function controlerOffresPub() {
   const lignes = [];
   for (const o of pub.offres || pub.produits || []) {
     const d = trouverOffrePub(o, deals);
-    if (!d) { anomalie(`offre de la pub « ${o.marque} ${o.nom} » (${o.id}) absente du catalogue en ligne`); lignes.push(`${o.marque} ${o.nom} : absente`); continue; }
+    // déjà signalé par l'alerte « Santé des affiliations » : information, pas une panne du site
+    if (!d) { note(`🟠 offre de la pub « ${o.marque} ${o.nom} » (${o.id}) absente du catalogue (épuisée chez la boutique)`); lignes.push(`${o.marque} ${o.nom} : absente`); continue; }
     const a = analyserLien(d);
     if (a.statut !== "valide") anomalie(`offre de la pub « ${o.marque} ${o.nom} » : lien ${a.statut}`);
     lignes.push(`${o.marque} ${o.nom} : ${d.sale_price} € chez ${d.merchant}${o.prix && Math.abs(o.prix - d.sale_price) > 0.01 ? ` (pub : ${o.prix} €)` : ""}`);
