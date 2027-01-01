@@ -12,6 +12,7 @@ interface Rapport {
   raisons: Record<string, number>;
   boutiques: Record<string, Record<string, number>>;
   exemples: { id: string; boutique: string; titre: string; raison: string; image: string }[];
+  pub_gardees?: { id: string; boutique: string; titre: string; raison: string }[];
   note?: string;
 }
 
@@ -36,7 +37,7 @@ export default function SanteImagesSection() {
   if (!r) return <p className="text-xs text-foreground/50">Chargement…</p>;
   if (!r.date) return <p className="text-xs text-foreground/60">{r.note || "Aucun contrôle pour l'instant."}</p>;
   const age = (Date.now() - Date.parse(r.date)) / 3.6e6;
-  const niveau = r.securite || age > 30 ? "🔴" : r.exclues > 0 || r.non_controlees > r.offres * 0.2 ? "🟠" : "🟢";
+  const niveau = r.securite || age > 30 ? "🔴" : r.exclues > 0 || (r.pub_gardees || []).length > 0 || r.non_controlees > r.offres * 0.2 ? "🟠" : "🟢";
   const boutiques = Object.entries(r.boutiques).filter(([, c]) => (c.defectueuse || 0) + (c.recuperee || 0) > 0).slice(0, 15);
   return (
     <div className="space-y-6">
@@ -44,6 +45,7 @@ export default function SanteImagesSection() {
         <p className="font-display text-sm uppercase tracking-[0.15em]">{niveau} {niveau === "🟢" ? "Toutes les offres publiées ont une image qui s'affiche" : niveau === "🟠" ? "Quelques images à surveiller" : "Action requise"}</p>
         <p className="text-xs mt-1">Dernier contrôle : {heure(r.date)}{age > 30 ? ` (il y a ${Math.round(age)} h : l'import quotidien n'a pas tourné)` : ""}.</p>
         {r.alerte && <p className="text-xs mt-1">🔴 {r.alerte}</p>}
+        {(r.pub_gardees || []).map((x) => <p key={x.id} className="text-xs mt-1">🟠 Offre de la pub gardée en ligne malgré une image en échec : {x.titre} ({x.boutique}, {RAISONS[x.raison] || x.raison}) — à vérifier.</p>)}
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
         {([["Offres", r.offres], ["Contrôlées cette nuit", r.controlees_cette_nuit], ["Valides", r.valides], ["Récupérées", r.recuperees], ["Défectueuses", r.defectueuses], ["Offres retirées", r.exclues], ["Pas encore contrôlées", r.non_controlees]] as const).map(([l, v]) => (

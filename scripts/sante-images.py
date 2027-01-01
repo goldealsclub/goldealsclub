@@ -19,6 +19,7 @@ Contrôle progressif avec cache (branche « data », images-cache.json.gz) : une
 est recontrôlée au bout de 7 jours, une image en échec à chaque passage. Nombre de contrôles
 par nuit borné : les offres pas encore contrôlées restent en ligne (le site garde son
 affichage de secours « Photo momentanément indisponible »).
+Offres des publicités (public/campagne/pub-soldes.json) : jamais retirées, signalées dans le rapport.
 Sécurité : si plus de 5 % des images contrôlées échouent (panne réseau, proxy en panne), rien
 n'est retiré et une alerte est écrite dans le rapport.
 
@@ -163,7 +164,30 @@ def a_controler(entree, maintenant):
         return True
 
 
-def traiter(deals, cache, controle=controler, budget=BUDGET, maintenant=None):
+def prefixes_pub(chemin):
+    """Offres des publicités (public/campagne/pub-soldes.json) : jamais retirées par ce contrôle
+    (une offre de la pub retirée apparaîtrait « épuisée » aux personnes qui cliquent sur la pub).
+    Même correspondance que src/lib/pub-correspondance.js : identifiant exact, « cle », ou même
+    article/coloris quand seule la taille représentée change (Superdry, Puma)."""
+    try:
+        offres = json.load(open(chemin)).get("offres") or []
+    except Exception:
+        return set(), []
+    exacts, prefixes = set(), []
+    for o in offres:
+        i = str(o.get("id") or "")
+        if not i:
+            continue
+        exacts.add(i)
+        if o.get("cle"):
+            prefixes.append(str(o["cle"]))
+        m = re.match(r"^(awin-D\d+-\d+_\d+_)\d{8,14}$", i) or re.match(r"^(awin-D\d+-[0-9A-Z]+?)\d{3}$", i)
+        if m:
+            prefixes.append(m.group(1))
+    return exacts, prefixes
+
+
+def traiter(deals, cache, controle=controler, budget=BUDGET, maintenant=None, proteges=(set(), [])):
     maintenant = maintenant or datetime.now(timezone.utc)
     urls = []
     vues = set()
@@ -184,7 +208,7 @@ def traiter(deals, cache, controle=controler, budget=BUDGET, maintenant=None):
     securite = controlees >= 50 and echecs / controlees > SEUIL_SECURITE
 
     originales = {d.get("image_url") for d in deals}
-    garder, exclues = [], []
+    garder, exclues, pub_gardees = [], [], []
     stats = Counter()
     boutiques = defaultdict(Counter)
     raisons = Counter()
@@ -200,7 +224,11 @@ def traiter(deals, cache, controle=controler, budget=BUDGET, maintenant=None):
             d["image_url"] = e["image"]
         if etat == "defectueuse":
             raisons[e.get("raison") or "inconnue"] += 1
-            if not securite:
+            i = str(d.get("id") or "")
+            if i in proteges[0] or any(i.startswith(x) for x in proteges[1]):
+                stats["protegee"] += 1
+                pub_gardees.append({"id": i, "boutique": b, "titre": d.get("title"), "raison": e.get("raison")})
+            elif not securite:
                 exclues.append({"id": d.get("id"), "boutique": b, "titre": d.get("title"), "raison": e.get("raison"), "image": u})
                 boutiques[b]["exclues"] += 1
                 continue
@@ -226,6 +254,8 @@ def traiter(deals, cache, controle=controler, budget=BUDGET, maintenant=None):
         "raisons": dict(raisons.most_common()),
         "boutiques": {b: dict(c) for b, c in sorted(boutiques.items(), key=lambda x: -x[1].get("defectueuse", 0))},
         "exemples": exclues[:40],
+        # offres de la pub dont l'image est en échec : gardées en ligne, à vérifier à la main
+        "pub_gardees": pub_gardees,
     }
     return garder, rapport
 
@@ -258,6 +288,14 @@ def tester():
     # budget : le reste n'est pas contrôlé et reste en ligne
     g, r = traiter([dict(d) for d in deals], {}, ctl, budget=10, maintenant=t0)
     assert r["controlees_cette_nuit"] == 10 and r["non_controlees"] == 90 and len(g) >= 98
+    # offres de la pub : jamais retirées, signalées
+    g, r = traiter([dict(d) for d in deals], {}, ctl, maintenant=t0, proteges=({"3"}, []))
+    assert len(g) == 99 and r["exclues"] == 1 and [x["id"] for x in r["pub_gardees"]] == ["3"], r
+    import tempfile, os
+    f = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+    json.dump({"offres": [{"id": "awin-D17002-404486_09_4070032660578"}, {"id": "awin-D14965-1040607500838D8B003"}, {"id": "awin-65156-1"}]}, f); f.close()
+    ex, pre = prefixes_pub(f.name); os.unlink(f.name)
+    assert "awin-D17002-404486_09_" in pre and "awin-D14965-1040607500838D8B" in pre and "awin-65156-1" in ex, (ex, pre)
     print("sante-images : tests OK")
 
 
@@ -268,7 +306,8 @@ def main():
     appliquer = "--appliquer" in sys.argv
     deals = json.load(open(chemin))
     cache = charger_cache(cache_chemin)
-    garder, rapport = traiter(deals, cache)
+    pub = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--pub=")), "public/campagne/pub-soldes.json")
+    garder, rapport = traiter(deals, cache, proteges=prefixes_pub(pub))
     rapport["applique"] = appliquer
     with gzip.open(cache_chemin, "wt") as f:
         json.dump(cache, f, separators=(",", ":"))
@@ -278,6 +317,8 @@ def main():
     print(f"::notice::Images : {rapport['controlees_cette_nuit']} contrôlées cette nuit, {rapport['valides']} valides, "
           f"{rapport['recuperees']} récupérées, {rapport['defectueuses']} défectueuses, {rapport['exclues']} offres retirées, "
           f"{rapport['non_controlees']} pas encore contrôlées")
+    for x in rapport["pub_gardees"]:
+        print(f"::warning::Offre de la pub gardée malgré une image en échec : {x['id']} ({x['boutique']}, {x['raison']})")
     if rapport["alerte"]:
         print(f"::warning::{rapport['alerte']}")
 
