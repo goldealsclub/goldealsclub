@@ -3,6 +3,9 @@ import { useId } from "react";
 import type { Deal } from "@/lib/data";
 import type { Lang } from "@/lib/i18n";
 import LienOffre from "@/components/LienOffre";
+import PartageOffre from "@/components/PartageOffre";
+import { useFavorites } from "@/lib/favorites";
+import { Heart, Send } from "lucide-react";
 import type { ZoneClic } from "@/lib/ouvrir-offre";
 import { trackEvent } from "@/lib/track-event";
 
@@ -140,7 +143,7 @@ const TXT = {
     vitrineSous: "Une sélection de sneakers, vêtements et accessoires parmi les offres du jour.",
     jusqua: "Soldes jusqu'à", promosJusqua: "Promos du moment jusqu'à", toutVoir: "Voir toutes les offres",
     devise: "On déniche. Vous cliquez.", annonceAvant: "Soldes d'hiver : {date}, 8 h", annoncePendant: "Soldes d'hiver jusqu'au {date}", annonceFin: "Derniers jours : fin des soldes le {date}",
-    precedent: "Offres précédentes", suivant: "Offres suivantes", page: "Page", ajouterFavori: "Ajouter aux favoris", retirerFavori: "Retirer des favoris",
+    precedent: "Offres précédentes", suivant: "Offres suivantes", page: "Page", ajouterFavori: "Ajouter aux favoris", envoyerAmi: "Envoyer ce bon plan à un ami", retirerFavori: "Retirer des favoris",
     fortes: "Les plus fortes réductions", fortesSous: "Remises vérifiées par la boutique partenaire, de la plus forte à la plus faible.",
   },
   en: {
@@ -154,7 +157,7 @@ const TXT = {
     vitrineSous: "Sneakers, clothing and accessories picked from today's offers.",
     jusqua: "Sale up to", promosJusqua: "Current deals up to", toutVoir: "See all offers",
     devise: "We find. You click.", annonceAvant: "Winter sale: {date}, 8 am", annoncePendant: "Winter sale until {date}", annonceFin: "Last days: sale ends {date}",
-    precedent: "Previous offers", suivant: "Next offers", page: "Page", ajouterFavori: "Add to favourites", retirerFavori: "Remove from favourites",
+    precedent: "Previous offers", suivant: "Next offers", page: "Page", ajouterFavori: "Add to favourites", envoyerAmi: "Send this deal to a friend", retirerFavori: "Remove from favourites",
     fortes: "Biggest discounts", fortesSous: "Discounts verified by the partner shop, biggest first.",
   },
   es: {
@@ -168,7 +171,7 @@ const TXT = {
     vitrineSous: "Zapatillas, ropa y accesorios elegidos entre las ofertas del día.",
     jusqua: "Rebajas hasta", promosJusqua: "Promociones hasta", toutVoir: "Ver todas las ofertas",
     devise: "Nosotros buscamos. Usted hace clic.", annonceAvant: "Rebajas de invierno: {date}, 8 h", annoncePendant: "Rebajas de invierno hasta el {date}", annonceFin: "Últimos días: terminan el {date}",
-    precedent: "Ofertas anteriores", suivant: "Ofertas siguientes", page: "Página", ajouterFavori: "Añadir a favoritos", retirerFavori: "Quitar de favoritos",
+    precedent: "Ofertas anteriores", suivant: "Ofertas siguientes", page: "Página", ajouterFavori: "Añadir a favoritos", envoyerAmi: "Enviar esta oferta a un amigo", retirerFavori: "Quitar de favoritos",
     fortes: "Los mayores descuentos", fortesSous: "Descuentos verificados por la tienda asociada, del mayor al menor.",
   },
 };
@@ -178,4 +181,27 @@ export const textesSoldes = (lang: Lang): TexteSoldes => TXT[lang] || TXT.fr;
 const fmt = { fr: "fr-FR", en: "en-GB", es: "es-ES" } as const;
 export function dateLongue(d: Date, lang: Lang): string {
   return new Intl.DateTimeFormat(fmt[lang] || "fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" }).format(d);
+}
+
+/**
+ * Favori + « Envoyer ce bon plan » dans le style de la vitrine des soldes (02/01/2027).
+ * `partageSeul` : le favori existe déjà ailleurs sur la carte.
+ */
+export function OutilsOffre({ deal, emplacement, t, partageSeul = false, className = "sd-outils" }: { deal: Deal; emplacement: string; t: TexteSoldes; partageSeul?: boolean; className?: string }) {
+  const { toggle, isFav } = useFavorites();
+  const fav = isFav(deal.id);
+  return (
+    <div className={className}>
+      {!partageSeul && (
+        <button type="button" className="sd-outil" aria-pressed={fav} aria-label={fav ? t.retirerFavori : t.ajouterFavori} onClick={() => toggle(deal.id)}>
+          <Heart width={18} height={18} strokeWidth={2} fill={fav ? "currentColor" : "none"} />
+        </button>
+      )}
+      <PartageOffre offre={deal} emplacement={emplacement} declencheur={(ouvrir) => (
+        <button type="button" className="sd-outil" aria-label={t.envoyerAmi} onClick={ouvrir}>
+          <Send width={17} height={17} strokeWidth={2} />
+        </button>
+      )} />
+    </div>
+  );
 }

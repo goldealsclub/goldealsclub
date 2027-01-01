@@ -1,3 +1,4 @@
+import GrilleCartes from "@/components/GrilleCartes";
 import { useI18n } from "@/lib/i18n";
 import { useGender } from "@/lib/gender-context";
 import DealCard from "@/components/DealCard";
@@ -25,20 +26,20 @@ const TrendsPage = () => {
         {loading ? (
           <>
             <DealFiltersSkeleton />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+            <GrilleCartes>
               {Array.from({ length: 12 }).map((_, i) => (
                 <DealCardSkeleton key={i} />
               ))}
-            </div>
+            </GrilleCartes>
           </>
         ) : (
           <DealFilters sourceDeals={deals}>
             {(filtered) => (
-              <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+              <GrilleCartes>
                 {filtered.map((deal) => (
                   <DealCard key={deal.id} deal={deal} />
                 ))}
-              </div>
+              </GrilleCartes>
             )}
           </DealFilters>
         )}

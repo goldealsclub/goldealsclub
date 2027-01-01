@@ -14,6 +14,7 @@ import SocialSection, { type DonneesReseaux } from "@/components/admin-kpi/Socia
 import TrafficSection, { type DonneesTrafic } from "@/components/admin-kpi/TrafficSection";
 import AlerteSoldesSection from "@/components/admin-kpi/AlerteSoldesSection";
 import SanteAffiliationsSection from "@/components/admin-kpi/SanteAffiliationsSection";
+import SanteImagesSection from "@/components/admin-kpi/SanteImagesSection";
 
 /* ------------------------------------------------------------------ */
 /* Types renvoyés par /api/admin-kpi                                   */
@@ -264,6 +265,11 @@ const AdminKpiPage = () => {
         {/* Protection des revenus : chaque offre publiée a-t-elle un lien affilié valide ? (02/01/2027) */}
         <Section id="sante-affiliations" titre="Santé des affiliations" intro="Chaque matin, en quelques secondes : les offres proposées aux visiteurs ont-elles toutes un lien d'affiliation Goldeals Club valide ? Contrôle quotidien avant publication + vérification en direct des offres en ligne.">
           <SanteAffiliationsSection motDePasse={mdp} />
+        </Section>
+
+        {/* Images des offres : contrôle offre par offre chaque nuit (02/01/2027) */}
+        <Section id="sante-images" titre="Santé des images" intro="Chaque nuit, avant publication : chaque image d'offre est contrôlée (avec cache). Une image réparable est remplacée ; une offre dont l'image est introuvable est retirée jusqu'à ce que son image refonctionne.">
+          <SanteImagesSection />
         </Section>
 
         {/* Campagne des soldes : suivi de l'alerte (jusqu'à la fin des envois, le 7 janvier 2027) */}

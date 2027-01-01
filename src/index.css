@@ -181,9 +181,11 @@
   .grille-cartes .carte-pastilles > div:first-child { display: none; }
   .grille-cartes .carte-actions { flex-wrap: wrap; row-gap: 6px; padding-top: 6px; }
   .grille-cartes .carte-icones { width: 100%; justify-content: space-between; gap: 0; }
-  .grille-cartes .carte-icones button { padding: 6px; }
+  /* Zones tactiles : chaque action occupe une part égale de la largeur, 40 px de haut. */
+  .grille-cartes .carte-icones > * { flex: 1 1 0; }
+  .grille-cartes .carte-icones button { padding: 6px; min-width: 0; min-height: 40px; }
   .grille-cartes .carte-cta { margin-top: 8px; font-size: 10px; letter-spacing: 0.04em; padding-left: 6px; padding-right: 6px; }
-  .grille-cartes .carte-details { width: 100%; text-align: center; }
+  .grille-cartes .carte-details { width: 100%; text-align: center; min-height: 36px; }
 }
 
 /* Confirmation de l'alerte soldes : tampon « Alerte activée » et coche (courts, désactivés si mouvement réduit) */

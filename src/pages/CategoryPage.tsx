@@ -2,6 +2,7 @@ import { useParams, Link, Navigate, useSearchParams } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { Category, categoryList } from "@/lib/data";
 import { useGender } from "@/lib/gender-context";
+import GrilleCartes from "@/components/GrilleCartes";
 import DealCard from "@/components/DealCard";
 import DealFilters from "@/components/DealFilters";
 import Header from "@/components/Header";
@@ -127,20 +128,22 @@ const CategoryListe = () => {
         {loading ? (
           <>
             <DealFiltersSkeleton />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-foreground/8">
+            <GrilleCartes colonnes="3-4">
               {Array.from({ length: 12 }).map((_, i) => (
                 <DealCardSkeleton key={i} />
               ))}
-            </div>
+            </GrilleCartes>
           </>
         ) : (
           <DealFilters sourceDeals={categoryDeals} masquer={isAll ? [] : ["cat"]}>
             {(filtered) => (
-              <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-px bg-foreground/8">
-                {filtered.map((deal, i) => (
-                  <DealCard key={deal.id} deal={deal} featured={i === 0} />
+              // Grille régulière : 48 offres par page remplissent exactement les rangées de 1, 2, 3
+              // ou 4 colonnes (la grande carte de tête laissait une case vide en bas de page).
+              <GrilleCartes colonnes="3-4">
+                {filtered.map((deal) => (
+                  <DealCard key={deal.id} deal={deal} emplacement="categorie" />
                 ))}
-              </div>
+              </GrilleCartes>
             )}
           </DealFilters>
         )}

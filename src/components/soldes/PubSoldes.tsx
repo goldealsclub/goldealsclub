@@ -11,7 +11,7 @@ import type { EtatCampagne } from "@/lib/campagne";
 import { lignesPub, pubVisible, remiseAffichee, useConfigPub, type LignePub } from "@/lib/pub-soldes";
 import { trackEvent } from "@/lib/track-event";
 import { CONSENT_EVENT, hasAnalyticsConsent } from "@/lib/cookie-consent";
-import { AncienPrix, DefsSoldes, LienBoutique, Prix, Tampon, dateLongue, nomBoutique } from "./elements";
+import { AncienPrix, DefsSoldes, LienBoutique, Prix, Tampon, dateLongue, nomBoutique, OutilsOffre, textesSoldes } from "./elements";
 
 const ASSURANCES = [
   "Service gratuit",
@@ -83,6 +83,7 @@ function CartePub({ ligne, rang }: { ligne: LignePub; rang: number }) {
           </div>
         ) : null}
         <LienBoutique deal={deal} source={source} className="sd-pub-voir">Voir l'offre</LienBoutique>
+        <OutilsOffre deal={deal} emplacement={source} t={textesSoldes("fr")} className="sd-outils sd-outils--pub" />
       </div>
     </article>
   );

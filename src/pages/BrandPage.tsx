@@ -1,3 +1,4 @@
+import GrilleCartes from "@/components/GrilleCartes";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useI18n } from "@/lib/i18n";
 import { useGender } from "@/lib/gender-context";
@@ -75,20 +76,20 @@ const BrandPageStandard = () => {
         {loading ? (
           <>
             <DealFiltersSkeleton />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+            <GrilleCartes>
               {Array.from({ length: 8 }).map((_, i) => (
                 <DealCardSkeleton key={i} />
               ))}
-            </div>
+            </GrilleCartes>
           </>
         ) : (
           <DealFilters sourceDeals={brandDeals} defaultSort="discount">
             {(filtered) => (
-              <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+              <GrilleCartes>
                 {filtered.map((deal) => (
                   <DealCard key={deal.id} deal={deal} />
                 ))}
-              </div>
+              </GrilleCartes>
             )}
           </DealFilters>
         )}

@@ -1,3 +1,4 @@
+import GrilleCartes from "@/components/GrilleCartes";
 import { allerVers } from "@/lib/defilement";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
@@ -258,11 +259,11 @@ const Accueil = () => {
               <p className="font-body text-xs md:text-sm text-foreground/60 mt-2">{textesSoldes(lang).fortesSous}</p>
             </div>
           </div>
-          <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+          <GrilleCartes>
             {fortesRemises.map((deal, i) => (
               <AnimatedDealCard key={deal.id} deal={deal} index={i} />
             ))}
-          </div>
+          </GrilleCartes>
         </AnimatedSection>
       )}
 
@@ -286,15 +287,15 @@ const Accueil = () => {
               <h2 className="font-display text-2xl md:text-3xl tracking-wider">{t.hotDeals} 🔥</h2>
               <p className="font-body text-xs text-foreground/50 mt-2">{t.premiumSub}</p>
             </div>
-            <Link to="/category/all?niveau=hot-deal" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
+            <Link to="/category/all?niveau=hot-deal" className="text-[11px] sm:text-xs font-display uppercase tracking-[0.15em] text-foreground/75 hover:text-foreground underline-offset-4 hover:underline transition-colors inline-flex items-center gap-1 min-h-[44px] py-2">
               {t.allDeals} ({nb(counts.hot)}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
             </Link>
           </div>
-          <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+          <GrilleCartes>
             {hotDeals.slice(0, PREVIEW_LIMIT).map((deal, i) => (
               <AnimatedDealCard key={deal.id} deal={deal} index={i} />
             ))}
-          </div>
+          </GrilleCartes>
         </AnimatedSection>
       )}
 
@@ -307,15 +308,15 @@ const Accueil = () => {
                   <h2 className="font-display text-2xl md:text-3xl tracking-wider">Nike</h2>
                   <p className="font-body text-xs text-background/60 mt-2">{nb(nikeDeals.length)} offres Nike chez nos boutiques partenaires</p>
                 </div>
-                <Link to="/brand/Nike" className="text-[10px] font-display uppercase tracking-[0.15em] text-background/40 hover:text-background transition-colors flex items-center gap-1">
+                <Link to="/brand/Nike" className="text-[11px] sm:text-xs font-display uppercase tracking-[0.15em] text-background/75 hover:text-background underline-offset-4 hover:underline transition-colors inline-flex items-center gap-1 min-h-[44px] py-2">
                   Tout voir ({nb(nikeDeals.length)}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
                 </Link>
               </div>
-              <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-background/10">
+              <GrilleCartes sombre>
                 {nikeVue.map((deal) => (
                   <DealCard key={deal.id} deal={deal} />
                 ))}
-              </div>
+              </GrilleCartes>
             </div>
           </section>
       )}
@@ -328,15 +329,15 @@ const Accueil = () => {
                 <h2 className="font-display text-2xl md:text-3xl tracking-wider">Snipes</h2>
                 <p className="font-body text-xs text-foreground/50 mt-2">{nb(snipesDeals.length)} offres chez Snipes, toutes marques confondues</p>
               </div>
-              <Link to="/boutique/snipes" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
+              <Link to="/boutique/snipes" className="text-[11px] sm:text-xs font-display uppercase tracking-[0.15em] text-foreground/75 hover:text-foreground underline-offset-4 hover:underline transition-colors inline-flex items-center gap-1 min-h-[44px] py-2">
                 Tout voir ({nb(snipesDeals.length)}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
               </Link>
             </div>
-            <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+            <GrilleCartes>
               {snipesVue.map((deal) => (
                 <DealCard key={deal.id} deal={deal} />
               ))}
-            </div>
+            </GrilleCartes>
           </section>
       )}
 
@@ -369,15 +370,15 @@ const Accueil = () => {
         <AnimatedSection className="container mx-auto px-4 py-10 md:py-20">
           <div className="flex items-end justify-between mb-6 md:mb-12">
             <h2 className="font-display text-2xl md:text-3xl tracking-wider">{t.goodDeals}</h2>
-            <Link to="/category/all?niveau=bon-deal" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
+            <Link to="/category/all?niveau=bon-deal" className="text-[11px] sm:text-xs font-display uppercase tracking-[0.15em] text-foreground/75 hover:text-foreground underline-offset-4 hover:underline transition-colors inline-flex items-center gap-1 min-h-[44px] py-2">
               {t.allDeals} ({nb(counts.bon)}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
             </Link>
           </div>
-          <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+          <GrilleCartes>
             {bonDeals.slice(0, PREVIEW_LIMIT).map((deal, i) => (
               <AnimatedDealCard key={deal.id} deal={deal} index={i} />
             ))}
-          </div>
+          </GrilleCartes>
         </AnimatedSection>
       )}
 
@@ -385,15 +386,15 @@ const Accueil = () => {
       <AnimatedSection className="container mx-auto px-4 py-10 md:py-20">
         <div className="flex items-end justify-between mb-6 md:mb-12">
           <h2 className="font-display text-2xl md:text-3xl tracking-wider">{t.popular}</h2>
-          <Link to="/category/all?tri=popularity" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
+          <Link to="/category/all?tri=popularity" className="text-[11px] sm:text-xs font-display uppercase tracking-[0.15em] text-foreground/75 hover:text-foreground underline-offset-4 hover:underline transition-colors inline-flex items-center gap-1 min-h-[44px] py-2">
             {t.allDeals} ({nb(deals.length)}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
           </Link>
         </div>
-        <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+        <GrilleCartes>
           {popularDeals.slice(0, PREVIEW_LIMIT).map((deal, i) => (
             <AnimatedDealCard key={deal.id} deal={deal} index={i} />
           ))}
-        </div>
+        </GrilleCartes>
       </AnimatedSection>
 
       {/* Promos Normales — APERÇU */}
@@ -402,7 +403,7 @@ const Accueil = () => {
           <div className="container mx-auto px-4 py-10 md:py-20">
             <div className="flex items-end justify-between mb-8">
               <h2 className="font-display text-2xl md:text-3xl tracking-wider">{t.normalPromos}</h2>
-              <Link to="/category/all?niveau=promo-normale" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
+              <Link to="/category/all?niveau=promo-normale" className="text-[11px] sm:text-xs font-display uppercase tracking-[0.15em] text-foreground/75 hover:text-foreground underline-offset-4 hover:underline transition-colors inline-flex items-center gap-1 min-h-[44px] py-2">
                 {t.allDeals} ({nb(counts.promo)}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
               </Link>
             </div>
@@ -424,15 +425,15 @@ const Accueil = () => {
       <AnimatedSection className="container mx-auto px-4 py-10 md:py-20">
         <div className="flex items-end justify-between mb-6 md:mb-12">
           <h2 className="font-display text-2xl md:text-3xl tracking-wider">{t.newDeals}</h2>
-          <Link to="/category/all?tri=newest" className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/40 hover:text-foreground transition-colors flex items-center gap-1">
+          <Link to="/category/all?tri=newest" className="text-[11px] sm:text-xs font-display uppercase tracking-[0.15em] text-foreground/75 hover:text-foreground underline-offset-4 hover:underline transition-colors inline-flex items-center gap-1 min-h-[44px] py-2">
             {t.allDeals} ({nb(deals.length)}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
           </Link>
         </div>
-        <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+        <GrilleCartes>
           {newDeals.slice(0, PREVIEW_LIMIT).map((deal, i) => (
             <AnimatedDealCard key={deal.id} deal={deal} index={i} />
           ))}
-        </div>
+        </GrilleCartes>
       </AnimatedSection>
 
       {/* Boutiques partenaires : chacune ouvre sa page (toutes ses offres, toutes marques) */}
@@ -602,11 +603,11 @@ const SectionSkeleton = ({ title, count = 4, dark = false }: { title: string; co
         </div>
         <div className={`h-2.5 w-20 rounded-sm ${dark ? "bg-background/10" : "bg-foreground/8"}`} />
       </div>
-      <div className={`grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px ${dark ? "bg-background/10" : "bg-foreground/8"}`}>
+      <GrilleCartes sombre={dark}>
         {Array.from({ length: count }).map((_, i) => (
           <DealCardSkeleton key={i} />
         ))}
-      </div>
+      </GrilleCartes>
     </div>
   </section>
 );

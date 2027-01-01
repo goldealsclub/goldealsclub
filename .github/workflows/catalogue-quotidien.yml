@@ -423,6 +423,12 @@ jobs:
           python3 scripts/verification-boutiques.py /tmp/deals.json /tmp/retraits.json public/catalogue-retraits.json
           # Images illisibles chez une boutique (ex. Superdry le 14/12/2026) : réparation ou retrait.
           python3 scripts/verification-images.py /tmp/deals.json /tmp/retraits.json
+          # Santé des images (02/01/2027) : chaque offre, avec cache (branche data). Image réparée
+          # quand une variante fonctionne, offre retirée si l'image est introuvable (elle revient
+          # dès que l'image refonctionne). Panne générale : rien n'est retiré. Rapport : public/images.json.
+          git fetch -q origin data 2>/dev/null && git show origin/data:images-cache.json.gz > /tmp/images-cache.json.gz 2>/dev/null || rm -f /tmp/images-cache.json.gz
+          python3 scripts/sante-images.py --test
+          python3 scripts/sante-images.py /tmp/deals.json /tmp/images-cache.json.gz public/images.json --appliquer || echo "::warning::santé des images non contrôlée cette nuit"
           # Marques premium (HUGO BOSS depuis le 16/12/2026) : hors du catalogue de tous les jours,
           # présentées seulement sur leur page de marque (engagement pris auprès de chaque marque).
           python3 scripts/separer-premium.py --test
@@ -460,7 +466,7 @@ jobs:
         run: |
           git config user.name "goldeals-bot"
           git config user.email "bot@goldealsclub.com"
-          git add public/deals.json public/premium.json public/stats.json public/catalogue-retraits.json public/affiliations.json
+          git add public/deals.json public/premium.json public/stats.json public/catalogue-retraits.json public/affiliations.json public/images.json
           git diff --cached --quiet && { echo "Catalogue inchangé"; exit 0; }
           git commit -m "Catalogue du $(date -u +%d/%m/%Y) : $(jq length public/deals.json) offres"
           for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && exit 0; sleep 10; done
@@ -477,12 +483,13 @@ jobs:
           if git fetch -q origin data 2>/dev/null; then git show origin/data:deals-history.json.gz > $H; git show origin/data:README.md > /tmp/data/README.md; fi
           python3 scripts/test-deals-history.py
           python3 scripts/deals-history.py $H
+          [ -f /tmp/images-cache.json.gz ] && cp /tmp/images-cache.json.gz /tmp/data/images-cache.json.gz
           cd /tmp/data
           # Vercel lit le vercel.json de la branche poussée : sans lui, il tente de construire
           # le site à partir de cette branche de données et envoie un mail d'échec.
           printf '{"git":{"deploymentEnabled":false}}\n' > vercel.json
           git init -q && git checkout -q --orphan data
           git config user.name "goldeals-bot" && git config user.email "bot@goldealsclub.com"
-          git add deals-history.json.gz vercel.json README.md 2>/dev/null || git add deals-history.json.gz vercel.json
+          git add deals-history.json.gz vercel.json README.md images-cache.json.gz 2>/dev/null || git add deals-history.json.gz vercel.json; git add images-cache.json.gz 2>/dev/null || true
           git commit -qm "Historique des offres au $(date -u +%d/%m/%Y)"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:data

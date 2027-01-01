@@ -12,7 +12,7 @@ import type { Deal } from "@/lib/data";
 import type { EtatCampagne } from "@/lib/campagne";
 import type { ArticleBanniere, OffreDetouree } from "@/lib/selection-soldes";
 import LienOffre from "@/components/LienOffre";
-import { AncienPrix, Etiquette, LienBoutique, Prix, Tampon, dateLongue, nomBoutique, type TexteSoldes } from "./elements";
+import { AncienPrix, Etiquette, LienBoutique, Prix, Tampon, dateLongue, nomBoutique, type TexteSoldes, OutilsOffre } from "./elements";
 import type { Lang } from "@/lib/i18n";
 import { alerteOuverte, etatAlerteConnu } from "@/components/AlerteSoldes";
 
@@ -131,6 +131,7 @@ function ArticleEtiquete({ a, t, zh, etat, actif, pos }: { a: ArticleBanniere; t
           <span className="sd-vh sd-remise">−{remise} %</span>
         </div>
         <LienBoutique deal={deal} source="banniere-soldes" className="sd-plaque">{t.voirChez} {boutique}</LienBoutique>
+        <OutilsOffre deal={deal} emplacement="banniere-soldes" t={t} />
       </div>
     </article>
   );

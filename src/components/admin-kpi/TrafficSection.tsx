@@ -24,6 +24,11 @@ export type DonneesTrafic =
       offresCliqueesTotal: number;
       marchands: Ligne[];
       clicsDetail?: { reseaux: Ligne[]; zones: Ligne[]; emplacements: Ligne[]; appareils: Ligne[]; campagnes: Ligne[]; sources: Ligne[] };
+      partages?: {
+        ouvertures: number; reussis: number; erreurs: number; visites: number; clics: number;
+        canaux: Ligne[]; actions: Ligne[]; emplacements: Ligne[]; erreursParCanal: Ligne[]; visitesParCanal: Ligne[];
+        offres: { id: string; partages: number; clics: number; titre?: string; marque?: string; marchand?: string }[];
+      };
     };
 
 // Palette catégorielle validée (même ordre que la section Réseaux sociaux).
@@ -243,6 +248,44 @@ export default function TrafficSection({ donnees, chargement, erreur }: { donnee
                     </div>
                   );
                 })}
+              </div>
+            </Cadre>
+          )}
+          {d.partages && (
+            <Cadre titre={en ? "Shares and organic acquisition" : "Partages et acquisition organique"}
+              description={en ? "Share window openings, shares by app (copies that failed are counted as errors, never as shares), visits and outbound clicks from shared links (utm_source=partage). The phone's own share sheet does not tell which app was chosen: it is counted as « natif »." : "Ouvertures de la fenêtre de partage, partages par application (une copie échouée est comptée en erreur, jamais comme un partage), visites et clics vers les boutiques venus des liens partagés (utm_source=partage). Le partage du téléphone ne dit pas quelle application a été choisie : il est compté « natif »."}>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
+                {([[en ? "Openings" : "Ouvertures", d.partages.ouvertures], [en ? "Shares" : "Partages", d.partages.reussis], [en ? "Errors" : "Erreurs", d.partages.erreurs], [en ? "Visits from shares" : "Visites venues d'un partage", d.partages.visites], [en ? "Clicks from shares" : "Clics venus d'un partage", d.partages.clics]] as const).map(([l, v]) => (
+                  <div key={l} className="border border-foreground/10 p-3">
+                    <p className="font-display text-[9px] uppercase tracking-wider text-foreground/50">{l}</p>
+                    <p className="font-display text-xl mt-1">{nb(v)}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                {([["canaux", en ? "App used" : "Application utilisée"], ["visitesParCanal", en ? "Visits by app" : "Visites par application"], ["emplacements", en ? "Placement" : "Emplacement"], ["actions", en ? "Action" : "Action"], ["erreursParCanal", en ? "Errors by app" : "Erreurs par application"]] as const).map(([cle, titre]) => {
+                  const lignes = d.partages![cle];
+                  const total = lignes.reduce((a, l) => a + l.n, 0);
+                  return (
+                    <div key={cle}>
+                      <h4 className="font-display text-[9px] uppercase tracking-wider text-foreground/45 mb-2">{titre}</h4>
+                      {lignes.length ? <Barres lignes={lignes} total={total} nb={nb} autres={t.autres} couleur="bg-[var(--tr-2)]" majuscule={false} /> : <p className="text-xs text-foreground/50">{en ? "No data yet" : "Pas encore de données"}</p>}
+                    </div>
+                  );
+                })}
+                <div>
+                  <h4 className="font-display text-[9px] uppercase tracking-wider text-foreground/45 mb-2">{en ? "Most shared deals" : "Offres les plus partagées"}</h4>
+                  {d.partages.offres.length ? (
+                    <ul className="space-y-1.5">
+                      {d.partages.offres.map((o) => (
+                        <li key={o.id} className="flex justify-between gap-3 text-xs font-body">
+                          <a href={`/deal/${o.id}`} target="_blank" rel="noreferrer" className="truncate hover:underline">{[o.marque, o.titre].filter(Boolean).join(" · ") || o.id}</a>
+                          <span className="shrink-0 text-foreground/60">{nb(o.partages)} · {nb(o.clics)} {en ? "clicks" : "clics"}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : <p className="text-xs text-foreground/50">{en ? "No data yet" : "Pas encore de données"}</p>}
+                </div>
               </div>
             </Cadre>
           )}

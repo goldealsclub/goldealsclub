@@ -1,3 +1,4 @@
+import GrilleCartes from "@/components/GrilleCartes";
 import { useEffect, useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Search } from "lucide-react";
@@ -146,17 +147,17 @@ const SearchPage = () => {
         {loading ? (
           <div className="mt-6">
             <DealFiltersSkeleton />
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+            <GrilleCartes>
               {Array.from({ length: 8 }).map((_, i) => <DealCardSkeleton key={i} />)}
-            </div>
+            </GrilleCartes>
           </div>
         ) : res.exacts.length > 0 ? (
           <div className="mt-6">
             <DealFilters key={q} sourceDeals={res.exacts} garderOrdre>
               {(filtered) => (
-                <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+                <GrilleCartes>
                   {filtered.map((deal) => <DealCard key={deal.id} deal={deal} />)}
-                </div>
+                </GrilleCartes>
               )}
             </DealFilters>
           </div>
@@ -168,9 +169,9 @@ const SearchPage = () => {
             <p className="font-body text-xs text-foreground/55 mt-1 mb-6">
               {res.raisonSimilaires ? L.raison[res.raisonSimilaires] : ""} {res.similaires.length > MAX_SIMILAIRES ? `(${MAX_SIMILAIRES} sur ${res.similaires.length.toLocaleString("fr-FR")})` : ""}
             </p>
-            <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+            <GrilleCartes>
               {res.similaires.slice(0, MAX_SIMILAIRES).map((d) => <DealCard key={d.id} deal={d} />)}
-            </div>
+            </GrilleCartes>
           </section>
         )}
 

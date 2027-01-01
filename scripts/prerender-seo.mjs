@@ -18,6 +18,7 @@
  * En cas de problème, le script prévient et laisse le site tel quel (jamais d'échec du build).
  */
 import fs from "fs";
+import { lienSortant } from "../src/lib/affiliation.js";
 import path from "path";
 import crypto from "crypto";
 import {
@@ -44,7 +45,7 @@ function setMeta(html, attr, key, value) {
   return re.test(html) ? html.replace(re, tag) : html.replace("</head>", `  ${tag}\n</head>`);
 }
 
-function renderPage(template, { title, description, canonical, image, type = "website", jsonLd, body }) {
+function renderPage(template, { title, description, canonical, image, imageAlt, prix, type = "website", jsonLd, body }) {
   let html = template.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
   html = setMeta(html, "name", "description", description);
   html = setMeta(html, "property", "og:title", title);
@@ -56,7 +57,12 @@ function renderPage(template, { title, description, canonical, image, type = "we
   if (image) {
     html = setMeta(html, "property", "og:image", image);
     html = setMeta(html, "name", "twitter:image", image);
+    if (imageAlt) { html = setMeta(html, "property", "og:image:alt", imageAlt); html = setMeta(html, "name", "twitter:image:alt", imageAlt); }
   }
+  // Aperçus des liens partagés (WhatsApp, Messenger, iMessage…) : lus dans le HTML, sans JavaScript.
+  html = setMeta(html, "property", "og:site_name", "Goldeals Club");
+  html = setMeta(html, "property", "og:locale", "fr_FR");
+  if (prix) { html = setMeta(html, "property", "product:price:amount", prix.montant); html = setMeta(html, "property", "product:price:currency", prix.devise); }
   const extra = [`<link rel="canonical" href="${esc(canonical)}" />`];
   if (jsonLd) extra.push(`<script type="application/ld+json" id="seo-jsonld">${jsonForHtml(jsonLd)}</script>`);
   html = html.replace("</head>", `  ${extra.join("\n  ")}\n</head>`);
@@ -511,7 +517,9 @@ function main() {
     const links = [];
     if (brand && byBrand.get(brand)?.length >= MIN_BRAND) links.push([brandPath(brand), `Toutes les promos ${brand}`]);
     if (CATEGORY_LABELS[d.category]) links.push([`/category/${d.category}`, `${categoryLabel(d.category)} en promo`]);
-    const href = d.affiliate_url || d.product_url;
+    // Lien affilié vérifié seulement (02/01/2027) : plus jamais de lien marchand direct en secours,
+    // qui ferait perdre la commission. Sans lien publiable, pas de bouton (la fiche reste lisible).
+    const href = lienSortant(d, { emplacement: "fiche_statique" });
     const body = layout(categoryCounts,
       h1(dealName(d)) +
       `<p class="font-body text-lg mb-4">${esc(formatPrice(d.sale_price, d.currency))}${orig}${pct}</p>` +
@@ -521,7 +529,8 @@ function main() {
       (similar.length ? `<h2 class="font-display text-lg tracking-wider mb-4">Dans le même genre</h2>` + dealList(similar) : ""));
     writePage(url, renderPage(template, {
       title: dealSeoTitle(d), description: dealSeoDescription(d), canonical: SITE + url,
-      image: d.image_url, type: "product", jsonLd: dealJsonLd(d), body,
+      image: d.image_url, imageAlt: dealName(d), type: "product", jsonLd: dealJsonLd(d), body,
+      prix: Number(d.sale_price) > 0 ? { montant: Number(d.sale_price).toFixed(2), devise: d.currency || "EUR" } : null,
     }));
     urls.push(url);
   }

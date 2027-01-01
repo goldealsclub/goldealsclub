@@ -50,6 +50,14 @@ export function pageOffre(modele, d) {
   if (d.image_url) {
     html = setMeta(html, "property", "og:image", d.image_url);
     html = setMeta(html, "name", "twitter:image", d.image_url);
+    html = setMeta(html, "property", "og:image:alt", dealName(d));
+    html = setMeta(html, "name", "twitter:image:alt", dealName(d));
+  }
+  html = setMeta(html, "property", "og:site_name", "Goldeals Club");
+  html = setMeta(html, "property", "og:locale", "fr_FR");
+  if (Number(d.sale_price) > 0) {
+    html = setMeta(html, "property", "product:price:amount", Number(d.sale_price).toFixed(2));
+    html = setMeta(html, "property", "product:price:currency", d.currency || "EUR");
   }
   html = html.replace("</head>", `  <link rel="canonical" href="${esc(SITE + url)}" />\n  <script type="application/ld+json" id="seo-jsonld">${jsonForHtml(dealJsonLd(d))}</script>\n</head>`);
   const orig = Number(d.original_price) > Number(d.sale_price)

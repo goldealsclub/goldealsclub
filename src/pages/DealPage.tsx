@@ -1,7 +1,8 @@
+import GrilleCartes from "@/components/GrilleCartes";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Heart, ArrowLeft, Eye, ExternalLink, Star, Clock, TrendingDown } from "lucide-react";
+import { Heart, ArrowLeft, Eye, ExternalLink, Star, Clock, TrendingDown, Send } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { taillesTriees, taillesDe, libelleTaille, correspondance, mesTaillesEnregistrees } from "@/lib/sizes";
 import { deals, dealsHorsListe, isTrustedMerchant } from "@/lib/data";
@@ -10,11 +11,12 @@ import { useGender } from "@/lib/gender-context";
 import { useRecentlyViewed } from "@/hooks/use-recently-viewed";
 import SEOHead from "@/components/SEOHead";
 import { SITE, dealSeoTitle, dealSeoDescription, dealJsonLd, categoryLabel } from "@/lib/seo-text.js";
-import { offresSelection } from "@/lib/selections.js";
 import { motion } from "framer-motion";
 import FlameIndicator from "@/components/FlameIndicator";
+import PartageOffre from "@/components/PartageOffre";
 import ShareMenu from "@/components/ShareMenu";
 import AlertePrix from "@/components/AlertePrix";
+import OffreTerminee from "@/components/OffreTerminee";
 import AlertesBonsPlans from "@/components/AlertesBonsPlans";
 import AlerteSoldes from "@/components/AlerteSoldes";
 import { FIN_INSCRIPTION_SOLDES } from "@/lib/alerte-soldes.js";
@@ -85,37 +87,7 @@ const DealPage = () => {
     return <div className="min-h-screen bg-background" aria-busy="true" />;
   }
 
-  if (!deal) {
-    // Offre terminée : on propose des offres du même rayon (« cat » est ajouté aux liens
-    // des épingles Pinterest, qui restent en ligne bien après la fin de la promo).
-    const cat = searchParams.get("cat") || "";
-    const proches = offresSelection(
-      { filtre: (d: { category?: string; discount_percent?: number | null }) => (!cat || d.category === cat) && (d.discount_percent ?? 0) >= 15 },
-      deals,
-    ).slice(0, 8) as typeof deals;
-    return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="container mx-auto px-4 py-12">
-          <p className="font-body text-foreground/70 mb-2">Cette offre n'est plus disponible (promo terminée ou stock épuisé).</p>
-          <h1 className="font-display text-2xl md:text-3xl tracking-wider mb-6">
-            {cat ? `${categoryLabel(cat)} en promo en ce moment` : "Les bons plans du moment"}
-          </h1>
-          {proches.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8 mb-8">
-              {proches.map((d) => <DealCard key={d.id} deal={d} />)}
-            </div>
-          )}
-          <div className="flex flex-wrap gap-4 font-body text-sm">
-            {cat && <Link to={`/category/${cat}`} className="underline underline-offset-4">Toutes les offres {categoryLabel(cat).toLowerCase()}</Link>}
-            <Link to="/cadeaux" className="underline underline-offset-4">Idées cadeaux</Link>
-            <Link to="/" className="underline underline-offset-4">Toutes les offres du moment</Link>
-          </div>
-        </div>
-        <Footer />
-      </div>
-    );
-  }
+  if (!deal) return <OffreTerminee id={id || ""} cat={searchParams.get("cat") || ""} />;
 
   const saved = isFav(deal.id);
   const lienAffilie = lienOffre(deal, "deal_page");
@@ -304,6 +276,12 @@ const DealPage = () => {
             ) : (
               <p className="font-body text-sm text-foreground/60 mb-6">Cette offre n'est plus proposée pour le moment chez {nomBoutique(deal.merchant)}.</p>
             )}
+            {/* Partage : secondaire, juste sous le bouton boutique (qui reste l'action principale). */}
+            <PartageOffre offre={deal} emplacement="deal_page_bouton" declencheur={(ouvrir) => (
+              <button type="button" onClick={ouvrir} className="flex sm:inline-flex w-full sm:w-auto items-center justify-center gap-2 border border-foreground/25 px-6 py-3 min-h-[44px] text-[11px] font-display uppercase tracking-[0.18em] hover:border-foreground/60 transition-colors -mt-3 mb-6">
+                <Send className="w-4 h-4" strokeWidth={1.5} /> Envoyer ce bon plan
+              </button>
+            )} />
             <p className="text-[11px] font-body text-foreground/50 -mt-3 mb-6 leading-snug">{t.achatChezPartenaire.replace("{boutique}", nomBoutique(deal.merchant))}</p>
 
             {libelleInteret(populaires.get(deal.id)) && (
@@ -325,7 +303,7 @@ const DealPage = () => {
                 <Heart className={`w-4 h-4 ${saved ? "fill-foreground text-foreground" : ""}`} strokeWidth={1.5} />
                 {t.save}
               </button>
-              <ShareMenu url={`/deal/${deal.id}`} title={deal.title} dealId={deal.id} />
+              <ShareMenu url={`/deal/${deal.id}`} title={deal.title} dealId={deal.id} offre={deal} emplacement="deal_page" />
             </div>
             <AlertePrix deal={deal} />
           </motion.div>
@@ -335,11 +313,11 @@ const DealPage = () => {
         {similar.length > 0 && (
           <div className="mt-20">
             <h2 className="font-display text-xl tracking-wider mb-8">{t.youMayAlsoLike}</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+            <GrilleCartes>
               {similar.map((d) => (
                 <DealCard key={d.id} deal={d} />
               ))}
-            </div>
+            </GrilleCartes>
           </div>
         )}
 

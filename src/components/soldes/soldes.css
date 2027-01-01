@@ -431,3 +431,13 @@
   .sd-pub-promesse { padding-right: 150px; }
   .sd-pub-mannequin { display: block; position: absolute; right: -10px; bottom: -14px; width: 132px; height: auto; }
 }
+
+/* Favori + « Envoyer ce bon plan » (02/01/2027) : mêmes pastilles que le favori de la vitrine. */
+.sd-outils { display: flex; justify-content: center; gap: 10px; margin-top: 8px; }
+.sd-outil { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: rgba(243,235,216,.92);
+  border: 2px solid var(--noir); cursor: pointer; color: var(--noir); transition: transform .15s; }
+.sd-outil:active { transform: scale(.92); }
+.sd-outil[aria-pressed="true"] { color: var(--rouge); }
+.sd-outil:focus-visible { outline: 2px solid var(--noir); outline-offset: 2px; }
+.sd-outils--vitrine { position: absolute; left: 0; top: 46px; z-index: 2; margin: 0; }
+.sd-outils--pub { justify-content: flex-start; }

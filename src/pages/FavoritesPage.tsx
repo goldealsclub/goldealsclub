@@ -1,3 +1,4 @@
+import GrilleCartes from "@/components/GrilleCartes";
 import { useI18n } from "@/lib/i18n";
 import { useFavorites } from "@/lib/favorites";
 import { useGender } from "@/lib/gender-context";
@@ -73,11 +74,11 @@ const FavoritesPage = () => {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+          <GrilleCartes>
             {favDeals.map((deal) => (
               <DealCard key={deal.id} deal={deal} />
             ))}
-          </div>
+          </GrilleCartes>
         )}
       </div>
       <Footer />

@@ -31,8 +31,11 @@ export function trackPageView(path: string) {
   } catch {
     // stockage indisponible : la page est comptée, pas la visite
   }
-  const src = (() => { try { return new URLSearchParams(window.location.search).get("utm_source"); } catch { return null; } })();
-  envoyerEvenement({ type: "pv", path, ref: nouvelle ? document.referrer || null : null, src: nouvelle ? src : null, nouvelle });
+  const q = (() => { try { return new URLSearchParams(window.location.search); } catch { return null; } })();
+  const src = q?.get("utm_source") ?? null;
+  // visite venue d'un partage entre amis : application d'origine (utm_medium) pour l'acquisition organique
+  const med = src === "partage" ? q?.get("utm_medium") ?? null : null;
+  envoyerEvenement({ type: "pv", path, ref: nouvelle ? document.referrer || null : null, src: nouvelle ? src : null, med: nouvelle ? med : null, nouvelle });
 }
 
 /**

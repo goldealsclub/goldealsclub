@@ -115,10 +115,13 @@ const DealCard = ({ deal, featured = false, emplacement = "carte" }: DealCardPro
   const [eclat, setEclat] = useState<number | null>(null);
 
   // No image URL at all → don't even render the card
+  // Sans adresse d'image : rien à montrer (ces offres sont écartées du catalogue en amont).
   if (!deal.image_url || deal.image_url.trim() === "" || deal.image_url.includes("/placeholder")) {
     return null;
   }
-  if (imageBroken) return null;
+  // Photo illisible (proxy puis image d'origine en échec) : la carte reste en place avec un
+  // visuel de repli explicite, pour ne jamais laisser de trou dans la grille. Les offres dont la
+  // photo est durablement cassée sont écartées chaque nuit par le contrôle des images.
 
   // Image entière visible (pas de zoom/recadrage agressif).
   const imageFitClass = "object-contain object-center group-hover:scale-[1.03] photo-fondue";
@@ -130,9 +133,10 @@ const DealCard = ({ deal, featured = false, emplacement = "carte" }: DealCardPro
     return `https://wsrv.nl/?url=${encodeURIComponent(stripped)}&w=${w}&output=webp&q=90`;
   };
   const srcSet = `${buildSrc(400)} 400w, ${buildSrc(600)} 600w, ${buildSrc(900)} 900w, ${buildSrc(1200)} 1200w`;
+  // Largeur réelle des cartes : 1 colonne sous 360 px, 2 jusqu'à 1023 px, puis 3 ou 4.
   const sizes = featured
-    ? "(max-width: 640px) 100vw, (max-width: 1024px) 66vw, 800px"
-    : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"; // une carte par ligne sur mobile
+    ? "(max-width: 359px) 100vw, (max-width: 1023px) 100vw, 720px"
+    : "(max-width: 359px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 34vw, 360px";
 
   return (
     // text-foreground : la carte fixe sa propre couleur de texte. Dans une section sombre
@@ -140,7 +144,7 @@ const DealCard = ({ deal, featured = false, emplacement = "carte" }: DealCardPro
     // sur le fond clair de la carte et devenaient invisibles (seul le prix barré restait).
     // Grande carte seulement à partir de 2 colonnes : sur téléphone (1 colonne), « col-span-2 »
     // créait une 2e colonne invisible où la dernière carte de la page tombait, écrasée (17/12/2026).
-    <div className={`carte-offre group relative border border-foreground/8 bg-background text-foreground transition-all duration-300 ${featured ? "sm:col-span-2 sm:row-span-2 flex flex-col" : ""}`}
+    <div className={`carte-offre group relative flex flex-col h-full border border-foreground/8 bg-background text-foreground transition-all duration-300 ${featured ? "sm:col-span-2 sm:row-span-2" : ""}`}
       data-offre={deal.id} data-marque={deal.brand} data-marchand={deal.merchant} data-prix={deal.sale_price} data-remise={deal.discount_percent ?? 0}
       data-categorie={deal.category} data-genre={deal.gender || ""} data-verif={deal.verif || ""}>
       {/* Image */}
@@ -149,12 +153,18 @@ const DealCard = ({ deal, featured = false, emplacement = "carte" }: DealCardPro
       <LienOffre offre={deal} emplacement={emplacement} zone="photo" ariaLabel={`${deal.title} : ${t.seeOfferAt} ${boutique} (nouvel onglet)`}
         className={`block relative overflow-hidden bg-photo ${featured ? "aspect-square sm:aspect-auto sm:flex-1 sm:min-h-[320px]" : "aspect-square"}`}>
         {/* Skeleton shimmer */}
-        {!imageLoaded && (
+        {!imageLoaded && !imageBroken && (
           <div className="absolute inset-0 bg-photo animate-pulse">
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-foreground/[0.03] to-transparent animate-[shimmer_1.5s_infinite]" />
           </div>
         )}
-        <img
+        {imageBroken ? (
+          // Repli explicite (jamais d'icône d'image cassée ni de rectangle vide) : marque et mention claire.
+          <div data-image="secours" className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-photo text-center px-4">
+            <span className="font-display text-base sm:text-lg uppercase tracking-[0.2em] text-foreground/70">{deal.brand}</span>
+            <span className="font-body text-[11px] text-foreground/60">{t.photoIndisponible}</span>
+          </div>
+        ) : <img
           src={imageDirecte ? enhancedImageUrl : buildSrc(600)}
           srcSet={imageDirecte ? undefined : srcSet}
           sizes={imageDirecte ? undefined : sizes}
@@ -171,14 +181,15 @@ const DealCard = ({ deal, featured = false, emplacement = "carte" }: DealCardPro
             // sur un téléphone, une bonne image mesurait ~187 px et la carte était masquée à tort
             // (une seule offre visible par page). Seuil abaissé à 100 px.
             if (img.naturalWidth < 100 || img.naturalHeight < 100) {
-              setImageBroken(true);
+              // Trop petite par le proxy : on tente l'image d'origine avant le repli.
+              if (imageDirecte) setImageBroken(true); else setImageDirecte(true);
               return;
             }
             setImageLoaded(true);
             if (!imageDirecte) setEclat(eclatPourFondBlanc(img));
           }}
           onError={() => (imageDirecte ? setImageBroken(true) : setImageDirecte(true))}
-        />
+        />}
         {/* Hover overlay */}
         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-foreground/10">
           <span className="bg-primary text-primary-foreground px-6 py-3 text-[10px] font-display uppercase tracking-[0.2em]">
@@ -230,7 +241,9 @@ const DealCard = ({ deal, featured = false, emplacement = "carte" }: DealCardPro
       </LienOffre>
 
       {/* Info */}
-      <div className="carte-info p-4">
+      {/* Infos : la zone grandit pour que la barre d'actions et le bouton boutique restent
+          alignés en bas de toutes les cartes d'une rangée, avec ou sans mention « prix le plus bas ». */}
+      <div className="carte-info p-4 flex flex-1 flex-col">
         {/* Marque et boutique sur une ligne : « NIKE · chez Snipes » */}
         <p className="carte-marchand text-[10px] font-body uppercase tracking-wider mb-1.5 truncate">
           <span className="text-foreground/80 font-semibold">{deal.brand}</span>
@@ -274,41 +287,41 @@ const DealCard = ({ deal, featured = false, emplacement = "carte" }: DealCardPro
         )}
 
         {/* Actions */}
-        <div className="carte-actions flex items-center justify-between pt-3 border-t border-foreground/8">
+        <div className="carte-actions mt-auto flex items-center justify-between pt-3 border-t border-foreground/8">
           <div className="carte-icones flex items-center gap-1">
             <button
               onClick={() => toggle(deal.id)}
-              className="p-2 hover:bg-accent/50 rounded-sm transition-colors"
+              className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] p-2 hover:bg-accent/50 rounded-sm transition-colors"
               aria-label={saved ? "Retirer des favoris" : "Ajouter aux favoris"}
               aria-pressed={saved}
             >
               <motion.div whileTap={{ scale: 1.4 }} transition={{ type: "spring", stiffness: 400 }}>
                 <Heart
-                  className={`w-4 h-4 transition-colors ${saved ? "fill-foreground text-foreground" : "text-foreground/40 group-hover:text-foreground"}`}
+                  className={`w-4 h-4 transition-colors ${saved ? "fill-foreground text-foreground" : "text-foreground/60 group-hover:text-foreground"}`}
                   strokeWidth={1.5}
                 />
               </motion.div>
             </button>
-            <ShareMenu url={`/deal/${deal.id}`} image={deal.image_url} title={deal.title} dealId={deal.id} />
+            <ShareMenu url={`/deal/${deal.id}`} title={deal.title} dealId={deal.id} offre={deal} emplacement={emplacement} />
             <button
               onClick={() => add(deal)}
-              className={`p-2 hover:bg-accent/50 rounded-sm transition-colors ${comparing ? "text-foreground" : "text-foreground/40"}`}
+              className={`inline-flex items-center justify-center min-w-[40px] min-h-[40px] p-2 hover:bg-accent/50 rounded-sm transition-colors ${comparing ? "text-foreground" : "text-foreground/60"}`}
               aria-label={t.addToCompare}
               title={t.addToCompare}
             >
               <GitCompareArrows className="w-4 h-4" strokeWidth={1.5} />
             </button>
             <div className="flex items-center gap-0.5 ml-1">
-              <button onClick={() => vote(1)} aria-label="Bon plan : j'approuve" aria-pressed={userVote === 1} className={`p-1 rounded-sm transition-colors ${userVote === 1 ? "text-foreground" : "text-foreground/30 hover:text-foreground/60"}`}>
+              <button onClick={() => vote(1)} aria-label="Bon plan : j'approuve" aria-pressed={userVote === 1} className={`inline-flex items-center justify-center min-w-[36px] min-h-[40px] p-2 rounded-sm transition-colors ${userVote === 1 ? "text-foreground" : "text-foreground/55 hover:text-foreground"}`}>
                 <ThumbsUp className="w-3.5 h-3.5" strokeWidth={1.5} />
               </button>
               {score !== 0 && <span className="text-[10px] font-body text-foreground/50 min-w-[1ch] text-center">{score}</span>}
-              <button onClick={() => vote(-1)} aria-label="Bon plan : je n'approuve pas" aria-pressed={userVote === -1} className={`p-1 rounded-sm transition-colors ${userVote === -1 ? "text-foreground" : "text-foreground/30 hover:text-foreground/60"}`}>
+              <button onClick={() => vote(-1)} aria-label="Bon plan : je n'approuve pas" aria-pressed={userVote === -1} className={`inline-flex items-center justify-center min-w-[36px] min-h-[40px] p-2 rounded-sm transition-colors ${userVote === -1 ? "text-foreground" : "text-foreground/55 hover:text-foreground"}`}>
                 <ThumbsDown className="w-3.5 h-3.5" strokeWidth={1.5} />
               </button>
             </div>
           </div>
-          <Link to={`/deal/${deal.id}`} className="carte-details text-[11px] font-display uppercase tracking-wider text-foreground/75 hover:text-foreground underline-offset-4 hover:underline transition-colors">
+          <Link to={`/deal/${deal.id}`} className="carte-details inline-flex items-center justify-center min-h-[40px] text-[11px] font-display uppercase tracking-wider text-foreground/80 hover:text-foreground underline-offset-4 hover:underline transition-colors">
             {t.voirDetails}
           </Link>
         </div>
@@ -318,7 +331,7 @@ const DealCard = ({ deal, featured = false, emplacement = "carte" }: DealCardPro
           target="_blank"
           rel="sponsored noopener noreferrer"
           onClick={(e) => clicOffre(deal, emplacement, "bouton", e.currentTarget)}
-          className="carte-cta mt-3 flex w-full items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 bg-primary text-primary-foreground text-[10px] font-display uppercase tracking-wider hover:bg-foreground/80 transition-colors text-center"
+          className="carte-cta mt-3 flex w-full items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 bg-primary text-primary-foreground text-[10px] font-display uppercase tracking-wider hover:bg-foreground/80 transition-colors text-center"
           aria-label={`${t.seeOfferAt} ${boutique} (nouvel onglet)`}
         >
           <span className="truncate">{t.seeOfferAt} {boutique}</span>

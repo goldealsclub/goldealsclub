@@ -1,3 +1,4 @@
+import GrilleCartes from "@/components/GrilleCartes";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, SlidersHorizontal } from "lucide-react";
@@ -49,7 +50,7 @@ const PourVous = ({ exclus }: { exclus?: Set<string> }) => {
       <div className="flex items-end justify-between gap-4 mb-2">
         <h2 id="pour-vous" className="font-display text-2xl md:text-3xl tracking-wider">Pour vous</h2>
         {toutes.length > 0 && (
-          <Link to={lienPreferences(p)} className="text-[10px] font-display uppercase tracking-[0.15em] text-foreground/45 hover:text-foreground transition-colors flex items-center gap-1 shrink-0">
+          <Link to={lienPreferences(p)} className="text-[11px] sm:text-xs font-display uppercase tracking-[0.15em] text-foreground/75 hover:text-foreground underline-offset-4 hover:underline transition-colors inline-flex items-center gap-1 min-h-[44px] py-2 shrink-0">
             Tout voir ({toutes.length.toLocaleString("fr-FR")}) <ArrowRight className="w-3 h-3" strokeWidth={1.5} />
           </Link>
         )}
@@ -61,9 +62,9 @@ const PourVous = ({ exclus }: { exclus?: Set<string> }) => {
         </button>
       </p>
       {vitrine.length ? (
-        <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+        <GrilleCartes>
           {vitrine.map((d) => <DealCard key={d.id} deal={d} />)}
-        </div>
+        </GrilleCartes>
       ) : (
         <p className="font-body text-sm text-foreground/60 border border-dashed border-foreground/20 px-4 py-6 text-center">
           Aucune offre ne correspond à toutes vos préférences aujourd'hui. Élargissez-les (budget, tailles) ou revenez demain : les offres sont mises à jour chaque nuit.

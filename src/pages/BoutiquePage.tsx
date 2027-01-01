@@ -1,3 +1,4 @@
+import GrilleCartes from "@/components/GrilleCartes";
 import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import Header from "@/components/Header";
@@ -44,9 +45,9 @@ const BoutiquePage = () => {
         {loading ? (
           <>
             <DealFiltersSkeleton />
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+            <GrilleCartes>
               {Array.from({ length: 8 }).map((_, i) => <DealCardSkeleton key={i} />)}
-            </div>
+            </GrilleCartes>
           </>
         ) : offres.length === 0 ? (
           <div className="py-16 text-center">
@@ -56,9 +57,9 @@ const BoutiquePage = () => {
         ) : (
           <DealFilters key={slug} sourceDeals={offres} masquer={["vendeur"]}>
             {(filtered) => (
-              <div className="grille-cartes grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+              <GrilleCartes>
                 {filtered.map((deal) => <DealCard key={deal.id} deal={deal} />)}
-              </div>
+              </GrilleCartes>
             )}
           </DealFilters>
         )}

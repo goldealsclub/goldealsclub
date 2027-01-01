@@ -1,6 +1,7 @@
 // Pages « Idées cadeaux » (/cadeaux…) et « Soldes » (/soldes…) : sélections thématiques
 // du catalogue, définies dans src/lib/selections.js (mêmes textes que les pages
 // pré-générées pour Google et Bing).
+import GrilleCartes from "@/components/GrilleCartes";
 import { Link, useLocation } from "react-router-dom";
 import { useMemo } from "react";
 import { useGender } from "@/lib/gender-context";
@@ -155,16 +156,16 @@ const SelectionPage = () => {
           <section className="mb-12">
             <h2 className="font-display text-lg tracking-wider mb-1">Les plus regardées cette semaine</h2>
             <p className="text-xs font-body text-foreground/50 mb-4">Classées selon les vrais clics des visiteurs vers les boutiques, sur les 7 derniers jours.</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-foreground/8">
+            <GrilleCartes colonnes="3-4">
               {plusVues.map((deal) => (
                 <div key={deal.id} className="bg-background flex flex-col">
-                  <DealCard deal={deal} />
+                  <div className="flex-1"><DealCard deal={deal} emplacement="plus_vues" /></div>
                   <p className="text-[10px] font-body text-foreground/60 px-4 py-2 border-t border-foreground/8">
                     🔥 {libelleInteret(populaires.get(deal.id))}
                   </p>
                 </div>
               ))}
-            </div>
+            </GrilleCartes>
           </section>
         )}
 
@@ -172,20 +173,20 @@ const SelectionPage = () => {
         {loading ? (
           <>
             <DealFiltersSkeleton />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-foreground/8">
+            <GrilleCartes colonnes="3-4">
               {Array.from({ length: 12 }).map((_, i) => (
                 <DealCardSkeleton key={i} />
               ))}
-            </div>
+            </GrilleCartes>
           </>
         ) : (
           <DealFilters sourceDeals={grille}>
             {(filtered) => (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-foreground/8">
-                {filtered.map((deal, i) => (
-                  <DealCard key={deal.id} deal={deal} featured={i === 0} />
+              <GrilleCartes colonnes="3-4">
+                {filtered.map((deal) => (
+                  <DealCard key={deal.id} deal={deal} emplacement="selection" />
                 ))}
-              </div>
+              </GrilleCartes>
             )}
           </DealFilters>
         )}

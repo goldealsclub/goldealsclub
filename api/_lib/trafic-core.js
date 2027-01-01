@@ -88,8 +88,27 @@ export function calculer(donnees, P, granularite, debut, offres = new Map()) {
     sources: classement(sous("clic_source:"), 10),
   };
 
+  // Partages et acquisition organique (02/01/2027). Une copie échouée est comptée à part
+  // (« erreurs »), jamais comme un partage.
+  const num = (o) => Object.values(o).reduce((a, n) => a + n, 0);
+  const partageParOffre = cumul(jours, donnees, "g");
+  const partages = {
+    ouvertures: num(sous("partage_ouverture@")),
+    reussis: num(sous("partage:")),
+    erreurs: num(sous("partage_erreur:")),
+    visites: num(sous("visite_partage:")),
+    clics: ev["clic_source:partage"] || 0,
+    canaux: classement(sous("partage:"), 12),
+    actions: classement(sous("partage_action:"), 6),
+    emplacements: classement(sous("partage@"), 8),
+    erreursParCanal: classement(sous("partage_erreur:"), 6),
+    visitesParCanal: classement(sous("visite_partage:"), 10),
+    offres: trie(partageParOffre).slice(0, 10).map(({ nom, n }) => ({ id: nom, partages: n, clics: clicsParOffre[nom] || 0, ...(offres.get(nom) || {}) })),
+  };
+
   return {
     clicsDetail,
+    partages,
     periode: { debut: P.debut, fin: P.fin, precedente: P.precedente, granularite: serieHoraire ? "heure" : gran, jours: duree(P.debut, P.fin) },
     mesure: { debut, mesureDepuis },
     kpi: cur,

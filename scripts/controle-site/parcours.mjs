@@ -13,6 +13,8 @@
 // captures dans controle-site/ (envoyées comme artefact par le workflow).
 import fs from "fs";
 import { chromium, devices } from "playwright";
+import { analyserLien } from "../../src/lib/affiliation.js";
+import { trouverOffrePub } from "../../src/lib/pub-correspondance.js";
 
 const SITE = (process.argv[2] || "https://www.goldealsclub.com").replace(/\/$/, "");
 const DOSSIER = "controle-site";
@@ -41,6 +43,78 @@ async function nouvellePage(browser, appareil, nom) {
 
 async function capture(page, nom) {
   try { await page.screenshot({ path: `${DOSSIER}/${nom}.png`, fullPage: false }); } catch { /* sans capture */ }
+}
+// Capture gardée en cas d'anomalie : nom de fichier sûr.
+const captureAnomalie = (page, nom) => capture(page, `anomalie-${nom.replace(/[^a-z0-9-]+/gi, "-").slice(0, 80)}`);
+
+// Défile jusqu'en bas de la page (chargement différé, animations à l'apparition), puis remonte.
+async function jusquEnBas(page) {
+  for (let i = 0; i < 80; i++) {
+    const fin = await page.evaluate(() => { window.scrollBy(0, innerHeight * 0.8); return innerHeight + scrollY >= document.body.scrollHeight - 5; });
+    await attendre(160);
+    if (fin) break;
+  }
+  await attendre(1800);
+}
+
+/**
+ * Grilles de cartes (02/01/2027) : boutons marchands alignés dans chaque rangée (≤ 1 px),
+ * aucun emplacement vide, aucune carte disparue après défilement complet, aucun doublon,
+ * images affichées (repli « Photo momentanément indisponible » compté à part), liens affiliés
+ * des boutons valides (analysés, jamais suivis), bouton de partage présent.
+ */
+async function controlerGrilles(page, nom, ou) {
+  const avant = await page.locator(".carte-offre").count();
+  await jusquEnBas(page);
+  const m = await page.evaluate(() => {
+    const grilles = [...document.querySelectorAll(".grille-cartes")];
+    return grilles.map((g) => {
+      const cartes = [...g.querySelectorAll(".carte-offre")].filter((c) => c.offsetParent);
+      const cols = getComputedStyle(g).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
+      const rangs = new Map();
+      for (const c of cartes) {
+        const k = Math.round(c.getBoundingClientRect().top + scrollY);
+        const l = rangs.get(k) || { cta: [], act: [], n: 0 };
+        const cta = c.querySelector(".carte-cta")?.getBoundingClientRect();
+        const act = c.querySelector(".carte-actions")?.getBoundingClientRect();
+        if (cta) l.cta.push(cta.top);
+        if (act) l.act.push(act.top);
+        l.n++;
+        rangs.set(k, l);
+      }
+      let ecart = 0;
+      for (const l of rangs.values()) for (const v of [l.cta, l.act]) if (v.length > 1) ecart = Math.max(ecart, Math.max(...v) - Math.min(...v));
+      const ids = cartes.map((c) => c.dataset.offre);
+      const lignes = [...rangs.values()];
+      return {
+        cols, cartes: cartes.length, ecart: Math.round(ecart * 10) / 10,
+        // cellules vides au milieu de la grille (la dernière rangée peut être incomplète)
+        trous: lignes.slice(0, -1).filter((l) => l.n < cols).length,
+        derniere: lignes.length ? lignes[lignes.length - 1].n : 0,
+        doublons: ids.length - new Set(ids).size,
+        images: cartes.filter((c) => { const i = c.querySelector("img"); return i && i.complete && i.naturalWidth > 0; }).length,
+        secours: cartes.filter((c) => c.querySelector('[data-image="secours"]')).length,
+        partage: cartes.filter((c) => c.querySelector('button[aria-label*="artager"], button[aria-label*="hare"]')).length,
+        liens: cartes.map((c) => c.querySelector("a.carte-cta")?.href || "").filter(Boolean).slice(0, 80),
+      };
+    });
+  });
+  const apres = await page.locator(".carte-offre").count();
+  let pb = false;
+  if (apres < avant) { anomalie(`[${nom}] ${ou} : ${avant - apres} carte(s) disparue(s) pendant le défilement`); pb = true; }
+  m.forEach((g, i) => {
+    const ici = `${ou} grille ${i + 1}`;
+    if (g.ecart > 1) { anomalie(`[${nom}] ${ici} : boutons décalés de ${g.ecart} px dans une rangée`); pb = true; }
+    if (g.trous) { anomalie(`[${nom}] ${ici} : ${g.trous} rangée(s) incomplète(s) au milieu de la grille`); pb = true; }
+    if (g.doublons) { anomalie(`[${nom}] ${ici} : ${g.doublons} offre(s) en double`); pb = true; }
+    if (g.cartes && g.images + g.secours < g.cartes * 0.9) { anomalie(`[${nom}] ${ici} : images non affichées (${g.images}/${g.cartes})`); pb = true; }
+    if (g.secours > Math.max(2, g.cartes * 0.1)) { anomalie(`[${nom}] ${ici} : ${g.secours} photos indisponibles sur ${g.cartes}`); pb = true; }
+    if (g.cartes && g.partage < g.cartes) { anomalie(`[${nom}] ${ici} : bouton de partage absent sur ${g.cartes - g.partage} carte(s)`); pb = true; }
+    const mauvais = g.liens.filter((l) => l.startsWith("http") && analyserLien({ affiliate_url: l }).statut !== "valide");
+    if (mauvais.length) { anomalie(`[${nom}] ${ici} : ${mauvais.length} lien(s) boutique sans affiliation valide (${mauvais[0].slice(0, 80)})`); pb = true; }
+  });
+  if (pb) await captureAnomalie(page, `${nom}-${ou}`);
+  return { grilles: m.length, cartes: m.reduce((a, g) => a + g.cartes, 0), ecart: Math.max(0, ...m.map((g) => g.ecart)) };
 }
 
 async function fermerFenetres(page) {
@@ -127,7 +201,12 @@ async function controlerAccueil(browser, appareil, nom) {
   await fermerFenetres(page);
   const titre = await page.title();
   if (!/GOLDEALS/i.test(titre)) anomalie(`[${nom}] titre de l'accueil inattendu : ${titre}`);
-  const logos = await page.evaluate(() => [...document.querySelectorAll("header button[aria-pressed] img")].map((i) => ({ alt: i.alt, ok: i.complete && i.naturalWidth > 0 })));
+  // Barre des partenaires : chaque logo est un lien vers la page de la boutique (/boutique/…)
+  // depuis le 29/12/2026 (l'ancien sélecteur « header button[aria-pressed] img » ne trouvait plus rien).
+  const logos = await page.evaluate(() => [...document.querySelectorAll('header a[href^="/boutique/"]')].map((a) => {
+    const i = a.querySelector("img");
+    return { alt: a.getAttribute("aria-label") || i?.alt || a.textContent.trim(), href: a.getAttribute("href"), ok: i ? i.complete && i.naturalWidth > 0 : a.textContent.trim().length > 0 };
+  }));
   if (logos.length < 10) anomalie(`[${nom}] barre partenaires : seulement ${logos.length} logos`);
   const casses = logos.filter((l) => !l.ok).map((l) => l.alt);
   if (casses.length) anomalie(`[${nom}] logos partenaires non affichés : ${casses.join(", ")}`);
@@ -135,27 +214,25 @@ async function controlerAccueil(browser, appareil, nom) {
   if (offres.cartes < 8) anomalie(`[${nom}] accueil : seulement ${offres.cartes} offres affichées`);
   await lisibilite(page, nom, "accueil");
   await capture(page, `${nom}-accueil`);
-  note(`[${nom}] accueil : ${logos.length} logos partenaires, ${offres.cartes} offres (${offres.chargees} images chargées)`);
+  const g = await controlerGrilles(page, nom, "accueil");
+  note(`[${nom}] accueil : ${logos.length} logos partenaires, ${offres.cartes} offres (${offres.chargees} images chargées), ${g.grilles} grilles, écart max ${g.ecart} px`);
   await page.context().close();
-  return logos.map((l) => l.alt);
+  return logos;
 }
 
 async function controlerBoutiques(browser, appareil, nom, partenaires) {
   const page = await nouvellePage(browser, appareil, nom);
   const lignes = [];
-  for (const alt of partenaires) {
-    await page.goto(`${SITE}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
+  for (const { alt: etiquette, href } of partenaires) {
+    const alt = String(etiquette || "").replace(/^Les offres de /, "");
+    await page.goto(`${SITE}${href}`, { waitUntil: "domcontentloaded", timeout: 60000 });
     await attendre(3000);
     await fermerFenetres(page);
-    const bouton = page.locator(`header button[aria-pressed]:has(img[alt="${alt}"])`).first();
-    if (!(await bouton.count())) { anomalie(`[${nom}] ${alt} : logo introuvable dans la barre`); continue; }
-    await bouton.scrollIntoViewIfNeeded().catch(() => {});
-    await bouton.click({ timeout: 5000 }).catch((e) => anomalie(`[${nom}] ${alt} : clic impossible (${String(e.message).slice(0, 80)})`));
-    await attendre(2000);
     const chemin = new URL(page.url()).pathname;
     const r = await cartesVisibles(page);
-    const autres = r.marchands.filter((m) => !m.toLowerCase().replace(/[^a-z0-9]/g, "").includes(alt.toLowerCase().replace(/[^a-z0-9]/g, "")));
-    if (chemin !== "/category/all") anomalie(`[${nom}] ${alt} : le clic ne mène pas à la liste des offres (${chemin})`);
+    const cle = alt.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const autres = r.marchands.filter((m) => { const k = m.toLowerCase().replace(/[^a-z0-9]/g, ""); return !k.includes(cle) && !cle.includes(k); });
+    if (!chemin.startsWith("/boutique/")) anomalie(`[${nom}] ${alt} : la page de la boutique redirige ailleurs (${chemin})`);
     const attendues = attenduesPour(alt);
     if (r.cartes < attendues) { anomalie(`[${nom}] ${alt} : seulement ${r.cartes} offres affichées (${attendues} attendues)`); await capture(page, `${nom}-boutique-${alt}`); }
     else if (r.chargees < Math.min(attendues, r.cartes) * 0.5) { anomalie(`[${nom}] ${alt} : images non affichées (${r.chargees}/${r.cartes})`); await capture(page, `${nom}-boutique-${alt}`); }
@@ -177,7 +254,9 @@ async function controlerCategories(browser, appareil, nom) {
     const r = await cartesVisibles(page);
     if (r.cartes < 12) { anomalie(`[${nom}] catégorie ${cat} : seulement ${r.cartes} offres sur la page`); await capture(page, `${nom}-categorie-${cat}`); }
     await lisibilite(page, nom, `catégorie ${cat}`);
-    lignes.push(`${cat} ${r.cartes}`);
+    const g = await controlerGrilles(page, nom, `catégorie ${cat}`);
+    if (cat === "sneakers") await capture(page, `${nom}-bas-categorie-${cat}`);
+    lignes.push(`${cat} ${g.cartes} (écart ${g.ecart} px)`);
   }
   note(`[${nom}] catégories : ${lignes.join(", ")}`);
   await page.context().close();
@@ -193,20 +272,32 @@ async function controlerFicheOffre(browser, appareil, nom) {
   await page.goto(`${SITE}${lien}`, { waitUntil: "domcontentloaded", timeout: 60000 });
   await attendre(3500);
   const fiche = await page.evaluate(() => {
-    const cta = [...document.querySelectorAll('a[target="_blank"]')].find((a) => /awin1\.com|tradeinn|rkn3\.net|jf79\.net/.test(a.href));
+    const cta = [...document.querySelectorAll('main a[target="_blank"][rel*="sponsored"], a[target="_blank"][rel*="sponsored"]')][0];
     return {
       titre: document.querySelector("h1")?.innerText || "",
       prix: /\d+,\d\d\s?€/.test(document.body.innerText),
       lien: cta ? cta.href : "",
       rel: cta ? cta.rel : "",
+      partage: !![...document.querySelectorAll("button")].find((b) => /Envoyer ce bon plan/i.test(b.textContent || "")),
     };
   });
   if (!fiche.titre) anomalie(`[${nom}] fiche ${lien} : pas de titre`);
   if (!fiche.prix) anomalie(`[${nom}] fiche ${lien} : prix absent`);
   if (!fiche.lien) anomalie(`[${nom}] fiche ${lien} : pas de lien vers la boutique`);
   else {
-    if (/awin1\.com/.test(fiche.lien) && !/[?&](a|awinaffid)=2806680/.test(fiche.lien)) anomalie(`[${nom}] fiche ${lien} : lien Awin sans l'identifiant éditeur 2806680`);
+    const a = analyserLien({ affiliate_url: fiche.lien });
+    if (a.statut !== "valide") anomalie(`[${nom}] fiche ${lien} : lien boutique non valide (${a.statut} : ${a.raison})`);
     if (!/sponsored/.test(fiche.rel)) anomalie(`[${nom}] fiche ${lien} : lien boutique sans rel="sponsored"`);
+  }
+  if (!fiche.partage) anomalie(`[${nom}] fiche ${lien} : bouton « Envoyer ce bon plan » absent`);
+  else {
+    // Fenêtre de partage : ouverte puis refermée, aucun message envoyé, aucune application ouverte.
+    await page.getByRole("button", { name: /Envoyer ce bon plan/i }).first().click({ timeout: 5000 }).catch(() => {});
+    await attendre(800);
+    const canaux = await page.evaluate(() => [...document.querySelectorAll('[role="dialog"] button')].map((b) => b.textContent.trim()).filter(Boolean));
+    for (const c of ["WhatsApp", "Messenger", "Publier sur Facebook"]) if (!canaux.some((x) => x.includes(c))) anomalie(`[${nom}] partage : « ${c} » absent de la fenêtre`);
+    await capture(page, `${nom}-partage`);
+    await page.keyboard.press("Escape").catch(() => {});
   }
   await capture(page, `${nom}-fiche`);
   note(`[${nom}] fiche offre : « ${fiche.titre.slice(0, 50)} », lien ${new URL(fiche.lien || SITE).host}`);
@@ -233,11 +324,30 @@ async function controlerDefilement(browser, appareil, nom) {
   await page.context().close();
 }
 
+// Offres des publicités (public/campagne/pub-soldes.json) : présentes dans le catalogue, lien
+// affilié valide, prix relevé. Lecture seule (le fichier est partagé avec la discussion vidéo).
+async function controlerOffresPub() {
+  const r = await fetch(`${SITE}/campagne/pub-soldes.json`, { headers: { "Cache-Control": "no-cache" } }).catch(() => null);
+  if (!r || !r.ok) return note("offres des publicités : fichier absent (campagne terminée ?)");
+  const pub = await r.json();
+  const deals = await (await fetch(`${SITE}/deals.json`)).json();
+  const lignes = [];
+  for (const o of pub.offres || pub.produits || []) {
+    const d = trouverOffrePub(o, deals);
+    if (!d) { anomalie(`offre de la pub « ${o.marque} ${o.nom} » (${o.id}) absente du catalogue en ligne`); lignes.push(`${o.marque} ${o.nom} : absente`); continue; }
+    const a = analyserLien(d);
+    if (a.statut !== "valide") anomalie(`offre de la pub « ${o.marque} ${o.nom} » : lien ${a.statut}`);
+    lignes.push(`${o.marque} ${o.nom} : ${d.sale_price} € chez ${d.merchant}${o.prix && Math.abs(o.prix - d.sale_price) > 0.01 ? ` (pub : ${o.prix} €)` : ""}`);
+  }
+  note(`offres des publicités : ${lignes.join(" ; ")}`);
+}
+
 const browser = await chromium.launch();
 const mobile = devices["iPhone 13"];
 const ordinateur = { viewport: { width: 1440, height: 900 } };
 try {
   await controlerCatalogue();
+  await controlerOffresPub();
   const partenaires = await controlerAccueil(browser, mobile, "mobile");
   await controlerAccueil(browser, ordinateur, "ordinateur");
   await controlerBoutiques(browser, mobile, "mobile", partenaires);

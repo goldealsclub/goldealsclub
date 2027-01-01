@@ -55,3 +55,14 @@ describe("mesure : événement offres_moment_cta accepté par le serveur", () =>
     vi.unstubAllEnvs(); vi.unstubAllGlobals();
   });
 });
+
+describe("offre de la pub Puma : l'EAN change avec la taille représentée (02/01/2027)", () => {
+  it("retrouve Caven III coloris 09 malgré un autre EAN", () => {
+    const pub = { id: "awin-D17002-404486_09_4070032660578", marque: "Puma", nom: "Caven III", prix: 34 };
+    const deals = [
+      { id: "awin-D17002-404486_02_4069161574214", brand: "PUMA", title: "PUMA Sneakers Caven III Unisexe", sale_price: 39 },
+      { id: "awin-D17002-404486_09_4070032660509", brand: "PUMA", title: "PUMA Sneakers Caven III Unisexe", sale_price: 34 },
+    ];
+    expect(trouverOffrePub(pub, deals)?.id).toBe("awin-D17002-404486_09_4070032660509");
+  });
+});

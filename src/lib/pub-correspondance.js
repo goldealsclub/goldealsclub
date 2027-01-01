@@ -10,6 +10,15 @@ export function trouverOffrePub(pub, deals, parId = null) {
   const exact = parId ? parId.get(pub.id) : deals.find((d) => d.id === pub.id);
   if (exact) return exact;
   if (pub.cle) { const c = deals.find((d) => String(d.id).startsWith(pub.cle)); if (c) return c; }
+  // Superdry : référence + coloris, puis la taille (3 caractères). Puma (02/01/2027) : « article_coloris_EAN »,
+  // l'EAN change avec la taille représentée (Caven III : …660578 dans la pub, …660509 dans le catalogue).
+  const puma = String(pub.id).match(/^(awin-D\d+-\d+_\d+_)\d{8,14}$/);
+  if (puma) {
+    const mots = norme(pub.nom).split(" ").filter((x) => x.length > 1);
+    const c = deals.filter((d) => String(d.id).startsWith(puma[1]) && norme(d.brand) === norme(pub.marque) && mots.every((x) => norme(d.title).includes(x)));
+    c.sort((a, b) => Number(a.sale_price) - Number(b.sale_price));
+    return c.find((d) => Number(d.sale_price) <= Number(pub.prix) + 0.001) || c[0] || null;
+  }
   const m = String(pub.id).match(/^(awin-D\d+-[0-9A-Z]+?)\d{3}$/);
   if (!m) return null;
   const mots = norme(pub.nom).split(" ").filter((x) => x.length > 1);

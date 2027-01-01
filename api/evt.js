@@ -33,6 +33,11 @@ export default async function handler(req, res) {
       incr("h", `v:${hh}`);
       incr("s", source(b.src, b.ref));
       incr("d", appareil(ua));
+      // visite arrivée par un bon plan partagé (utm_source=partage) : application d'origine
+      if (String(b.src || "").toLowerCase() === "partage") {
+        const med = String(b.med || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 20) || "inconnu";
+        incr("e", `visite_partage:${med}`);
+      }
     }
   } else if (b.type === "click") {
     if (!ID.test(String(b.deal_id || ""))) return res.status(400).end();
@@ -78,6 +83,26 @@ export default async function handler(req, res) {
       if (ou) incr("e", `clic_emplacement:${ou}`);
       if (app) incr("e", `clic_appareil:${app}`);
       if (campagne) incr("e", `clic_campagne:${campagne}`);
+    }
+    // Partages (02/01/2027) : ouvertures de la fenêtre par emplacement, actions par application,
+    // copies réussies / échouées (une copie échouée n'est jamais comptée comme un partage),
+    // offres les plus partagées (préfixe « g »). L'application n'est connue que si la personne
+    // choisit un bouton dédié ; le partage natif du téléphone reste « natif ».
+    if (b.type === "share_open" || b.type === "share_action") {
+      const court = (v, n = 24) => String(v || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, n);
+      const ou = court(m.emplacement, 30);
+      if (b.type === "share_open") { if (ou) incr("e", `partage_ouverture@${ou}`); }
+      else {
+        const canal = court(m.channel, 20) || "inconnu";
+        const action = court(m.action, 24);
+        if (m.ok === false) { incr("e", `partage_erreur:${canal}`); }
+        else {
+          incr("e", `partage:${canal}`);
+          if (action) incr("e", `partage_action:${action}`);
+          if (ou) incr("e", `partage@${ou}`);
+          if (ID.test(String(b.deal_id || ""))) incr("g", b.deal_id);
+        }
+      }
     }
   } else return res.status(400).end();
 

@@ -24,7 +24,7 @@ export default async function handler(req, res) {
   try {
     const h = await historique(forcer);
     const canon = (id) => h.parId.get(id)?.id || id;
-    for (const v of Object.values(lu.donnees)) for (const pre of ["c", "f"]) {
+    for (const v of Object.values(lu.donnees)) for (const pre of ["c", "f", "g"]) {
       const o = {};
       for (const [id, n] of Object.entries(v[pre] || {})) o[canon(id)] = (o[canon(id)] || 0) + n;
       v[pre] = o;

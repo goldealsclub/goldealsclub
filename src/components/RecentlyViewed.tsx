@@ -1,3 +1,4 @@
+import GrilleCartes from "@/components/GrilleCartes";
 import { deals } from "@/lib/data";
 import { useRecentlyViewed } from "@/hooks/use-recently-viewed";
 import { useI18n } from "@/lib/i18n";
@@ -27,11 +28,11 @@ const RecentlyViewed = ({ excludeId, limit = 4 }: Props) => {
         <Clock className="w-4 h-4 text-foreground/30" strokeWidth={1.5} />
         <h2 className="font-display text-xl tracking-wider">{t.recentlyViewed}</h2>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-foreground/8">
+      <GrilleCartes>
         {recentDeals.map((deal) => (
           <DealCard key={deal!.id} deal={deal!} />
         ))}
-      </div>
+      </GrilleCartes>
     </section>
   );
 };

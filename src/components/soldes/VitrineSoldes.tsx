@@ -12,7 +12,7 @@ import type { Deal } from "@/lib/data";
 import type { EtatCampagne } from "@/lib/campagne";
 import { useFavorites } from "@/lib/favorites";
 import { ONGLETS_VITRINE, selectionVitrine, type OngletVitrine } from "@/lib/selection-soldes";
-import { AncienPrix, LienBoutique, Prix, Tampon, eclatFond, imageProxy, nomBoutique, type TexteSoldes } from "./elements";
+import { AncienPrix, LienBoutique, OutilsOffre, Prix, Tampon, eclatFond, imageProxy, nomBoutique, type TexteSoldes } from "./elements";
 import { useMedia } from "./AfficheSoldes";
 
 function CaseVitrine({ deal, t, onCasse, prioritaire, court, rang }: { deal: Deal; t: TexteSoldes; onCasse: (id: string) => void; prioritaire: boolean; court: boolean; rang: number }) {
@@ -49,6 +49,7 @@ function CaseVitrine({ deal, t, onCasse, prioritaire, court, rang }: { deal: Dea
         <button type="button" className="sd-favori" aria-pressed={fav} aria-label={fav ? t.retirerFavori : t.ajouterFavori} onClick={() => toggle(deal.id)}>
           <Heart width={18} height={18} strokeWidth={2} fill={fav ? "currentColor" : "none"} />
         </button>
+        <OutilsOffre deal={deal} emplacement="vitrine-soldes" t={t} partageSeul className="sd-outils sd-outils--vitrine" />
       </div>
       <div className="sd-planche" aria-hidden="true" />
       <div className="sd-ticket">

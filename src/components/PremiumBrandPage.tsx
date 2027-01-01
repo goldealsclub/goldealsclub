@@ -3,6 +3,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import LienOffre from "@/components/LienOffre";
+import PartageOffre from "@/components/PartageOffre";
+import { Send } from "lucide-react";
 import { lienPubliable } from "@/lib/affiliation.js";
 import { formatPrice, SITE } from "@/lib/seo-text.js";
 import { useOffresPremium, type MarquePremium, type OffrePremium } from "@/lib/premium";
@@ -19,6 +21,7 @@ const CarteOffre = ({ o, marque }: { o: OffrePremium; marque: MarquePremium }) =
   // Lien affilié vérifié seulement : sans lui, la pièce n'est pas proposée.
   if (!lienPubliable(o)) return null;
   return (
+    <div className="relative bg-background">
     <LienOffre offre={o} emplacement="premium" zone="carte" className="group block bg-background" repliInterne={false}>
       <div className="aspect-[3/4] bg-[#f5f5f3] flex items-center justify-center overflow-hidden">
         {image && o.image_url ? (
@@ -47,6 +50,15 @@ const CarteOffre = ({ o, marque }: { o: OffrePremium; marque: MarquePremium }) =
         </p>
       </div>
     </LienOffre>
+      {/* Pas de fiche Goldeals pour les pièces premium : le partage mène à la page de la marque. */}
+      <div className="absolute right-1 top-1">
+        <PartageOffre offre={{ ...o, category: null }} chemin={typeof window !== "undefined" ? window.location.pathname : "/"} emplacement="premium" declencheur={(ouvrir) => (
+          <button type="button" onClick={ouvrir} aria-label="Envoyer ce bon plan à un ami" className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-background/85 text-foreground/70 hover:text-foreground">
+            <Send className="w-4 h-4" strokeWidth={1.5} />
+          </button>
+        )} />
+      </div>
+    </div>
   );
 };
 
