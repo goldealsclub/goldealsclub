@@ -128,11 +128,11 @@ const LuxePage = () => {
     );
   }, [offres, rubrique, genre, tri]);
 
-  /** Les quatre pièces du visuel d'ouverture : une par créateur, les plus beaux prix officiels. */
+  /** Les quatre pièces du visuel d'ouverture : une par créateur, les prix officiels les plus élevés. */
   const vitrine = useMemo(() => {
     const vues = new Set<string>();
     return [...offres]
-      .filter((o) => o.image_url && o.category === "sneakers")
+      .filter((o) => o.image_url)
       .sort((a, b) => (b.original_price || 0) - (a.original_price || 0))
       .filter((o) => (vues.has(o.brand) ? false : (vues.add(o.brand), true)))
       .slice(0, 4);
@@ -189,7 +189,7 @@ const LuxePage = () => {
                 <button
                   type="button"
                   onClick={() => aller(r.id)}
-                  className="py-2 transition-colors hover:text-[#C9A876]"
+                  className="py-2 uppercase tracking-[0.22em] transition-colors hover:text-[#C9A876]"
                   style={rubrique === r.id ? { color: OR, borderBottom: `1px solid ${OR}` } : undefined}
                 >
                   {r.label}
@@ -207,7 +207,7 @@ const LuxePage = () => {
       <section className="flex flex-col lg:flex-row" style={{ background: NOIR, color: IVOIRE }}>
         <div className="lg:flex-1 px-6 py-14 md:px-[72px] md:py-24 flex flex-col justify-center gap-6 md:gap-7">
           <p className="m-0 text-[11px] uppercase tracking-[0.34em]" style={{ color: OR }}>Goldeals Club · Luxe</p>
-          <h1 className="m-0 font-normal text-[42px] leading-[1.08] md:text-[68px] md:leading-[1.05]" style={serif}>
+          <h1 className="m-0 font-normal normal-case tracking-normal text-[42px] leading-[1.08] md:text-[68px] md:leading-[1.05]" style={serif}>
             Les soldes officielles
             <br />
             <span className="italic" style={{ color: OR }}>des maisons</span>
@@ -219,14 +219,14 @@ const LuxePage = () => {
           <button
             type="button"
             onClick={() => aller("")}
-            className="self-start border px-8 py-4 text-[11px] md:text-xs uppercase tracking-[0.26em] transition-colors hover:bg-[#C9A876] hover:text-[#0D0D0D]"
+            className="self-start uppercase border px-8 py-4 text-[11px] md:text-xs uppercase tracking-[0.26em] transition-colors hover:bg-[#C9A876] hover:text-[#0D0D0D]"
             style={{ borderColor: OR, color: OR }}
           >
             Découvrir la sélection
           </button>
         </div>
         <div className="lg:flex-1 grid grid-cols-2 gap-px bg-[#2A2520] min-h-[360px] lg:min-h-[640px]">
-          {(vitrine.length === 4 ? vitrine : Array.from({ length: 4 }, () => null)).map((o, i) => (
+          {(vitrine.length ? vitrine : Array.from({ length: 4 }, () => null)).map((o, i) => (
             <div key={o?.id || i} className="flex items-center justify-center p-6" style={{ background: SABLE }}>
               {o && <img src={o.image_url} alt={o.title} className="max-h-full w-full object-contain mix-blend-multiply" />}
             </div>
@@ -257,14 +257,14 @@ const LuxePage = () => {
         className="border-t border-[#E3DCD1] max-w-[1360px] mx-auto px-5 md:px-10 pt-12 md:pt-14 scroll-mt-4"
       >
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-          <h2 id="titre-selection" className="m-0 font-normal text-[32px] md:text-[40px]" style={serif}>La sélection</h2>
+          <h2 id="titre-selection" className="m-0 font-normal normal-case tracking-normal text-[32px] md:text-[40px]" style={serif}>La sélection</h2>
           <div className="flex flex-wrap items-center gap-x-7 gap-y-3 text-[11px] md:text-xs uppercase tracking-[0.2em]">
             {["", ...genres].map((g) => (
               <button
                 key={g || "tous"}
                 type="button"
                 onClick={() => setGenre(g)}
-                className="py-2 transition-colors"
+                className="py-2 uppercase tracking-[0.2em] transition-colors"
                 style={genre === g ? { borderBottom: "1px solid #141414" } : { color: "#5E5850" }}
               >
                 {g || "Tout"}
@@ -314,7 +314,7 @@ const LuxePage = () => {
         </div>
         <div className="lg:flex-1 px-6 py-14 md:px-[72px] md:py-[88px] flex flex-col justify-center gap-6">
           <p className="m-0 text-[11px] uppercase tracking-[0.34em]" style={{ color: OR_FONCE }}>Notre démarche</p>
-          <h2 className="m-0 font-normal text-[32px] md:text-[44px] leading-[1.15]" style={serif}>
+          <h2 className="m-0 font-normal normal-case tracking-normal text-[32px] md:text-[44px] leading-[1.15]" style={serif}>
             Le luxe, présenté
             <br />
             comme il se doit
@@ -329,7 +329,7 @@ const LuxePage = () => {
 
       <section style={{ background: NOIR, color: IVOIRE }}>
         <div className="max-w-[1360px] mx-auto px-6 md:px-10 py-16 md:py-[88px] flex flex-col gap-12">
-          <h2 className="m-0 font-normal text-[28px] md:text-[40px] text-center" style={serif}>Nos engagements envers les maisons</h2>
+          <h2 className="m-0 font-normal normal-case tracking-normal text-[28px] md:text-[40px] text-center" style={serif}>Nos engagements envers les maisons</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
             {ENGAGEMENTS.map(([titre, texte], i) => (
               <div key={titre} className="flex flex-col gap-3.5 pt-5 border-t" style={{ borderColor: OR }}>
