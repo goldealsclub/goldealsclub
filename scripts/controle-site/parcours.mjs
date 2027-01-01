@@ -15,6 +15,7 @@ import fs from "fs";
 import { chromium, devices } from "playwright";
 import { analyserLien } from "../../src/lib/affiliation.js";
 import { trouverOffrePub } from "../../src/lib/pub-correspondance.js";
+import { expandDeals } from "../../src/lib/catalogue-compact.js";
 
 const SITE = (process.argv[2] || "https://www.goldealsclub.com").replace(/\/$/, "");
 const DOSSIER = "controle-site";
@@ -55,6 +56,12 @@ async function jusquEnBas(page) {
     if (fin) break;
   }
   await attendre(1800);
+  // laisse finir les images encore en téléchargement (proxy lent à froid) : 15 s au plus
+  for (let i = 0; i < 30; i++) {
+    const enCours = await page.evaluate(() => [...document.querySelectorAll(".carte-offre img")].filter((i) => !i.complete).length);
+    if (!enCours) break;
+    await attendre(500);
+  }
 }
 
 /**
@@ -93,6 +100,8 @@ async function controlerGrilles(page, nom, ou) {
         derniere: lignes.length ? lignes[lignes.length - 1].n : 0,
         doublons: ids.length - new Set(ids).size,
         images: cartes.filter((c) => { const i = c.querySelector("img"); return i && i.complete && i.naturalWidth > 0; }).length,
+        // image réellement en échec (chargement terminé sans image) ; une image encore en cours n'est pas une panne
+        cassees: cartes.filter((c) => { const i = c.querySelector("img"); return i && i.complete && i.naturalWidth === 0; }).length,
         secours: cartes.filter((c) => c.querySelector('[data-image="secours"]')).length,
         partage: cartes.filter((c) => c.querySelector('button[aria-label*="artager"], button[aria-label*="hare"]')).length,
         liens: cartes.map((c) => c.querySelector("a.carte-cta")?.href || "").filter(Boolean).slice(0, 80),
@@ -107,8 +116,8 @@ async function controlerGrilles(page, nom, ou) {
     if (g.ecart > 1) { anomalie(`[${nom}] ${ici} : boutons décalés de ${g.ecart} px dans une rangée`); pb = true; }
     if (g.trous) { anomalie(`[${nom}] ${ici} : ${g.trous} rangée(s) incomplète(s) au milieu de la grille`); pb = true; }
     if (g.doublons) { anomalie(`[${nom}] ${ici} : ${g.doublons} offre(s) en double`); pb = true; }
-    if (g.cartes && g.images + g.secours < g.cartes * 0.9) { anomalie(`[${nom}] ${ici} : images non affichées (${g.images}/${g.cartes})`); pb = true; }
-    if (g.secours > Math.max(2, g.cartes * 0.1)) { anomalie(`[${nom}] ${ici} : ${g.secours} photos indisponibles sur ${g.cartes}`); pb = true; }
+    if (g.cartes && g.cassees + g.secours > Math.max(2, g.cartes * 0.1)) { anomalie(`[${nom}] ${ici} : ${g.cassees + g.secours} images non affichées sur ${g.cartes}`); pb = true; }
+    else if (g.cartes && g.images < g.cartes * 0.9) note(`[${nom}] ${ici} : ${g.images}/${g.cartes} images chargées au moment du contrôle (les autres encore en téléchargement)`);
     if (g.cartes && g.partage < g.cartes) { anomalie(`[${nom}] ${ici} : bouton de partage absent sur ${g.cartes - g.partage} carte(s)`); pb = true; }
     const mauvais = g.liens.filter((l) => l.startsWith("http") && analyserLien({ affiliate_url: l }).statut !== "valide");
     if (mauvais.length) { anomalie(`[${nom}] ${ici} : ${mauvais.length} lien(s) boutique sans affiliation valide (${mauvais[0].slice(0, 80)})`); pb = true; }
@@ -330,7 +339,8 @@ async function controlerOffresPub() {
   const r = await fetch(`${SITE}/campagne/pub-soldes.json`, { headers: { "Cache-Control": "no-cache" } }).catch(() => null);
   if (!r || !r.ok) return note("offres des publicités : fichier absent (campagne terminée ?)");
   const pub = await r.json();
-  const deals = await (await fetch(`${SITE}/deals.json`)).json();
+  // deals.json en ligne est compacté (liens reconstruits à partir de l'identifiant) : on le déplie comme le site
+  const deals = expandDeals(await (await fetch(`${SITE}/deals.json`)).json());
   const lignes = [];
   for (const o of pub.offres || pub.produits || []) {
     const d = trouverOffrePub(o, deals);
