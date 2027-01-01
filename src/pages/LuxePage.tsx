@@ -225,10 +225,10 @@ const LuxePage = () => {
             Découvrir la sélection
           </button>
         </div>
-        <div className="lg:flex-1 grid grid-cols-2 gap-px bg-[#2A2520] min-h-[360px] lg:min-h-[640px]">
+        <div className="lg:flex-1 grid grid-cols-2 grid-rows-2 gap-px bg-[#2A2520] h-[440px] md:h-[560px] lg:h-[640px] overflow-hidden">
           {(vitrine.length ? vitrine : Array.from({ length: 4 }, () => null)).map((o, i) => (
-            <div key={o?.id || i} className="flex items-center justify-center p-6" style={{ background: SABLE }}>
-              {o && <img src={o.image_url} alt={o.title} className="max-h-full w-full object-contain mix-blend-multiply" />}
+            <div key={o?.id || i} className="min-h-0 overflow-hidden" style={{ background: SABLE }}>
+              {o && <img src={o.image_url} alt={o.title} className="h-full w-full object-cover object-top" />}
             </div>
           ))}
         </div>
@@ -305,10 +305,10 @@ const LuxePage = () => {
       </section>
 
       <section className="flex flex-col lg:flex-row" style={{ background: SABLE }}>
-        <div className="lg:flex-1 grid grid-cols-2 gap-px bg-[#E3DCD1] min-h-[300px] lg:min-h-[560px]">
-          {vitrine.slice(0, 2).map((o) => (
-            <div key={o.id} className="flex items-center justify-center p-8" style={{ background: "#E8E2D8" }}>
-              <img src={o.image_url} alt="" loading="lazy" className="max-h-full w-full object-contain mix-blend-multiply" />
+        <div className="lg:flex-1 grid grid-cols-2 gap-px bg-[#E3DCD1] h-[360px] lg:h-auto lg:min-h-[560px] overflow-hidden">
+          {vitrine.slice(2, 4).map((o) => (
+            <div key={o.id} className="min-h-0 overflow-hidden" style={{ background: "#E8E2D8" }}>
+              <img src={o.image_url} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
             </div>
           ))}
         </div>
