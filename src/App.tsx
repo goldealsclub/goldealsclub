@@ -66,13 +66,15 @@ const queryClient = new QueryClient();
 const GlobalOverlays = () => {
   const { pathname } = useLocation();
   const isAdminRoute = pathname.startsWith("/admin");
+  // Vitrine Luxe : rien du site courant (nouvelles offres, personnalisation des marques).
+  const isLuxe = pathname === "/luxe" || pathname.startsWith("/luxe/");
 
   return (
     <>
-      <NewDealNotifier />
+      {!isLuxe && <NewDealNotifier />}
       {!isAdminRoute ? (
         <>
-          <OnboardingModal />
+          {!isLuxe && <OnboardingModal />}
           <InstallBanner />
           <UpdateBanner />
           <CookieBanner />

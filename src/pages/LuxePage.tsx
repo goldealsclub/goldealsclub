@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import { Link } from "react-router-dom";
 import SEOHead from "@/components/SEOHead";
 import { CarteOffre } from "@/components/PremiumBrandPage";
 import { SITE } from "@/lib/seo-text.js";
@@ -19,6 +18,52 @@ const MAISONS_A_VENIR = [
   { nom: "Scarosso", site: "scarosso.com" },
   { nom: "Brooks Brothers", site: "brooksbrothers.com" },
 ];
+
+/**
+ * Marques de sport et de prêt-à-porter vendues par les multimarques de luxe (Giglio…) :
+ * déjà présentes dans le reste du site, elles ne s'affichent pas dans la vitrine Luxe.
+ */
+const HORS_LUXE = new Set(
+  ["adidas", "veja", "new balance", "salomon", "vans", "mizuno", "reebok", "saucony", "hoka", "rains", "the north face", "nike", "puma", "asics", "converse", "jordan"],
+);
+export const estLuxe = (marque?: string) => !HORS_LUXE.has((marque || "").trim().toLowerCase());
+
+/** En-tête propre à la vitrine Luxe : aucune boutique partenaire ni marque du site courant. */
+const EnTeteLuxe = () => (
+  <header className="border-b border-foreground/10">
+    <div className="container mx-auto px-4 h-16 md:h-20 flex items-center justify-between">
+      <Link to="/luxe" aria-label="Goldeals Club, espace Luxe" className="flex items-center gap-3">
+        <span className="font-display text-sm md:text-base tracking-[0.3em] uppercase text-foreground">Goldeals Club</span>
+        <span aria-hidden="true" className="h-5 w-px bg-foreground/20" />
+        <span className="font-display text-[10px] md:text-xs uppercase tracking-[0.35em] text-foreground/70">Luxe</span>
+      </Link>
+      <Link to="/" className="font-display text-[10px] uppercase tracking-[0.25em] text-foreground/50 hover:text-foreground transition-colors py-3">
+        Retour au site
+      </Link>
+    </div>
+  </header>
+);
+
+/** Pied de page propre à la vitrine Luxe : seulement les informations légales. */
+const PiedLuxe = () => (
+  <footer className="border-t border-foreground/10 mt-16">
+    <nav aria-label="Informations légales" className="container mx-auto px-4 py-8 flex flex-wrap justify-center gap-x-6 gap-y-2">
+      {[
+        ["/about", "À propos"],
+        ["/contact", "Contact"],
+        ["/privacy", "Confidentialité"],
+        ["/privacy#cookies", "Cookies"],
+        ["/terms", "Conditions"],
+        ["/mentions-legales", "Mentions légales"],
+      ].map(([to, label]) => (
+        <Link key={to} to={to} className="font-body text-[11px] text-foreground/50 hover:text-foreground transition-colors py-2">
+          {label}
+        </Link>
+      ))}
+    </nav>
+    <p className="pb-8 text-center font-body text-[11px] text-foreground/40">© {new Date().getFullYear()} Goldeals Club</p>
+  </footer>
+);
 
 const CATEGORIES: Record<string, string> = {
   sneakers: "Sneakers",
@@ -40,7 +85,8 @@ const Filtre = ({ actif, onClick, children }: { actif: boolean; onClick: () => v
 );
 
 const LuxePage = () => {
-  const { offres, chargement } = useOffresPremium();
+  const { offres: toutes, chargement } = useOffresPremium();
+  const offres = useMemo(() => toutes.filter((o) => estLuxe(o.brand)), [toutes]);
   const [genre, setGenre] = useState("");
   const [categorie, setCategorie] = useState("");
   const [creatrice, setCreatrice] = useState("");
@@ -75,7 +121,7 @@ const LuxePage = () => {
         canonical={`${SITE}/luxe`}
         noindex
       />
-      <Header />
+      <EnTeteLuxe />
       <div className="container mx-auto px-4 py-14 md:py-20">
         <div className="text-center max-w-2xl mx-auto">
           <p className="font-display text-[10px] uppercase tracking-[0.35em] text-foreground/40">Espace Luxe</p>
@@ -160,7 +206,7 @@ const LuxePage = () => {
           Goldeals Club est partenaire de ces maisons : nous pouvons percevoir une commission sur les achats effectués via ces liens, sans surcoût pour vous.
         </p>
       </div>
-      <Footer />
+      <PiedLuxe />
     </div>
   );
 };
