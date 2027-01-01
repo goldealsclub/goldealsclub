@@ -1,0 +1,417 @@
+{
+  "mode": "avant",
+  "format": "voix",
+  "fabriquee": "2027-01-01T22:36:57.197Z",
+  "retenues": [
+    {
+      "title": "adidas Originals Campus 00s Beta - Beige",
+      "brand": "adidas",
+      "merchant": "JD Sports",
+      "merchantLogo": "concept/partner-jdsports.png",
+      "logoCarre": true,
+      "imageUrl": "concept/offre-1.png",
+      "ratio": 0.4816031537450723,
+      "attache": {
+        "x": 0.607095926412615,
+        "y": 0.05319236016371077
+      },
+      "talon": "droite",
+      "vue": "profil",
+      "salePrice": 65,
+      "originalPrice": 120,
+      "discountPercent": 46,
+      "lien": "https://www.jdsports.fr/product/beige-adidas-originals-campus-00s-beta/19715629_jdsportsfr/",
+      "id": "awin-7322-45026558152",
+      "categorie": "sneakers",
+      "titreBrut": "adidas Originals Campus 00s Beta - Beige",
+      "nom": "Campus 00s Beta",
+      "prixVerifie": true,
+      "ancienConfirme": false
+    },
+    {
+      "title": "Nike Sportswear Air Max Invigor Homme",
+      "brand": "Nike",
+      "merchant": "Atmosfera Sport",
+      "merchantLogo": "concept/partner-atmosferasport.png",
+      "logoCarre": false,
+      "imageUrl": "concept/offre-3.png",
+      "ratio": 0.45430809399477806,
+      "attache": {
+        "x": 0.11096605744125326,
+        "y": 0.054425287356321836
+      },
+      "talon": "gauche",
+      "vue": "profil",
+      "salePrice": 72.8,
+      "originalPrice": 104,
+      "discountPercent": 30,
+      "lien": "https://www.atmosferasport.fr/nike/trainers-nike-sportswear-air-max-invigor-man-2554.html",
+      "id": "awin-114822-44751299545",
+      "categorie": "sneakers",
+      "titreBrut": "Chaussures Nike Sportswear Air Max Invigor Homme",
+      "nom": "Sportswear Air Max Invigor",
+      "prixVerifie": true,
+      "ancienConfirme": false
+    },
+    {
+      "title": "Patagonia Retro Pile Gilet",
+      "brand": "Patagonia",
+      "merchant": "Blue Tomato",
+      "merchantLogo": "concept/partner-bluetomato.svg",
+      "logoCarre": false,
+      "logoEchelle": 1.3,
+      "imageUrl": "concept/offre-4.png",
+      "ratio": 1.4503722084367245,
+      "attache": {
+        "x": 0.45161290322580644,
+        "y": 0.08303678357570572
+      },
+      "talon": "gauche",
+      "salePrice": 79.95,
+      "originalPrice": 119.95,
+      "discountPercent": 33,
+      "lien": "https://www.blue-tomato.com/fr-FR/product/--305386520-?campaign=affilinet%2Ffr%2Ffeed&utm_source=affiliate&utm_medium=cpo&utm_campaign=FR/Affilinet&ex_s=awin&ex_m=paid&ex_l=FR&_$ja=tsid:42904",
+      "id": "awin-13316-46108518652",
+      "categorie": "vestes",
+      "titreBrut": "Patagonia Retro Pile Gilet",
+      "nom": "Retro Pile Gilet",
+      "prixVerifie": true,
+      "ancienConfirme": false
+    },
+    {
+      "title": "Sweat Superdry Retro Outdoor Relaxed Fit Gris Homme",
+      "brand": "Superdry",
+      "merchant": "DressInn",
+      "merchantLogo": "concept/partner-dressinn.svg",
+      "logoCarre": false,
+      "imageUrl": "concept/offre-5.png",
+      "ratio": 1.4496221662468514,
+      "attache": {
+        "x": 0.5478589420654912,
+        "y": 0.04911381407471764
+      },
+      "talon": "droite",
+      "salePrice": 43.49,
+      "originalPrice": 74.99,
+      "discountPercent": 42,
+      "lien": "https://partners.tradeinn.com/c/?si=20602&li=1961534&wi=460459&pid=6136d775ef13e53d0c3a0feee6055e79&dl=dressinn%2Ffr%2Fsuperdry-sweat-shirt-retro-outdoor-relaxed-fit%2F142785104%2Fp%3Fid_producte%3D150553835%26country%3DFR&ws=",
+      "id": "awin-D20602-150553835",
+      "categorie": "hoodies",
+      "titreBrut": "Sweat Superdry Retro Outdoor Relaxed Fit Gris Homme",
+      "nom": "Sweat Retro Outdoor Relaxed",
+      "prixVerifie": true,
+      "ancienConfirme": false
+    },
+    {
+      "title": "Chaussures de running femme Puma MagMax NITRO™",
+      "brand": "PUMA",
+      "merchant": "Direct Running",
+      "merchantLogo": "concept/partner-directrunning.svg",
+      "logoCarre": false,
+      "imageUrl": "concept/offre-6.png",
+      "ratio": 0.52,
+      "attache": {
+        "x": 0.6085245901639345,
+        "y": 0.051437578814627995
+      },
+      "talon": "droite",
+      "vue": "profil",
+      "salePrice": 72.95,
+      "originalPrice": 190,
+      "discountPercent": 62,
+      "lien": "https://direct-running.fr/310089-12-chaussures-de-running-femme-puma-magmax-nitrotm-green?variant=10405292",
+      "id": "awin-65156-43961530638",
+      "categorie": "sneakers",
+      "titreBrut": "Chaussures de running femme Puma MagMax NITRO™",
+      "nom": "MagMax NITRO™",
+      "prixVerifie": true,
+      "ancienConfirme": true
+    }
+  ],
+  "montage": [
+    {
+      "src": "concept/montage-1.png",
+      "brand": "adidas",
+      "categorie": "sneakers",
+      "ratio": 0.47128712871287126,
+      "remise": 67,
+      "verifie": false,
+      "id": "awin-122628-46200496366",
+      "titre": "Gazelle Bold",
+      "boutique": "Snipes EU",
+      "prix": 40,
+      "ancien": 119.99
+    },
+    {
+      "src": "concept/montage-2.png",
+      "brand": "Carhartt",
+      "categorie": "casquette",
+      "ratio": 0.7151556156968877,
+      "remise": 58,
+      "verifie": false,
+      "id": "awin-13316-46108521502",
+      "titre": "Carhartt WIP Heart Patch Trucker Casquette noir",
+      "boutique": "Blue Tomato FR",
+      "prix": 18.95,
+      "ancien": 44.95
+    },
+    {
+      "src": "concept/montage-3.png",
+      "brand": "Jordan",
+      "categorie": "sac",
+      "ratio": 1.2849557522123893,
+      "remise": 57,
+      "verifie": false,
+      "id": "awin-122628-43822183918",
+      "titre": "Mini Air Patrol Backpack",
+      "boutique": "Snipes EU",
+      "prix": 15,
+      "ancien": 34.99
+    },
+    {
+      "src": "concept/montage-4.png",
+      "brand": "The North Face",
+      "categorie": "veste",
+      "ratio": 1.5004897159647403,
+      "remise": 26,
+      "verifie": false,
+      "id": "awin-7322-45357192388",
+      "titre": "The North Face Veste Nuptse 1996 - Gris",
+      "boutique": "JD Sports FR",
+      "prix": 260,
+      "ancien": 350
+    },
+    {
+      "src": "concept/montage-5.png",
+      "brand": "adidas",
+      "categorie": "sweat",
+      "ratio": 2.0372340425531914,
+      "remise": 67,
+      "verifie": false,
+      "id": "awin-D20602-145736399",
+      "titre": "Sweat Adidas Z.n.e Gris Femme",
+      "boutique": "DressInn FR",
+      "prix": 29.99,
+      "ancien": 90
+    },
+    {
+      "src": "concept/montage-6.png",
+      "brand": "Nike",
+      "categorie": "t-shirt",
+      "ratio": 1.3090753424657535,
+      "remise": 53,
+      "verifie": false,
+      "id": "awin-13316-46108529989",
+      "titre": "Nike SB Charcoal Dunk T-Shirt blanc",
+      "boutique": "Blue Tomato FR",
+      "prix": 18.95,
+      "ancien": 39.95
+    },
+    {
+      "src": "concept/montage-7.png",
+      "brand": "Napapijri",
+      "categorie": "doudoune",
+      "ratio": 1.2207171314741037,
+      "remise": 65,
+      "verifie": false,
+      "id": "awin-65156-36486134381",
+      "titre": "Veste Napapijri a-circular puffer 1",
+      "boutique": "Direct Running FR",
+      "prix": 194.49,
+      "ancien": 549
+    },
+    {
+      "src": "concept/montage-8.png",
+      "brand": "Jordan",
+      "categorie": "accessoire",
+      "ratio": 1.0404941660947151,
+      "remise": 64,
+      "verifie": false,
+      "id": "awin-122628-44573214020",
+      "titre": "Club Unstructured Hat",
+      "boutique": "Snipes EU",
+      "prix": 10,
+      "ancien": 27.99
+    }
+  ],
+  "scenes": [
+    {
+      "id": "accroche",
+      "frames": 167,
+      "prix": 36
+    },
+    {
+      "id": "o1",
+      "frames": 108,
+      "prix": 30
+    },
+    {
+      "id": "o2",
+      "frames": 117,
+      "prix": 30
+    },
+    {
+      "id": "o3",
+      "frames": 146,
+      "prix": 30
+    },
+    {
+      "id": "o4",
+      "frames": 131,
+      "prix": 30
+    },
+    {
+      "id": "o5",
+      "frames": 148,
+      "prix": 30
+    },
+    {
+      "id": "montage",
+      "frames": 153
+    },
+    {
+      "id": "fin",
+      "frames": 138
+    }
+  ],
+  "audit": [
+    {
+      "merchant": "JD Sports FR",
+      "title": "adidas Originals Campus 00s Beta - Gris",
+      "prixFlux": 60,
+      "status": "non-verifiable",
+      "detail": "HTTP 403"
+    },
+    {
+      "merchant": "JD Sports FR",
+      "title": "adidas Originals Samba XLG - Blanc",
+      "prixFlux": 65,
+      "status": "ok",
+      "livePrice": 65,
+      "pageTitle": "Blanc adidas Originals Samba XLG -  JD Sports France",
+      "detail": "prix confirmé 65.00 €"
+    },
+    {
+      "merchant": "JD Sports FR",
+      "title": "adidas Originals Campus 00s Beta - Gris",
+      "prixFlux": 65,
+      "status": "non-verifiable",
+      "detail": "HTTP 403"
+    },
+    {
+      "merchant": "JD Sports FR",
+      "title": "adidas Originals Campus 00s Beta - Beige",
+      "prixFlux": 65,
+      "status": "ok",
+      "livePrice": 65,
+      "pageTitle": "Beige adidas Originals Campus 00s Beta -  JD Sports France",
+      "detail": "prix confirmé 65.00 €"
+    },
+    {
+      "merchant": "Snipes EU",
+      "title": "Air Max Dn 8",
+      "prixFlux": 70,
+      "status": "epuise",
+      "livePrice": 70,
+      "detail": "rupture de stock"
+    },
+    {
+      "merchant": "Snipes EU",
+      "title": "Air Jordan 1 Low SE",
+      "prixFlux": 50,
+      "status": "ok",
+      "livePrice": 50,
+      "pageTitle": "Jordan Air Jordan 1 Low SE blanc | IQ9381-100 | SNIPES",
+      "detail": "prix confirmé 50.00 €"
+    },
+    {
+      "merchant": "Snipes EU",
+      "title": "1906",
+      "prixFlux": 70,
+      "status": "ok",
+      "livePrice": 70,
+      "pageTitle": "New Balance 1906 noir | U19068PN | SNIPES",
+      "detail": "prix confirmé 70.00 €"
+    },
+    {
+      "merchant": "Atmosfera Sport FR",
+      "title": "Chaussures de running Asics Gel-Lyte Femmes",
+      "prixFlux": 34,
+      "status": "ok",
+      "livePrice": 34,
+      "pageTitle": "Chaussures de running Asics Gel-Lyte Femmes | Atmósfera Sport",
+      "detail": "prix confirmé 34.00 €"
+    },
+    {
+      "merchant": "Atmosfera Sport FR",
+      "title": "Chaussures Puma Sportswear Suede Heart Ep pour femmes",
+      "prixFlux": 40,
+      "status": "ok",
+      "livePrice": 40,
+      "pageTitle": "Chaussures Puma Sportswear Suede Heart Ep pour femmes | Atmósfera Sport",
+      "detail": "prix confirmé 40.00 €"
+    },
+    {
+      "merchant": "Atmosfera Sport FR",
+      "title": "Chaussures de Running Asics Gel-Lyte Femme",
+      "prixFlux": 39,
+      "status": "non-verifiable",
+      "detail": "page injoignable (UND_ERR_SOCKET)"
+    },
+    {
+      "merchant": "Atmosfera Sport FR",
+      "title": "Chaussures Nike Sportswear Air Max Invigor Homme",
+      "prixFlux": 72.8,
+      "status": "ok",
+      "livePrice": 72.8,
+      "pageTitle": "Chaussures Nike Sportswear Air Max Invigor Homme | Atmósfera Sport",
+      "detail": "prix confirmé 72.80 €"
+    },
+    {
+      "merchant": "Blue Tomato FR",
+      "title": "Patagonia Retro Pile 1/2 Snap Pull polaire demi-zip gris",
+      "prixFlux": 99.95,
+      "status": "ok",
+      "livePrice": 99.95,
+      "pageTitle": "Patagonia Retro Pile 1/2 Snap Pull polaire demi-zip - acheter maintenant | ID-733851",
+      "detail": "prix confirmé 99.95 €"
+    },
+    {
+      "merchant": "Blue Tomato FR",
+      "title": "Patagonia Retro Pile Gilet",
+      "prixFlux": 79.95,
+      "status": "ok",
+      "livePrice": 79.95,
+      "pageTitle": "Patagonia Retro Pile Gilet - acheter maintenant | ID-568234",
+      "detail": "prix confirmé 79.95 €"
+    },
+    {
+      "merchant": "DressInn FR",
+      "title": "Sweat demi-zip Puma Run Ultraweave Bleu,Noir",
+      "prixFlux": 33.99,
+      "status": "ok",
+      "livePrice": 33.99,
+      "pageTitle": "Puma Sweat à demi-zip Run Ultraweave Bleu | Dressinn",
+      "detail": "prix confirmé 33.99 €"
+    },
+    {
+      "merchant": "DressInn FR",
+      "title": "Sweat Superdry Retro Outdoor Relaxed Fit Gris Homme",
+      "prixFlux": 42.99,
+      "status": "ok",
+      "livePrice": 43.49,
+      "pageTitle": "Superdry Sweat-shirt Retro Outdoor Relaxed Fit Gris | Dressinn",
+      "detail": "prix confirmé 43.49 €"
+    },
+    {
+      "merchant": "Direct Running FR",
+      "title": "Chaussures de running femme Puma MagMax NITRO™",
+      "prixFlux": 72.95,
+      "status": "ok",
+      "livePrice": 72.95,
+      "livePriceReference": 190,
+      "pageTitle": "Chaussures de running femme Puma MagMax NITRO™",
+      "detail": "prix confirmé 72.95 €, prix de référence 190.00 €"
+    }
+  ]
+}
