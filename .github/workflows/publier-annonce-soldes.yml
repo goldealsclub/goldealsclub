@@ -1,0 +1,43 @@
+name: Publier l'annonce des soldes
+# Publication unique de la vidéo d'annonce des soldes validée par Goldy le 30/12/2026
+# (Goldeals-Club-Soldes-Hiver-2027-Annonce-FINALE.mp4), demandée le 01/01/2027 :
+# Reel Facebook et Instagram, vidéo TikTok (Zernio) marquée « faite avec l'IA » (voix off générée).
+# Se lance seulement quand publication/demande.txt change sur cette branche. Aucune publicité, aucune dépense.
+on:
+  push:
+    branches: [publication-annonce-soldes]
+    paths: [publication/demande.txt]
+permissions:
+  contents: read
+concurrency:
+  group: publier-annonce-soldes
+  cancel-in-progress: false
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Vidéo, couverture et légende
+        run: ls -l publication/ && cat publication/annonce-soldes.txt
+      - name: Facebook + Instagram (Reels)
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+        run: node remotion/scripts/publish-social.mjs publication/annonce-soldes.mp4 --style=annonce-soldes --only=facebook,instagram
+      - name: TikTok (Zernio), contenu marqué IA
+        if: ${{ always() }}
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ZERNIO_TIKTOK_ACCOUNT_ID: ${{ secrets.ZERNIO_TIKTOK_ACCOUNT_ID }}
+        run: |
+          sed -i 's/video_made_with_ai: false/video_made_with_ai: true/' remotion/scripts/publish-tiktok.mjs
+          grep -n "video_made_with_ai" remotion/scripts/publish-tiktok.mjs
+          node remotion/scripts/publish-tiktok.mjs publication/annonce-soldes.mp4 --style=annonce-soldes
