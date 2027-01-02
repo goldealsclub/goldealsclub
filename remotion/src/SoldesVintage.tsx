@@ -706,7 +706,8 @@ const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; inde
             {/* retour à la ligne seulement entre deux mots (jamais au trait d'union : « B-Ambra ») */}
             {nomProduit.split(" ").map((m, i) => <React.Fragment key={i}>{i ? " " : ""}<span style={{ whiteSpace: "nowrap" }}>{m}</span></React.Fragment>)}
           </div>
-          {/* ancien prix : la rature est dessinée sur toute sa largeur, au crayon rouge */}
+          {/* ancien prix : la rature est dessinée sur toute sa largeur, au crayon rouge (absent si le prix de référence n'est pas fiable) */}
+          {deal.sansAncien ? null : (
           <div style={{ position: "absolute", left: 44, top: 226, display: "inline-block", fontFamily: JOST, fontWeight: 500, fontSize: 44, lineHeight: 1, color: NOIR, opacity: 0.72, whiteSpace: "nowrap" }}>
             {euros(deal.originalPrice)} €
             <svg viewBox="0 0 100 20" preserveAspectRatio="none" style={{ position: "absolute", left: "-5%", top: "22%", width: "110%", height: "56%", overflow: "visible" }}>
@@ -714,7 +715,8 @@ const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; inde
                 strokeDasharray="1" strokeDashoffset={(1 - crayon).toFixed(3)} style={{ mixBlendMode: "multiply" }} />
             </svg>
           </div>
-          <div style={{ position: "absolute", left: 40, top: 292 }}><Prix valeur={deal.salePrice} taille={150} apparition={tombe} /></div>
+          )}
+          <div style={{ position: "absolute", left: 40, top: deal.sansAncien ? 250 : 292 }}><Prix valeur={deal.salePrice} taille={150} apparition={tombe} /></div>
           {/* coup de tampon « soldé », posé dans le carton (aucun bord ne le traverse) */}
           {tampon > 0 ? (
             <svg width="200" height="200" viewBox="-100 -100 200 200" style={{ position: "absolute", left: 386, top: pub && ratio < 0.9 ? 54 : 14, overflow: "visible", mixBlendMode: "multiply",
@@ -727,7 +729,7 @@ const Offre: React.FC<{ mode: SoldesVintageProps["mode"]; deal: SoldesDeal; inde
                 <circle r="86" fill="none" stroke={ROUGE} strokeWidth={6} /><circle r="58" fill="none" stroke={ROUGE} strokeWidth={2.4} />
                 <text textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="15" letterSpacing="3" fill={ROUGE}><textPath href="#arc-haut" startOffset="50%">{mode === "pendant" ? "SOLDES · GOLDEALS" : "PROMO · GOLDEALS"}</textPath></text>
                 <text textAnchor="middle" fontFamily={JOST} fontWeight={700} fontSize="15" letterSpacing="3" fill={ROUGE}><textPath href="#arc-bas" startOffset="50%">{deal.prixVerifie ? "PRIX VÉRIFIÉ" : "OFFRE DU JOUR"}</textPath></text>
-                <text y="12" textAnchor="middle" fontFamily={PRIX} fontSize="32" fill={ROUGE}>−{pourcent} %</text>
+                <text y="12" textAnchor="middle" fontFamily={PRIX} fontSize="32" fill={ROUGE}>{deal.sansAncien ? "★" : `−${pourcent} %`}</text>
               </g>
             </svg>
           ) : null}
