@@ -390,6 +390,9 @@ jobs:
           [ "$N" -ge 3000 ] || { echo "::error::Catalogue trop petit ($N offres) : non publié"; exit 1; }
           # Authenticité des remises : comparaison entre partenaires, autres coloris, historique.
           curl -sSfL "https://raw.githubusercontent.com/${{ github.repository }}/data/deals-history.json.gz" -o /tmp/historique.json.gz || true
+          # Offres de la pub : relues dans la base si la fenêtre de deals-json les a laissées de côté (02/01/2027)
+          python3 scripts/offres-pub-rattrapage.py --test
+          python3 scripts/offres-pub-rattrapage.py /tmp/deals.json || echo "::warning::rattrapage des offres de la pub impossible"
           python3 scripts/test-verification-remises.py
           python3 scripts/verification-remises.py /tmp/deals.json /tmp/historique.json.gz
           # Gros catalogues (Direct Running) : seulement le meilleur et le plus tendance.
