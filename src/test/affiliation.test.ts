@@ -152,3 +152,13 @@ describe("Partage : adresse publique complète", () => {
     expect(adressePublique("https://www.goldealsclub.com/soldes")).toBe("https://www.goldealsclub.com/soldes");
   });
 });
+
+import { estDoubleClic } from "@/lib/ouvrir-offre";
+describe("double clic vers la boutique (02/01/2027)", () => {
+  it("un seul clic compté par offre en 1,5 s", () => {
+    expect(estDoubleClic("a", 1000)).toBe(false);
+    expect(estDoubleClic("a", 1800)).toBe(true);
+    expect(estDoubleClic("b", 1900)).toBe(false);
+    expect(estDoubleClic("a", 5000)).toBe(false);
+  });
+});

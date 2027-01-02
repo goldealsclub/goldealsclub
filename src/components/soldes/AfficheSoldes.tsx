@@ -125,11 +125,12 @@ function ArticleEtiquete({ a, t, zh, etat, actif, pos }: { a: ArticleBanniere; t
         <LienOffre offre={deal} emplacement="banniere-soldes" zone="titre" className="sd-nom" style={{ paddingRight: 64 }}>
           <span style={{ fontStyle: "normal", fontFamily: "'SD Jost', sans-serif", fontWeight: 700 }}>{deal.brand}</span> {deal.title.replace(new RegExp(`^${deal.brand}\\s+`, "i"), "")}
         </LienOffre>
-        <div className="sd-prix-ligne">
+        {/* le prix mène aussi à l'offre chez la boutique (02/01/2027) */}
+        <LienOffre offre={deal} emplacement="banniere-soldes" zone="prix" className="sd-prix-ligne sd-lien-prix" tabIndex={-1} ariaHidden>
           <Prix valeur={Number(deal.sale_price)} />
           {deal.original_price ? <AncienPrix valeur={Number(deal.original_price)} /> : null}
           <span className="sd-vh sd-remise">−{remise} %</span>
-        </div>
+        </LienOffre>
         <LienBoutique deal={deal} source="banniere-soldes" className="sd-plaque">{t.voirChez} {boutique}</LienBoutique>
         <OutilsOffre deal={deal} emplacement="banniere-soldes" t={t} />
       </div>

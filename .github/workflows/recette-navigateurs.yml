@@ -19,6 +19,9 @@ jobs:
       # navigateurs de la version de « playwright » du projet (comme le contrôle du site en ligne)
       - run: node node_modules/playwright/cli.js install --with-deps chromium firefox webkit
       - run: node scripts/controle-site/navigateurs.mjs "${{ inputs.site }}"
+      # Parcours complets (pubs, horloge simulée, recherche, filtres, favoris, partage) : Chromium
+      - if: always()
+        run: node scripts/controle-site/recette-complete.mjs "${{ inputs.site }}"
       - if: always()
         uses: actions/upload-artifact@v4
         with:

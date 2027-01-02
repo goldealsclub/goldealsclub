@@ -13,19 +13,15 @@ describe("partage d'un bon plan", () => {
   });
   it("message enrichi FR d'après les vraies données", () => {
     const m = messagePartage(nb, "https://x", "fr");
-    expect(m).toContain("🔥 Regarde ce bon plan !");
-    expect(m).toContain("👟 New Balance 2010");
-    expect(m).toMatch(/💰 70 € au lieu de 159,99 €/);
-    expect(m).toMatch(/🏷️ −56 % chez Snipes/);
-    expect(m).toContain("Découvert sur Goldeals Club 👇\nhttps://x");
+    expect(m).toBe("🔥 J'ai trouvé une super offre !\n\nNew Balance 2010\n70 € au lieu de 159,99 € (-56 %)\nDisponible chez Snipes\n\nDécouvre l'offre sur Goldeals Club 👇\nhttps://x");
   });
   it("EN / ES", () => {
-    expect(messagePartage(nb, "u", "en")).toContain("Check out this deal!");
-    expect(messagePartage(nb, "u", "es")).toContain("¡Mira esta oferta!");
+    expect(messagePartage(nb, "u", "en")).toContain("I found a great deal!");
+    expect(messagePartage(nb, "u", "es")).toContain("¡He encontrado una oferta genial!");
   });
   it("rien d'inventé : pas de remise sans prix barré", () => {
     const m = messagePartage({ ...nb, original_price: null }, "u", "fr");
-    expect(m).not.toMatch(/au lieu de|−\d+ %/);
+    expect(m).not.toMatch(/au lieu de|-\d+ %/);
   });
   it("marque non répétée", () => {
     expect(nomProduit({ ...nb, title: "New Balance 2010 Grey" })).toBe("New Balance 2010 Grey");

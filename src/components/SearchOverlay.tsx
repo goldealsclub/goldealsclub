@@ -160,7 +160,7 @@ const SearchOverlay = ({ open, onClose }: SearchOverlayProps) => {
     else if (item.deal) {
       // Produit : directement chez la boutique (lien affilié vérifié), sinon sa fiche.
       const lien = lienOffre(item.deal, "recherche");
-      if (lien) { clicOffre(item.deal, "recherche", "titre"); window.open(lien, "_blank", "noopener"); }
+      if (lien && clicOffre(item.deal, "recherche", "titre")) window.open(lien, "_blank", "noopener");
       else navigate(`/deal/${item.deal.id}`);
     }
   }, [lignes, query, navigate, onClose, submitQuery]);

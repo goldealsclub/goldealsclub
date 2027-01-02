@@ -162,8 +162,8 @@ export default function PartageOffre({ offre, chemin, titre, declencheur, emplac
       <Dialog open={ouvert} onOpenChange={setOuvert}>
         <DialogContent
           className={mobile
-            ? "top-auto bottom-0 translate-y-0 left-0 translate-x-0 max-w-none rounded-t-2xl rounded-b-none p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-h-[88vh] overflow-y-auto data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 data-[state=open]:slide-in-from-left-0 data-[state=closed]:slide-out-to-left-0 data-[state=open]:slide-in-from-top-[100%]"
-            : "max-w-md p-6"}
+            ? "grid-cols-[minmax(0,1fr)] top-auto bottom-0 translate-y-0 left-0 translate-x-0 max-w-none rounded-t-2xl rounded-b-none p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-h-[88vh] overflow-y-auto data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 data-[state=open]:slide-in-from-left-0 data-[state=closed]:slide-out-to-left-0 data-[state=open]:slide-in-from-top-[100%]"
+            : "grid-cols-[minmax(0,1fr)] max-w-md p-6 max-h-[88vh] overflow-y-auto"}
           onClick={(e) => e.stopPropagation()}
         >
           {mobile && <div className="mx-auto -mt-1 mb-1 h-1 w-10 rounded-full bg-foreground/20" aria-hidden="true" />}
@@ -174,7 +174,7 @@ export default function PartageOffre({ offre, chemin, titre, declencheur, emplac
               {offre.image_url && <img src={offre.image_url} alt="" className="w-14 h-14 object-contain bg-photo shrink-0" loading="lazy" />}
               <div className="min-w-0">
                 <p className="font-display text-xs uppercase tracking-wide line-clamp-2">{nomProduit(offre)}</p>
-                <p className="text-[11px] font-body text-foreground/65 mt-0.5">{apercu.split("\n").filter((l) => l.startsWith("💰") || l.startsWith("🏷️")).join(" · ").replace(/💰 |🏷️ /g, "")}</p>
+                <p className="text-[11px] font-body text-foreground/70 mt-0.5">{apercu.split("\n").slice(3, 5).filter(Boolean).join(" · ")}</p>
               </div>
             </div>
           )}
@@ -186,7 +186,7 @@ export default function PartageOffre({ offre, chemin, titre, declencheur, emplac
                 <Share2 className="w-4 h-4" strokeWidth={1.75} /> Choisir une application de mon téléphone
               </button>
             )}
-            <div className="grid grid-cols-4 gap-1">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(68px,1fr))] gap-1">
               {prives.map((c) => (
                 <Tuile key={c.id} id={c.id} nom={c.nom} onClick={() => void viaCanal(c)}
                   etiquette={c.id === "messenger" ? "Envoyer sur Messenger (message copié, puis Messenger ouvert)" : c.copier ? `${c.nom} : copier le message puis ouvrir l'application` : `Envoyer par ${c.nom}`} />
@@ -196,7 +196,7 @@ export default function PartageOffre({ offre, chemin, titre, declencheur, emplac
 
           <div>
             <p className="text-[10px] font-display uppercase tracking-[0.18em] text-foreground/60 mb-2">Publier et partager</p>
-            <div className="grid grid-cols-4 gap-1">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(68px,1fr))] gap-1">
               {publics.map((c) => (
                 <Tuile key={c.id} id={c.id} nom={c.id === "facebook" ? "Publier sur Facebook" : c.nom} onClick={() => void viaCanal(c)} etiquette={c.id === "facebook" ? "Publier sur Facebook" : `Partager sur ${c.nom}`} />
               ))}
@@ -209,10 +209,12 @@ export default function PartageOffre({ offre, chemin, titre, declencheur, emplac
           {offre && (
             <details className="text-[11px] font-body text-foreground/70">
               <summary className="cursor-pointer select-none">Voir le message envoyé</summary>
-              <pre className="mt-2 whitespace-pre-wrap font-body bg-foreground/[0.04] p-3 border border-foreground/10 select-all">{apercu}</pre>
+              {/* adresse longue : coupée n'importe où plutôt que d'élargir la fenêtre (cause du débordement de 52 à 91 px) */}
+              <pre className="mt-2 whitespace-pre-wrap break-words [overflow-wrap:anywhere] max-w-full font-body bg-foreground/[0.04] p-3 border border-foreground/10 select-all">{apercu}</pre>
             </details>
           )}
           {copie && <span className="sr-only" role="status"><Check /> copié</span>}
+          <button type="button" onClick={() => setOuvert(false)} className="w-full min-h-[44px] border border-foreground/20 text-[11px] font-display uppercase tracking-[0.18em] hover:border-foreground/50">Fermer</button>
         </DialogContent>
       </Dialog>
     </>

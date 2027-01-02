@@ -186,3 +186,17 @@ export function compactDeals(list) {
     return out;
   });
 }
+
+/**
+ * Autre taille officielle de LA MÊME photo, quand le fichier d'origine a disparu du CDN (02/01/2027) :
+ * blazimg « …_1200x.webp » → « …_2000x2000.webp » ; Dr. Martens « drmartens/31060362.80 » →
+ * « drmartens/NX_31060362.80 ». Jamais une autre photo, un autre produit ou un autre coloris.
+ * Même règle que scripts/sante-images.py (qui répare le catalogue chaque nuit).
+ */
+export function varianteImage(url) {
+  const u = String(url || "");
+  if (/cdn\.blazimg\.com\/.*_1200x\.\w+(\?.*)?$/.test(u)) return u.replace(/_1200x(\.\w+)(\?.*)?$/, "_2000x2000$1");
+  const m = /(amplience\.net\/i\/drmartens\/)(\d)/.exec(u);
+  if (m) return u.slice(0, m.index + m[1].length) + "NX_" + u.slice(m.index + m[1].length);
+  return null;
+}

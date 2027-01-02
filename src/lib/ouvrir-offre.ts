@@ -51,7 +51,19 @@ const appareil = () => {
  * À appeler dans le onClick du lien vers la boutique. Met à jour le lien (référence de clic
  * fraîche) juste avant la navigation, enregistre le clic, ajoute l'offre aux « Vus récemment ».
  */
-export function clicOffre(offre: OffreCliquable, emplacement: string, zone: ZoneClic, cible?: HTMLAnchorElement | null) {
+// Double clic / double tap (02/01/2027) : un seul onglet ouvert et un seul clic compté par offre
+// dans un intervalle de 1,5 s.
+let dernier: { id: string; t: number } | null = null;
+export const DELAI_DOUBLE_CLIC_MS = 1500;
+export function estDoubleClic(id: string, maintenant = Date.now()): boolean {
+  const doublon = !!dernier && dernier.id === id && maintenant - dernier.t < DELAI_DOUBLE_CLIC_MS;
+  if (!doublon) dernier = { id, t: maintenant };
+  return doublon;
+}
+
+/** false : second clic rapproché sur la même offre, à ignorer (l'appelant annule la navigation). */
+export function clicOffre(offre: OffreCliquable, emplacement: string, zone: ZoneClic, cible?: HTMLAnchorElement | null): boolean {
+  if (estDoubleClic(offre.id)) return false;
   const frais = lienOffre(offre, emplacement);
   if (cible && frais) cible.href = frais;
   try {
@@ -74,4 +86,5 @@ export function clicOffre(offre: OffreCliquable, emplacement: string, zone: Zone
       appareil: appareil(),
     },
   });
+  return true;
 }

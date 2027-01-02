@@ -55,11 +55,12 @@ function CaseVitrine({ deal, t, onCasse, prioritaire, court, rang }: { deal: Dea
       <div className="sd-ticket">
         <span className="sd-chez">{t.chez} <b>{boutique}</b></span>
         <LienOffre offre={deal} emplacement="vitrine-soldes" zone="titre" className="sd-nom-court" tabIndex={-1}><b>{deal.brand}</b> {titre}</LienOffre>
-        <div className="sd-prix-ligne">
+        {/* le prix mène aussi à l'offre chez la boutique (02/01/2027) */}
+        <LienOffre offre={deal} emplacement="vitrine-soldes" zone="prix" className="sd-prix-ligne sd-lien-prix" tabIndex={-1} ariaHidden>
           <Prix valeur={Number(deal.sale_price)} />
           {deal.original_price ? <AncienPrix valeur={Number(deal.original_price)} /> : null}
           <span className="sd-vh sd-remise">−{remise} %</span>
-        </div>
+        </LienOffre>
       </div>
       <LienBoutique deal={deal} source="vitrine-soldes" className="sd-plaque sd-voir">{court ? t.voir : `${t.voirChez} ${boutique}`}</LienBoutique>
     </article>

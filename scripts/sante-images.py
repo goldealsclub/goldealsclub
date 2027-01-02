@@ -114,8 +114,27 @@ def par_proxy(url):
     return "https://wsrv.nl/?url=" + urllib.parse.quote(re.sub(r"^https?://", "", url), safe="") + "&w=400&output=webp&q=80"
 
 
+def interieure(url):
+    """Image d'origine derrière l'enveloppe Awin (images2.productserve.com/?…&url=ssl:cdn…)."""
+    if "productserve.com" in url:
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).get("url")
+        if q:
+            return "https://" + re.sub(r"^(ssl:|https?://)", "", q[0])
+    return url
+
+
 def variantes(url):
+    """Autres tailles officielles de LA MÊME photo (même fichier, même produit, même coloris) :
+    jamais une autre photo. Vérifiées le 02/01/2027 sur les 30 images en échec :
+      - blazimg (Direct Running, Training Fit…) : « …_1200x.webp » supprimé, « …_2000x2000.webp » servi ;
+      - Dr. Martens (Amplience) : « drmartens/31060362.80.png » supprimé, « drmartens/NX_31060362.80.png » servi."""
     v = []
+    url = interieure(url)
+    if "blazimg.com" in url:
+        v.append(re.sub(r"_1200x(\.\w+)(\?.*)?$", r"_2000x2000\1", url))
+    m = re.search(r"(amplience\.net/i/drmartens/)(\d)", url)
+    if m:
+        v.append(url[:m.start(2)] + "NX_" + url[m.start(2):])
     sans = url.split("?")[0]
     if sans != url:
         v.append(sans)
@@ -123,7 +142,7 @@ def variantes(url):
     if m:
         for t in ("800", "600"):
             v.append(sans[:m.start(1)] + t + sans[m.end(1):])
-    return v
+    return [x for x in dict.fromkeys(v) if x != url]
 
 
 def controler(url):
@@ -210,13 +229,18 @@ def traiter(deals, cache, controle=controler, budget=BUDGET, maintenant=None, pr
     # les jamais contrôlées d'abord, puis les plus anciennes
     urls.sort(key=lambda u: (u in cache, (cache.get(u) or {}).get("t", "")))
     a_faire = urls[:budget]
+    avant = {u: dict(cache[u]) for u in a_faire if u in cache}
     with ThreadPoolExecutor(FILS) as pool:
         for u, r in zip(a_faire, pool.map(controle, a_faire)):
             cache[u] = {**r, "t": maintenant.isoformat(timespec="seconds")}
 
     controlees = len(a_faire)
-    echecs = sum(1 for u in a_faire if cache[u]["etat"] == "defectueuse")
-    securite = controlees >= 50 and echecs / controlees > SEUIL_SECURITE
+    # Garde-fou « panne générale » calculé sur les images qui fonctionnaient ou n'avaient jamais été
+    # contrôlées (02/01/2027) : les images déjà en échec sont recontrôlées à chaque passage, et leur
+    # échec répété faisait croire à une panne (30 sur 587 = 5,1 %) : plus rien n'était retiré.
+    neuves = [u for u in a_faire if (avant.get(u) or {}).get("etat") != "defectueuse"]
+    echecs = sum(1 for u in neuves if cache[u]["etat"] == "defectueuse")
+    securite = len(neuves) >= 50 and echecs / len(neuves) > SEUIL_SECURITE
 
     originales = {d.get("image_url") for d in deals}
     # Par serveur d'images (02/01/2027) : un 403 sur un serveur qui sert normalement ses autres
@@ -339,6 +363,17 @@ def tester():
     json.dump({"offres": [{"id": "awin-D17002-404486_09_4070032660578"}, {"id": "awin-D14965-1040607500838D8B003"}, {"id": "awin-65156-1"}]}, f); f.close()
     ex, pre = prefixes_pub(f.name); os.unlink(f.name)
     assert "awin-D17002-404486_09_" in pre and "awin-D14965-1040607500838D8B" in pre and "awin-65156-1" in ex, (ex, pre)
+    # images déjà en échec recontrôlées : pas de faux « panne générale »
+    c3 = {f"https://i/{i}.jpg": {"etat": "defectueuse", "raison": "http_404", "t": t0.isoformat()} for i in range(10)}
+    d3 = [{"id": str(i), "merchant": "M", "image_url": f"https://i/{i}.jpg"} for i in range(100)]
+    c3.update({f"https://i/{i}.jpg": {"etat": "valide", "t": t0.isoformat()} for i in range(10, 100)})
+    g, r = traiter([dict(d) for d in d3], c3, lambda u: {"etat": "defectueuse", "raison": "http_404"}, maintenant=t0 + timedelta(days=1))
+    assert not r["securite"] and r["exclues"] == 10, r
+    # variantes officielles (même photo)
+    v = variantes("https://images2.productserve.com/?w=1200&h=1200&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fd%2Fx%2Fdx7956_virtual_front_-_1200x.webp")
+    assert v[0] == "https://cdn.blazimg.com/1800/product/d/x/dx7956_virtual_front_-_2000x2000.webp", v
+    v = variantes("https://cdn.media.amplience.net/i/drmartens/31060362.80.png?$medium$&bg=rgb(226%2C216%2C202)")
+    assert v[0] == "https://cdn.media.amplience.net/i/drmartens/NX_31060362.80.png?$medium$&bg=rgb(226%2C216%2C202)", v
     print("sante-images : tests OK")
 
 

@@ -18,6 +18,7 @@ import ShareMenu from "@/components/ShareMenu";
 import AlertePrix from "@/components/AlertePrix";
 import OffreTerminee from "@/components/OffreTerminee";
 import SignalerOffre from "@/components/SignalerOffre";
+import { varianteImage } from "@/lib/catalogue-compact.js";
 import AlertesBonsPlans from "@/components/AlertesBonsPlans";
 import AlerteSoldes from "@/components/AlerteSoldes";
 import { FIN_INSCRIPTION_SOLDES } from "@/lib/alerte-soldes.js";
@@ -147,7 +148,15 @@ const DealPage = () => {
             transition={{ duration: 0.5, ease: "easeOut" }}
             className="relative aspect-square overflow-hidden bg-photo"
           >
-            <img src={deal.image_url} alt={deal.title} className="w-full h-full object-contain photo-fondue" />
+            {/* Photo disparue du CDN : même photo en autre taille officielle, sinon visuel de repli (jamais de cadre vide) */}
+            <img src={deal.image_url} alt={deal.title} className="w-full h-full object-contain photo-fondue"
+              onError={(e) => {
+                const img = e.currentTarget;
+                const v = varianteImage(deal.image_url);
+                if (v && img.dataset.essai !== "variante") { img.dataset.essai = "variante"; img.src = v; return; }
+                img.style.display = "none";
+                img.parentElement?.setAttribute("data-image", "secours");
+              }} />
             {deal.discount_percent && deal.discount_percent > 0 && (
               <div className="absolute top-4 left-4 bg-primary text-primary-foreground px-3 py-1.5 text-xs font-display tracking-wider">
                 -{deal.discount_percent}%
@@ -268,7 +277,7 @@ const DealPage = () => {
                 href={lienAffilie}
                 target="_blank"
                 rel="sponsored noopener noreferrer"
-                onClick={(e) => { setOuverture(true); window.setTimeout(() => setOuverture(false), 4000); clicOffre(deal, "deal_page", "bouton", e.currentTarget); }}
+                onClick={(e) => { setOuverture(true); window.setTimeout(() => setOuverture(false), 4000); if (!clicOffre(deal, "deal_page", "bouton", e.currentTarget)) e.preventDefault(); }}
                 className="flex sm:inline-flex w-full sm:w-auto items-center justify-center gap-3 bg-primary text-primary-foreground px-8 py-4 text-[11px] font-display uppercase tracking-[0.2em] hover:bg-foreground/80 transition-colors mb-6"
               >
                 {ouverture ? `Ouverture de ${nomBoutique(deal.merchant)}…` : `${t.seeOfferAt} ${nomBoutique(deal.merchant)}`}

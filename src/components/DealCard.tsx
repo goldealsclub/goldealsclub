@@ -11,6 +11,7 @@ import FlameIndicator from "./FlameIndicator";
 import ShareMenu from "./ShareMenu";
 import LienOffre from "./LienOffre";
 import { lienOffre, clicOffre } from "@/lib/ouvrir-offre";
+import { varianteImage } from "@/lib/catalogue-compact.js";
 import { motion } from "framer-motion";
 import { ThumbsUp, ThumbsDown } from "lucide-react";
 import { useDealVotes } from "@/hooks/use-deal-votes";
@@ -111,6 +112,10 @@ const DealCard = ({ deal, featured = false, emplacement = "carte" }: DealCardPro
   // Si le proxy d'images (wsrv.nl) échoue, on retente l'image d'origine avant de masquer la
   // carte : une panne du proxy ne doit pas vider le site.
   const [imageDirecte, setImageDirecte] = useState(false);
+  // Dernier essai : même photo dans une autre taille officielle du CDN (voir varianteImage).
+  const variante = varianteImage(deal.image_url);
+  const [imageVariante, setImageVariante] = useState(false);
+  const echecDirect = () => (variante && !imageVariante ? setImageVariante(true) : setImageBroken(true));
   // Fond gris clair dans la photo (certaines boutiques) : on éclaircit la photo juste assez
   // pour que ce gris devienne blanc, que le fondu change ensuite en gris du site. Toutes les
   // fiches ont ainsi le même fond, sans rectangle plus foncé autour du produit.
@@ -167,7 +172,7 @@ const DealCard = ({ deal, featured = false, emplacement = "carte" }: DealCardPro
             <span className="font-body text-[11px] text-foreground/60">{t.photoIndisponible}</span>
           </div>
         ) : <img
-          src={imageDirecte ? enhancedImageUrl : buildSrc(600)}
+          src={imageVariante ? variante! : imageDirecte ? enhancedImageUrl : buildSrc(600)}
           srcSet={imageDirecte ? undefined : srcSet}
           sizes={imageDirecte ? undefined : sizes}
           alt={deal.title}
@@ -184,13 +189,13 @@ const DealCard = ({ deal, featured = false, emplacement = "carte" }: DealCardPro
             // (une seule offre visible par page). Seuil abaissé à 100 px.
             if (img.naturalWidth < 100 || img.naturalHeight < 100) {
               // Trop petite par le proxy : on tente l'image d'origine avant le repli.
-              if (imageDirecte) setImageBroken(true); else setImageDirecte(true);
+              if (imageDirecte) echecDirect(); else setImageDirecte(true);
               return;
             }
             setImageLoaded(true);
             if (!imageDirecte) setEclat(eclatPourFondBlanc(img));
           }}
-          onError={() => (imageDirecte ? setImageBroken(true) : setImageDirecte(true))}
+          onError={() => (imageDirecte ? echecDirect() : setImageDirecte(true))}
         />}
         {/* Hover overlay */}
         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-foreground/10">
@@ -333,7 +338,7 @@ const DealCard = ({ deal, featured = false, emplacement = "carte" }: DealCardPro
           href={directe}
           target="_blank"
           rel="sponsored noopener noreferrer"
-          onClick={(e) => clicOffre(deal, emplacement, "bouton", e.currentTarget)}
+          onClick={(e) => { if (!clicOffre(deal, emplacement, "bouton", e.currentTarget)) e.preventDefault(); }}
           ref={cta.conteneur}
           className="carte-cta relative overflow-hidden mt-3 flex w-full items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 bg-primary text-primary-foreground text-[10px] font-display uppercase tracking-wider hover:bg-foreground/80 transition-colors text-center"
           aria-label={`${t.seeOfferAt} ${boutique} (nouvel onglet)`}

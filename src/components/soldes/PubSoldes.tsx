@@ -35,7 +35,8 @@ function CartePub({ ligne, rang }: { ligne: LignePub; rang: number }) {
         <div className="sd-pub-photo"><img src={pub.image} alt="" loading={vedette ? "eager" : "lazy"} width={600} height={600} /></div>
         <div className="sd-pub-infos">
           <p className="sd-pub-marque">{nom}</p>
-          <p className="sd-pub-epuisee">Offre épuisée chez {pub.boutique}</p>
+          {/* Absente du catalogue ≠ rupture confirmée chez la boutique (02/01/2027) */}
+          <p className="sd-pub-epuisee">Offre actuellement indisponible chez {pub.boutique}</p>
           {alternatives.length ? (
             <div className="sd-pub-alternatives">
               <p>À la place :</p>
@@ -63,13 +64,22 @@ function CartePub({ ligne, rang }: { ligne: LignePub; rang: number }) {
         {remise ? <Tampon remise={remise} verifie={deal.verif === "partenaire"} className="sd-pub-tampon" /> : null}
       </LienBoutique>
       <div className="sd-pub-infos">
-        <p className="sd-pub-marque">{pub.marque}</p>
-        <p className="sd-pub-nom">{pub.nom}</p>
+        {/* Marque, nom et prix mènent aussi à l'offre chez la boutique, comme dans le catalogue (02/01/2027) */}
+        <LienBoutique deal={deal} source={source} zone="titre" className="sd-pub-lien">
+          <p className="sd-pub-marque">{pub.marque}</p>
+          <p className="sd-pub-nom">{pub.nom}</p>
+        </LienBoutique>
         <p className="sd-pub-chez">chez <strong>{nomBoutique(deal.merchant)}</strong></p>
-        <div className="sd-pub-prix">
-          {ancien > prix ? <AncienPrix valeur={ancien} /> : null}
-          <Prix valeur={prix} />
-        </div>
+        <LienBoutique deal={deal} source={source} zone="prix" className="sd-pub-lien">
+          <div className="sd-pub-prix">
+            {ancien > prix ? <AncienPrix valeur={ancien} /> : null}
+            <Prix valeur={prix} />
+          </div>
+        </LienBoutique>
+        {/* Tailles vendues à ce prix, quand la boutique les indique (Napapijri : XS, S et M seulement) */}
+        {Array.isArray(deal.sizes) && deal.sizes.length > 0 && deal.sizes.length <= 8 ? (
+          <p className="sd-pub-tailles">{deal.sizes.length === 1 ? "Taille" : "Tailles"} à ce prix : {deal.sizes.join(", ")}</p>
+        ) : null}
         {etat === "baisse" ? <p className="sd-pub-note">Encore moins cher que dans notre pub !</p> : null}
         {etat === "hausse" ? <p className="sd-pub-note">Prix relevé par la boutique depuis notre pub (il était de {pub.prix.toLocaleString("fr-FR", { minimumFractionDigits: pub.prix % 1 ? 2 : 0 })} €).</p> : null}
         {etat === "hausse" && alternatives.length ? (

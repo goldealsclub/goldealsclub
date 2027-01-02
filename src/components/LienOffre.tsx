@@ -62,7 +62,7 @@ const LienOffre = ({ offre, emplacement, zone, className, style, children, ariaL
           e.preventDefault();
           return;
         }
-        clicOffre(offre, emplacement, zone, e.currentTarget);
+        if (!clicOffre(offre, emplacement, zone, e.currentTarget)) { e.preventDefault(); return; }
         onOuvert?.();
       }}
     >

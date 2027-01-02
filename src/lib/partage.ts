@@ -43,7 +43,6 @@ const prix = (v: number, devise = "EUR", lang: Langue = "fr") => {
   return new Intl.NumberFormat(loc, { style: "currency", currency: devise || "EUR", minimumFractionDigits: entier ? 0 : 2, maximumFractionDigits: 2 }).format(v).replace(/[\u00a0\u202f]/g, " ");
 };
 
-const EMOJI: Record<string, string> = { sneakers: "👟", vestes: "🧥", hoodies: "🧥", "t-shirts": "👕", pantalons: "👖", accessoires: "🧢" };
 
 /** Nom complet sans répéter la marque (« New Balance » + « New Balance 2010 » → « New Balance 2010 »). */
 export function nomProduit(o: OffrePartagee): string {
@@ -55,9 +54,9 @@ export function nomProduit(o: OffrePartagee): string {
 }
 
 const TEXTES = {
-  fr: { accroche: "🔥 Regarde ce bon plan !", auLieuDe: "au lieu de", chez: "chez", decouvert: "Découvert sur Goldeals Club 👇", sujet: "Un bon plan pour toi" },
-  en: { accroche: "🔥 Check out this deal!", auLieuDe: "instead of", chez: "at", decouvert: "Found on Goldeals Club 👇", sujet: "A deal for you" },
-  es: { accroche: "🔥 ¡Mira esta oferta!", auLieuDe: "en lugar de", chez: "en", decouvert: "Descubierto en Goldeals Club 👇", sujet: "Una oferta para ti" },
+  fr: { accroche: "🔥 J'ai trouvé une super offre !", auLieuDe: "au lieu de", dispo: "Disponible chez", decouvert: "Découvre l'offre sur Goldeals Club 👇", sujet: "Une super offre pour toi" },
+  en: { accroche: "🔥 I found a great deal!", auLieuDe: "instead of", dispo: "Available at", decouvert: "See the deal on Goldeals Club 👇", sujet: "A great deal for you" },
+  es: { accroche: "🔥 ¡He encontrado una oferta genial!", auLieuDe: "en lugar de", dispo: "Disponible en", decouvert: "Descubre la oferta en Goldeals Club 👇", sujet: "Una oferta genial para ti" },
 };
 
 /**
@@ -66,18 +65,18 @@ const TEXTES = {
  */
 export function messagePartage(o: OffrePartagee, lien: string, lang: Langue = "fr"): string {
   const t = TEXTES[lang] || TEXTES.fr;
-  const lignes = [t.accroche, ""];
-  lignes.push(`${EMOJI[String(o.category || "")] || "🛍️"} ${nomProduit(o)}`);
+  // Message court et naturel (02/01/2027) : produit, prix (et remise réelle), boutique, lien.
+  const lignes = [t.accroche, "", nomProduit(o)];
   const s = Number(o.sale_price);
   const a = Number(o.original_price);
-  if (Number.isFinite(s) && s > 0) {
-    lignes.push(Number.isFinite(a) && a > s ? `💰 ${prix(s, o.currency || "EUR", lang)} ${t.auLieuDe} ${prix(a, o.currency || "EUR", lang)}` : `💰 ${prix(s, o.currency || "EUR", lang)}`);
-  }
   const remise = Number.isFinite(a) && a > s && s > 0 ? Math.round(((a - s) / a) * 100) : null;
+  if (Number.isFinite(s) && s > 0) {
+    lignes.push(remise && remise >= 1
+      ? `${prix(s, o.currency || "EUR", lang)} ${t.auLieuDe} ${prix(a, o.currency || "EUR", lang)} (-${remise} %)`
+      : prix(s, o.currency || "EUR", lang));
+  }
   const boutique = o.merchant ? nomBoutique(o.merchant) : "";
-  if (remise && boutique) lignes.push(`🏷️ −${remise} % ${t.chez} ${boutique}`);
-  else if (remise) lignes.push(`🏷️ −${remise} %`);
-  else if (boutique) lignes.push(`🏷️ ${t.chez} ${boutique}`);
+  if (boutique) lignes.push(`${t.dispo} ${boutique}`);
   lignes.push("", t.decouvert, lien);
   return lignes.join("\n");
 }
