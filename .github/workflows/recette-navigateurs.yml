@@ -10,15 +10,14 @@ permissions:
   contents: read
 jobs:
   recette:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - run: npm i --no-save playwright@1
-      - run: npx playwright install --with-deps chromium firefox webkit
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      # navigateurs de la version de « playwright » du projet (comme le contrôle du site en ligne)
+      - run: node node_modules/playwright/cli.js install --with-deps chromium firefox webkit
       - run: node scripts/controle-site/navigateurs.mjs "${{ inputs.site }}"
       - if: always()
         uses: actions/upload-artifact@v4
