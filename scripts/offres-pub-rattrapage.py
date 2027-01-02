@@ -65,8 +65,10 @@ def fusionner(deals, lignes, offres):
         if not vise or not (float(vise.get("original_price") or 0) > float(vise.get("sale_price") or 0) > 0):
             continue
         offre = {kk: v for kk, v in vise.items() if kk != "size"}
-        if g["tailles"]:
-            offre["sizes"] = list(dict.fromkeys(g["tailles"]))[:60]
+        # seulement les tailles vendues au même prix (Napapijri : XS-M à 91,53 €, L à 240 €, XL à 219 €)
+        tailles = [str(l["size"]) for l in g["lignes"] if l.get("size") and abs(float(l.get("sale_price") or 0) - float(vise.get("sale_price") or 0)) < 0.01]
+        if tailles:
+            offre["sizes"] = list(dict.fromkeys(tailles))[:60]
         if offre["id"] in ids:
             continue
         if k in par_image:
@@ -86,7 +88,7 @@ def tester():
     offres = [{"id": "awin-65156-1"}, {"id": "awin-D17002-404486_09_4070032660578"}]
     l = lambda i, img, s, t="T": {"id": i, "merchant": "M", "image_url": img, "sale_price": 29.43, "original_price": 75, "size": s, "title": t, "brand": "B"}
     deals = [{"id": "awin-D17002-404486_09_111", "merchant": "M", "image_url": "p.jpg"}]
-    j = fusionner(deals, [l("awin-65156-1", "a.jpg", "S"), l("awin-65156-2", "a.jpg", "M"), l("awin-D17002-404486_09_222", "p.jpg", "42")], offres)
+    j = fusionner(deals, [l("awin-65156-1", "a.jpg", "S"), l("awin-65156-2", "a.jpg", "M"), dict(l("awin-65156-3", "a.jpg", "L"), sale_price=240), l("awin-D17002-404486_09_222", "p.jpg", "42")], offres)
     assert any(d["id"] == "awin-65156-1" and d["sizes"] == ["S", "M"] for d in deals), deals
     assert not any(d["id"] == "awin-D17002-404486_09_222" for d in deals), "ni doublon ni changement pour une offre déjà présente par préfixe"
     # sans prix barré : rien
