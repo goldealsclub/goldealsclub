@@ -834,6 +834,11 @@ export type Episode2Props = {
   pub?: boolean; promesseVitrine?: number; sousTitreVitrine?: string;
   /** compteur arrondi à un seuil durable (« plus de 14 000 promos ») au lieu du nombre exact du jour */
   plusDe?: boolean;
+  /** 02/01 (correction de la pub) : une offre retirée au montage. À partir de l'image « a », caméra et rayons reprennent là où ils étaient
+   *  « d » images plus loin dans la version validée, pour raccorder image par image avec elle (le saut tombe au milieu d'une transition plein écran). */
+  saut?: { a: number; d: number };
+  /** transitions imposées entre les offres (sinon l'ordre habituel) */
+  typesTransitions?: string[];
 };
 export const E2 = { ouverture: 40, vedette: 135, offre: 96, vitrine: 120, fin: 140 };
 /** Offre vedette + 4 offres (choix de Goldy du 27/12 : l'épisode 2 reste sous 30 s avec la voix). */
@@ -860,11 +865,12 @@ const VARIANTES: Array<{ entree: EntreeProduit; pose: Pose | null; sacs?: Pose; 
   { entree: "colle", pose: null, sacs: { x: 760, y: 1000, s: 1.05 }, reaction: "penche" },
 ];
 
-export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nbOffres, nbBoutiques, remiseMax, timing = TIMING_E2, intensite, debutMusique = 16, battements = [], pub, promesseVitrine, sousTitreVitrine, plusDe }) => {
+export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nbOffres, nbBoutiques, remiseMax, timing = TIMING_E2, intensite, debutMusique = 16, battements = [], pub, promesseVitrine, sousTitreVitrine, plusDe, saut, typesTransitions }) => {
   const f = useCurrentFrame();
   const total = dureeE2(timing);
-  const angles = useMemo(() => anglesE2(total + 2, intensite, debutMusique), [total, intensite, debutMusique]);
-  const angle = angles[Math.min(angles.length - 1, f)];
+  const fe = saut && f >= saut.a ? f + saut.d : f; // image de la version validée (caméra, rayons)
+  const angles = useMemo(() => anglesE2(total + 2 + (saut?.d ?? 0), intensite, debutMusique), [total, intensite, debutMusique, saut?.d]);
+  const angle = angles[Math.min(angles.length - 1, fe)];
   const o0 = timing.vedette;
   const debuts = timing.offres.reduce((acc, o, i) => [...acc, acc[i] + o.frames], [o0]);
   const debutOffre = (i: number) => debuts[i];
@@ -886,7 +892,7 @@ export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nb
     z: interpolate(f, P.zoom, [1, 2.5], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.in(Easing.cubic) }),
     nuit: interpolate(f, P.nuit, [fin1.nuit, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
   };
-  const types = ["balayage", "store", "dechirure", "balayage-inverse", "store"];
+  const types = typesTransitions ?? ["balayage", "store", "dechirure", "balayage-inverse", "store"];
   const transitions = [
     ...timing.offres.map((_, i) => {
       const B = debutOffre(i), t = types[i % types.length];
@@ -896,7 +902,7 @@ export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nb
   ];
   return (
     <AbsoluteFill style={{ background: PAPIER }}>
-     <Camera t={T_RACCORD + f}>
+     <Camera t={T_RACCORD + fe}>
       <Fond angle={angle} />
       <Sequence from={0} durationInFrames={timing.vedette}>
         <Profondeur echelle={interpolate(f, pub ? [14, 32] : [20, 42], [0.86, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) })}>
@@ -906,7 +912,7 @@ export const Episode2: React.FC<Episode2Props> = ({ accroche, deals, montage, nb
       {deals.slice(0, timing.offres.length).map((d, i) => (
         <Sequence key={i} from={debutOffre(i)} durationInFrames={timing.offres[i].frames}>
           <Offre mode="pendant" deal={d} index={i} total={Math.min(timing.offres.length, deals.length)} prix={timing.offres[i].prix} duree={timing.offres[i].frames}
-            battements={VARIANTES[i].suitMusique ? temps(debutOffre(i), debutOffre(i) + timing.offres[i].frames) : []} {...VARIANTES[i]} pub={pub} />
+            battements={VARIANTES[d.variante ?? i].suitMusique ? temps(debutOffre(i), debutOffre(i) + timing.offres[i].frames) : []} {...VARIANTES[d.variante ?? i]} pub={pub} />
         </Sequence>
       ))}
       <Sequence from={bVitrine} durationInFrames={timing.vitrine ?? E2.vitrine}><Vitrine mode="pendant" items={montage} nbOffres={nbOffres} nbBoutiques={nbBoutiques} remiseMax={remiseMax} duree={timing.vitrine ?? E2.vitrine} promesse={promesseVitrine} sousTitre={sousTitreVitrine} plusDe={plusDe} /></Sequence>

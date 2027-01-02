@@ -44,6 +44,8 @@ export type SoldesDeal = {
   attache?: { x: number; y: number }; // point d'attache de l'étiquette (relatif à la photo)
   talon?: "gauche" | "droite";
   prixVerifie?: boolean; // prix remisé confirmé sur la page du marchand juste avant le rendu
+  sansAncien?: boolean; // 02/01 : prix seul, sans prix barré ni pourcentage (prix de référence non fiable, ex. Puma Caven III)
+  variante?: number; // épisode 2 : mise en scène imposée (index de VARIANTES), pour garder celle d'une version déjà validée
   nom?: string; // nom commercial court, sans la marque (« Gazelle Bold », « Sweat à capuche Circular Logo »)
 };
 

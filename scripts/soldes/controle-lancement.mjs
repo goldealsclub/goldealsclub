@@ -5,7 +5,7 @@
  * Une seule commande, sans rien publier, sans publicité, sans dépense et sans clic sur un lien d'affiliation :
  *   node scripts/soldes/controle-lancement.mjs [--catalogue=public/deals.json] [--sortie=controle-lancement] [--site=https://www.goldealsclub.com]
  *
- * Pour chacune des 5 offres de la pub (public/campagne/pub-soldes.json) :
+ * Pour chacune des offres de la pub (public/campagne/pub-soldes.json, offre vedette + 3 offres depuis le 02/01) :
  *   présence au catalogue du jour, prix, ancien prix, remise, tailles, photo, lien d'affiliation (lu, jamais suivi),
  *   page produit du marchand (ouverte directement, sans passer par l'affiliation), écart avec ce que dit la vidéo.
  * Puis : chiffres du catalogue (calculés avec le code du site), « jusqu'à −X % » justifié par une offre réelle,
@@ -89,7 +89,7 @@ async function main() {
   // Même correspondance que le site et le tableau de bord (src/lib/pub-correspondance.js).
   const trouver = (o) => trouverOffrePub(o, site, parId);
 
-  // ---------- 1. les 5 offres ----------
+  // ---------- 1. les offres de la pub ----------
   const offres = [];
   for (const [i, o] of config.offres.entries()) {
     const nom = `${i === 0 ? "Offre vedette" : `Offre ${i + 1}`} · ${o.marque} ${o.nom} (${o.boutique})`;
@@ -111,7 +111,8 @@ async function main() {
       else c("🟢", "promesse de la vidéo", o.video?.voix ? `« ${o.video.voix} » reste vraie` : "aucune promesse chiffrée");
       if (Math.abs(prix - o.prix) > 0.005) c(prix < o.prix || !ouverte ? "🟠" : "🔴", "prix affiché dans la vidéo", `${o.prix} € dans la vidéo, ${prix.toFixed(2)} € aujourd'hui${prix < o.prix ? " (baisse : le site affiche le nouveau prix)" : " (hausse : vidéo à corriger)"}`);
       else c("🟢", "prix affiché dans la vidéo", `${prix.toFixed(2)} € comme dans la vidéo`);
-      if (!(ancien > prix)) c("🔴", "réduction", "plus de prix barré : ce n'est plus une promotion");
+      if (o.video?.sansAncien) c(ancien > prix ? "🟢" : "🟠", "réduction", `la vidéo montre le prix seul, sans prix barré ni pourcentage (02/01) ; flux : ${ancien > prix ? `${ancien.toFixed(2)} € → ${prix.toFixed(2)} € (−${remise} %)` : "plus de prix barré"}`);
+      else if (!(ancien > prix)) c("🔴", "réduction", "plus de prix barré : ce n'est plus une promotion");
       else if (Math.abs(ancien - o.ancien) > 0.005) c("🟠", "ancien prix", `${o.ancien} € dans la vidéo, ${ancien.toFixed(2)} € aujourd'hui (−${remise} %)`);
       else c("🟢", "réduction", `−${remise} % (${ancien.toFixed(2)} € → ${prix.toFixed(2)} €)`);
       // tailles (flux du marchand, mis à jour chaque nuit)
@@ -119,7 +120,9 @@ async function main() {
       const vetement = ["vestes", "hoodies", "t-shirts", "pantalons", "sweats"].includes(d.category) || tailles.some((t) => TAILLES_VETEMENT.includes(t));
       if (vetement) {
         const manque = TAILLES_VETEMENT.filter((t) => !tailles.includes(t));
-        c(manque.length === 0 ? "🟢" : manque.length <= 1 ? "🟠" : "🔴", "tailles S/M/L/XL", `${tailles.join(", ") || "aucune"}${manque.length ? ` — manque ${manque.join(", ")}` : ""} (flux de la nuit ; la page du marchand peut différer)`);
+        // 02/01 : la vidéo n'annonce aucune taille (choix de Goldy) ; seul un article sans aucune taille à ce prix bloque la diffusion
+        if (!o.video?.tailles) c(tailles.length ? "🟢" : "🔴", "tailles au prix de l'offre", `${tailles.join(", ") || "aucune"} — la vidéo n'annonce aucune taille (flux de la nuit ; la page du marchand peut différer)`);
+        else c(manque.length === 0 ? "🟢" : manque.length <= 1 ? "🟠" : "🔴", "tailles S/M/L/XL", `${tailles.join(", ") || "aucune"}${manque.length ? ` — manque ${manque.join(", ")}` : ""} (flux de la nuit ; la page du marchand peut différer)`);
       } else {
         const min = i === 0 ? 8 : 4;
         c(tailles.length >= min ? "🟢" : tailles.length >= Math.ceil(min / 2) ? "🟠" : "🔴", "pointures", `${tailles.length} pointure(s) : ${tailles.join(", ") || "aucune"} (minimum ${min}${i === 0 ? " pour l'offre vedette" : ""}, flux de la nuit ; la page du marchand peut différer)`);
@@ -229,7 +232,7 @@ async function main() {
   let md = `# Contrôle de la campagne ${config.campagne} — ${quand} (heure de Paris), ${moment}${simule ? " — RÉPÉTITION (heure simulée)" : ""}\n\n`;
   md += `**Bilan : ${global} ${global === "🟢" ? "VERT — tous les contrôles essentiels sont validés" : global === "🟠" ? "ORANGE — une anomalie nécessite une vérification" : "ROUGE — une anomalie importante compromet la diffusion publicitaire"}** · aucune publicité lancée, aucune dépense, aucun clic d'affiliation.\n\n`;
   md += `Offres contrôlées : ${config.offres.map((o) => `${o.marque} ${o.nom} (${o.boutique})`).join(" · ")}.\n\n`;
-  md += `## Les 5 offres de la pub\n\n`;
+  md += `## Les ${config.offres.length} offres de la pub\n\n`;
   for (const o of offres) {
     md += `### ${o.niveau} ${o.nom}\n\n| | Contrôle | Résultat |\n|---|---|---|\n`;
     for (const x of o.controles) md += `| ${x.niveau} | ${x.quoi} | ${x.detail.replace(/\|/g, "/")} |\n`;
