@@ -1,0 +1,83 @@
+{
+  "logo": "(png)",
+  "siteFrames": "(150 images)",
+  "deals": [
+    {
+      "brand": "Nike",
+      "title": "Air Superfly",
+      "price": 25,
+      "was": 99.99,
+      "band": 0,
+      "pct": 75,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Aasset.snipes.com%2Fimage%2Fupload%2Ff_jpg%2F02549113_1&feedId=112989&k=9b576f9e09b90a76813a140e10c574b65ec942bf",
+      "merchant": "Snipes EU"
+    },
+    {
+      "brand": "adidas",
+      "title": "Sweat zippé Adidas Tech Apparel Blanc Homme",
+      "price": 18.99,
+      "was": 75,
+      "band": 1,
+      "pct": 75,
+      "image_url": "https://storage.googleapis.com/tradeinn-images/web/products_image/14215/fotos/142157976.webp",
+      "merchant": "TrainInn FR"
+    },
+    {
+      "brand": "Jordan",
+      "title": "Apex Bucket - PSG",
+      "price": 10,
+      "was": 32.99,
+      "band": 1,
+      "pct": 70,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Aasset.snipes.com%2Fimage%2Fupload%2Ff_jpg%2F02550137_1&feedId=112989&k=267724bd84d3a9749b6260c4f93042969e54511d",
+      "merchant": "Snipes EU"
+    },
+    {
+      "brand": "Nike",
+      "title": "Nike SB Stefan Janoski Chaussures de skate enfant noir",
+      "price": 21.95,
+      "was": 69.95,
+      "band": 0,
+      "pct": 69,
+      "image_url": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=images.blue-tomato.com%2Fis%2Fimage%2Fbluetomato%2F305333620_front.jpg-gt-zTW8VfhiclTZmctiDWsQf-zU%2F305333620%2Bfront%2Bjpg.jpg%3F%24b9%24&feedId=32857&k=246e094d7c37d727b8664b7a8b99443c84813e1e",
+      "merchant": "Blue Tomato FR"
+    }
+  ],
+  "merchants": 30,
+  "offers": 16400,
+  "shops": [
+    "Snipes",
+    "Sneakin",
+    "Sport Outlet",
+    "Sport Is Good"
+  ],
+  "offersLabel": "16 400+",
+  "dateLabel": "2 janvier 2027",
+  "scenes": [
+    {
+      "id": "s1",
+      "start": 0,
+      "end": 3.371
+    },
+    {
+      "id": "s2",
+      "start": 3.371,
+      "end": 11.886
+    },
+    {
+      "id": "s3",
+      "start": 11.886,
+      "end": 20.73
+    },
+    {
+      "id": "s4",
+      "start": 20.73,
+      "end": 27.143
+    },
+    {
+      "id": "s5",
+      "start": 27.143,
+      "end": 32.295
+    }
+  ]
+}
