@@ -1,28 +1,20 @@
 {
  "version": 1,
- "date": "2027-01-02T10:04:36.368Z",
- "catalogueMaj": "2027-01-02T02:26+00:00",
+ "date": "2027-01-02T10:55:42.375Z",
+ "catalogueMaj": "2027-01-02T10:04+00:00",
  "niveau": "orange",
  "motifs": [
   {
    "niveau": "orange",
    "texte": "offre(s) de la publicité absente(s) du catalogue : adidas Veste Tech Apparel (Direct Running), Superdry Veste Polaire Borg Vintage (Superdry), Napapijri Doudoune A-Molveno (Direct Running)"
-  },
-  {
-   "niveau": "orange",
-   "texte": "Blue Tomato FR a disparu du catalogue (634 offres la veille)"
-  },
-  {
-   "niveau": "orange",
-   "texte": "Sarenza FR : 277 → 138 offres"
   }
  ],
  "resume": {
   "couverture": 100,
   "couvertureAvantExclusion": 100,
-  "importees": 15516,
-  "publiees": 15516,
-  "valides": 15516,
+  "importees": 16419,
+  "publiees": 16419,
+  "valides": 16419,
   "manquants": 0,
   "nonAffilies": 0,
   "invalides": 0,
@@ -38,39 +30,52 @@
    "reseau": "awin",
    "marchand": "Atmosfera Sport FR",
    "espace": "catalogue",
-   "importees": 1396,
-   "valides": 1396,
+   "importees": 1397,
+   "valides": 1397,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 1396,
+   "publiees": 1397,
    "couverture": 100
   },
   {
    "reseau": "awin",
    "marchand": "Basket Center FR",
    "espace": "catalogue",
-   "importees": 470,
-   "valides": 470,
+   "importees": 479,
+   "valides": 479,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 470,
+   "publiees": 479,
+   "couverture": 100
+  },
+  {
+   "reseau": "awin",
+   "marchand": "Blue Tomato FR",
+   "espace": "catalogue",
+   "importees": 631,
+   "valides": 631,
+   "invalides": 0,
+   "non_verifiables": 0,
+   "ecartees": 0,
+   "reparees": 0,
+   "publiees": 631,
    "couverture": 100
   },
   {
    "reseau": "awin",
    "marchand": "Direct Running FR",
    "espace": "catalogue",
-   "importees": 728,
-   "valides": 728,
+   "importees": 721,
+   "valides": 721,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 728,
+   "publiees": 721,
    "couverture": 100
   },
   {
@@ -90,13 +95,13 @@
    "reseau": "awin",
    "marchand": "Foot Store FR",
    "espace": "catalogue",
-   "importees": 585,
-   "valides": 585,
+   "importees": 583,
+   "valides": 583,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 585,
+   "publiees": 583,
    "couverture": 100
   },
   {
@@ -142,52 +147,52 @@
    "reseau": "awin",
    "marchand": "Sneakids FR",
    "espace": "catalogue",
-   "importees": 432,
-   "valides": 432,
+   "importees": 431,
+   "valides": 431,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 432,
+   "publiees": 431,
    "couverture": 100
   },
   {
    "reseau": "awin",
    "marchand": "Sneakin FR",
    "espace": "catalogue",
-   "importees": 511,
-   "valides": 511,
+   "importees": 545,
+   "valides": 545,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 511,
+   "publiees": 545,
    "couverture": 100
   },
   {
    "reseau": "awin",
    "marchand": "Snipes EU",
    "espace": "catalogue",
-   "importees": 1353,
-   "valides": 1353,
+   "importees": 1351,
+   "valides": 1351,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 1353,
+   "publiees": 1351,
    "couverture": 100
   },
   {
    "reseau": "awin",
    "marchand": "Sport Is Good FR",
    "espace": "catalogue",
-   "importees": 869,
-   "valides": 869,
+   "importees": 1049,
+   "valides": 1049,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 869,
+   "publiees": 1049,
    "couverture": 100
   },
   {
@@ -207,13 +212,13 @@
    "reseau": "awin",
    "marchand": "Training Fit FR",
    "espace": "catalogue",
-   "importees": 166,
-   "valides": 166,
+   "importees": 186,
+   "valides": 186,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 166,
+   "publiees": 186,
    "couverture": 100
   },
   {
@@ -246,13 +251,13 @@
    "reseau": "daisycon",
    "marchand": "Giglio FR",
    "espace": "premium",
-   "importees": 109,
-   "valides": 109,
+   "importees": 116,
+   "valides": 116,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 109,
+   "publiees": 116,
    "couverture": 100
   },
   {
@@ -363,13 +368,13 @@
    "reseau": "daisycon",
    "marchand": "Wilson FR",
    "espace": "catalogue",
-   "importees": 282,
-   "valides": 282,
+   "importees": 283,
+   "valides": 283,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 282,
+   "publiees": 283,
    "couverture": 100
   },
   {
@@ -415,13 +420,13 @@
    "reseau": "kwanko",
    "marchand": "Sarenza FR",
    "espace": "catalogue",
-   "importees": 138,
-   "valides": 138,
+   "importees": 170,
+   "valides": 170,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 138,
+   "publiees": 170,
    "couverture": 100
   }
  ],
@@ -479,22 +484,7 @@
    }
   }
  },
- "variations": [
-  {
-   "reseau": "awin",
-   "marchand": "Blue Tomato FR",
-   "avant": 634,
-   "apres": 0,
-   "type": "disparue"
-  },
-  {
-   "reseau": "kwanko",
-   "marchand": "Sarenza FR",
-   "avant": 277,
-   "apres": 138,
-   "type": "baisse"
-  }
- ],
+ "variations": [],
  "pub": {
   "ids": [
    "awin-122628-44425509448",
@@ -518,10 +508,10 @@
    "niveau": "orange"
   },
   {
-   "date": "2027-01-02T10:04:36.368Z",
+   "date": "2027-01-02T10:55:42.375Z",
    "couverture": 100,
    "couvertureAvantExclusion": 100,
-   "publiees": 15516,
+   "publiees": 16419,
    "ecartees": 0,
    "niveau": "orange"
   }
