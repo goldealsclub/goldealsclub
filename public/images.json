@@ -1,79 +1,73 @@
 {
- "date": "2027-01-02T11:42:41+00:00",
- "offres": 16444,
- "controlees_cette_nuit": 774,
- "valides": 16415,
+ "date": "2027-01-02T12:33:59+00:00",
+ "offres": 16093,
+ "controlees_cette_nuit": 587,
+ "valides": 16063,
  "recuperees": 0,
- "defectueuses": 29,
- "exclues": 29,
+ "defectueuses": 30,
+ "exclues": 0,
  "non_verifiables": 0,
  "non_controlees": 0,
- "securite": false,
- "alerte": null,
+ "securite": true,
+ "alerte": "30 échecs sur 587 contrôles (> 5 %) : panne probable, aucune offre retirée",
  "raisons": {
   "http_404": 17,
-  "http_403": 12
+  "http_403": 13
  },
  "boutiques": {
   "Dr. Martens FR": {
    "offres": 134,
    "valide": 122,
-   "defectueuse": 12,
-   "exclues": 12
+   "defectueuse": 12
   },
   "PlanetFoot": {
    "offres": 689,
    "valide": 684,
-   "defectueuse": 5,
-   "exclues": 5
+   "defectueuse": 5
   },
   "Direct Running FR": {
-   "offres": 728,
-   "valide": 723,
-   "defectueuse": 5,
-   "exclues": 5
+   "offres": 729,
+   "valide": 724,
+   "defectueuse": 5
   },
   "Foot Store FR": {
-   "offres": 590,
-   "valide": 585,
-   "defectueuse": 5,
-   "exclues": 5
+   "offres": 589,
+   "valide": 584,
+   "defectueuse": 5
   },
   "Training Fit FR": {
-   "offres": 177,
-   "valide": 176,
-   "defectueuse": 1,
-   "exclues": 1
+   "offres": 166,
+   "valide": 164,
+   "defectueuse": 2
   },
   "Basket Center FR": {
-   "offres": 482,
-   "valide": 481,
-   "defectueuse": 1,
-   "exclues": 1
+   "offres": 484,
+   "valide": 483,
+   "defectueuse": 1
   },
   "Snipes EU": {
    "offres": 1351,
    "valide": 1351
   },
   "Sneakin FR": {
-   "offres": 598,
-   "valide": 598
+   "offres": 591,
+   "valide": 591
   },
   "Sport Outlet FR": {
    "offres": 173,
    "valide": 173
   },
   "Sport Is Good FR": {
-   "offres": 999,
-   "valide": 999
+   "offres": 709,
+   "valide": 709
   },
   "JD Sports FR": {
    "offres": 668,
    "valide": 668
   },
   "Atmosfera Sport FR": {
-   "offres": 1412,
-   "valide": 1412
+   "offres": 1408,
+   "valide": 1408
   },
   "Sneakids FR": {
    "offres": 432,
@@ -84,8 +78,8 @@
    "valide": 391
   },
   "Superdry FR": {
-   "offres": 735,
-   "valide": 735
+   "offres": 723,
+   "valide": 723
   },
   "DressInn FR": {
    "offres": 2000,
@@ -120,20 +114,20 @@
    "valide": 88
   },
   "Blue Tomato FR": {
-   "offres": 631,
-   "valide": 631
+   "offres": 632,
+   "valide": 632
   },
   "Giglio FR": {
    "offres": 107,
    "valide": 107
   },
   "Wilson FR": {
-   "offres": 283,
-   "valide": 283
+   "offres": 282,
+   "valide": 282
   },
   "Handball Store FR": {
-   "offres": 8,
-   "valide": 8
+   "offres": 9,
+   "valide": 9
   },
   "Direct Volley FR": {
    "offres": 6,
@@ -148,215 +142,11 @@
    "valide": 351
   },
   "Sarenza FR": {
-   "offres": 160,
-   "valide": 160
+   "offres": 130,
+   "valide": 130
   }
  },
- "exemples": [
-  {
-   "id": "awin-70847-45361701831",
-   "boutique": "Training Fit FR",
-   "titre": "Pantalon de jogging adidas Vrct",
-   "raison": "http_403",
-   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fd%2Fx%2Fdx7956_virtual_front_-_1200x.webp&feedId=90621&k=58b589f8057eb48f4146fb8de67da9556d9d1196"
-  },
-  {
-   "id": "awin-123918-47933268820309",
-   "boutique": "PlanetFoot",
-   "titre": "Short Borussia Dortmund Woven Homme Gris ( BVB )",
-   "raison": "http_404",
-   "image": "https://cdn.shopify.com/s/files/1/0568/5012/0886/files/puma-bvb-woven-shorts-724737-777116-1200.png?v=1766689134"
-  },
-  {
-   "id": "awin-123918-49045881389397",
-   "boutique": "PlanetFoot",
-   "titre": "Short OM PUMATECH Homme Bleu Nuit",
-   "raison": "http_404",
-   "image": "https://cdn.shopify.com/s/files/1/0568/5012/0886/files/short-om-tech-woven-bleu-orange-2024-1200.jpg?v=1766691832"
-  },
-  {
-   "id": "awin-123918-49553114956117",
-   "boutique": "PlanetFoot",
-   "titre": "Short Stade Rennais FC Training Homme Noir",
-   "raison": "http_404",
-   "image": "https://cdn.shopify.com/s/files/1/0568/5012/0886/files/short-trg-final-noir-ad-24-1200.webp?v=1727609157"
-  },
-  {
-   "id": "awin-123918-50858689429845",
-   "boutique": "PlanetFoot",
-   "titre": "Short Olympique Lyonnais Training Tiro 25 Satff Junior 2025/26 Noir",
-   "raison": "http_404",
-   "image": "https://cdn.shopify.com/s/files/1/0568/5012/0886/files/OL-short-d-entrainement-staff-junior-25-1200.webp?v=1752842220"
-  },
-  {
-   "id": "awin-123918-53907008586069",
-   "boutique": "PlanetFoot",
-   "titre": "Maillot RB Leipzig Domicile 2026/27 Homme - Blanc / Rouge",
-   "raison": "http_404",
-   "image": "https://cdn.shopify.com/s/files/1/0568/5012/0886/files/maillot-football-rb-leipzig-domicile-homme-blanc-rouge-784042-2026-1200.webp?v=1778855121"
-  },
-  {
-   "id": "awin-65156-43945424703",
-   "boutique": "Direct Running FR",
-   "titre": "Sweat à capuche Femme Mizuno",
-   "raison": "http_403",
-   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2F3%2F2%2F32ec720805_1_1200x.webp&feedId=89055&k=06279b8ba9dff4d0e6424dbeb650118392a96bc2"
-  },
-  {
-   "id": "awin-65156-44544710467",
-   "boutique": "Direct Running FR",
-   "titre": "Chaussures adidas Pureboost",
-   "raison": "http_403",
-   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fb%2Fb%2Fbb6278_photo_standard_-_1200x.webp&feedId=89055&k=970ef5db23e057bb6b7d38e22a6a13dbd6eff369"
-  },
-  {
-   "id": "awin-65156-45361821493",
-   "boutique": "Direct Running FR",
-   "titre": "Pantalon de jogging adidas Must Haves French Terry Badge of Sport",
-   "raison": "http_403",
-   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fd%2Fq%2Fdq1445_photo_front-center_-_1200x.webp&feedId=89055&k=8d35c7880bc1c0706819fa4aea3b82264f5f8c2f"
-  },
-  {
-   "id": "awin-65156-43829759272",
-   "boutique": "Direct Running FR",
-   "titre": "Chaussures adidas Strutter",
-   "raison": "http_403",
-   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fe%2Fg%2Feg2654_photo_side-lateral_-_1200x.webp&feedId=89055&k=499145c6c5cfe3e2a44ef76c2883536a00382c6a"
-  },
-  {
-   "id": "awin-65156-44544713469",
-   "boutique": "Direct Running FR",
-   "titre": "Coupe-vent adidas Camo Ling",
-   "raison": "http_403",
-   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fe%2Fk%2Fek4276_on-model_front_-_1200x.webp&feedId=89055&k=30bc69b7168670ee7b58c74179f2a243c1d8be3b"
-  },
-  {
-   "id": "awin-65154-44544681520",
-   "boutique": "Basket Center FR",
-   "titre": "Chaussures adidas Pureboost",
-   "raison": "http_403",
-   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fb%2Fb%2Fbb6278_photo_standard_-_1200x.webp&feedId=89051&k=970ef5db23e057bb6b7d38e22a6a13dbd6eff369"
-  },
-  {
-   "id": "awin-55619-42529775234",
-   "boutique": "Foot Store FR",
-   "titre": "Veste d'échauffement adidas Condivo 20",
-   "raison": "http_403",
-   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fe%2Fa%2Fea2487_photo_front_-_1200x.webp&feedId=86405&k=1e7bc58b51fdb5abba1d0d1baab996a5dba0c430"
-  },
-  {
-   "id": "awin-55619-44544699448",
-   "boutique": "Foot Store FR",
-   "titre": "Chaussures adidas Pureboost",
-   "raison": "http_403",
-   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fb%2Fb%2Fbb6278_photo_standard_-_1200x.webp&feedId=86405&k=970ef5db23e057bb6b7d38e22a6a13dbd6eff369"
-  },
-  {
-   "id": "awin-55619-47178643468",
-   "boutique": "Foot Store FR",
-   "titre": "Maillot adidas Tiro 19",
-   "raison": "http_403",
-   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fd%2Fp%2Fdp3533_photo_front-center_-_1200x.webp&feedId=86405&k=3308c17767ece973966b8d03647e9360728a91b5"
-  },
-  {
-   "id": "awin-55619-47178643469",
-   "boutique": "Foot Store FR",
-   "titre": "Maillot adidas Tiro 19",
-   "raison": "http_403",
-   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fd%2Fp%2Fdp3534_photo_front-center_-_1200x.webp&feedId=86405&k=7668097d007751bc74f95ed6f908799341a86eb8"
-  },
-  {
-   "id": "awin-55619-47178643472",
-   "boutique": "Foot Store FR",
-   "titre": "Maillot adidas Tiro 19",
-   "raison": "http_403",
-   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fd%2Fp%2Fdp3539_photo_front-center_-_1200x.webp&feedId=86405&k=3f726543e3a4cd435450459f972bd2a68b69dca6"
-  },
-  {
-   "id": "awin-D15138-190665591743",
-   "boutique": "Dr. Martens FR",
-   "titre": "Dr. Martens Mules Jorge II en Fourrure Synthétique en Tanné/Marron",
-   "raison": "http_404",
-   "image": "https://cdn.media.amplience.net/i/drmartens/31060362.80.png?$medium$&bg=rgb(226%2C216%2C202)"
-  },
-  {
-   "id": "awin-D15138-190665774658",
-   "boutique": "Dr. Martens FR",
-   "titre": "Dr. Martens Boots Buzz Hi en Cuir Wyoming en Marron",
-   "raison": "http_404",
-   "image": "https://cdn.media.amplience.net/i/drmartens/42843200.80.png?$medium$&bg=rgb(226%2C216%2C202)"
-  },
-  {
-   "id": "awin-D15138-190665644272",
-   "boutique": "Dr. Martens FR",
-   "titre": "Dr. Martens Sandales Wrenlie Fisherman en Cuir Grizzly en Marron",
-   "raison": "http_404",
-   "image": "https://cdn.media.amplience.net/i/drmartens/31524201.80.png?$medium$&bg=rgb(226%2C216%2C202)"
-  },
-  {
-   "id": "awin-D15138-190665774573",
-   "boutique": "Dr. Martens FR",
-   "titre": "Dr. Martens Boots Buzz Hi en Cuir Gloss en Noir",
-   "raison": "http_404",
-   "image": "https://cdn.media.amplience.net/i/drmartens/42840001.80.png?$medium$&bg=rgb(226%2C216%2C202)"
-  },
-  {
-   "id": "awin-D15138-190665785180",
-   "boutique": "Dr. Martens FR",
-   "titre": "Dr. Martens Chaussures Lowell en Nubuck À Bout Mocassin en Rose",
-   "raison": "http_404",
-   "image": "https://cdn.media.amplience.net/i/drmartens/42365650.80.png?$medium$&bg=rgb(226%2C216%2C202)"
-  },
-  {
-   "id": "awin-D15138-190665783834",
-   "boutique": "Dr. Martens FR",
-   "titre": "Dr. Martens Sandales Josef en Cuir Atlas À Brides en Marron",
-   "raison": "http_404",
-   "image": "https://cdn.media.amplience.net/i/drmartens/42509200.80.png?$medium$&bg=rgb(226%2C216%2C202)"
-  },
-  {
-   "id": "awin-D15138-190665776027",
-   "boutique": "Dr. Martens FR",
-   "titre": "Dr. Martens Babies Madaline en Cuir Rub Off À Bride Arrière Chaussures en Rouge",
-   "raison": "http_404",
-   "image": "https://cdn.media.amplience.net/i/drmartens/42133600.80.png?$medium$&bg=rgb(226%2C216%2C202)"
-  },
-  {
-   "id": "awin-D15138-190665794939",
-   "boutique": "Dr. Martens FR",
-   "titre": "Dr. Martens Tout Petit Sac en Cuir Hair On Dalmatien Crème",
-   "raison": "http_404",
-   "image": "https://cdn.media.amplience.net/i/drmartens/42874100.80.png?$medium$&bg=rgb(226%2C216%2C202)"
-  },
-  {
-   "id": "awin-D15138-190665691764",
-   "boutique": "Dr. Martens FR",
-   "titre": "Dr. Martens Chaussures 1461 en Cuir Ambassador en Marron",
-   "raison": "http_404",
-   "image": "https://cdn.media.amplience.net/i/drmartens/31992253.80.png?$medium$&bg=rgb(226%2C216%2C202)"
-  },
-  {
-   "id": "awin-D15138-190665801859",
-   "boutique": "Dr. Martens FR",
-   "titre": "Dr. Martens Chaussures Buzz en Cuir Hair On À 5 Œillets en Noir",
-   "raison": "http_404",
-   "image": "https://cdn.media.amplience.net/i/drmartens/43375001.80.png?$medium$&bg=rgb(226%2C216%2C202)"
-  },
-  {
-   "id": "awin-D15138-190665644180",
-   "boutique": "Dr. Martens FR",
-   "titre": "Dr. Martens Sandales Wrenlie Fisherman en Cuir Grizzly en Noir",
-   "raison": "http_404",
-   "image": "https://cdn.media.amplience.net/i/drmartens/31524001.80.png?$medium$&bg=rgb(226%2C216%2C202)"
-  },
-  {
-   "id": "awin-D15138-190665797022",
-   "boutique": "Dr. Martens FR",
-   "titre": "Dr. Martens Cuir Mini Sac À Imprimé Léopard Et À Anses Supérieures en Noir",
-   "raison": "http_404",
-   "image": "https://cdn.media.amplience.net/i/drmartens/43014001.80.png?$medium$&bg=rgb(226%2C216%2C202)"
-  }
- ],
+ "exemples": [],
  "pub_gardees": [],
  "applique": true
 }

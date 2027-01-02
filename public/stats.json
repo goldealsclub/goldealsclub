@@ -1,17 +1,17 @@
 {
- "maj": "2027-01-02T11:43+00:00",
- "debut": "2027-01-02T10:56:48Z",
- "offres": 16308,
+ "maj": "2027-01-02T12:34+00:00",
+ "debut": "2027-01-02T11:44:41Z",
+ "offres": 15986,
  "partenaires": 30,
- "marques": 342,
+ "marques": 318,
  "remise_moyenne": 36,
- "prix_median": 45.5,
+ "prix_median": 45.49,
  "videos_par_jour": 4,
  "tranches_remise": {
-  "20-29 %": 2999,
-  "30-49 %": 8131,
-  "50 % et +": 3444,
-  "moins de 20 %": 1734
+  "20-29 %": 2924,
+  "30-49 %": 8115,
+  "50 % et +": 3312,
+  "moins de 20 %": 1635
  },
  "par_partenaire": [
   {
@@ -21,7 +21,7 @@
   },
   {
    "nom": "Atmosfera Sport",
-   "offres": 1412,
+   "offres": 1408,
    "remise_moyenne": 37
   },
   {
@@ -35,14 +35,9 @@
    "remise_moyenne": 38
   },
   {
-   "nom": "Sport Is Good",
-   "offres": 999,
-   "remise_moyenne": 22
-  },
-  {
-   "nom": "Superdry",
-   "offres": 735,
-   "remise_moyenne": 37
+   "nom": "Direct Running",
+   "offres": 729,
+   "remise_moyenne": 35
   },
   {
    "nom": "TrekkInn",
@@ -50,13 +45,18 @@
    "remise_moyenne": 39
   },
   {
-   "nom": "Direct Running",
+   "nom": "Superdry",
    "offres": 723,
-   "remise_moyenne": 35
+   "remise_moyenne": 37
+  },
+  {
+   "nom": "Sport Is Good",
+   "offres": 709,
+   "remise_moyenne": 21
   },
   {
    "nom": "PlanetFoot",
-   "offres": 684,
+   "offres": 689,
    "remise_moyenne": 17
   },
   {
@@ -71,17 +71,17 @@
   },
   {
    "nom": "Blue Tomato",
-   "offres": 631,
+   "offres": 632,
    "remise_moyenne": 44
   },
   {
    "nom": "Sneakin",
-   "offres": 598,
-   "remise_moyenne": 35
+   "offres": 591,
+   "remise_moyenne": 30
   },
   {
    "nom": "Foot Store",
-   "offres": 585,
+   "offres": 589,
    "remise_moyenne": 38
   },
   {
@@ -91,7 +91,7 @@
   },
   {
    "nom": "Basket Center",
-   "offres": 481,
+   "offres": 484,
    "remise_moyenne": 46
   },
   {
@@ -111,13 +111,8 @@
   },
   {
    "nom": "Wilson",
-   "offres": 283,
+   "offres": 282,
    "remise_moyenne": 38
-  },
-  {
-   "nom": "Training Fit",
-   "offres": 176,
-   "remise_moyenne": 24
   },
   {
    "nom": "Sport Outlet",
@@ -125,14 +120,19 @@
    "remise_moyenne": 53
   },
   {
-   "nom": "Sarenza",
-   "offres": 160,
-   "remise_moyenne": 30
+   "nom": "Training Fit",
+   "offres": 166,
+   "remise_moyenne": 21
   },
   {
    "nom": "Dr. Martens",
-   "offres": 122,
+   "offres": 134,
    "remise_moyenne": 35
+  },
+  {
+   "nom": "Sarenza",
+   "offres": 130,
+   "remise_moyenne": 31
   },
   {
    "nom": "SnowInn",
@@ -156,8 +156,8 @@
   },
   {
    "nom": "Handball Store",
-   "offres": 8,
-   "remise_moyenne": 36
+   "offres": 9,
+   "remise_moyenne": 35
   },
   {
    "nom": "Direct Volley",
@@ -166,40 +166,40 @@
   }
  ],
  "categories": {
-  "sneakers": 5152,
-  "pantalons": 2652,
-  "vestes": 2542,
-  "hoodies": 2379,
-  "t-shirts": 2153,
-  "accessoires": 813,
-  "autres": 617
+  "sneakers": 5133,
+  "pantalons": 2595,
+  "vestes": 2473,
+  "hoodies": 2339,
+  "t-shirts": 2053,
+  "accessoires": 808,
+  "autres": 585
  },
  "genres": {
-  "homme": 6775,
-  "femme": 5415,
-  "enfant": 2373,
-  "unisexe": 1745
+  "homme": 6699,
+  "femme": 5296,
+  "enfant": 2291,
+  "unisexe": 1700
  },
  "top_marques": [
   {
    "nom": "adidas",
-   "offres": 4134
+   "offres": 4138
   },
   {
    "nom": "PUMA",
-   "offres": 1528
+   "offres": 1512
   },
   {
    "nom": "Superdry",
-   "offres": 1233
+   "offres": 1223
   },
   {
    "nom": "Nike",
-   "offres": 1169
+   "offres": 1174
   },
   {
    "nom": "New Balance",
-   "offres": 699
+   "offres": 717
   },
   {
    "nom": "Columbia",
@@ -207,27 +207,27 @@
   },
   {
    "nom": "Deeluxe",
-   "offres": 388
-  },
-  {
-   "nom": "Reebok",
-   "offres": 339
-  },
-  {
-   "nom": "Napapijri",
-   "offres": 324
+   "offres": 359
   },
   {
    "nom": "WILSON",
-   "offres": 317
+   "offres": 316
   },
   {
-   "nom": "Urban Classics",
-   "offres": 288
+   "nom": "Reebok",
+   "offres": 314
+  },
+  {
+   "nom": "Napapijri",
+   "offres": 310
   },
   {
    "nom": "Mizuno",
-   "offres": 284
+   "offres": 283
+  },
+  {
+   "nom": "ASICS",
+   "offres": 278
   }
  ],
  "reseaux": {
@@ -236,5 +236,5 @@
    "abonnes": 8
   }
  },
- "offres_servies": 16308
+ "offres_servies": 15986
 }

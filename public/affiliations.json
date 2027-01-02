@@ -1,20 +1,20 @@
 {
  "version": 1,
- "date": "2027-01-02T11:43:19.042Z",
- "catalogueMaj": "2027-01-02T10:55+00:00",
+ "date": "2027-01-02T12:34:35.645Z",
+ "catalogueMaj": "2027-01-02T11:43+00:00",
  "niveau": "orange",
  "motifs": [
   {
    "niveau": "orange",
-   "texte": "offre(s) de la publicité absente(s) du catalogue : adidas Veste Tech Apparel (Direct Running), Superdry Veste Polaire Borg Vintage (Superdry), Napapijri Doudoune A-Molveno (Direct Running)"
+   "texte": "offre(s) de la publicité absente(s) du catalogue : Superdry Veste Polaire Borg Vintage (Superdry)"
   }
  ],
  "resume": {
   "couverture": 100,
   "couvertureAvantExclusion": 100,
-  "importees": 16415,
-  "publiees": 16415,
-  "valides": 16415,
+  "importees": 16093,
+  "publiees": 16093,
+  "valides": 16093,
   "manquants": 0,
   "nonAffilies": 0,
   "invalides": 0,
@@ -30,52 +30,52 @@
    "reseau": "awin",
    "marchand": "Atmosfera Sport FR",
    "espace": "catalogue",
-   "importees": 1412,
-   "valides": 1412,
+   "importees": 1408,
+   "valides": 1408,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 1412,
+   "publiees": 1408,
    "couverture": 100
   },
   {
    "reseau": "awin",
    "marchand": "Basket Center FR",
    "espace": "catalogue",
-   "importees": 481,
-   "valides": 481,
+   "importees": 484,
+   "valides": 484,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 481,
+   "publiees": 484,
    "couverture": 100
   },
   {
    "reseau": "awin",
    "marchand": "Blue Tomato FR",
    "espace": "catalogue",
-   "importees": 631,
-   "valides": 631,
+   "importees": 632,
+   "valides": 632,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 631,
+   "publiees": 632,
    "couverture": 100
   },
   {
    "reseau": "awin",
    "marchand": "Direct Running FR",
    "espace": "catalogue",
-   "importees": 723,
-   "valides": 723,
+   "importees": 729,
+   "valides": 729,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 723,
+   "publiees": 729,
    "couverture": 100
   },
   {
@@ -95,26 +95,26 @@
    "reseau": "awin",
    "marchand": "Foot Store FR",
    "espace": "catalogue",
-   "importees": 585,
-   "valides": 585,
+   "importees": 589,
+   "valides": 589,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 585,
+   "publiees": 589,
    "couverture": 100
   },
   {
    "reseau": "awin",
    "marchand": "Handball Store FR",
    "espace": "catalogue",
-   "importees": 8,
-   "valides": 8,
+   "importees": 9,
+   "valides": 9,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 8,
+   "publiees": 9,
    "couverture": 100
   },
   {
@@ -134,13 +134,13 @@
    "reseau": "awin",
    "marchand": "PlanetFoot",
    "espace": "catalogue",
-   "importees": 684,
-   "valides": 684,
+   "importees": 689,
+   "valides": 689,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 684,
+   "publiees": 689,
    "couverture": 100
   },
   {
@@ -160,13 +160,13 @@
    "reseau": "awin",
    "marchand": "Sneakin FR",
    "espace": "catalogue",
-   "importees": 598,
-   "valides": 598,
+   "importees": 591,
+   "valides": 591,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 598,
+   "publiees": 591,
    "couverture": 100
   },
   {
@@ -186,13 +186,13 @@
    "reseau": "awin",
    "marchand": "Sport Is Good FR",
    "espace": "catalogue",
-   "importees": 999,
-   "valides": 999,
+   "importees": 709,
+   "valides": 709,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 999,
+   "publiees": 709,
    "couverture": 100
   },
   {
@@ -212,26 +212,26 @@
    "reseau": "awin",
    "marchand": "Training Fit FR",
    "espace": "catalogue",
-   "importees": 176,
-   "valides": 176,
+   "importees": 166,
+   "valides": 166,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 176,
+   "publiees": 166,
    "couverture": 100
   },
   {
    "reseau": "daisycon",
    "marchand": "Dr. Martens FR",
    "espace": "catalogue",
-   "importees": 122,
-   "valides": 122,
+   "importees": 134,
+   "valides": 134,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 122,
+   "publiees": 134,
    "couverture": 100
   },
   {
@@ -329,13 +329,13 @@
    "reseau": "daisycon",
    "marchand": "Superdry FR",
    "espace": "catalogue",
-   "importees": 735,
-   "valides": 735,
+   "importees": 723,
+   "valides": 723,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 735,
+   "publiees": 723,
    "couverture": 100
   },
   {
@@ -368,13 +368,13 @@
    "reseau": "daisycon",
    "marchand": "Wilson FR",
    "espace": "catalogue",
-   "importees": 283,
-   "valides": 283,
+   "importees": 282,
+   "valides": 282,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 283,
+   "publiees": 282,
    "couverture": 100
   },
   {
@@ -420,13 +420,13 @@
    "reseau": "kwanko",
    "marchand": "Sarenza FR",
    "espace": "catalogue",
-   "importees": 160,
-   "valides": 160,
+   "importees": 130,
+   "valides": 130,
    "invalides": 0,
    "non_verifiables": 0,
    "ecartees": 0,
    "reparees": 0,
-   "publiees": 160,
+   "publiees": 130,
    "couverture": 100
   }
  ],
@@ -488,13 +488,13 @@
  "pub": {
   "ids": [
    "awin-122628-44425509448",
-   "awin-D17002-404486_09_4070032660509"
+   "awin-D17002-404486_09_4070032660509",
+   "awin-65156-44783098003",
+   "awin-65156-42964797285"
   ],
   "anomalies": 0,
   "absentes": [
-   "adidas Veste Tech Apparel (Direct Running)",
-   "Superdry Veste Polaire Borg Vintage (Superdry)",
-   "Napapijri Doudoune A-Molveno (Direct Running)"
+   "Superdry Veste Polaire Borg Vintage (Superdry)"
   ]
  },
  "anomalies": [],
@@ -508,10 +508,10 @@
    "niveau": "orange"
   },
   {
-   "date": "2027-01-02T11:43:19.042Z",
+   "date": "2027-01-02T12:34:35.645Z",
    "couverture": 100,
    "couvertureAvantExclusion": 100,
-   "publiees": 16415,
+   "publiees": 16093,
    "ecartees": 0,
    "niveau": "orange"
   }
