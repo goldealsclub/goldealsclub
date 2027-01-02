@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import "./soldes.css";
 import type { Deal } from "@/lib/data";
 import type { EtatCampagne } from "@/lib/campagne";
-import { lignesPub, pubVisible, remiseAffichee, useConfigPub, type LignePub } from "@/lib/pub-soldes";
+import { lignesPub, pubVisible, referenceIncertaine, remiseAffichee, useConfigPub, type LignePub } from "@/lib/pub-soldes";
 import { trackEvent } from "@/lib/track-event";
 import { CONSENT_EVENT, hasAnalyticsConsent } from "@/lib/cookie-consent";
 import { AncienPrix, DefsSoldes, LienBoutique, Prix, Tampon, dateLongue, nomBoutique, OutilsOffre, textesSoldes } from "./elements";
@@ -52,8 +52,9 @@ function CartePub({ ligne, rang }: { ligne: LignePub; rang: number }) {
     );
   }
   const prix = Number(deal.sale_price);
-  const ancien = Number(deal.original_price);
-  const remise = remiseAffichee(prix, ancien);
+  // prix de référence incertain (Puma FR) : ni prix barré ni pourcentage sur la vitrine de la pub
+  const ancien = referenceIncertaine(deal.id) ? 0 : Number(deal.original_price);
+  const remise = remiseAffichee(prix, ancien, deal.id);
   return (
     <article className={`sd-pub-carte${vedette ? " sd-pub-carte--vedette" : ""}`} data-etat={etat} data-offre-pub={deal.id} data-rang={rang + 1}>
       {vedette ? <span className="sd-pub-badge-vedette">★ Offre vedette</span> : <span className="sd-pub-rang">Offre {rang}/4</span>}

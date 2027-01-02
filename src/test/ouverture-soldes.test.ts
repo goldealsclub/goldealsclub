@@ -56,9 +56,15 @@ describe("les 5 offres de la pub contre le catalogue", () => {
   const images = new Map([["/campagne/pub/nb.webp", true], ["/campagne/pub/puma.webp", true]]);
 
   it("tout correspond : pub activable", () => {
-    const r = controlerOffresPub(config, [nb, puma], { imagesPub: images });
+    const r = controlerOffresPub({ offres: [config.offres[0]] }, [nb], { imagesPub: images });
     expect(r.niveau).toBe("ok");
     expect(r.pret).toBe(true);
+  });
+  it("prix de référence Puma FR incertain (53 € → 56 €, 65 € sur puma.com) : à confirmer, jamais « prêt » sans réserve", () => {
+    const r = controlerOffresPub(config, [nb, puma], { imagesPub: images });
+    expect(r.niveau).toBe("attention");
+    const p = r.lignes[1].points.find((x: { sujet: string }) => x.sujet === "Prix initial");
+    expect(p.niveau).toBe("attention");
   });
   it("prix en hausse : bloquant (la vidéo montrerait un prix plus bas que la réalité)", () => {
     const r = controlerOffresPub(config, [{ ...nb, sale_price: 79.99 }, puma], { imagesPub: images });

@@ -78,8 +78,19 @@ function piece(title: string): [string, number] | null {
   return null;
 }
 
+// Résultats gardés par offre (02/01/2027) : l'accueil calcule la vitrine de 8 rubriques sur les
+// 16 000 offres, soit ~130 000 passages d'expressions régulières au chargement sur téléphone.
+const familles = new WeakMap<Deal, string>();
+const scores = new WeakMap<Deal, { cle: number; s: number }>();
+
 /** Famille de l'article (un même modèle en 10 coloris = une seule famille). */
 export function familyOf(d: Deal): string {
+  let f = familles.get(d);
+  if (f === undefined) { f = familleDe(d); familles.set(d, f); }
+  return f;
+}
+
+function familleDe(d: Deal): string {
   const t = d.title || "";
   const m = modeleSneaker(t);
   if (m) return `${brandKey(d.brand)}|${m[0]}`;
@@ -90,6 +101,16 @@ export function familyOf(d: Deal): string {
 
 /** Score tendance (0 = rien de recherché). */
 export function trendScore(d: Deal, now = new Date()): number {
+  // la saison (mois) change le score : clé du cache ; la date du jour ne change rien d'autre
+  const cle = now.getFullYear() * 12 + now.getMonth();
+  const c = scores.get(d);
+  if (c && c.cle === cle) return c.s;
+  const s = scoreTendance(d, now);
+  scores.set(d, { cle, s });
+  return s;
+}
+
+function scoreTendance(d: Deal, now: Date): number {
   const t = d.title || "";
   if (!d.image_url || EXCLUS.test(t) || horsSaison(t, now)) return 0;
   const remise = Number(d.discount_percent) || 0;

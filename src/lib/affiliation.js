@@ -239,11 +239,23 @@ export function analyserLien(offre) {
 // l'adresse, pour que le tri du catalogue reste instantané sur téléphone. Mêmes règles que verifier().
 const AWIN_PCLICK = /^https:\/\/www\.awin1\.com\/pclick\.php\?p=([^&#]+)&a=2806680&m=(\d+)$/;
 
+// Deuxième forme fréquente (Daisycon, ~40 % du catalogue, 02/01/2027) : /c/?si=<campagne>&li=<lien>&wi=460459&…
+// Mêmes règles que RESEAUX.daisycon.verifier, plus le contrôle de double affiliation sur la destination.
+const DAISYCON_LIEN = /^https:\/\/[a-z0-9.-]+\/c\/\?si=(\d+)&li=\d+&wi=460459(?:&|$)/;
+
 /** L'offre peut-elle être proposée aux visiteurs (lien affilié vérifié) ? */
 export function lienPubliable(offre) {
-  const m = AWIN_PCLICK.exec(offre?.affiliate_url || "");
+  const url = offre?.affiliate_url || "";
+  const m = AWIN_PCLICK.exec(url);
   const src = offre?.source || "";
   if (m && (src === "awin" || src === "") && `awin-${m[2]}-${m[1]}` === offre?.id) return true;
+  const dc = DAISYCON_LIEN.exec(url);
+  if (dc && (src === "daisycon" || src === "")) {
+    const id = /^awin-D(\d+)-/.exec(offre?.id || "");
+    const reste = url.slice(dc[0].length);
+    // destination (paramètre dl) sans autre lien affilié, même encodée deux fois
+    if ((!id || id[1] === dc[1]) && !AFFILIATIONS_CONNUES.test(decode(decode(reste)))) return true;
+  }
   return analyserLien(offre).statut === "valide";
 }
 

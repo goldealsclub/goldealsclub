@@ -244,12 +244,16 @@ const Header = () => {
         {/* Page Soldes : l'annonce est déjà le sujet de la page (en-tête plus court pour les visiteurs des pubs) */}
         {!pageSoldes && (accueilAvant ? <div className="hidden md:block"><BarreAnnonceSoldes /></div> : <BarreAnnonceSoldes />)}
         {/* Update date bar */}
-        {getLastUpdatedDate() && (
+        {/* Barre toujours présente (hauteur réservée) : elle apparaissait quand le catalogue arrivait et
+            poussait toute la page de 25 px (décalage CLS 0,55 sur ordinateur, 02/01/2027). */}
+        {(
           <div className="hidden md:block bg-primary/5 border-b border-foreground/6">
             <div className="container mx-auto px-4 flex items-center justify-center gap-1.5 h-6">
               <RefreshCw className="w-3 h-3 text-foreground/40" />
               <span className="text-[10px] font-body text-foreground/70">
-                Offres actualisées le {format(new Date(getLastUpdatedDate()), "d MMM yyyy 'à' HH'h'mm", { locale: fr })}
+                {getLastUpdatedDate()
+                  ? <>Offres actualisées le {format(new Date(getLastUpdatedDate()), "d MMM yyyy 'à' HH'h'mm", { locale: fr })}</>
+                  : "Offres actualisées chaque nuit"}
               </span>
               <span className="text-foreground/20 text-[10px] mx-1">·</span>
               <TelegramJoin variant="bar" />

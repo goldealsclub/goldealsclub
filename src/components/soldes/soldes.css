@@ -33,6 +33,12 @@
   translate: -50% -50%; background: url("/campagne/rayons.webp") center / 100% 100% no-repeat;
   animation: sd-tourne 192s linear infinite; will-change: transform; }
 @keyframes sd-tourne { to { transform: rotate(360deg); } }
+/* Téléphone (02/01/2027) : rayons plus légers (1200 px, 300 Ko au lieu de 660 Ko) et calque tournant
+   plus petit (le carré de 2 600 px, ×3 en densité d'écran, coûtait cher à redessiner) ; il couvre
+   toujours l'écran pendant la rotation (diagonale de la vitrine). */
+@media (max-width: 640px) {
+  .sd-rayons { width: max(1500px, 170vmax); background-image: url("/campagne/rayons-1200.webp"); }
+}
 
 /* ───────── Prix ───────── */
 .sd-prix { font-family: "SD Ultra", Georgia, serif; line-height: .9; color: var(--noir); white-space: nowrap; display: inline-flex; align-items: flex-start; }

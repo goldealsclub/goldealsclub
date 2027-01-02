@@ -16,6 +16,7 @@ import { ThumbsUp, ThumbsDown } from "lucide-react";
 import { useDealVotes } from "@/hooks/use-deal-votes";
 import { getPromoCodesForMerchant, getBestPromoForMerchant, applyPromoToPrice } from "@/lib/promo-codes";
 import PromoCodeBadge from "./PromoCodeBadge";
+import { useTexteTient } from "@/hooks/use-texte-tient";
 
 interface DealCardProps {
   deal: Deal;
@@ -74,6 +75,7 @@ const DealCard = ({ deal, featured = false, emplacement = "carte" }: DealCardPro
   const saved = isFav(deal.id);
   const comparing = isComparing(deal.id);
   const boutique = nomBoutique(deal.merchant);
+  const cta = useTexteTient<HTMLAnchorElement, HTMLSpanElement>(`${boutique}|${t.seeOfferAt}`);
   // Lien affilié vérifié vers la boutique (null : la carte renvoie vers la fiche, jamais vers un lien non affilié).
   const directe = lienOffre(deal, emplacement);
   // Titre sans la marque répétée au début (« Nike Air Max 90 » → « Air Max 90 », la marque est juste au-dessus).
@@ -272,7 +274,7 @@ const DealCard = ({ deal, featured = false, emplacement = "carte" }: DealCardPro
 
         {deal.bas ? (
           <p className="inline-flex w-fit items-center gap-1 -mt-1 mb-3 px-2 py-0.5 bg-emerald-600/10 text-emerald-800 dark:text-emerald-300 text-[10px] font-display uppercase tracking-wider"
-            title="Prix relevé chaque nuit chez la boutique : aujourd'hui, c'est le plus bas de la période.">
+            title="D'après les relevés de prix effectués chaque nuit par Goldeals Club chez la boutique : aujourd'hui, c'est le plus bas de la période.">
             <TrendingDown className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
             {t.prixBas.replace("{n}", String(deal.bas))}
           </p>
@@ -331,10 +333,13 @@ const DealCard = ({ deal, featured = false, emplacement = "carte" }: DealCardPro
           target="_blank"
           rel="sponsored noopener noreferrer"
           onClick={(e) => clicOffre(deal, emplacement, "bouton", e.currentTarget)}
-          className="carte-cta mt-3 flex w-full items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 bg-primary text-primary-foreground text-[10px] font-display uppercase tracking-wider hover:bg-foreground/80 transition-colors text-center"
+          ref={cta.conteneur}
+          className="carte-cta relative overflow-hidden mt-3 flex w-full items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 bg-primary text-primary-foreground text-[10px] font-display uppercase tracking-wider hover:bg-foreground/80 transition-colors text-center"
           aria-label={`${t.seeOfferAt} ${boutique} (nouvel onglet)`}
         >
-          <span className="truncate">{t.seeOfferAt} {boutique}</span>
+          {/* texte long mesuré hors du flux ; s'il ne tient pas : « Voir l'offre » (jamais de texte coupé) */}
+          <span ref={cta.mesure} aria-hidden="true" className="absolute invisible whitespace-nowrap pointer-events-none">{t.seeOfferAt} {boutique}</span>
+          <span className="whitespace-nowrap">{cta.tient ? `${t.seeOfferAt} ${boutique}` : t.voirOffre}</span>
           <ArrowUpRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         </a>}
       </div>

@@ -26,28 +26,51 @@ export default function Defilant({ items, vitesse = 28, className = "", classeRa
     if (!el) return;
     const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const v = reduit ? vitesse / 2 : vitesse;
+    // Mesures faites seulement quand la taille change (02/01/2027) : les relire à chaque image
+    // (getComputedStyle, offsetWidth, scrollWidth) forçait un recalcul de mise en page 60 fois par
+    // seconde, coûteux sur téléphone. Le bandeau s'arrête aussi quand il n'est pas à l'écran.
+    let moitie = 0;
+    let defile = false;
+    const mesurer = () => {
+      const premier = el.firstElementChild as HTMLElement | null;
+      const ecart = parseFloat(getComputedStyle(el).columnGap) || 0;
+      moitie = premier ? premier.offsetWidth + ecart : 0;
+      defile = moitie > 0 && el.scrollWidth > el.clientWidth + 4;
+    };
     let raf = 0;
+    let visible = true;
     let avant = performance.now();
     let reste = 0;
+    let position = el.scrollLeft;
     const tour = (t: number) => {
       const dt = Math.min(64, t - avant);
       avant = t;
-      const premier = el.firstElementChild as HTMLElement | null;
-      const ecart = parseFloat(getComputedStyle(el).columnGap) || 0;
-      const moitie = premier ? premier.offsetWidth + ecart : 0;
-      if (moitie > 0 && el.scrollWidth > el.clientWidth + 4) {
+      if (defile) {
         if (!pause.current && !document.hidden) {
           reste += (v * dt) / 1000;
-          if (reste >= 1) { const n = Math.floor(reste); reste -= n; el.scrollLeft += n; }
+          if (reste >= 1) { const n = Math.floor(reste); reste -= n; position += n; }
+        } else {
+          position = el.scrollLeft; // glissé au doigt : on repart d'où la personne s'est arrêtée
         }
         // boucle : la copie a pris exactement la place de l'original
-        if (el.scrollLeft >= moitie) el.scrollLeft -= moitie;
-        else if (el.scrollLeft <= 0 && pause.current) el.scrollLeft += moitie;
+        if (position >= moitie) position -= moitie;
+        else if (position <= 0 && pause.current) position += moitie;
+        if (!pause.current) el.scrollLeft = position;
+        else if (position !== el.scrollLeft) el.scrollLeft = position;
       }
-      raf = requestAnimationFrame(tour);
+      raf = visible ? requestAnimationFrame(tour) : 0;
     };
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(mesurer) : null;
+    ro?.observe(el);
+    if (el.firstElementChild) ro?.observe(el.firstElementChild);
+    mesurer();
+    const io = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !raf) { avant = performance.now(); raf = requestAnimationFrame(tour); }
+    }) : null;
+    io?.observe(el);
     raf = requestAnimationFrame(tour);
-    return () => { cancelAnimationFrame(raf); window.clearTimeout(reprise.current); };
+    return () => { cancelAnimationFrame(raf); ro?.disconnect(); io?.disconnect(); window.clearTimeout(reprise.current); };
   }, [vitesse]);
 
   const arreter = () => { window.clearTimeout(reprise.current); pause.current = true; };

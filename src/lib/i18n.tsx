@@ -69,6 +69,7 @@ const translations = {
     dealDetail: "Détail du deal",
     description: "Description",
     seeOfferAt: "Voir l'offre chez",
+    voirOffre: "Voir l'offre",
     achatChezPartenaire: "Achat et paiement directement sur le site de {boutique}. Service gratuit et sans surcoût : Goldeals Club peut percevoir une commission de la boutique.",
     copied: "Lien copié !",
     // Filters & sorts
@@ -210,6 +211,7 @@ const translations = {
     dealDetail: "Deal detail",
     description: "Description",
     seeOfferAt: "See offer at",
+    voirOffre: "See offer",
     achatChezPartenaire: "You buy and pay directly on {boutique}'s website. Free service at no extra cost: Goldeals Club may earn a commission from the shop.",
     copied: "Link copied!",
     allPromos: "All promos",
@@ -350,6 +352,7 @@ const translations = {
     dealDetail: "Detalle de la oferta",
     description: "Descripción",
     seeOfferAt: "Ver oferta en",
+    voirOffre: "Ver oferta",
     achatChezPartenaire: "La compra y el pago se hacen directamente en la web de {boutique}. Servicio gratuito y sin coste añadido: Goldeals Club puede recibir una comisión de la tienda.",
     copied: "¡Enlace copiado!",
     allPromos: "Todas las ofertas",

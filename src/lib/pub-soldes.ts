@@ -67,7 +67,20 @@ export function useConfigPub(): ConfigPub | null {
 const centimes = (n: number) => Math.round(Number(n) * 100);
 
 /** Remise calculée sur les prix affichés (jamais un pourcentage qui ne correspond pas aux prix). */
-export function remiseAffichee(prix: number, ancien: number): number | null {
+/**
+ * Prix de référence non fiables pour la vitrine de la pub (02/01/2027). Puma FR (flux Awin D17002) :
+ * le prix barré du flux change d'une nuit à l'autre (Caven III : 53 € le 01/01, 56 € le 02/01) et ne
+ * correspond pas à celui affiché sur puma.com (65 €) — cause : le flux transmet un prix de référence
+ * propre à Puma, différent du prix barré du site. Tant que ce n'est pas confirmé : prix de vente seul,
+ * ni prix barré ni pourcentage.
+ */
+export const REFERENCES_INCERTAINES: { prefixe: string; raison: string }[] = [
+  { prefixe: "awin-D17002-", raison: "Prix de référence Puma FR variable et différent de puma.com" },
+];
+export const referenceIncertaine = (id: string | null | undefined) => REFERENCES_INCERTAINES.find((r) => String(id || "").startsWith(r.prefixe)) || null;
+
+export function remiseAffichee(prix: number, ancien: number, id?: string | null): number | null {
+  if (id && referenceIncertaine(id)) return null;
   if (!(prix > 0) || !(ancien > prix)) return null;
   return Math.round((1 - prix / ancien) * 100);
 }

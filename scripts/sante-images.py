@@ -164,6 +164,17 @@ def a_controler(entree, maintenant):
         return True
 
 
+# délais, serveur injoignable, trop de requêtes : rien ne prouve que l'image a disparu
+NON_PROBANTES = {"delai", "reseau", "http_429", "http_408"}
+
+
+def hote(u):
+    try:
+        return urllib.parse.urlsplit(u).hostname or ""
+    except Exception:
+        return ""
+
+
 def prefixes_pub(chemin):
     """Offres des publicités (public/campagne/pub-soldes.json) : jamais retirées par ce contrôle
     (une offre de la pub retirée apparaîtrait « épuisée » aux personnes qui cliquent sur la pub).
@@ -208,6 +219,17 @@ def traiter(deals, cache, controle=controler, budget=BUDGET, maintenant=None, pr
     securite = controlees >= 50 and echecs / controlees > SEUIL_SECURITE
 
     originales = {d.get("image_url") for d in deals}
+    # Par serveur d'images (02/01/2027) : un 403 sur un serveur qui sert normalement ses autres
+    # images = fichier absent (les CDN de type S3 répondent 403 pour un fichier inexistant) ;
+    # un serveur qui refuse beaucoup d'images bloque les robots : on ne retire rien (non vérifiable).
+    par_hote = defaultdict(Counter)
+    for u in originales:
+        e = cache.get(u)
+        if u and e:
+            par_hote[hote(u)][e.get("raison") if e.get("etat") == "defectueuse" else "ok"] += 1
+    def bloque_robots(u):
+        c = par_hote[hote(u)]
+        return c["ok"] < 5 or c["http_403"] / max(1, c["ok"] + c["http_403"]) > 0.2
     garder, exclues, pub_gardees = [], [], []
     stats = Counter()
     boutiques = defaultdict(Counter)
@@ -217,6 +239,12 @@ def traiter(deals, cache, controle=controler, budget=BUDGET, maintenant=None, pr
         b = d.get("merchant") or "?"
         e = cache.get(u) if u else {"etat": "defectueuse", "raison": "sans_image"}
         etat = (e or {}).get("etat") or "non_controlee"
+        if etat == "defectueuse":
+            r = e.get("raison") or ""
+            # erreurs qui ne prouvent pas que l'image a disparu : offre gardée, « non vérifiable »
+            if r in NON_PROBANTES or r.startswith("http_5") or (r == "http_403" and bloque_robots(u)):
+                etat = "non_verifiable"
+                raisons[("acces_refuse_robots" if r == "http_403" else r) + "_non_verifiable"] += 1
         stats[etat] += 1
         boutiques[b]["offres"] += 1
         boutiques[b][etat] += 1
@@ -248,6 +276,7 @@ def traiter(deals, cache, controle=controler, budget=BUDGET, maintenant=None, pr
         "recuperees": stats["recuperee"],
         "defectueuses": stats["defectueuse"],
         "exclues": len(exclues),
+        "non_verifiables": stats["non_verifiable"],
         "non_controlees": stats["non_controlee"],
         "securite": securite,
         "alerte": (f"{echecs} échecs sur {controlees} contrôles (> {int(SEUIL_SECURITE * 100)} %) : panne probable, aucune offre retirée" if securite else None),
@@ -288,6 +317,20 @@ def tester():
     # budget : le reste n'est pas contrôlé et reste en ligne
     g, r = traiter([dict(d) for d in deals], {}, ctl, budget=10, maintenant=t0)
     assert r["controlees_cette_nuit"] == 10 and r["non_controlees"] == 90 and len(g) >= 98
+    # 403 : fichier absent sur un serveur sain (retiré) / serveur qui bloque les robots (gardé)
+    d2 = [{"id": f"h{i}", "merchant": "H", "image_url": f"https://sain.cdn/{i}.jpg"} for i in range(20)] + \
+         [{"id": f"b{i}", "merchant": "B", "image_url": f"https://bloque.cdn/{i}.jpg"} for i in range(10)] + \
+         [{"id": "t1", "merchant": "T", "image_url": "https://lent.cdn/1.jpg"}]
+    def ctl2(u):
+        if u == "https://sain.cdn/0.jpg" or u.startswith("https://bloque.cdn/") and not u.endswith(("1.jpg", "2.jpg")):
+            return {"etat": "defectueuse", "raison": "http_403"}
+        if "lent" in u:
+            return {"etat": "defectueuse", "raison": "delai"}
+        return {"etat": "valide"}
+    g, r = traiter([dict(d) for d in d2], {}, ctl2, maintenant=t0)
+    ids = {d["id"] for d in g}
+    assert "h0" not in ids and all(f"b{i}" in ids for i in range(10)) and "t1" in ids, (r["exclues"], r["raisons"])
+    assert r["non_verifiables"] == 9, r
     # offres de la pub : jamais retirées, signalées
     g, r = traiter([dict(d) for d in deals], {}, ctl, maintenant=t0, proteges=({"3"}, []))
     assert len(g) == 99 and r["exclues"] == 1 and [x["id"] for x in r["pub_gardees"]] == ["3"], r

@@ -8,6 +8,10 @@
 import { trouverOffrePub } from "../../src/lib/pub-correspondance.js";
 import { analyserLien, nomReseau, STATUTS } from "../../src/lib/affiliation.js";
 
+// même liste que src/lib/pub-soldes.ts (REFERENCES_INCERTAINES)
+const REFERENCES_INCERTAINES = [{ prefixe: "awin-D17002-", raison: "Prix de référence Puma FR variable et différent de puma.com" }];
+const referenceIncertaine = (id) => REFERENCES_INCERTAINES.find((r) => String(id || "").startsWith(r.prefixe)) || null;
+
 const centimes = (n) => Math.round(Number(n) * 100);
 const norme = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
 const boutiqueDe = (m) => norme(m).replace(/\s+(fr|eu|france|de|uk)$/, "");
@@ -50,10 +54,18 @@ export function controlerOffresPub(config, deals, { imagesPub = new Map() } = {}
       const ecart = centimes(d.sale_price) - centimes(pub.prix);
       const prixTxt = `${Number(d.sale_price).toFixed(2)} € (pub : ${Number(pub.prix).toFixed(2)} €)`;
       point("Prix remisé", ecart === 0 ? "ok" : ecart < 0 ? "ok" : "bloquant", ecart === 0 ? prixTxt : ecart < 0 ? `moins cher que dans la pub : ${prixTxt}` : `plus cher que dans la pub : ${prixTxt}`);
-      const ancienOk = centimes(d.original_price) === centimes(pub.ancien);
-      point("Prix initial", ancienOk ? "ok" : "attention", `${d.original_price ? Number(d.original_price).toFixed(2) : "—"} € (pub : ${Number(pub.ancien).toFixed(2)} €)`);
+      const incertaine = referenceIncertaine(d.id);
       const r = remise(Number(d.sale_price), Number(d.original_price));
-      point("Remise", r !== null && remisePub !== null && r >= remisePub ? "ok" : r === null ? "bloquant" : "attention", `-${r ?? "?"} % (pub : -${remisePub ?? "?"} %)`);
+      if (incertaine) {
+        // Puma FR : prix de référence du flux variable et différent du site de la marque (02/01/2027)
+        point("Prix initial", "attention", `${incertaine.raison} (catalogue : ${Number(d.original_price || 0).toFixed(2)} €) : prix barré et pourcentage masqués sur la vitrine ; ne pas annoncer de remise chiffrée pour cette offre`);
+      } else if (pub.ancien != null) {
+        const ancienOk = centimes(d.original_price) === centimes(pub.ancien);
+        point("Prix initial", ancienOk ? "ok" : "attention", `${d.original_price ? Number(d.original_price).toFixed(2) : "—"} € (pub : ${Number(pub.ancien).toFixed(2)} €)`);
+        point("Remise", r !== null && remisePub !== null && r >= remisePub ? "ok" : r === null ? "bloquant" : "attention", `-${r ?? "?"} % (pub : -${remisePub ?? "?"} %)`);
+      } else {
+        point("Prix initial", d.original_price ? "ok" : "attention", d.original_price ? `${Number(d.original_price).toFixed(2)} € au catalogue (remise -${r} %)` : "aucun prix barré au catalogue");
+      }
       const tailles = Array.isArray(d.sizes) ? d.sizes.length : 0;
       point("Disponibilité", tailles ? "ok" : "attention", tailles ? `au catalogue, ${tailles} taille(s) indiquée(s) par la boutique` : "au catalogue, tailles non indiquées par la boutique");
       const lien = controleLien(d);

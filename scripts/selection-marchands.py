@@ -135,6 +135,36 @@ def cle_titre(t):
     return " ".join(re.sub(r"[^a-z0-9àâäçéèêëîïôöùûüÿ]+", " ", (t or "").lower()).split())
 
 
+def offres_pub(chemin="public/campagne/pub-soldes.json"):
+    """Offres de la publicité (02/01/2027) : jamais écartées par le dédoublonnage des coloris ni par
+    la sélection des gros catalogues. Cause constatée : la doudoune Napapijri « tea leaf » de la vidéo
+    (même titre, même prix que la « black ») et la veste adidas Tech Apparel disparaissaient au profit
+    d'un autre coloris ou sous le plafond de Direct Running, alors qu'elles étaient en stock chez la
+    boutique au prix annoncé. Reconnues par identifiant exact ou même article/coloris (Superdry, Puma)."""
+    try:
+        offres = json.load(open(chemin)).get("offres") or []
+    except Exception:
+        return set(), []
+    exacts, prefixes = set(), []
+    for o in offres:
+        i = str(o.get("id") or "")
+        if not i:
+            continue
+        exacts.add(i)
+        m = re.match(r"^(awin-D\d+-\d+_\d+_)\d{8,14}$", i) or re.match(r"^(awin-D\d+-[0-9A-Z]+?)\d{3}$", i)
+        if m:
+            prefixes.append(m.group(1))
+    return exacts, prefixes
+
+
+PUB = (set(), [])
+
+
+def protegee(d):
+    i = str(d.get("id") or "")
+    return i in PUB[0] or any(i.startswith(p) for p in PUB[1])
+
+
 def nettoyage(deals):
     """Retire le hors-sujet, unifie l'écriture des marques et supprime les doublons."""
     gardes = []
@@ -172,8 +202,13 @@ def nettoyage(deals):
     # Doublons : même titre et même prix (autres coloris chez le même marchand, ou même article
     # chez deux boutiques). On garde 3 coloris pour une sneaker, 1 pour le reste.
     vus, resultat = Counter(), []
-    for d in sorted(gardes, key=lambda d: -float(d.get("discount_percent") or 0)):
+    # les offres de la pub passent en premier : c'est leur coloris qui est gardé
+    for d in sorted(gardes, key=lambda d: (not protegee(d), -float(d.get("discount_percent") or 0))):
         cle = (cle_marque(d.get("brand")), cle_titre(d.get("title")), round(float(d.get("sale_price") or 0), 2))
+        if protegee(d):
+            vus[cle] += 1
+            resultat.append(d)
+            continue
         if vus[cle] >= (COLORIS_MAX if d.get("category") == "sneakers" else 1):
             continue
         vus[cle] += 1
@@ -215,7 +250,7 @@ def selection(deals, aujourdhui=None):
     par_marchand = defaultdict(list)
     for d in deals:
         par_marchand[d.get("merchant")].append(d)
-    garder = set()
+    garder = {id(d) for d in deals if protegee(d)}
     for m, liste in par_marchand.items():
         if m not in PLAFONDS:
             garder.update(id(d) for d in liste)
@@ -234,6 +269,21 @@ def selection(deals, aujourdhui=None):
 
 
 if __name__ == "__main__":
+    if "--test" in sys.argv:
+        PUB = ({"awin-65156-42964797285"}, ["awin-D14965-1040607500838D8B"])
+        base = {"brand": "Napapijri", "title": "Doudoune Napapijri A-Molveno Stand", "sale_price": 91.53, "discount_percent": 62, "merchant": "Direct Running FR", "category": "vestes", "image_url": "x"}
+        noire = dict(base, id="awin-65156-42671891318", discount_percent=63)
+        verte = dict(base, id="awin-65156-42964797285")
+        r = nettoyage([noire, verte])
+        assert [d["id"] for d in r] == ["awin-65156-42964797285"], r
+        kaki = {"id": "awin-D14965-1040607500838D8B003", "brand": "Superdry", "title": "Superdry Veste", "sale_price": 69.99, "discount_percent": 30, "merchant": "Superdry FR", "category": "vestes", "image_url": "x"}
+        banal = [dict(kaki, id=f"s{i}", title=f"Superdry Article {i}", discount_percent=70) for i in range(900)]
+        r = selection(banal + [dict(kaki, discount_percent=1)])
+        assert any(d["id"] == kaki["id"] for d in r)
+        print("selection-marchands : tests OK")
+        sys.exit(0)
+    PUB = offres_pub()
+    print(f"::notice::Offres de la pub protégées : {len(PUB[0])}")
     chemin = sys.argv[1]
     deals = json.load(open(chemin))
     n0 = len(deals)

@@ -15,13 +15,13 @@ import CookieBanner from "./components/CookieBanner";
 import OnboardingModal from "./components/OnboardingModal";
 import Index from "./pages/Index";
 import CategoryPage from "./pages/CategoryPage";
-import DealPage from "./pages/DealPage";
-import FavoritesPage from "./pages/FavoritesPage";
-import TrendsPage from "./pages/TrendsPage";
-import SellersPage from "./pages/SellersPage";
-import BrandPage from "./pages/BrandPage";
-import SearchPage from "./pages/SearchPage";
-import BoutiquePage from "./pages/BoutiquePage";
+const DealPage = lazy(() => import("./pages/DealPage"));
+const FavoritesPage = lazy(() => import("./pages/FavoritesPage"));
+const TrendsPage = lazy(() => import("./pages/TrendsPage"));
+const SellersPage = lazy(() => import("./pages/SellersPage"));
+const BrandPage = lazy(() => import("./pages/BrandPage"));
+const SearchPage = lazy(() => import("./pages/SearchPage"));
+const BoutiquePage = lazy(() => import("./pages/BoutiquePage"));
 import ScrollToTop from "./components/ScrollToTop";
 import NewDealNotifier from "./components/NewDealNotifier";
 import NotFound from "./pages/NotFound";
@@ -31,8 +31,8 @@ import { Analytics } from "@vercel/analytics/react";
 
 
 
-import SelectionPage from "./pages/SelectionPage";
-import VideoPage from "./pages/VideoPage";
+const SelectionPage = lazy(() => import("./pages/SelectionPage"));
+const VideoPage = lazy(() => import("./pages/VideoPage"));
 // Pages rarement visitées (administration, pages légales, compte…) : chargées à la demande,
 // pour alléger le code que télécharge chaque visiteur sur mobile (17/12/2026).
 const AuthPage = lazy(() => import("./pages/AuthPage"));

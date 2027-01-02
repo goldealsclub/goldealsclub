@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Share2, Copy, Check, Link2, Mail, MessageSquare, MoreHorizontal, Send } from "lucide-react";
 import { toast } from "sonner";
-import { siWhatsapp, siMessenger, siTelegram, siInstagram, siSnapchat, siSignal, siDiscord, siFacebook, siX, siPinterest, siImessage } from "simple-icons";
+import { siWhatsapp, siMessenger, siTelegram, siInstagram, siSnapchat, siSignal, siDiscord, siFacebook, siX, siPinterest, siImessage } from "@/lib/icones-partage";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useI18n } from "@/lib/i18n";
 import { trackEvent } from "@/lib/track-event";

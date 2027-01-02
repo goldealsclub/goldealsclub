@@ -103,23 +103,15 @@ function isValidImage(url: string): boolean {
 
 // upgradeImageUrl : partagée avec la compaction du catalogue servi (src/lib/catalogue-compact.js).
 
-/** Infer gender from description, falling back to the gender field */
-function inferGender(genderField: string, description: string, title: string): Gender {
-  const desc = (description || "").toLowerCase();
-  const ttl = (title || "").toLowerCase();
-  const combined = ` ${desc} ${ttl} `;
-
-  // Enfant-specific patterns — check FIRST since "Enfant" in title is definitive
-  const enfantKw = ["pour ado","pour enfant"," enfant","enfants","enfant ",
+const RX_accessKw = motsVersRegex(["casquette","cap ","cap,","sac ","bag ","bag,","backpack","bagpack","chaussette","sock","socks","socken","bonnet","beanie","ceinture","belt","écharpe","scarf","gant","glove","porte","wallet","lunette","bandeau","headband","chapeau","hat ","9forty","9twenty","9fifty","59fifty","mvp ","new era","flexfit","durag","balaclava","bauchtasche","crossbody","neckwarmer","chain ","bikini","trunk ","trunks","cache-cou","cache-oreilles","brassard","bracelet","caleçon","boxer","boxers","briefs","underwear","slip ","underpant","sous-vêtement","blitzing","cuff ","fitted ","visor","brim","tumbler","stanley","quencher"," ball ","deflated","romper","hipbag","fanny","springer","duffle","airliner","casio","watch ","montre","snapback","bucket ","trucker","strapback","dad cap","waist bag","mini bag","shoulder bag","tote ","clutch","keychain","porte-clé","sunglasses","lunettes","g-shock","day pak","patrol pack","convertible hood","quarter sock","denim cap","ga-","gma-","gm-s","gbd-","dw-","playground 2.0"]);
+const RX_enfantExclude = motsVersRegex(["baby tee","bra ","crop","robe di kappa","junior mesure","junior porte"]);
+const RX_enfantKw = motsVersRegex(["pour ado","pour enfant"," enfant","enfants","enfant ",
     "kids","junior","bébé","nourrisson","toddler","infant","little kids",
     "big kids","td ","ps ","gs ","(gs)","(td)","(ps)","youth",
     "jeune enfant","petit enfant","newborn","nouveau-né",
-    "tee & short set","short set ","kinder","jdb ","sportsweat "];
-  const enfantExclude = ["baby tee","bra ","crop","robe di kappa","junior mesure","junior porte"];
-  if (enfantKw.some(k => combined.includes(k)) && !enfantExclude.some(k => combined.includes(k))) return "enfant";
-
-  // Femme-specific patterns
-  const femmeKw = ["pour femme"," femme "," femme,"," femmes ","pour fille"," fille ","women","woman","wmns","w's ","ladies","damen"," mujer "," donna ",
+    "tee & short set","short set ","kinder","jdb ","sportsweat "]);
+const RX_femmeExclude = motsVersRegex(["robe di kappa","dress shirt","stacked western"]);
+const RX_femmeKw = motsVersRegex(["pour femme"," femme "," femme,"," femmes ","pour fille"," fille ","women","woman","wmns","w's ","ladies","damen"," mujer "," donna ",
     "baby tee","bra ","brassière","legging","sports bra","sport bra","crop top",
     "cropped top","cropped ","crop ","mini skirt","mini jupe","dress ","bikini top",
     "yoga ","maternity","enceinte","low waist","hooded top","racer top","tank top wmn","wmn",
@@ -127,14 +119,36 @@ function inferGender(genderField: string, description: string, title: string): G
     "classic ultra mini","classic mini ","tazz","lowmel","funkette","tazzelle","disquette",
     "pipah","cora sand","goldenstar","scuffette","w disquette","w classic",
     " gls","pro sculpt","phoenix fleece","brooklyn fleece oversized",
-    "high-waisted","jupe ","escarpin","ballerine","soutien-gorge","nuisette"];
-  const femmeExclude = ["robe di kappa","dress shirt","stacked western"];
-  if (femmeKw.some(k => combined.includes(k)) && !femmeExclude.some(k => combined.includes(k))) return "femme";
+    "high-waisted","jupe ","escarpin","ballerine","soutien-gorge","nuisette"]);
+const RX_hommeKw = motsVersRegex(["pour homme"," homme "," homme,"," hommes ","pour garçon"," garçon "," garcon ",
+    "men's","for men"," herren "," mens "," male "," hombre "," uomo ","boxer homme","caleçon homme"]);
+const RX_hoodieExclude = motsVersRegex(["short","pant","jogger","legging","bermuda","cargo","jogging","jeans","jean ","tracksuit","track suit","sweatpant","skirt","jupe","robe ","dress ","sock","socks","socken","chaussette"]);
+const RX_hoodieKw = motsVersRegex(["hoodie","hooded-","sweatshirt","sweat ","sweat,","sweats ","capuche","pullover","crew neck","crewneck","sweater","sweatjacket","tracktop","track top","trainingstop","zip top","halfzip","half-zip","half zip","zipper ","flc po ","troyer"]);
+const RX_jacketKw = motsVersRegex(["jacket","veste","manteau","coat","blouson","parka","doudoune","windbreaker","wind breaker","windrunner","coupe-vent","bomber","puffer","gilet","weste ","overshirt","vest ","anorak","softshell","teddy ","firebird tt","jacke ","sherpa","traningsjacke","sst tt","cardigan","mount hope","winterized","wr fz","adverzip"]);
+const RX_pantsExclude = motsVersRegex(["shortsleeve","short sleeve","short-sleeve"]);
+const RX_pantsKw = motsVersRegex(["pantalon","jogger","pant ","pants","legging","shorts","bermuda","cargo","jogging","jean ","jeans","flared","flare ","slim fit","baggy","survêtement","ensemble","trainingsanzüge","straight tp","tracküants","trackpant","track pant","sweatpant","sweatpants","training pant","tracksuit","trainingsanzug","track suit","inseam","trainingshose","jggr ","bootcut"]);
+const RX_sneakerKw = motsVersRegex(["sneaker","basket ","baskets","chaussure","shoe","footwear","air max","air force","dunk","jordan post","jordan 1 ","jordan 4 ","jordan 5 ","jordan 11","yeezy","new balance ","574","990","2002r","gel-","gel ","asics","old skool","sk8-","chuck taylor","converse","all star","stan smith","superstar","forum","gazelle","samba","campus","ozweego","ultraboost","slide","mule","sandale","tong","tongs","adilette","claquette","arizona eva","dr. martens","dr martens","vans ","era ","palermo","suede ","classic az","croco ","offcourt","slingback","reebok classic","puma cali","knu skool","lowpro","stealthform","cloudmonster","cloudswift","speedcross","xt-6","v2 ","made in ","fresh foam","fuelcell","1906","hoka ","clifton","bondi ","arahi","timberland ","premium 6","chukka","boat shoe","loafer","mocassin","espadrille","sabot","birkenstock","speedcat","mostro","predator sala","technochaos","spiritain","spiritian","adistar","megaride","ghostride","taekwondo","firebird lacett","spacer cutline","galaxy og","dame x ","tokyo w ","zx 500","total 90","vertebrae","gato ","sb chron","sb force","inhale ","fade nitro","arizona nylon","creeper","pluto ","neo run","citigo","shadow skate","venice skate","skate low","command ","club low ","h-street","lafranc","la franc","lxry 2k","lxyr 2k","89 2k","89 prm","89 up","89 tailor","89 classic","89 lxry","prime runner","goalgetter","goldenglow","session ","stadium 90","court graffik"," stag ","dc stag","infinite pro","echo ","aura ","ld-1000","play off speckle","jordan los","pipah plateau","classic ultra mini","classic mini ","tazz","disquette","lowmel","funkette","tazzelle","classic micro","cora sand","t-clip","spinor","l003 ","cloud 6","cloudtilt","cloudsurfer","cloudvista","cloudnova","xt-whisper","acs+","acs +","ava rover","avanti ","pointe ","hammer street","r400 ","club c ","skepta ","italia 70s","japan w ","anthony edwards","jordan remix","salomon ","on cloud","tasman","trekker","train 89","masters court","bedford","stone street","hylane","motion 6","cloudzone","sprint trekker","euro trekker","field trekker","lace up","spiridon","zoom spiridon","spizike","air zoom","air rift","pegasus","vomero","winflo","react ","flyknit","presto","huarache","tuned ","tn ","air more","uptempo","max 90","max 95","max 97","max 1 ","max 270","max 720","janoski","classic nylon","evx pump","adiracer","pumps nylon","post "]);
+const RX_tshirtKw = motsVersRegex(["t-shirt","tee ","tee,","tee-","jersey","polo ","maillot","débardeur","tank top","tanktop","shortsleeve","short sleeve","short-sleeve"," crew ","trikot","chemise","pintuck t ","cropped t ","baseball shirt","baseballshirt"," shirt ","shirt,","crop top","v-neck","mesh button front","dress ","swingman"]);
+/** Liste de mots → une seule expression (recherche de sous-chaîne, comme .includes) : ~10× plus rapide
+ *  que .some(includes) sur 16 000 offres à chaque chargement (02/01/2027). */
+function motsVersRegex(mots: string[]): RegExp {
+  return new RegExp(mots.map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"));
+}
+
+/** Infer gender from description, falling back to the gender field */
+function inferGender(genderField: string, description: string, title: string): Gender {
+  const desc = (description || "").toLowerCase();
+  const ttl = (title || "").toLowerCase();
+  const combined = ` ${desc} ${ttl} `;
+
+  // Enfant-specific patterns — check FIRST since "Enfant" in title is definitive
+  if (RX_enfantKw.test(combined) && !RX_enfantExclude.test(combined)) return "enfant";
+
+  // Femme-specific patterns
+  if (RX_femmeKw.test(combined) && !RX_femmeExclude.test(combined)) return "femme";
 
   // Homme-specific patterns — seulement des signaux explicites
-  const hommeKw = ["pour homme"," homme "," homme,"," hommes ","pour garçon"," garçon "," garcon ",
-    "men's","for men"," herren "," mens "," male "," hombre "," uomo ","boxer homme","caleçon homme"];
-  if (hommeKw.some(k => combined.includes(k))) return "homme";
+  if (RX_hommeKw.test(combined)) return "homme";
 
   const g = (genderField || "").toLowerCase();
   if (g === "homme" || g === "men") return "homme";
@@ -177,22 +191,17 @@ function inferCategory(category: string, title: string): Category {
   if (/\b(short|collant|cuissard)s?\b/.test(t) && !/short[ -]?sleeve|manches? courtes?|jacket|veste|doudoune|parka/.test(t)) return "pantalons";
 
   // 1. Jackets FIRST – "Short Puffer Jacket" must not match "short " in pants
-  const jacketKw = ["jacket","veste","manteau","coat","blouson","parka","doudoune","windbreaker","wind breaker","windrunner","coupe-vent","bomber","puffer","gilet","weste ","overshirt","vest ","anorak","softshell","teddy ","firebird tt","jacke ","sherpa","traningsjacke","sst tt","cardigan","mount hope","winterized","wr fz","adverzip"];
   const tJacket = t.replace("teddy smith", ""); // marque, pas un « teddy »
-  if (jacketKw.some(k => tJacket.includes(k))) return "vestes";
+  if (RX_jacketKw.test(tJacket)) return "vestes";
 
   // 2. Hoodies — exclude items that also match pants/shorts/skirt keywords
-  const hoodieKw = ["hoodie","hooded-","sweatshirt","sweat ","sweat,","sweats ","capuche","pullover","crew neck","crewneck","sweater","sweatjacket","tracktop","track top","trainingstop","zip top","halfzip","half-zip","half zip","zipper ","flc po ","troyer"];
-  const hoodieExclude = ["short","pant","jogger","legging","bermuda","cargo","jogging","jeans","jean ","tracksuit","track suit","sweatpant","skirt","jupe","robe ","dress ","sock","socks","socken","chaussette"];
-  if (hoodieKw.some(k => t.includes(k)) && !hoodieExclude.some(k => t.includes(k))) return "hoodies";
+  if (RX_hoodieKw.test(t) && !RX_hoodieExclude.test(t)) return "hoodies";
 
   // 2b. Fleece tops only (exclude fleece shorts/pants/skirts)
-  if (t.includes("fleece") && !hoodieExclude.some(k => t.includes(k))) return "hoodies";
+  if (t.includes("fleece") && !RX_hoodieExclude.test(t)) return "hoodies";
 
   // 3. Pants — use pantsExclude to avoid "shorts" matching "shortsleeve"
-  const pantsKw = ["pantalon","jogger","pant ","pants","legging","shorts","bermuda","cargo","jogging","jean ","jeans","flared","flare ","slim fit","baggy","survêtement","ensemble","trainingsanzüge","straight tp","tracküants","trackpant","track pant","sweatpant","sweatpants","training pant","tracksuit","trainingsanzug","track suit","inseam","trainingshose","jggr ","bootcut"];
-  const pantsExclude = ["shortsleeve","short sleeve","short-sleeve"];
-  if (pantsKw.some(k => t.includes(k)) && !pantsExclude.some(k => t.includes(k))) return "pantalons";
+  if (RX_pantsKw.test(t) && !RX_pantsExclude.test(t)) return "pantalons";
 
   // 3b. Hauts nommés « Top » ou à manches longues (« Total 90 Dri-FIT Long-Sleeve Soccer Top »,
   //     17/12/2026) : à classer avant les noms de modèles de sneakers (« total 90 »).
@@ -203,16 +212,13 @@ function inferCategory(category: string, title: string): Category {
       || (/\w \btops?\b/.test(t) && !/\b(high|hi|mid|low)[- ]?tops?\b/.test(t)))) return "t-shirts";
 
   // 4. T-shirts
-  const tshirtKw = ["t-shirt","tee ","tee,","tee-","jersey","polo ","maillot","débardeur","tank top","tanktop","shortsleeve","short sleeve","short-sleeve"," crew ","trikot","chemise","pintuck t ","cropped t ","baseball shirt","baseballshirt"," shirt ","shirt,","crop top","v-neck","mesh button front","dress ","swingman"];
-  if (tshirtKw.some(k => t.includes(k))) return "t-shirts";
+  if (RX_tshirtKw.test(t)) return "t-shirts";
 
   // 5. Accessories – removed "knit "
-  const accessKw = ["casquette","cap ","cap,","sac ","bag ","bag,","backpack","bagpack","chaussette","sock","socks","socken","bonnet","beanie","ceinture","belt","écharpe","scarf","gant","glove","porte","wallet","lunette","bandeau","headband","chapeau","hat ","9forty","9twenty","9fifty","59fifty","mvp ","new era","flexfit","durag","balaclava","bauchtasche","crossbody","neckwarmer","chain ","bikini","trunk ","trunks","cache-cou","cache-oreilles","brassard","bracelet","caleçon","boxer","boxers","briefs","underwear","slip ","underpant","sous-vêtement","blitzing","cuff ","fitted ","visor","brim","tumbler","stanley","quencher"," ball ","deflated","romper","hipbag","fanny","springer","duffle","airliner","casio","watch ","montre","snapback","bucket ","trucker","strapback","dad cap","waist bag","mini bag","shoulder bag","tote ","clutch","keychain","porte-clé","sunglasses","lunettes","g-shock","day pak","patrol pack","convertible hood","quarter sock","denim cap","ga-","gma-","gm-s","gbd-","dw-","playground 2.0"];
-  if (accessKw.some(k => t.includes(k))) return "accessoires";
+  if (RX_accessKw.test(t)) return "accessoires";
 
   // 6. Sneakers last
-  const sneakerKw = ["sneaker","basket ","baskets","chaussure","shoe","footwear","air max","air force","dunk","jordan post","jordan 1 ","jordan 4 ","jordan 5 ","jordan 11","yeezy","new balance ","574","990","2002r","gel-","gel ","asics","old skool","sk8-","chuck taylor","converse","all star","stan smith","superstar","forum","gazelle","samba","campus","ozweego","ultraboost","slide","mule","sandale","tong","tongs","adilette","claquette","arizona eva","dr. martens","dr martens","vans ","era ","palermo","suede ","classic az","croco ","offcourt","slingback","reebok classic","puma cali","knu skool","lowpro","stealthform","cloudmonster","cloudswift","speedcross","xt-6","v2 ","made in ","fresh foam","fuelcell","1906","hoka ","clifton","bondi ","arahi","timberland ","premium 6","chukka","boat shoe","loafer","mocassin","espadrille","sabot","birkenstock","speedcat","mostro","predator sala","technochaos","spiritain","spiritian","adistar","megaride","ghostride","taekwondo","firebird lacett","spacer cutline","galaxy og","dame x ","tokyo w ","zx 500","total 90","vertebrae","gato ","sb chron","sb force","inhale ","fade nitro","arizona nylon","creeper","pluto ","neo run","citigo","shadow skate","venice skate","skate low","command ","club low ","h-street","lafranc","la franc","lxry 2k","lxyr 2k","89 2k","89 prm","89 up","89 tailor","89 classic","89 lxry","prime runner","goalgetter","goldenglow","session ","stadium 90","court graffik"," stag ","dc stag","infinite pro","echo ","aura ","ld-1000","play off speckle","jordan los","pipah plateau","classic ultra mini","classic mini ","tazz","disquette","lowmel","funkette","tazzelle","classic micro","cora sand","t-clip","spinor","l003 ","cloud 6","cloudtilt","cloudsurfer","cloudvista","cloudnova","xt-whisper","acs+","acs +","ava rover","avanti ","pointe ","hammer street","r400 ","club c ","skepta ","italia 70s","japan w ","anthony edwards","jordan remix","salomon ","on cloud","tasman","trekker","train 89","masters court","bedford","stone street","hylane","motion 6","cloudzone","sprint trekker","euro trekker","field trekker","lace up","spiridon","zoom spiridon","spizike","air zoom","air rift","pegasus","vomero","winflo","react ","flyknit","presto","huarache","tuned ","tn ","air more","uptempo","max 90","max 95","max 97","max 1 ","max 270","max 720","janoski","classic nylon","evx pump","adiracer","pumps nylon","post "];
-  if (sneakerKw.some(k => t.includes(k))) return "sneakers";
+  if (RX_sneakerKw.test(t)) return "sneakers";
 
   // 7. Rattrapage des familles qui tombaient en "autres"
   if (/(botte|bottine|chausson|clog\b|crocs|mule[s]?\b|sabot|espadrille|mocassin|loafer|derby\b|ballerine)/i.test(t)) return "sneakers";
@@ -248,13 +254,45 @@ export function isNonFashion(title: string, category: string): boolean {
  *  → primary key = merchant + image_url (different colors = different images)
  *  → fallback   = merchant + brand + normalized title (when image is missing) */
 export function normalizeDeals(raw: any[], horsListe?: Map<string, Deal>): Deal[] {
+  const g = normaliser(raw, horsListe);
+  let r = g.next();
+  while (!r.done) r = g.next();
+  return r.value;
+}
+
+/**
+ * Même traitement, en laissant la main au navigateur toutes les ~1 500 offres (02/01/2027) :
+ * le traitement de 16 000 offres bloquait la page 1 à 2 s d'affilée sur téléphone (TBT Lighthouse).
+ */
+export async function normalizeDealsParEtapes(raw: any[], horsListe?: Map<string, Deal>): Promise<Deal[]> {
+  const g = normaliser(raw, horsListe);
+  let r = g.next();
+  while (!r.done) {
+    await laisserLaMain();
+    r = g.next();
+  }
+  return r.value;
+}
+
+const laisserLaMain = () =>
+  new Promise<void>((ok) => {
+    const s = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+    if (s?.yield) s.yield().then(ok);
+    else setTimeout(ok, 0);
+  });
+
+const ETAPE = 1500;
+
+function* normaliser(raw: any[], horsListe?: Map<string, Deal>): Generator<void, Deal[], void> {
   const uniqueDeals = new Map<string, any>();
   // Offres du catalogue absentes de la liste (autre taille d'un même article,
   // équipement, sans prix barré) : gardées à part pour que leur page s'ouvre quand
   // même, car Pinterest, Telegram, les pages SEO et Google y renvoient (11/12/2026).
   const ecartees: any[] = [];
 
+  let compteur = 0;
   for (const item of raw) {
+    if (++compteur % ETAPE === 0) yield;
     // /deals.json est servi en version compacte (voir src/lib/catalogue-compact.js).
     const d = expandDeal(item);
     if (!isValidImage(d.image_url || "")) continue;
@@ -265,7 +303,9 @@ export function normalizeDeals(raw: any[], horsListe?: Map<string, Deal>): Deal[
 
     if (!Number.isFinite(salePrice) || salePrice <= 0) continue;
 
-    const hasValidOriginalPrice = Number.isFinite(originalPrice) && originalPrice > salePrice;
+    // Prix barré gardé seulement s'il représente au moins 1 % de remise (02/01/2027) : 34,95 € au
+    // lieu de 35 € s'affichait « −0 % », ce qui n'est pas une promotion.
+    const hasValidOriginalPrice = Number.isFinite(originalPrice) && originalPrice > salePrice && Math.round((1 - salePrice / originalPrice) * 100) >= 1;
 
     d.sale_price = salePrice;
     d.original_price = hasValidOriginalPrice ? originalPrice : null;
@@ -292,15 +332,22 @@ export function normalizeDeals(raw: any[], horsListe?: Map<string, Deal>): Deal[
     }
   }
 
+  const categories = new Map<any, Category>();
+  const categorieDe = (d: any) => {
+    let c = categories.get(d);
+    if (c === undefined) { c = inferCategory(d.category || "autres", d.title || ""); categories.set(d, c); }
+    return c;
+  };
   const listee = (d: any) =>
     // Site de promos : un article sans prix barré (aucune remise) n'est pas affiché.
     d.original_price !== null &&
     // Jamais de lien marchand non affilié : sans lien affilié vérifié, l'offre n'est pas listée
     // (sa fiche reste ouverte, sans bouton vers la boutique). Voir src/lib/affiliation.js.
     lienPubliable(d) &&
-    !isNonFashion(d.title || "", inferCategory(d.category || "autres", d.title || ""));
+    !isNonFashion(d.title || "", categorieDe(d));
   const gardees: any[] = [];
   for (const d of uniqueDeals.values()) {
+    if (++compteur % ETAPE === 0) yield;
     if (listee(d)) gardees.push(d);
     else if (horsListe) ecartees.push(d);
   }
@@ -308,7 +355,7 @@ export function normalizeDeals(raw: any[], horsListe?: Map<string, Deal>): Deal[
   const enrichir = (d: any, i: number): Deal => {
     const brand = inferBrand(d.brand || "", d.title || "");
     const gender = inferGender(d.gender || "", d.description || "", d.title || "");
-    const category = inferCategory(d.category || "autres", d.title || "");
+    const category = categorieDe(d);
     let discountPercent = d.discount_percent ?? null;
     if (d.original_price && d.sale_price && d.original_price > d.sale_price) {
       discountPercent = Math.round(((d.original_price - d.sale_price) / d.original_price) * 100);
@@ -342,13 +389,42 @@ export function normalizeDeals(raw: any[], horsListe?: Map<string, Deal>): Deal[
 
   if (horsListe) {
     horsListe.clear();
-    ecartees.forEach((d, i) => { if (d.id) horsListe.set(d.id, enrichir(d, i)); });
+    if (horsListe instanceof CarteHorsListe) {
+      // ~10 000 offres hors liste : enrichies seulement quand une page en a besoin (02/01/2027, perf mobile)
+      horsListe.remplir(ecartees.filter((d) => d.id).map((d, i) => [d.id, () => enrichir(d, i)]));
+    } else {
+      ecartees.forEach((d, i) => { if (d.id) horsListe.set(d.id, enrichir(d, i)); });
+    }
   }
-  return gardees.map(enrichir);
+  const resultat: Deal[] = [];
+  for (let i = 0; i < gardees.length; i++) {
+    if (i % ETAPE === 0 && i) yield;
+    resultat.push(enrichir(gardees[i], i));
+  }
+  return resultat;
+}
+
+/** Offres hors liste, enrichies à la demande (même interface qu'une Map). */
+export class CarteHorsListe extends Map<string, Deal> {
+  private brut = new Map<string, () => Deal>();
+  remplir(entrees: [string, () => Deal][]) { this.brut = new Map(entrees); }
+  reprendre(autre: CarteHorsListe) { super.clear(); this.brut = autre.brut; }
+  override clear() { super.clear(); this.brut = new Map(); }
+  override has(k: string) { return super.has(k) || this.brut.has(k); }
+  override get(k: string) {
+    if (!super.has(k)) { const f = this.brut.get(k); if (!f) return undefined; super.set(k, f()); }
+    return super.get(k);
+  }
+  override get size() { return this.brut.size; }
+  override keys() { return this.brut.keys(); }
+  override *values(): MapIterator<Deal> { for (const k of this.brut.keys()) yield this.get(k) as Deal; }
+  override *entries(): MapIterator<[string, Deal]> { for (const k of this.brut.keys()) yield [k, this.get(k) as Deal]; }
+  override [Symbol.iterator]() { return this.entries(); }
+  override forEach(fn: (v: Deal, k: string, m: Map<string, Deal>) => void) { for (const [k, v] of this.entries()) fn(v, k, this); }
 }
 export const deals: Deal[] = [];
 /** Pages d'offres hors liste (voir normalizeDeals) : ouvertes par lien direct seulement. */
-export const dealsHorsListe = new Map<string, Deal>();
+export const dealsHorsListe: Map<string, Deal> = new CarteHorsListe();
 let _loading = false;
 let _loaded = false;
 let _listeners: Array<() => void> = [];
@@ -387,6 +463,9 @@ function readCache(): CachedPayload | null {
 
 function writeCache(raw: any[]) {
   if (typeof window === "undefined" || !window.localStorage) return;
+  // Le catalogue complet (≈ 8 Mo) dépasse le quota du navigateur (≈ 5 Mo) : l'écriture échouait à
+  // chaque visite après une sérialisation coûteuse. On ne tente plus (02/01/2027).
+  if (raw.length > 2000) { try { window.localStorage.removeItem(CACHE_KEY); } catch { /* rien */ } return; }
   try {
     const payload: CachedPayload = { v: BUILD_VERSION, ts: Date.now(), raw };
     window.localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
@@ -460,8 +539,11 @@ export const etatCatalogueCharge = () => ({ ..._brut });
 /** Événement émis quand un catalogue plus récent remplace celui de la page (sans la recharger). */
 export const EVT_CATALOGUE_MAJ = "gdc:catalogue-maj";
 
-function applyDeals(raw: any[], lu = Date.now()) {
-  const normalized = normalizeDeals(raw, dealsHorsListe);
+async function applyDeals(raw: any[], lu = Date.now()) {
+  // hors liste préparée à part : la carte en service reste valable pendant le traitement
+  const horsListe = new CarteHorsListe();
+  const normalized = await normalizeDealsParEtapes(raw, horsListe);
+  (dealsHorsListe as CarteHorsListe).reprendre(horsListe);
   deals.length = 0;
   deals.push(...normalized);
   _brut = { offres: raw.length, lu };
@@ -477,7 +559,7 @@ export async function rechargerCatalogue(version = String(Date.now())): Promise<
   if (!r.ok) throw new Error(`catalogue ${r.status}`);
   const raw = await r.json();
   if (!Array.isArray(raw) || !raw.length) throw new Error("catalogue vide");
-  applyDeals(raw);
+  await applyDeals(raw);
   // Version explicite : ne dépend pas de l'horloge de l'appareil (souvent décalée de quelques minutes).
   _brut.version = version;
   writeCache(raw);
@@ -510,7 +592,7 @@ export async function loadDeals(): Promise<Deal[]> {
     // Step 0 — try browser cache first.
     const cached = readCache();
     if (cached) {
-      applyDeals(cached.raw, cached.ts);
+      await applyDeals(cached.raw, cached.ts);
       _loaded = true;
       _loading = false;
 
@@ -522,7 +604,7 @@ export async function loadDeals(): Promise<Deal[]> {
           const fresh = live ?? (await fetchSnapshot()) ?? (await fetchBundled());
           if (fresh && fresh.length > 0) {
             writeCache(fresh);
-            applyDeals(fresh);
+            await applyDeals(fresh);
             _listeners.forEach((fn) => fn());
             _listeners = [];
           }
@@ -555,7 +637,7 @@ export async function loadDeals(): Promise<Deal[]> {
     if (!raw) raw = await fetchBundled();
     if (!raw) raw = [];
 
-    applyDeals(raw);
+    await applyDeals(raw);
     if (raw.length > 0) writeCache(raw);
     _loaded = true;
 
@@ -563,10 +645,10 @@ export async function loadDeals(): Promise<Deal[]> {
     if (firstSource === "snapshot" && !_revalidating) {
       _revalidating = true;
       livePromise
-        .then((live) => {
+        .then(async (live) => {
           if (live && live.length > 0) {
             writeCache(live);
-            applyDeals(live);
+            await applyDeals(live);
             _listeners.forEach((fn) => fn());
             _listeners = [];
           }

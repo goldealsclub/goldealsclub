@@ -505,7 +505,17 @@ function main() {
     urls.push(sel.chemin);
   }
 
-  // Offres
+  // Offres. Titres uniques (02/01/2027) : les coloris d'un même modèle au même prix avaient le même
+  // titre (23 doublons) ; on ajoute la boutique, puis une référence courte si le doublon persiste.
+  const titresVus = new Map();
+  for (const d of dealPages.values()) { const t = dealSeoTitle(d); titresVus.set(t, (titresVus.get(t) || 0) + 1); }
+  const titreUnique = (d) => {
+    const t = dealSeoTitle(d);
+    if (titresVus.get(t) < 2) return t;
+    const suffixe = " | GOLDEALS CLUB";
+    const base = t.endsWith(suffixe) ? t.slice(0, -suffixe.length) : t;
+    return `${base} chez ${merchantName(d.merchant)} · réf. ${String(d.id).split("-").pop().slice(-6)}${t.endsWith(suffixe) ? suffixe : ""}`;
+  };
   for (const d of dealPages.values()) {
     const url = dealUrl(d);
     const shop = merchantName(d.merchant);
@@ -528,7 +538,7 @@ function main() {
       chips(links) +
       (similar.length ? `<h2 class="font-display text-lg tracking-wider mb-4">Dans le même genre</h2>` + dealList(similar) : ""));
     writePage(url, renderPage(template, {
-      title: dealSeoTitle(d), description: dealSeoDescription(d), canonical: SITE + url,
+      title: titreUnique(d), description: dealSeoDescription(d), canonical: SITE + url,
       image: d.image_url, imageAlt: dealName(d), type: "product", jsonLd: dealJsonLd(d), body,
       prix: Number(d.sale_price) > 0 ? { montant: Number(d.sale_price).toFixed(2), devise: d.currency || "EUR" } : null,
     }));

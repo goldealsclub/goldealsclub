@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
  */
 interface Rapport {
   date: string | null; offres: number; controlees_cette_nuit: number; valides: number; recuperees: number;
-  defectueuses: number; exclues: number; non_controlees: number; securite: boolean; alerte: string | null;
+  defectueuses: number; exclues: number; non_controlees: number; non_verifiables?: number; securite: boolean; alerte: string | null;
   raisons: Record<string, number>;
   boutiques: Record<string, Record<string, number>>;
   exemples: { id: string; boutique: string; titre: string; raison: string; image: string }[];
@@ -17,9 +17,12 @@ interface Rapport {
 }
 
 const RAISONS: Record<string, string> = {
-  http_404: "Image introuvable (404)", http_403: "Accès refusé (403)", http_410: "Image supprimée (410)", http_500: "Erreur du serveur de la boutique",
+  http_404: "Image introuvable (404)", http_410: "Image supprimée (410)", http_500: "Erreur du serveur de la boutique",
   pas_une_image: "Le lien ne renvoie pas une image", fichier_vide: "Fichier vide", trop_petite: "Image trop petite (< 200 px)",
   delai: "Délai dépassé", reseau: "Serveur injoignable", sans_image: "Offre sans image",
+  http_403: "Fichier absent (403 sur un serveur qui sert ses autres images)",
+  acces_refuse_robots_non_verifiable: "Le serveur bloque les robots (offre gardée)", delai_non_verifiable: "Délai dépassé (offre gardée)",
+  reseau_non_verifiable: "Serveur injoignable (offre gardée)", http_429_non_verifiable: "Trop de requêtes (offre gardée)",
 };
 const heure = (iso?: string | null) => (iso ? new Date(iso).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" }) : "—");
 const n = (v: number) => v.toLocaleString("fr-FR");
@@ -47,8 +50,8 @@ export default function SanteImagesSection() {
         {r.alerte && <p className="text-xs mt-1">🔴 {r.alerte}</p>}
         {(r.pub_gardees || []).map((x) => <p key={x.id} className="text-xs mt-1">🟠 Offre de la pub gardée en ligne malgré une image en échec : {x.titre} ({x.boutique}, {RAISONS[x.raison] || x.raison}) — à vérifier.</p>)}
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-        {([["Offres", r.offres], ["Contrôlées cette nuit", r.controlees_cette_nuit], ["Valides", r.valides], ["Récupérées", r.recuperees], ["Défectueuses", r.defectueuses], ["Offres retirées", r.exclues], ["Pas encore contrôlées", r.non_controlees]] as const).map(([l, v]) => (
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+        {([["Offres", r.offres], ["Contrôlées cette nuit", r.controlees_cette_nuit], ["Valides", r.valides], ["Récupérées", r.recuperees], ["Défectueuses", r.defectueuses], ["Offres retirées", r.exclues], ["Non vérifiables (gardées)", r.non_verifiables ?? 0], ["Pas encore contrôlées", r.non_controlees]] as const).map(([l, v]) => (
           <div key={l} className="border border-foreground/10 p-3">
             <p className="font-display text-[9px] uppercase tracking-wider text-foreground/50">{l}</p>
             <p className="font-display text-xl mt-1 tabular-nums">{n(v)}</p>

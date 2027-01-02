@@ -1,0 +1,27 @@
+name: Recette navigateurs
+# Chromium, Firefox et WebKit (Safari), 8 largeurs : cartes, partage, cookies, contact (lecture seule).
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: "Adresse du site à tester (préproduction ou production)"
+        default: "https://www.goldealsclub.com"
+permissions:
+  contents: read
+jobs:
+  recette:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i --no-save playwright@1
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: node scripts/controle-site/navigateurs.mjs "${{ inputs.site }}"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recette-navigateurs
+          path: recette-navigateurs/

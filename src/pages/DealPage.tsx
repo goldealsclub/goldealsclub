@@ -17,6 +17,7 @@ import PartageOffre from "@/components/PartageOffre";
 import ShareMenu from "@/components/ShareMenu";
 import AlertePrix from "@/components/AlertePrix";
 import OffreTerminee from "@/components/OffreTerminee";
+import SignalerOffre from "@/components/SignalerOffre";
 import AlertesBonsPlans from "@/components/AlertesBonsPlans";
 import AlerteSoldes from "@/components/AlerteSoldes";
 import { FIN_INSCRIPTION_SOLDES } from "@/lib/alerte-soldes.js";
@@ -208,7 +209,7 @@ const DealPage = () => {
                 <TrendingDown className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                 {t.prixBas.replace("{n}", String(deal.bas))}
                 </span>
-                <span className="normal-case tracking-normal font-body text-foreground/50">· relevé chaque nuit chez {deal.merchant}</span>
+                <span className="normal-case tracking-normal font-body text-foreground/70">· d'après les relevés de prix effectués chaque nuit par Goldeals Club chez {nomBoutique(deal.merchant)}</span>
               </p>
             ) : null}
             {promoPrice && bestPromo && (
@@ -306,6 +307,7 @@ const DealPage = () => {
               <ShareMenu url={`/deal/${deal.id}`} title={deal.title} dealId={deal.id} offre={deal} emplacement="deal_page" />
             </div>
             <AlertePrix deal={deal} />
+            <div className="mt-4"><SignalerOffre id={deal.id} titre={[deal.brand, deal.title].filter(Boolean).join(" ")} /></div>
           </motion.div>
         </div>
 

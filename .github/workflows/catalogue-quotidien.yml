@@ -393,6 +393,7 @@ jobs:
           python3 scripts/test-verification-remises.py
           python3 scripts/verification-remises.py /tmp/deals.json /tmp/historique.json.gz
           # Gros catalogues (Direct Running) : seulement le meilleur et le plus tendance.
+          python3 scripts/selection-marchands.py --test
           python3 scripts/selection-marchands.py /tmp/deals.json
           # Boutique absente cette nuit (flux ou lecture refusés) : ses offres de la veille
           # restent en ligne, au plus 3 jours, plutôt que de disparaître du site.
