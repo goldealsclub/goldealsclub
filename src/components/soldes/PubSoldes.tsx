@@ -24,7 +24,7 @@ const ASSURANCES = [
 /** « 204L » seul ne dit rien : la marque est ajoutée quand le titre de la boutique ne la contient pas. */
 const nomAlternative = (d: Deal) => (d.brand && !String(d.title).toLowerCase().includes(String(d.brand).toLowerCase()) ? `${d.brand} ${d.title}` : d.title);
 
-function CartePub({ ligne, rang }: { ligne: LignePub; rang: number }) {
+function CartePub({ ligne, rang, total = 0 }: { ligne: LignePub; rang: number; total?: number }) {
   const { pub, deal, etat, alternatives } = ligne;
   const vedette = pub.role === "vedette";
   const source = `vus_dans_notre_pub_${rang + 1}`;
@@ -54,11 +54,13 @@ function CartePub({ ligne, rang }: { ligne: LignePub; rang: number }) {
   }
   const prix = Number(deal.sale_price);
   // prix de référence incertain (Puma FR) : ni prix barré ni pourcentage sur la vitrine de la pub
-  const ancien = referenceIncertaine(deal.id) ? 0 : Number(deal.original_price);
-  const remise = remiseAffichee(prix, ancien, deal.id);
+  // ni prix barré ni pourcentage si la vidéo montre le prix seul (pub-soldes.json → video.sansAncien)
+  const sansAncien = !!(pub as { video?: { sansAncien?: boolean } }).video?.sansAncien || !!referenceIncertaine(deal.id);
+  const ancien = sansAncien ? 0 : Number(deal.original_price);
+  const remise = sansAncien ? null : remiseAffichee(prix, ancien, deal.id);
   return (
     <article className={`sd-pub-carte${vedette ? " sd-pub-carte--vedette" : ""}`} data-etat={etat} data-offre-pub={deal.id} data-rang={rang + 1}>
-      {vedette ? <span className="sd-pub-badge-vedette">★ Offre vedette</span> : <span className="sd-pub-rang">Offre {rang}/4</span>}
+      {vedette ? <span className="sd-pub-badge-vedette">★ Offre vedette</span> : <span className="sd-pub-rang">Offre {rang}/{total || rang}</span>}
       <LienBoutique deal={deal} source={source} zone="photo" className="sd-pub-photo">
         <img src={pub.image} alt={nom} loading={vedette ? "eager" : "lazy"} fetchPriority={vedette ? "high" : "auto"} width={600} height={600} />
         {remise ? <Tampon remise={remise} verifie={deal.verif === "partenaire"} className="sd-pub-tampon" /> : null}
@@ -137,7 +139,7 @@ function AutresOffres({ lignes }: { lignes: LignePub[] }) {
     <div className="sd-pub-carrousel">
       <p className="sd-pub-glisser" aria-hidden="true">Glissez pour découvrir les autres offres <span>→</span></p>
       <div className="sd-pub-autres" role="list" aria-label="Les autres offres de la publicité" ref={rail}>
-        {lignes.map((l, i) => <div role="listitem" key={l.pub.id}><CartePub ligne={l} rang={i + 1} /></div>)}
+        {lignes.map((l, i) => <div role="listitem" key={l.pub.id}><CartePub ligne={l} rang={i + 1} total={lignes.length} /></div>)}
       </div>
       <div className="sd-pub-points" role="group" aria-label="Choisir une offre">
         {lignes.map((l, i) => (
