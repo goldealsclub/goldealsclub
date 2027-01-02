@@ -69,6 +69,7 @@ def fusionner(deals, lignes, offres):
         tailles = [str(l["size"]) for l in g["lignes"] if l.get("size") and abs(float(l.get("sale_price") or 0) - float(vise.get("sale_price") or 0)) < 0.01]
         if tailles:
             offre["sizes"] = list(dict.fromkeys(tailles))[:60]
+            offre["tailles_au_prix"] = True  # seulement les tailles vendues à ce prix (vérifié dans le flux)
         if offre["id"] in ids:
             continue
         if k in par_image:

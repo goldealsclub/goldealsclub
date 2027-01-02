@@ -78,7 +78,12 @@ function CartePub({ ligne, rang }: { ligne: LignePub; rang: number }) {
         </LienBoutique>
         {/* Tailles vendues à ce prix, quand la boutique les indique (Napapijri : XS, S et M seulement) */}
         {Array.isArray(deal.sizes) && deal.sizes.length > 0 && deal.sizes.length <= 8 ? (
-          <p className="sd-pub-tailles">{deal.sizes.length === 1 ? "Taille" : "Tailles"} à ce prix : {deal.sizes.join(", ")}</p>
+          <p className="sd-pub-tailles">
+            {/* « à ce prix » seulement quand le flux l'a vérifié taille par taille (sinon : tailles indiquées par la boutique) */}
+            {(deal as Deal & { tailles_au_prix?: boolean }).tailles_au_prix
+              ? `${deal.sizes.length === 1 ? "Taille" : "Tailles"} à ce prix : ${deal.sizes.join(", ")}`
+              : `${deal.sizes.length === 1 ? "Taille disponible" : "Tailles disponibles"} : ${deal.sizes.join(", ")}`}
+          </p>
         ) : null}
         {etat === "baisse" ? <p className="sd-pub-note">Encore moins cher que dans notre pub !</p> : null}
         {etat === "hausse" ? <p className="sd-pub-note">Prix relevé par la boutique depuis notre pub (il était de {pub.prix.toLocaleString("fr-FR", { minimumFractionDigits: pub.prix % 1 ? 2 : 0 })} €).</p> : null}
