@@ -247,9 +247,10 @@ const DealCard = ({ deal, featured = false, emplacement = "carte" }: DealCardPro
           alignés en bas de toutes les cartes d'une rangée, avec ou sans mention « prix le plus bas ». */}
       <div className="carte-info p-4 flex flex-1 flex-col">
         {/* Marque et boutique sur une ligne : « NIKE · chez Snipes » */}
-        <p className="carte-marchand text-[10px] font-body uppercase tracking-wider mb-1.5 truncate">
-          <span className="text-foreground/80 font-semibold">{deal.brand}</span>
-          <span className="text-foreground/80"> · chez {boutique}</span>
+        {/* Le nom de la boutique reste entier : il passe à la ligne au lieu d'être coupé (02/01/2027) */}
+        <p className="carte-marchand text-[10px] font-body uppercase tracking-wider mb-1.5 flex flex-wrap gap-x-1 min-w-0">
+          <span className="text-foreground/80 font-semibold truncate max-w-full">{deal.brand}</span>
+          <span className="text-foreground/80 whitespace-nowrap">· chez {boutique}</span>
         </p>
 
         <LienOffre offre={deal} emplacement={emplacement} zone="titre" ariaLabel={`${deal.title} : ${t.seeOfferAt} ${boutique} (nouvel onglet)`}>
