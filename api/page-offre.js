@@ -10,6 +10,7 @@ import {
   SITE, dealName, dealSeoTitle, dealSeoDescription, dealJsonLd, formatPrice, merchantName,
 } from "../src/lib/seo-text.js";
 import { expandDeal } from "../src/lib/catalogue-compact.js";
+import { sansReferenceIncertaine } from "../src/lib/reference-prix.js";
 
 const DUREE_CACHE = 10 * 60 * 1000; // catalogue et modèle gardés 10 min par instance
 let cache = { t: 0, offres: null, modele: null };
@@ -20,7 +21,9 @@ const jsonForHtml = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
 function setMeta(html, attr, key, value) {
   const re = new RegExp(`<meta\\s+${attr}="${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"\\s+content="[^"]*"\\s*/?>`);
   const tag = `<meta ${attr}="${key}" content="${esc(value)}" />`;
-  return re.test(html) ? html.replace(re, tag) : html.replace("</head>", `  ${tag}\n</head>`);
+  // remplacement par fonction : une adresse contenant « $& » (Dr. Martens : …$medium$&bg=…) était
+  // interprétée comme motif de remplacement et recopiait l'ancienne balise dans la page (02/01/2027)
+  return re.test(html) ? html.replace(re, () => tag) : html.replace("</head>", () => `  ${tag}\n</head>`);
 }
 
 async function charger() {
@@ -39,7 +42,7 @@ export function pageOffre(modele, d) {
   const url = `/deal/${encodeURIComponent(d.id)}`;
   const titre = dealSeoTitle(d);
   const description = dealSeoDescription(d);
-  let html = modele.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(titre)}</title>`);
+  let html = modele.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(titre)}</title>`);
   html = setMeta(html, "name", "description", description);
   html = setMeta(html, "property", "og:title", titre);
   html = setMeta(html, "property", "og:description", description);
@@ -59,7 +62,7 @@ export function pageOffre(modele, d) {
     html = setMeta(html, "property", "product:price:amount", Number(d.sale_price).toFixed(2));
     html = setMeta(html, "property", "product:price:currency", d.currency || "EUR");
   }
-  html = html.replace("</head>", `  <link rel="canonical" href="${esc(SITE + url)}" />\n  <script type="application/ld+json" id="seo-jsonld">${jsonForHtml(dealJsonLd(d))}</script>\n</head>`);
+  html = html.replace("</head>", () => `  <link rel="canonical" href="${esc(SITE + url)}" />\n  <script type="application/ld+json" id="seo-jsonld">${jsonForHtml(dealJsonLd(d))}</script>\n</head>`);
   const orig = Number(d.original_price) > Number(d.sale_price)
     ? ` <span class="line-through">${esc(formatPrice(d.original_price, d.currency))}</span>` : "";
   const pct = Number(d.discount_percent) > 0 ? ` <strong>-${Math.round(d.discount_percent)} %</strong>` : "";
@@ -71,7 +74,7 @@ export function pageOffre(modele, d) {
     + `<p class="font-body text-sm mb-6">${esc(description)}</p>`
     + (lien ? `<p><a href="${esc(lien)}" rel="sponsored nofollow noopener" target="_blank">Voir l'offre${boutique ? ` chez ${esc(boutique)}` : ""}</a></p>` : "")
     + `</main>`;
-  return html.replace('<div id="root"></div>', `<div id="root">${corps}</div>`);
+  return html.replace('<div id="root"></div>', () => `<div id="root">${corps}</div>`);
 }
 
 export default async function handler(req, res) {
@@ -94,5 +97,5 @@ export default async function handler(req, res) {
     return res.status(404).send(c.modele.replace("</head>", '  <meta name="robots" content="noindex" />\n</head>'));
   }
   res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
-  return res.status(200).send(pageOffre(c.modele, expandDeal(brute)));
+  return res.status(200).send(pageOffre(c.modele, sansReferenceIncertaine(expandDeal(brute))));
 }

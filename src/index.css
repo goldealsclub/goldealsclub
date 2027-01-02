@@ -233,3 +233,16 @@
 .alerte-coche { animation: alerte-coche .35s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .alerte-tampon, .alerte-coche { animation: none; } }
 #alerte-soldes:focus { outline: none; }
+
+/* Bannière cookies sur téléphone : texte court sous 360 px de large ou sur les petits écrans en hauteur (320×568),
+   pour ne jamais cacher l'offre vedette et son bouton ; les trois choix restent identiques et aussi faciles. */
+.cb-court { display: none; }
+@media (max-width: 359px), (max-height: 600px) and (max-width: 767px) {
+  .cb-long { display: none; }
+  .cb-court { display: inline; }
+}
+@media (max-height: 600px) and (max-width: 767px) {
+  .cb-bandeau { padding-top: 0.375rem; }
+  .cb-bandeau > div { gap: 0.375rem; }
+  .cb-bandeau button { min-height: 34px !important; padding-top: 0.375rem !important; padding-bottom: 0.375rem !important; }
+}

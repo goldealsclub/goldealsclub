@@ -8,9 +8,8 @@
 import { trouverOffrePub } from "../../src/lib/pub-correspondance.js";
 import { analyserLien, nomReseau, STATUTS } from "../../src/lib/affiliation.js";
 
-// même liste que src/lib/pub-soldes.ts (REFERENCES_INCERTAINES)
-const REFERENCES_INCERTAINES = [{ prefixe: "awin-D17002-", raison: "Prix de référence Puma FR variable et différent de puma.com" }];
-const referenceIncertaine = (id) => REFERENCES_INCERTAINES.find((r) => String(id || "").startsWith(r.prefixe)) || null;
+// règle commune au site : src/lib/reference-prix.js
+import { referenceIncertaine } from "../../src/lib/reference-prix.js";
 
 const centimes = (n) => Math.round(Number(n) * 100);
 const norme = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();

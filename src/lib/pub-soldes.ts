@@ -74,10 +74,9 @@ const centimes = (n: number) => Math.round(Number(n) * 100);
  * propre à Puma, différent du prix barré du site. Tant que ce n'est pas confirmé : prix de vente seul,
  * ni prix barré ni pourcentage.
  */
-export const REFERENCES_INCERTAINES: { prefixe: string; raison: string }[] = [
-  { prefixe: "awin-D17002-", raison: "Prix de référence Puma FR variable et différent de puma.com" },
-];
-export const referenceIncertaine = (id: string | null | undefined) => REFERENCES_INCERTAINES.find((r) => String(id || "").startsWith(r.prefixe)) || null;
+// règle commune au site (fiche, cartes, partage, aperçus) : src/lib/reference-prix.js
+export { REFERENCES_INCERTAINES, referenceIncertaine } from "./reference-prix.js";
+import { referenceIncertaine } from "./reference-prix.js";
 
 export function remiseAffichee(prix: number, ancien: number, id?: string | null): number | null {
   if (id && referenceIncertaine(id)) return null;

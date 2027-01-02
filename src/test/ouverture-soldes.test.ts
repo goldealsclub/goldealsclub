@@ -49,10 +49,10 @@ describe("vitrine des soldes à partir de 8 h", () => {
 describe("les 5 offres de la pub contre le catalogue", () => {
   const config = { offres: [
     { id: "awin-122628-1", role: "vedette", image: "/campagne/pub/nb.webp", marque: "New Balance", nom: "2010", boutique: "Snipes", prix: 70, ancien: 159.99 },
-    { id: "awin-D17002-2_x", cle: "awin-D17002-2_", role: "offre", image: "/campagne/pub/puma.webp", marque: "Puma", nom: "Caven III", boutique: "Puma", prix: 34, ancien: 53 },
+    { id: "awin-D17002-404486_x", cle: "awin-D17002-404486_", role: "offre", image: "/campagne/pub/puma.webp", marque: "Puma", nom: "Caven III", boutique: "Puma", prix: 34, ancien: 53 },
   ] };
   const nb = { id: "awin-122628-1", brand: "New Balance", title: "2010", merchant: "Snipes EU", sale_price: 70, original_price: 159.99, sizes: ["42"], image_url: "x", affiliate_url: "https://www.awin1.com/pclick.php?p=1&a=2806680&m=122628" };
-  const puma = { id: "awin-D17002-2_y", brand: "PUMA", title: "PUMA Sneakers Caven III", merchant: "Puma FR", sale_price: 34, original_price: 53, sizes: ["41"], image_url: "x", affiliate_url: "https://jf79.net/c/?si=17002&li=1&wi=460459&pid=a" };
+  const puma = { id: "awin-D17002-404486_y", brand: "PUMA", title: "PUMA Sneakers Caven III", merchant: "Puma FR", sale_price: 34, original_price: 53, sizes: ["41"], image_url: "x", affiliate_url: "https://jf79.net/c/?si=17002&li=1&wi=460459&pid=a" };
   const images = new Map([["/campagne/pub/nb.webp", true], ["/campagne/pub/puma.webp", true]]);
 
   it("tout correspond : pub activable", () => {

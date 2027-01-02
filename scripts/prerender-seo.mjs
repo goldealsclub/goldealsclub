@@ -19,6 +19,7 @@
  */
 import fs from "fs";
 import { lienSortant } from "../src/lib/affiliation.js";
+import { sansReferenceIncertaine } from "../src/lib/reference-prix.js";
 import path from "path";
 import crypto from "crypto";
 import {
@@ -42,11 +43,13 @@ const jsonForHtml = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
 function setMeta(html, attr, key, value) {
   const re = new RegExp(`<meta\\s+${attr}="${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"\\s+content="[^"]*"\\s*/?>`);
   const tag = `<meta ${attr}="${key}" content="${esc(value)}" />`;
-  return re.test(html) ? html.replace(re, tag) : html.replace("</head>", `  ${tag}\n</head>`);
+  // remplacement par fonction : une adresse contenant « $& » (Dr. Martens : …$medium$&bg=…) était
+  // interprétée comme motif de remplacement et recopiait l'ancienne balise dans la page (02/01/2027)
+  return re.test(html) ? html.replace(re, () => tag) : html.replace("</head>", () => `  ${tag}\n</head>`);
 }
 
 function renderPage(template, { title, description, canonical, image, imageAlt, prix, type = "website", jsonLd, body }) {
-  let html = template.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
+  let html = template.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(title)}</title>`);
   html = setMeta(html, "name", "description", description);
   html = setMeta(html, "property", "og:title", title);
   html = setMeta(html, "property", "og:description", description);
@@ -65,8 +68,8 @@ function renderPage(template, { title, description, canonical, image, imageAlt, 
   if (prix) { html = setMeta(html, "property", "product:price:amount", prix.montant); html = setMeta(html, "property", "product:price:currency", prix.devise); }
   const extra = [`<link rel="canonical" href="${esc(canonical)}" />`];
   if (jsonLd) extra.push(`<script type="application/ld+json" id="seo-jsonld">${jsonForHtml(jsonLd)}</script>`);
-  html = html.replace("</head>", `  ${extra.join("\n  ")}\n</head>`);
-  return html.replace('<div id="root"></div>', `<div id="root">${body}</div>`);
+  html = html.replace("</head>", () => `  ${extra.join("\n  ")}\n</head>`);
+  return html.replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
 }
 
 // ---------- briques de contenu ----------
@@ -379,6 +382,7 @@ function main() {
   const all = JSON.parse(raw);
   const deals = (Array.isArray(all) ? all : [])
     .filter((d) => d && d.id && Number(d.sale_price) > 0 && !/[/\\]/.test(String(d.id)))
+    .map(sansReferenceIncertaine)
     .sort((a, b) => score(b) - score(a));
   if (deals.length === 0) {
     console.log("⚠️  Pages SEO : catalogue vide, rien à faire.");

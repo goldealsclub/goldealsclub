@@ -1,3 +1,4 @@
+import { sansReferenceIncertaine } from "./reference-prix.js";
 import { inferBrand } from "@/lib/brand-normalization";
 import { expandDeal, upgradeImageUrl } from "@/lib/catalogue-compact.js";
 import { lienPubliable } from "@/lib/affiliation.js";
@@ -369,7 +370,8 @@ function* normaliser(raw: any[], horsListe?: Map<string, Deal>): Generator<void,
       else { dealLevel = "promo-normale"; flameCount = 1; }
     }
 
-    return {
+    // prix de référence non fiable (voir reference-prix.js) : ni prix barré ni remise, partout sur le site
+    return sansReferenceIncertaine({
       ...d,
       id: d.id || `deal-${i}-${(d.title || "").slice(0, 30).replace(/\s+/g, "-").toLowerCase()}`,
       image_url: upgradeImageUrl(d.image_url || ""),
@@ -384,7 +386,7 @@ function* normaliser(raw: any[], horsListe?: Map<string, Deal>): Generator<void,
       discount_percent: discountPercent,
       deal_level: dealLevel as DealLevel,
       flame_count: flameCount,
-    };
+    }) as Deal;
   };
 
   if (horsListe) {

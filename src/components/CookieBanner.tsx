@@ -61,7 +61,7 @@ const CookieBanner = () => {
       aria-label="Consentement aux cookies"
       className="fixed bottom-0 left-0 right-0 z-[60] border-t border-foreground/15 bg-background shadow-[0_-12px_40px_rgba(0,0,0,0.18)]"
     >
-      <div className="container mx-auto px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:px-4 md:py-3">
+      <div className="cb-bandeau container mx-auto px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:px-4 md:py-3">
         <div className="flex flex-col lg:flex-row gap-2 md:gap-3 lg:gap-8 lg:items-center">
           <div className="flex gap-3 flex-1">
             <Cookie className="hidden md:block w-4 h-4 mt-1 shrink-0 text-foreground/50" strokeWidth={1.5} />
@@ -72,8 +72,8 @@ const CookieBanner = () => {
               {/* Téléphone : texte court (la bannière ne doit pas cacher l'offre vedette, son prix ni son bouton). */}
               <p className="md:hidden font-body text-[12px] text-foreground/85 leading-snug">
                 <span className="font-display uppercase tracking-[0.12em] text-foreground text-[10.5px]">Cookies</span> ·{" "}
-                <span className="max-[359px]:hidden">Avec votre accord : mesure d'audience, clics vers les boutiques (affiliation) et pubs Meta. Refuser ne bloque rien, modifiable à tout moment.</span>
-                <span className="min-[360px]:hidden">Mesure d'audience, clics affiliés et pubs Meta, avec votre accord. Refuser ne bloque rien.</span>{" "}
+                <span className="cb-long">Avec votre accord : mesure d'audience, clics vers les boutiques (affiliation) et pubs Meta. Refuser ne bloque rien, modifiable à tout moment.</span>
+                <span className="cb-court">Mesure d'audience, clics affiliés et pubs Meta, avec votre accord. Refuser ne bloque rien.</span>{" "}
                 <Link to="/privacy#cookies" className="underline underline-offset-2">En savoir plus</Link>
               </p>
               <p className="hidden md:block font-body text-[12.5px] text-foreground/65 leading-snug max-w-3xl">
