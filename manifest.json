@@ -1,0 +1,146 @@
+{
+  "updatedAt": "2027-01-02T17:12:37.401Z",
+  "branch": "site-videos",
+  "videos": [
+    {
+      "theme": "sneakers",
+      "label": "Sneakers",
+      "date": "2027-01-02",
+      "style": "zara",
+      "video": "sneakers-2027-01-02.mp4",
+      "poster": "sneakers-2027-01-02.jpg",
+      "offres": [
+        {
+          "id": "awin-D20602-150520440",
+          "titre": "Baskets New Balance 530 Blanc",
+          "marque": "New Balance"
+        },
+        {
+          "id": "awin-122628-44942546658",
+          "titre": "Air Force 1 Retro Premium",
+          "marque": "Nike"
+        },
+        {
+          "id": "awin-122628-43698245427",
+          "titre": "GEL-1130",
+          "marque": "ASICS"
+        },
+        {
+          "id": "awin-122628-44553213244",
+          "titre": "740",
+          "marque": "New Balance"
+        },
+        {
+          "id": "awin-D20602-151783651",
+          "titre": "Baskets Adidas Originals Sl 72 Og Argenté Femme",
+          "marque": "adidas"
+        }
+      ]
+    },
+    {
+      "theme": "vetements",
+      "label": "Vêtements",
+      "date": "2027-01-02",
+      "style": "zara",
+      "video": "vetements-2027-01-02.mp4",
+      "poster": "vetements-2027-01-02.jpg",
+      "offres": [
+        {
+          "id": "awin-D20617-152324973",
+          "titre": "Sweat à capuche Adidas Primelift Workout Oversize Marron Homme",
+          "marque": "adidas"
+        },
+        {
+          "id": "awin-D20618-154199306",
+          "titre": "Polaire Columbia Helvetia™ Noir Homme",
+          "marque": "Columbia"
+        },
+        {
+          "id": "awin-65156-43622119722",
+          "titre": "Parka Helly Hansen patrol",
+          "marque": "Helly Hansen"
+        },
+        {
+          "id": "awin-122628-44793261191",
+          "titre": "Retro Denim Shirt",
+          "marque": "Karl Kani"
+        },
+        {
+          "id": "awin-55619-44454212511",
+          "titre": "Pantalon de jogging d'hiver en molleton Nike Sportswear Tech",
+          "marque": "Nike"
+        }
+      ]
+    },
+    {
+      "theme": "accessoires",
+      "label": "Accessoires",
+      "date": "2027-01-02",
+      "style": "zara",
+      "video": "accessoires-2027-01-02.mp4",
+      "poster": "accessoires-2027-01-02.jpg",
+      "offres": [
+        {
+          "id": "awin-13316-46164213083",
+          "titre": "THE NORTH FACE Norm Casquette",
+          "marque": "The North Face"
+        },
+        {
+          "id": "awin-D20601-148145674",
+          "titre": "Sac Adidas Football Medical Run-on 29l Medical Noir",
+          "marque": "adidas"
+        },
+        {
+          "id": "awin-13316-46108521628",
+          "titre": "adidas Originals Casquette à oreillettes noir",
+          "marque": "adidas"
+        },
+        {
+          "id": "awin-114822-45255657059",
+          "titre": "Sac à dos de Montagne Salomon Trailblazer 10 Bleu",
+          "marque": "Salomon"
+        },
+        {
+          "id": "awin-D20618-141897639",
+          "titre": "Bonnet Salomon Lc1847100 Noir",
+          "marque": "Salomon"
+        }
+      ]
+    },
+    {
+      "theme": "enfants",
+      "label": "Enfants",
+      "date": "2027-01-02",
+      "style": "zara",
+      "video": "enfants-2027-01-02.mp4",
+      "poster": "enfants-2027-01-02.jpg",
+      "offres": [
+        {
+          "id": "awin-70849-46169716642",
+          "titre": "Pantalon de jogging enfant adidas Color Block",
+          "marque": "adidas"
+        },
+        {
+          "id": "awin-D20602-149898897",
+          "titre": "Pantalon Nike Sportswear Club Sweat Noir 12-13 ans Enfants",
+          "marque": "Nike"
+        },
+        {
+          "id": "awin-55619-35987860147",
+          "titre": "Maillot Third enfant Chelsea 2022/23",
+          "marque": "Nike"
+        },
+        {
+          "id": "awin-114822-44621592632",
+          "titre": "Veste Enfant Jordan Jdn Welded Jordan Puffer Noir",
+          "marque": "Jordan"
+        },
+        {
+          "id": "awin-70849-44719152375",
+          "titre": "Baskets bébé Puma Suede One Piece V Inf",
+          "marque": "Puma"
+        }
+      ]
+    }
+  ]
+}
