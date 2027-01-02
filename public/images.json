@@ -1,77 +1,78 @@
 {
- "date": "2027-01-02T12:33:59+00:00",
- "offres": 16093,
- "controlees_cette_nuit": 587,
- "valides": 16063,
- "recuperees": 0,
- "defectueuses": 30,
- "exclues": 0,
+ "date": "2027-01-02T17:10:15+00:00",
+ "offres": 16584,
+ "controlees_cette_nuit": 1805,
+ "valides": 16554,
+ "recuperees": 23,
+ "defectueuses": 7,
+ "exclues": 7,
  "non_verifiables": 0,
  "non_controlees": 0,
- "securite": true,
- "alerte": "30 échecs sur 587 contrôles (> 5 %) : panne probable, aucune offre retirée",
+ "securite": false,
+ "alerte": null,
  "raisons": {
-  "http_404": 17,
-  "http_403": 13
+  "http_404": 5,
+  "http_403": 2
  },
  "boutiques": {
-  "Dr. Martens FR": {
-   "offres": 134,
-   "valide": 122,
-   "defectueuse": 12
-  },
   "PlanetFoot": {
-   "offres": 689,
-   "valide": 684,
-   "defectueuse": 5
-  },
-  "Direct Running FR": {
-   "offres": 729,
-   "valide": 724,
-   "defectueuse": 5
-  },
-  "Foot Store FR": {
-   "offres": 589,
-   "valide": 584,
-   "defectueuse": 5
+   "offres": 688,
+   "valide": 683,
+   "defectueuse": 5,
+   "exclues": 5
   },
   "Training Fit FR": {
-   "offres": 166,
-   "valide": 164,
-   "defectueuse": 2
+   "offres": 159,
+   "valide": 157,
+   "recuperee": 1,
+   "defectueuse": 1,
+   "exclues": 1
   },
-  "Basket Center FR": {
-   "offres": 484,
-   "valide": 483,
-   "defectueuse": 1
+  "Direct Running FR": {
+   "offres": 752,
+   "valide": 747,
+   "defectueuse": 1,
+   "exclues": 1,
+   "recuperee": 4
   },
   "Snipes EU": {
-   "offres": 1351,
-   "valide": 1351
+   "offres": 1336,
+   "valide": 1336
   },
   "Sneakin FR": {
-   "offres": 591,
-   "valide": 591
+   "offres": 654,
+   "valide": 653,
+   "recuperee": 1
   },
   "Sport Outlet FR": {
-   "offres": 173,
-   "valide": 173
+   "offres": 174,
+   "valide": 174
   },
   "Sport Is Good FR": {
-   "offres": 709,
-   "valide": 709
+   "offres": 1183,
+   "valide": 1183
   },
   "JD Sports FR": {
    "offres": 668,
    "valide": 668
   },
   "Atmosfera Sport FR": {
-   "offres": 1408,
-   "valide": 1408
+   "offres": 1411,
+   "valide": 1411
+  },
+  "Basket Center FR": {
+   "offres": 447,
+   "valide": 446,
+   "recuperee": 1
   },
   "Sneakids FR": {
-   "offres": 432,
-   "valide": 432
+   "offres": 431,
+   "valide": 431
+  },
+  "Foot Store FR": {
+   "offres": 577,
+   "valide": 573,
+   "recuperee": 4
   },
   "Puma FR": {
    "offres": 391,
@@ -94,8 +95,8 @@
    "valide": 646
   },
   "TrainInn FR": {
-   "offres": 492,
-   "valide": 492
+   "offres": 498,
+   "valide": 498
   },
   "KidInn FR": {
    "offres": 79,
@@ -106,8 +107,8 @@
    "valide": 728
   },
   "XtremeInn FR": {
-   "offres": 33,
-   "valide": 33
+   "offres": 34,
+   "valide": 34
   },
   "SnowInn FR": {
    "offres": 88,
@@ -118,35 +119,90 @@
    "valide": 632
   },
   "Giglio FR": {
-   "offres": 107,
-   "valide": 107
+   "offres": 115,
+   "valide": 115
   },
   "Wilson FR": {
-   "offres": 282,
-   "valide": 282
+   "offres": 283,
+   "valide": 283
   },
   "Handball Store FR": {
-   "offres": 9,
-   "valide": 9
+   "offres": 8,
+   "valide": 8
   },
   "Direct Volley FR": {
    "offres": 6,
    "valide": 6
   },
+  "Dr. Martens FR": {
+   "offres": 134,
+   "valide": 122,
+   "recuperee": 12
+  },
   "Geographical Norway FR": {
-   "offres": 52,
-   "valide": 52
+   "offres": 50,
+   "valide": 50
   },
   "Deeluxe FR": {
    "offres": 351,
    "valide": 351
   },
   "Sarenza FR": {
-   "offres": 130,
-   "valide": 130
+   "offres": 117,
+   "valide": 117
   }
  },
- "exemples": [],
+ "exemples": [
+  {
+   "id": "awin-70847-43945352201",
+   "boutique": "Training Fit FR",
+   "titre": "Sweat à capuche Femme Mizuno",
+   "raison": "http_403",
+   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2F3%2F2%2F32ec720805_1_1200x.webp&feedId=90621&k=06279b8ba9dff4d0e6424dbeb650118392a96bc2"
+  },
+  {
+   "id": "awin-123918-47933268820309",
+   "boutique": "PlanetFoot",
+   "titre": "Short Borussia Dortmund Woven Homme Gris ( BVB )",
+   "raison": "http_404",
+   "image": "https://cdn.shopify.com/s/files/1/0568/5012/0886/files/puma-bvb-woven-shorts-724737-777116-1200.png?v=1766689134"
+  },
+  {
+   "id": "awin-123918-49045881389397",
+   "boutique": "PlanetFoot",
+   "titre": "Short OM PUMATECH Homme Bleu Nuit",
+   "raison": "http_404",
+   "image": "https://cdn.shopify.com/s/files/1/0568/5012/0886/files/short-om-tech-woven-bleu-orange-2024-1200.jpg?v=1766691832"
+  },
+  {
+   "id": "awin-123918-49553114956117",
+   "boutique": "PlanetFoot",
+   "titre": "Short Stade Rennais FC Training Homme Noir",
+   "raison": "http_404",
+   "image": "https://cdn.shopify.com/s/files/1/0568/5012/0886/files/short-trg-final-noir-ad-24-1200.webp?v=1727609157"
+  },
+  {
+   "id": "awin-123918-50858689429845",
+   "boutique": "PlanetFoot",
+   "titre": "Short Olympique Lyonnais Training Tiro 25 Satff Junior 2025/26 Noir",
+   "raison": "http_404",
+   "image": "https://cdn.shopify.com/s/files/1/0568/5012/0886/files/OL-short-d-entrainement-staff-junior-25-1200.webp?v=1752842220"
+  },
+  {
+   "id": "awin-123918-53907008586069",
+   "boutique": "PlanetFoot",
+   "titre": "Maillot RB Leipzig Domicile 2026/27 Homme - Blanc / Rouge",
+   "raison": "http_404",
+   "image": "https://cdn.shopify.com/s/files/1/0568/5012/0886/files/maillot-football-rb-leipzig-domicile-homme-blanc-rouge-784042-2026-1200.webp?v=1778855121"
+  },
+  {
+   "id": "awin-65156-43945424703",
+   "boutique": "Direct Running FR",
+   "titre": "Sweat à capuche Femme Mizuno",
+   "raison": "http_403",
+   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2F3%2F2%2F32ec720805_1_1200x.webp&feedId=89055&k=06279b8ba9dff4d0e6424dbeb650118392a96bc2"
+  }
+ ],
  "pub_gardees": [],
  "applique": true
 }
