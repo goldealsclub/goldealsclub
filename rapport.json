@@ -1,0 +1,410 @@
+{
+ "fait": "2027-01-02T17:11:32.106Z",
+ "global": "🟠",
+ "offres": [
+  {
+   "nom": "Offre vedette · New Balance 2010 (Snipes)",
+   "id": "awin-122628-44425509448",
+   "video": {
+    "prix": 70,
+    "ancien": 159.99,
+    "voix": "Les New Balance à moins de 80 euros !"
+   },
+   "controles": [
+    {
+     "niveau": "🟢",
+     "quoi": "catalogue",
+     "detail": "présente (awin-122628-44425509448)"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "promesse de la vidéo",
+     "detail": "« Les New Balance à moins de 80 euros ! » reste vraie"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "prix affiché dans la vidéo",
+     "detail": "70.00 € comme dans la vidéo"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "réduction",
+     "detail": "−56 % (159.99 € → 70.00 €)"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "pointures",
+     "detail": "8 pointure(s) : 41.5, 42, 42.5, 43, 44, 44.5, 45, 46.5 (minimum 8 pour l'offre vedette, flux de la nuit ; la page du marchand peut différer)"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "photo",
+     "detail": "/campagne/pub/new-balance-2010.webp"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "lien d'affiliation",
+     "detail": "Awin, éditeur 2806680, annonceur 122628 — lu, jamais suivi (aucun clic simulé)"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "page du marchand",
+     "detail": "prix confirmé 70.00 €"
+    }
+   ],
+   "catalogue": {
+    "id": "awin-122628-44425509448",
+    "prix": 70,
+    "ancien": 159.99,
+    "remise": 56,
+    "tailles": [
+     "41.5",
+     "42",
+     "42.5",
+     "43",
+     "44",
+     "44.5",
+     "45",
+     "46.5"
+    ]
+   },
+   "lien": {
+    "regie": "Awin",
+    "ok": true,
+    "editeur": "2806680",
+    "destination": null,
+    "detail": "Awin, éditeur 2806680, annonceur 122628"
+   },
+   "page": {
+    "url": "https://www.snipes.com/fr-fr/p/new-balance-2010-gris-97568/465384",
+    "status": "ok",
+    "livePrice": 70,
+    "pageTitle": "New Balance 2010 gris | U20106KC | SNIPES",
+    "detail": "prix confirmé 70.00 €"
+   },
+   "niveau": "🟢"
+  },
+  {
+   "nom": "Offre 2 · Puma Caven III (Puma)",
+   "id": "awin-D17002-404486_09_4070032660578",
+   "video": {
+    "prix": 34,
+    "ancien": 53,
+    "voix": "Et les Puma… à seulement 34 euros !"
+   },
+   "controles": [
+    {
+     "niveau": "🟢",
+     "quoi": "catalogue",
+     "detail": "présente (awin-D17002-404486_09_4070032660509)"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "promesse de la vidéo",
+     "detail": "« Et les Puma… à seulement 34 euros ! » reste vraie"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "prix affiché dans la vidéo",
+     "detail": "34.00 € comme dans la vidéo"
+    },
+    {
+     "niveau": "🟠",
+     "quoi": "réduction",
+     "detail": "la vidéo montre le prix seul, sans prix barré ni pourcentage (02/01) ; flux : plus de prix barré"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "pointures",
+     "detail": "15 pointure(s) : 43, 47, 44, 44.5, 42, 35.5, 38, 37.5, 36, 38.5, 40, 46, 41, 45, 37 (minimum 4, flux de la nuit ; la page du marchand peut différer)"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "photo",
+     "detail": "/campagne/pub/puma-caven-iii.webp"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "lien d'affiliation",
+     "detail": "Daisycon, annonceur 17002, site 460459 — lu, jamais suivi (aucun clic simulé)"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "page du marchand",
+     "detail": "prix confirmé 34.00 €, prix de référence 65.00 €"
+    }
+   ],
+   "catalogue": {
+    "id": "awin-D17002-404486_09_4070032660509",
+    "prix": 34,
+    "ancien": 0,
+    "remise": 0,
+    "tailles": [
+     "43",
+     "47",
+     "44",
+     "44.5",
+     "42",
+     "35.5",
+     "38",
+     "37.5",
+     "36",
+     "38.5",
+     "40",
+     "46",
+     "41",
+     "45",
+     "37"
+    ]
+   },
+   "lien": {
+    "regie": "Daisycon",
+    "ok": true,
+    "editeur": "460459",
+    "destination": "https://eu.puma.com/fr/fr/pd/sneakers-caven-iii-unisexe/404486?swatch=09",
+    "detail": "Daisycon, annonceur 17002, site 460459"
+   },
+   "page": {
+    "url": "https://eu.puma.com/fr/fr/pd/sneakers-caven-iii-unisexe/404486?swatch=09",
+    "status": "ok",
+    "livePrice": 34,
+    "livePriceReference": 65,
+    "pageTitle": "Sneakers Caven III Unisexe | Mouse Gray-Warm White-PUMA White | Puma France",
+    "detail": "prix confirmé 34.00 €, prix de référence 65.00 €"
+   },
+   "niveau": "🟠"
+  },
+  {
+   "nom": "Offre 3 · adidas Veste Tech Apparel (Direct Running)",
+   "id": "awin-65156-44783098003",
+   "video": {
+    "prix": 29.43,
+    "ancien": 75,
+    "voix": "La veste adidas… à moins de 30 euros !"
+   },
+   "controles": [
+    {
+     "niveau": "🟢",
+     "quoi": "catalogue",
+     "detail": "présente (awin-65156-44783098003)"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "promesse de la vidéo",
+     "detail": "« La veste adidas… à moins de 30 euros ! » reste vraie"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "prix affiché dans la vidéo",
+     "detail": "29.43 € comme dans la vidéo"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "réduction",
+     "detail": "−61 % (75.00 € → 29.43 €)"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "tailles au prix de l'offre",
+     "detail": "S, M, L, XL — la vidéo n'annonce aucune taille (flux de la nuit ; la page du marchand peut différer)"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "photo",
+     "detail": "/campagne/pub/adidas-veste-tech-apparel.webp"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "lien d'affiliation",
+     "detail": "Awin, éditeur 2806680, annonceur 65156 — lu, jamais suivi (aucun clic simulé)"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "page du marchand",
+     "detail": "prix confirmé 29.43 €, prix de référence 75.00 €"
+    }
+   ],
+   "catalogue": {
+    "id": "awin-65156-44783098003",
+    "prix": 29.43,
+    "ancien": 75,
+    "remise": 61,
+    "tailles": [
+     "S",
+     "M",
+     "L",
+     "XL"
+    ]
+   },
+   "lien": {
+    "regie": "Awin",
+    "ok": true,
+    "editeur": "2806680",
+    "destination": null,
+    "detail": "Awin, éditeur 2806680, annonceur 65156"
+   },
+   "page": {
+    "url": "https://direct-running.fr/jx0030-veste-de-survetement-a-capuche-adidas-tech-apparel-dkblue-globlu?variant=10703368",
+    "status": "ok",
+    "livePrice": 29.43,
+    "livePriceReference": 75,
+    "pageTitle": "Veste de survêtement à capuche adidas Tech Apparel",
+    "detail": "prix confirmé 29.43 €, prix de référence 75.00 €"
+   },
+   "niveau": "🟢"
+  },
+  {
+   "nom": "Offre 4 · Napapijri Doudoune A-Molveno (Direct Running)",
+   "id": "awin-65156-42964797285",
+   "video": {
+    "prix": 91.53,
+    "ancien": 240,
+    "voix": "Et cette doudoune Napapijri… à moins 62 % !"
+   },
+   "controles": [
+    {
+     "niveau": "🟢",
+     "quoi": "catalogue",
+     "detail": "présente (awin-65156-42964797285)"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "promesse de la vidéo",
+     "detail": "« Et cette doudoune Napapijri… à moins 62 % ! » reste vraie"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "prix affiché dans la vidéo",
+     "detail": "91.53 € comme dans la vidéo"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "réduction",
+     "detail": "−62 % (240.00 € → 91.53 €)"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "tailles au prix de l'offre",
+     "detail": "XS, S, M — la vidéo n'annonce aucune taille (flux de la nuit ; la page du marchand peut différer)"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "photo",
+     "detail": "/campagne/pub/napapijri-doudoune-a-molveno.webp"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "lien d'affiliation",
+     "detail": "Awin, éditeur 2806680, annonceur 65156 — lu, jamais suivi (aucun clic simulé)"
+    },
+    {
+     "niveau": "🟢",
+     "quoi": "page du marchand",
+     "detail": "prix confirmé 91.53 €, prix de référence 240.00 €"
+    }
+   ],
+   "catalogue": {
+    "id": "awin-65156-42964797285",
+    "prix": 91.53,
+    "ancien": 240,
+    "remise": 62,
+    "tailles": [
+     "XS",
+     "S",
+     "M"
+    ]
+   },
+   "lien": {
+    "regie": "Awin",
+    "ok": true,
+    "editeur": "2806680",
+    "destination": null,
+    "detail": "Awin, éditeur 2806680, annonceur 65156"
+   },
+   "page": {
+    "url": "https://direct-running.fr/np0a88v3-g0a-doudoune-napapijri-a-molveno-stand-tea-leaf-g0a?variant=10760006",
+    "status": "ok",
+    "livePrice": 91.53,
+    "livePriceReference": 240,
+    "pageTitle": "Doudoune Napapijri A-Molveno Stand",
+    "detail": "prix confirmé 91.53 €, prix de référence 240.00 €"
+   },
+   "niveau": "🟢"
+  }
+ ],
+ "lignes": [
+  {
+   "niveau": "🟢",
+   "sujet": "chiffre « plus de 14 000 promos »",
+   "detail": "16 229 promos sur le site ; la page /soldes (réductions de −20 % et plus) en affiche 14 459"
+  },
+  {
+   "niveau": "🟢",
+   "sujet": "preuve du « jusqu'à −67 % »",
+   "detail": "adidas Gazelle Bold chez Snipes : 40.00 € au lieu de 119.99 € (−67 %) · 2 taille(s) au flux · fiche : prix confirmé 40.00 €"
+  },
+  {
+   "niveau": "🟢",
+   "sujet": "« jusqu'à −67 % »",
+   "detail": "justifié aujourd'hui par 145 offre(s), ex. Cardi Slide chez snipes (25.00 € au lieu de 79.99 €)"
+  },
+  {
+   "niveau": "🟢",
+   "sujet": "catalogue du jour",
+   "detail": "mis à jour le 2027-01-02T17:10+00:00 (il y a 0 h)"
+  },
+  {
+   "niveau": "🟢",
+   "sujet": "rubrique « Vus dans notre pub »",
+   "detail": "4/4 offres retrouvées dans le catalogue ; affichage à partir du 06/01/2027 08:00:00 (heure de Paris)"
+  },
+  {
+   "niveau": "🟢",
+   "sujet": "lien de la pub instagram",
+   "detail": "https://www.goldealsclub.com/soldes?utm_source=pub_instagram&utm_medium=paid_social&utm_campaign=soldes_hiver_2027&utm_content=c_est_parti → HTTP 200, page /soldes servie (la rubrique s'affiche côté navigateur à partir du lancement)"
+  },
+  {
+   "niveau": "🟢",
+   "sujet": "lien de la pub facebook",
+   "detail": "https://www.goldealsclub.com/soldes?utm_source=pub_facebook&utm_medium=paid_social&utm_campaign=soldes_hiver_2027&utm_content=c_est_parti → HTTP 200, page /soldes servie (la rubrique s'affiche côté navigateur à partir du lancement)"
+  },
+  {
+   "niveau": "🟢",
+   "sujet": "lien de la pub tiktok",
+   "detail": "https://www.goldealsclub.com/soldes?utm_source=pub_tiktok&utm_medium=paid_social&utm_campaign=soldes_hiver_2027&utm_content=c_est_parti → HTTP 200, page /soldes servie (la rubrique s'affiche côté navigateur à partir du lancement)"
+  },
+  {
+   "niveau": "🟢",
+   "sujet": "lien instagram · téléphone",
+   "detail": "page /soldes servie, rubrique pas encore affichée (normal avant 8 h) · source retenue : pub_instagram"
+  },
+  {
+   "niveau": "🟢",
+   "sujet": "lien instagram · ordinateur",
+   "detail": "page /soldes servie, rubrique pas encore affichée (normal avant 8 h) · source retenue : pub_instagram"
+  },
+  {
+   "niveau": "🟢",
+   "sujet": "lien facebook · téléphone",
+   "detail": "page /soldes servie, rubrique pas encore affichée (normal avant 8 h) · source retenue : pub_facebook"
+  },
+  {
+   "niveau": "🟢",
+   "sujet": "lien tiktok · téléphone",
+   "detail": "page /soldes servie, rubrique pas encore affichée (normal avant 8 h) · source retenue : pub_tiktok"
+  },
+  {
+   "niveau": "🟢",
+   "sujet": "configuration en ligne",
+   "detail": "identique à la configuration contrôlée"
+  }
+ ],
+ "chiffres": {
+  "catalogueBrut": 16462,
+  "offresSite": 16229,
+  "boutiques": 30,
+  "pageSoldes": 14459,
+  "boutiquesPageSoldes": 30,
+  "remiseMaxCoherente": 69
+ }
+}
