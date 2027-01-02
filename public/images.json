@@ -1,1 +1,285 @@
-{"date": null, "offres": 0, "controlees_cette_nuit": 0, "valides": 0, "recuperees": 0, "defectueuses": 0, "exclues": 0, "non_controlees": 0, "securite": false, "alerte": null, "raisons": {}, "boutiques": {}, "exemples": [], "applique": false, "note": "Premier contrôle à la prochaine fabrication du catalogue."}
+{
+ "date": "2027-01-02T02:24:40+00:00",
+ "offres": 16641,
+ "controlees_cette_nuit": 9000,
+ "valides": 8982,
+ "recuperees": 0,
+ "defectueuses": 18,
+ "exclues": 18,
+ "non_controlees": 7641,
+ "securite": false,
+ "alerte": null,
+ "raisons": {
+  "http_403": 13,
+  "http_404": 5
+ },
+ "boutiques": {
+  "PlanetFoot": {
+   "offres": 689,
+   "valide": 684,
+   "defectueuse": 5,
+   "exclues": 5
+  },
+  "Direct Running FR": {
+   "offres": 727,
+   "valide": 722,
+   "defectueuse": 5,
+   "exclues": 5
+  },
+  "Foot Store FR": {
+   "offres": 588,
+   "valide": 584,
+   "defectueuse": 4,
+   "exclues": 4
+  },
+  "Sneakin FR": {
+   "offres": 684,
+   "valide": 682,
+   "defectueuse": 2,
+   "exclues": 2
+  },
+  "Training Fit FR": {
+   "offres": 186,
+   "valide": 185,
+   "defectueuse": 1,
+   "exclues": 1
+  },
+  "Basket Center FR": {
+   "offres": 475,
+   "valide": 474,
+   "defectueuse": 1,
+   "exclues": 1
+  },
+  "Snipes EU": {
+   "offres": 1353,
+   "valide": 1353
+  },
+  "Sport Outlet FR": {
+   "offres": 134,
+   "valide": 134
+  },
+  "Sport Is Good FR": {
+   "offres": 1012,
+   "valide": 1012
+  },
+  "JD Sports FR": {
+   "offres": 668,
+   "valide": 668
+  },
+  "Atmosfera Sport FR": {
+   "offres": 1397,
+   "valide": 1397
+  },
+  "Sneakids FR": {
+   "offres": 432,
+   "valide": 432
+  },
+  "Puma FR": {
+   "offres": 401,
+   "valide": 401
+  },
+  "Superdry FR": {
+   "offres": 735,
+   "valide": 254,
+   "non_controlee": 481
+  },
+  "DressInn FR": {
+   "offres": 2000,
+   "non_controlee": 2000
+  },
+  "RunnerInn FR": {
+   "offres": 1214,
+   "non_controlee": 1214
+  },
+  "GoalInn FR": {
+   "offres": 653,
+   "non_controlee": 653
+  },
+  "TrainInn FR": {
+   "offres": 492,
+   "non_controlee": 492
+  },
+  "KidInn FR": {
+   "offres": 79,
+   "non_controlee": 79
+  },
+  "TrekkInn FR": {
+   "offres": 730,
+   "non_controlee": 730
+  },
+  "XtremeInn FR": {
+   "offres": 33,
+   "non_controlee": 33
+  },
+  "SnowInn FR": {
+   "offres": 88,
+   "non_controlee": 88
+  },
+  "Blue Tomato FR": {
+   "offres": 634,
+   "non_controlee": 634
+  },
+  "Giglio FR": {
+   "offres": 114,
+   "non_controlee": 114
+  },
+  "Wilson FR": {
+   "offres": 286,
+   "non_controlee": 286
+  },
+  "Handball Store FR": {
+   "offres": 8,
+   "non_controlee": 8
+  },
+  "Direct Volley FR": {
+   "offres": 6,
+   "non_controlee": 6
+  },
+  "Dr. Martens FR": {
+   "offres": 143,
+   "non_controlee": 143
+  },
+  "Geographical Norway FR": {
+   "offres": 52,
+   "non_controlee": 52
+  },
+  "Deeluxe FR": {
+   "offres": 351,
+   "non_controlee": 351
+  },
+  "Sarenza FR": {
+   "offres": 277,
+   "non_controlee": 277
+  }
+ },
+ "exemples": [
+  {
+   "id": "awin-53373-44544263076",
+   "boutique": "Sneakin FR",
+   "titre": "Baskets femme enfant Reebok Classics Leather",
+   "raison": "http_403",
+   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fc%2Fn%2Fcn7500_photo_side-lateral_-_1200x.webp&feedId=87190&k=dc046d563edef571191f2bb091c5f1e339a8870d"
+  },
+  {
+   "id": "awin-53373-42531682915",
+   "boutique": "Sneakin FR",
+   "titre": "Veste d'échauffement adidas Condivo 20",
+   "raison": "http_403",
+   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fe%2Fa%2Fea2487_photo_front_-_1200x.webp&feedId=87190&k=1e7bc58b51fdb5abba1d0d1baab996a5dba0c430"
+  },
+  {
+   "id": "awin-70847-45361701831",
+   "boutique": "Training Fit FR",
+   "titre": "Pantalon de jogging adidas Vrct",
+   "raison": "http_403",
+   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fd%2Fx%2Fdx7956_virtual_front_-_1200x.webp&feedId=90621&k=58b589f8057eb48f4146fb8de67da9556d9d1196"
+  },
+  {
+   "id": "awin-123918-47933268820309",
+   "boutique": "PlanetFoot",
+   "titre": "Short Borussia Dortmund Woven Homme Gris ( BVB )",
+   "raison": "http_404",
+   "image": "https://cdn.shopify.com/s/files/1/0568/5012/0886/files/puma-bvb-woven-shorts-724737-777116-1200.png?v=1766689134"
+  },
+  {
+   "id": "awin-123918-49045881389397",
+   "boutique": "PlanetFoot",
+   "titre": "Short OM PUMATECH Homme Bleu Nuit",
+   "raison": "http_404",
+   "image": "https://cdn.shopify.com/s/files/1/0568/5012/0886/files/short-om-tech-woven-bleu-orange-2024-1200.jpg?v=1766691832"
+  },
+  {
+   "id": "awin-123918-49553114956117",
+   "boutique": "PlanetFoot",
+   "titre": "Short Stade Rennais FC Training Homme Noir",
+   "raison": "http_404",
+   "image": "https://cdn.shopify.com/s/files/1/0568/5012/0886/files/short-trg-final-noir-ad-24-1200.webp?v=1727609157"
+  },
+  {
+   "id": "awin-123918-50858689429845",
+   "boutique": "PlanetFoot",
+   "titre": "Short Olympique Lyonnais Training Tiro 25 Satff Junior 2025/26 Noir",
+   "raison": "http_404",
+   "image": "https://cdn.shopify.com/s/files/1/0568/5012/0886/files/OL-short-d-entrainement-staff-junior-25-1200.webp?v=1752842220"
+  },
+  {
+   "id": "awin-123918-53907008586069",
+   "boutique": "PlanetFoot",
+   "titre": "Maillot RB Leipzig Domicile 2026/27 Homme - Blanc / Rouge",
+   "raison": "http_404",
+   "image": "https://cdn.shopify.com/s/files/1/0568/5012/0886/files/maillot-football-rb-leipzig-domicile-homme-blanc-rouge-784042-2026-1200.webp?v=1778855121"
+  },
+  {
+   "id": "awin-65156-43945424703",
+   "boutique": "Direct Running FR",
+   "titre": "Sweat à capuche Femme Mizuno",
+   "raison": "http_403",
+   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2F3%2F2%2F32ec720805_1_1200x.webp&feedId=89055&k=06279b8ba9dff4d0e6424dbeb650118392a96bc2"
+  },
+  {
+   "id": "awin-65156-44544710467",
+   "boutique": "Direct Running FR",
+   "titre": "Chaussures adidas Pureboost",
+   "raison": "http_403",
+   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fb%2Fb%2Fbb6278_photo_standard_-_1200x.webp&feedId=89055&k=970ef5db23e057bb6b7d38e22a6a13dbd6eff369"
+  },
+  {
+   "id": "awin-65156-45361821493",
+   "boutique": "Direct Running FR",
+   "titre": "Pantalon de jogging adidas Must Haves French Terry Badge of Sport",
+   "raison": "http_403",
+   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fd%2Fq%2Fdq1445_photo_front-center_-_1200x.webp&feedId=89055&k=8d35c7880bc1c0706819fa4aea3b82264f5f8c2f"
+  },
+  {
+   "id": "awin-65156-43829759272",
+   "boutique": "Direct Running FR",
+   "titre": "Chaussures adidas Strutter",
+   "raison": "http_403",
+   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fe%2Fg%2Feg2654_photo_side-lateral_-_1200x.webp&feedId=89055&k=499145c6c5cfe3e2a44ef76c2883536a00382c6a"
+  },
+  {
+   "id": "awin-65156-44544713469",
+   "boutique": "Direct Running FR",
+   "titre": "Coupe-vent adidas Camo Ling",
+   "raison": "http_403",
+   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fe%2Fk%2Fek4276_on-model_front_-_1200x.webp&feedId=89055&k=30bc69b7168670ee7b58c74179f2a243c1d8be3b"
+  },
+  {
+   "id": "awin-65154-44544681520",
+   "boutique": "Basket Center FR",
+   "titre": "Chaussures adidas Pureboost",
+   "raison": "http_403",
+   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fb%2Fb%2Fbb6278_photo_standard_-_1200x.webp&feedId=89051&k=970ef5db23e057bb6b7d38e22a6a13dbd6eff369"
+  },
+  {
+   "id": "awin-55619-44544699448",
+   "boutique": "Foot Store FR",
+   "titre": "Chaussures adidas Pureboost",
+   "raison": "http_403",
+   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fb%2Fb%2Fbb6278_photo_standard_-_1200x.webp&feedId=86405&k=970ef5db23e057bb6b7d38e22a6a13dbd6eff369"
+  },
+  {
+   "id": "awin-55619-47178643468",
+   "boutique": "Foot Store FR",
+   "titre": "Maillot adidas Tiro 19",
+   "raison": "http_403",
+   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fd%2Fp%2Fdp3533_photo_front-center_-_1200x.webp&feedId=86405&k=3308c17767ece973966b8d03647e9360728a91b5"
+  },
+  {
+   "id": "awin-55619-47178643469",
+   "boutique": "Foot Store FR",
+   "titre": "Maillot adidas Tiro 19",
+   "raison": "http_403",
+   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fd%2Fp%2Fdp3534_photo_front-center_-_1200x.webp&feedId=86405&k=7668097d007751bc74f95ed6f908799341a86eb8"
+  },
+  {
+   "id": "awin-55619-47178643472",
+   "boutique": "Foot Store FR",
+   "titre": "Maillot adidas Tiro 19",
+   "raison": "http_403",
+   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fd%2Fp%2Fdp3539_photo_front-center_-_1200x.webp&feedId=86405&k=3f726543e3a4cd435450459f972bd2a68b69dca6"
+  }
+ ],
+ "pub_gardees": [],
+ "applique": true
+}
