@@ -32,15 +32,24 @@ SEUIL_ECHEC = 0.5
 ENTETES = {"User-Agent": "Mozilla/5.0 (compatible; GoldealsClub-controle-images)"}
 
 
+# Refus qui ne prouvent pas que les images sont cassées (02/01/2027) : le 02/01 à 10 h, le serveur
+# d'images de Blue Tomato a répondu 503 au robot de contrôle (58 % d'« échecs ») et les 631 offres ont
+# été retirées alors que les photos s'affichaient normalement chez les visiteurs.
+NON_PROBANT = "non_probant"
+
+
 def image_ok(url):
+    """True (image), False (image absente ou illisible) ou NON_PROBANT (robot refusé, délai, 5xx, 429)."""
     try:
         req = urllib.request.Request(url, headers=ENTETES)
         with urllib.request.urlopen(req, timeout=20) as r:
             type_ = r.headers.get("Content-Type", "")
             debut = r.read(2048)
             return r.status == 200 and type_.startswith("image/") and len(debut) > 300
+    except urllib.error.HTTPError as e:
+        return NON_PROBANT if e.code in (401, 403, 408, 429) or e.code >= 500 else False
     except Exception:
-        return False
+        return NON_PROBANT
 
 
 def par_proxy(url):
@@ -49,14 +58,23 @@ def par_proxy(url):
 
 def affichable(url):
     """Comme sur le site : le proxy, puis l'image d'origine en repli."""
-    return image_ok(par_proxy(url)) or image_ok(url)
+    a = image_ok(par_proxy(url))
+    if a is True:
+        return True
+    b = image_ok(url)
+    if b is True:
+        return True
+    return NON_PROBANT if NON_PROBANT in (a, b) else False
 
 
 def taux_echec(urls, pool):
+    """Part des images réellement cassées parmi celles qu'on a pu vérifier (les refus du robot ne comptent pas)."""
     if not urls:
         return 0.0
-    resultats = list(pool.map(affichable, urls))
-    return 1 - sum(resultats) / len(resultats)
+    resultats = [r for r in pool.map(affichable, urls) if r != NON_PROBANT]
+    if len(resultats) < max(3, len(urls) // 3):
+        return 0.0  # pas assez d'images vérifiables : on ne retire rien
+    return 1 - sum(1 for r in resultats if r is True) / len(resultats)
 
 
 def noter_retrait(fichier, boutique, raison):
