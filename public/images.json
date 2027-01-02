@@ -1,18 +1,18 @@
 {
- "date": "2027-01-02T10:54:59+00:00",
- "offres": 16450,
- "controlees_cette_nuit": 1680,
- "valides": 16419,
+ "date": "2027-01-02T11:42:41+00:00",
+ "offres": 16444,
+ "controlees_cette_nuit": 774,
+ "valides": 16415,
  "recuperees": 0,
- "defectueuses": 31,
- "exclues": 31,
+ "defectueuses": 29,
+ "exclues": 29,
  "non_verifiables": 0,
  "non_controlees": 0,
  "securite": false,
  "alerte": null,
  "raisons": {
   "http_404": 17,
-  "http_403": 14
+  "http_403": 12
  },
  "boutiques": {
   "Dr. Martens FR": {
@@ -28,32 +28,26 @@
    "exclues": 5
   },
   "Direct Running FR": {
-   "offres": 726,
-   "valide": 721,
+   "offres": 728,
+   "valide": 723,
    "defectueuse": 5,
    "exclues": 5
   },
   "Foot Store FR": {
-   "offres": 588,
-   "valide": 583,
+   "offres": 590,
+   "valide": 585,
    "defectueuse": 5,
    "exclues": 5
   },
   "Training Fit FR": {
-   "offres": 188,
-   "valide": 186,
-   "defectueuse": 2,
-   "exclues": 2
-  },
-  "Sneakin FR": {
-   "offres": 546,
-   "valide": 545,
+   "offres": 177,
+   "valide": 176,
    "defectueuse": 1,
    "exclues": 1
   },
   "Basket Center FR": {
-   "offres": 480,
-   "valide": 479,
+   "offres": 482,
+   "valide": 481,
    "defectueuse": 1,
    "exclues": 1
   },
@@ -61,25 +55,29 @@
    "offres": 1351,
    "valide": 1351
   },
+  "Sneakin FR": {
+   "offres": 598,
+   "valide": 598
+  },
   "Sport Outlet FR": {
    "offres": 173,
    "valide": 173
   },
   "Sport Is Good FR": {
-   "offres": 1049,
-   "valide": 1049
+   "offres": 999,
+   "valide": 999
   },
   "JD Sports FR": {
    "offres": 668,
    "valide": 668
   },
   "Atmosfera Sport FR": {
-   "offres": 1397,
-   "valide": 1397
+   "offres": 1412,
+   "valide": 1412
   },
   "Sneakids FR": {
-   "offres": 431,
-   "valide": 431
+   "offres": 432,
+   "valide": 432
   },
   "Puma FR": {
    "offres": 391,
@@ -126,8 +124,8 @@
    "valide": 631
   },
   "Giglio FR": {
-   "offres": 116,
-   "valide": 116
+   "offres": 107,
+   "valide": 107
   },
   "Wilson FR": {
    "offres": 283,
@@ -150,31 +148,17 @@
    "valide": 351
   },
   "Sarenza FR": {
-   "offres": 170,
-   "valide": 170
+   "offres": 160,
+   "valide": 160
   }
  },
  "exemples": [
-  {
-   "id": "awin-53373-45361131338",
-   "boutique": "Sneakin FR",
-   "titre": "Pantalon d'entraînement Arsenal 2021/22",
-   "raison": "http_403",
-   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fg%2Fr%2Fgr4176_photo_front_transparent_-_1200x.webp&feedId=87190&k=ec48e81c2fa0908d5679adaf8931d22d94c42c76"
-  },
   {
    "id": "awin-70847-45361701831",
    "boutique": "Training Fit FR",
    "titre": "Pantalon de jogging adidas Vrct",
    "raison": "http_403",
    "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2Fd%2Fx%2Fdx7956_virtual_front_-_1200x.webp&feedId=90621&k=58b589f8057eb48f4146fb8de67da9556d9d1196"
-  },
-  {
-   "id": "awin-70847-43945352201",
-   "boutique": "Training Fit FR",
-   "titre": "Sweat à capuche Femme Mizuno",
-   "raison": "http_403",
-   "image": "https://images2.productserve.com/?w=1200&h=1200&bg=white&trim=5&t=letterbox&url=ssl%3Acdn.blazimg.com%2F1800%2Fproduct%2F3%2F2%2F32ec720805_1_1200x.webp&feedId=90621&k=06279b8ba9dff4d0e6424dbeb650118392a96bc2"
   },
   {
    "id": "awin-123918-47933268820309",
